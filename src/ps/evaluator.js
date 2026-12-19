@@ -5,6 +5,7 @@
 // pipeline visualizer. Real PowerShell streams objects one at a time; for
 // the commands this simulator supports the end result is the same.
 
+import { pushAll } from './util.js';
 import {
   PSDouble, PSEnum, PSDate, PSHashtable, ScriptBlock, METHODS, TYPES, isPSObject, isNumber,
   toStr, toBool, toNumber, enumerate, num, psObject, makeEnum, formatDateCustom, shortDate,
@@ -75,7 +76,7 @@ export class Evaluator {
     const out = [];
     for (const st of statements) {
       if (st.type === 'Assignment') this.assign(st);
-      else out.push(...this.runPipeline(st, false));
+      else pushAll(out, this.runPipeline(st, false));
     }
     return out;
   }
@@ -270,6 +271,10 @@ export class Evaluator {
           const badSide = Number.isNaN(a) ? from : to;
           throw new PSError(`The input string '${toStr(badSide)}' was not in a correct format.`, { category: 'InvalidOperation', reason: 'OperationStopped' });
         }
+        // Not a PowerShell limit: a phone can't hold millions of results.
+        if (Math.abs(Math.round(b) - Math.round(a)) + 1 > 1000000) {
+          throw new PSError('Ranges are limited to 1,000,000 numbers in this app. Real PowerShell would run it.', { sim: true });
+        }
         const out = [];
         const step = a <= b ? 1 : -1;
         for (let i = Math.round(a); step > 0 ? i <= Math.round(b) : i >= Math.round(b); i += step) out.push(i);
@@ -351,7 +356,7 @@ export class Evaluator {
       const out = [];
       for (const item of target) {
         const v = this.getMember(item, name);
-        if (v !== null && v !== undefined) out.push(...(Array.isArray(v) ? v : [v]));
+        if (v !== null && v !== undefined) pushAll(out, (Array.isArray(v) ? v : [v]));
       }
       return out.length === 0 ? null : out.length === 1 ? out[0] : out;
     }

@@ -2,6 +2,7 @@
 // ForEach-Object, Group-Object.
 
 import { PSError } from '../errors.js';
+import { pushAll } from '../util.js';
 import {
   psObject, TYPES, PSHashtable, ScriptBlock, PSDouble, isPSObject, toStr, toBool, toNumber, enumerate, num, typeNamesOf,
   isNumber,
@@ -86,7 +87,7 @@ export default [
             api.writeError(new PSError(`Property "${p.ExpandProperty}" cannot be found.`, { category: 'InvalidArgument' }));
             continue;
           }
-          out.push(...enumerate(v));
+          pushAll(out, enumerate(v));
         }
         return out;
       }
@@ -210,17 +211,17 @@ export default [
     run(api, p) {
       const items = api.input || (p.InputObject !== undefined ? [p.InputObject] : []);
       const out = [];
-      if (p.Begin) out.push(...api.invoke(p.Begin, null));
+      if (p.Begin) pushAll(out, api.invoke(p.Begin, null));
       if (p.MemberName) {
         for (const x of items) {
           const args = p.ArgumentList ? enumerate(p.ArgumentList) : null;
           const v = args ? api.evaluator.callMethod(x, p.MemberName, args) : api.evaluator.getMember(x, p.MemberName);
-          out.push(...enumerate(v));
+          pushAll(out, enumerate(v));
         }
       } else if (p.Process) {
-        for (const x of items) for (const sb of p.Process) out.push(...api.invoke(sb, x));
+        for (const x of items) for (const sb of p.Process) pushAll(out, api.invoke(sb, x));
       }
-      if (p.End) out.push(...api.invoke(p.End, null));
+      if (p.End) pushAll(out, api.invoke(p.End, null));
       return out;
     },
   },

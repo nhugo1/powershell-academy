@@ -2,6 +2,7 @@
 // Write-Host, Get-Date, Get-Process, Get-Member, Get-Command, Get-Help.
 
 import { PSError } from '../errors.js';
+import { pushAll } from '../util.js';
 import {
   psObject, PSDate, PSHashtable, ScriptBlock, TYPES, HIDDEN, isPSObject, toStr, enumerate, formatDateCustom, typeNamesOf,
   PSDouble, PSEnum,
@@ -95,8 +96,8 @@ export default [
     supports: ['InputObject', 'NoEnumerate'],
     run(api, p) {
       const out = [];
-      if (p.InputObject !== undefined) out.push(...(p.NoEnumerate ? [p.InputObject] : enumerate(p.InputObject)));
-      if (api.input) out.push(...api.input);
+      if (p.InputObject !== undefined) pushAll(out, (p.NoEnumerate ? [p.InputObject] : enumerate(p.InputObject)));
+      if (api.input) pushAll(out, api.input);
       return out;
     },
   },

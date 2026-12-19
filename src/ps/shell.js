@@ -15,6 +15,7 @@
 // same as pausing.
 
 import { parse } from './parser.js';
+import { pushAll } from './util.js';
 import { Evaluator } from './evaluator.js';
 import { PSError, NeedsPrompt, MSG, renderError } from './errors.js';
 import { createFormatter } from './format.js';
@@ -134,7 +135,7 @@ export function createShell(data) {
           if (!matches.length && !hasWildcard(n)) {
             throw new PSError(MSG.commandNotFound(n), { command: 'Get-Command', category: 'ObjectNotFound' }); // golden: vf-gcm-missing
           }
-          out.push(...sortCommands(matches).filter((x) => !out.includes(x)));
+          pushAll(out, sortCommands(matches).filter((x) => !out.includes(x)));
         }
         return out;
       }
@@ -220,7 +221,7 @@ export function createShell(data) {
   function render(events) {
     const out = [];
     for (const e of events) {
-      if (e.type === 'output') out.push(...e.lines);
+      if (e.type === 'output') pushAll(out, e.lines);
       else if (e.type === 'host') out.push(e.text);
       else if (e.type === 'error') out.push(renderError(e.err));
       else if (e.type === 'prompt') out.push('', e.caption, e.message, `${strings.promptChoices} ${e.answer}`);

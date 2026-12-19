@@ -17,6 +17,7 @@
 // - Doubles in table cells show 3 decimals (900.5 -> 900.500); lists and
 //   plain output show the normal value (900.5).
 
+import { pushAll } from './util.js';
 import {
   TYPES, HIDDEN, PSDouble, PSEnum, PSDate, PSHashtable, ScriptBlock, isPSObject, isNumber,
   toStr, formatDateFull, formatN, roundHalfEven, typeNamesOf,
@@ -254,7 +255,7 @@ export function createFormatter(viewData) {
       if (isFormatRecord(v)) {
         const type = v[TYPES][0];
         if (type === FORMAT_TYPES.start && v[HIDDEN]?.lines) {
-          lines.push(...v[HIDDEN].lines);
+          pushAll(lines, v[HIDDEN].lines);
           // skip the rest of this Format-* output
           i++;
           while (i < items.length && isFormatRecord(items[i]) && items[i][TYPES][0] !== FORMAT_TYPES.start) i++;
@@ -270,12 +271,12 @@ export function createFormatter(viewData) {
         const key = runKey(v);
         const run = [];
         while (i < items.length && isPSObject(items[i]) && !isFormatRecord(items[i]) && runKey(items[i]) === key) run.push(items[i++]);
-        lines.push(...formatObjects(run));
+        pushAll(lines, formatObjects(run));
         trailingBlank = true;
         continue;
       }
       if (v instanceof PSHashtable) {
-        lines.push(...['', ...renderTable(v.entries().map(([k, val]) => ({ Name: k, Value: val })), propColumns(['Name', 'Value']), {})]);
+        pushAll(lines, ['', ...renderTable(v.entries().map(([k, val]) => ({ Name: k, Value: val })), propColumns(['Name', 'Value']), {})]);
         i++;
         trailingBlank = true;
         continue;
@@ -283,7 +284,7 @@ export function createFormatter(viewData) {
       if (trailingBlank) { lines.push(''); trailingBlank = false; }
       if (v instanceof PSDate) lines.push('', formatDateFull(v.d), '');
       else if (v instanceof ScriptBlock) lines.push(v.text.replace(/^\{|\}$/g, ''));
-      else lines.push(...toStr(v).split('\n'));
+      else pushAll(lines, toStr(v).split('\n'));
       i++;
     }
     if (trailingBlank) lines.push('');

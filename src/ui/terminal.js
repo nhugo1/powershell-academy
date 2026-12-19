@@ -17,6 +17,8 @@ import { renderPipeline } from './pipeviz.js';
 
 const CHIPS = ['Tab', '↑', '↓', '|', '-', '$', '$_', '{', '}', "'", '"', '\\', '*', '(', ')', '.', ',', '='];
 const MAX_HISTORY = 200;
+const MAX_LINES = 5000; // output lines shown for one command
+const MAX_BLOCKS = 400; // output blocks kept on screen
 
 export function createTerminal({ sh, history = [], onSave = () => {}, onResult = () => {}, wrap = true, commands = [] }) {
   let hist = history.slice(-MAX_HISTORY);
@@ -56,6 +58,8 @@ export function createTerminal({ sh, history = [], onSave = () => {}, onResult =
 
   function print(text, cls = 'out') {
     out.append(h('div', { class: 'term-line ' + cls }, text));
+    // Keep the page light on a phone: drop the oldest output blocks.
+    while (out.childElementCount > MAX_BLOCKS) out.firstElementChild.remove();
     out.scrollTop = out.scrollHeight;
   }
 
@@ -173,7 +177,10 @@ export function createTerminal({ sh, history = [], onSave = () => {}, onResult =
       if (e.type === 'output') {
         // Trim the blank lines PowerShell puts around tables at the very start.
         const lines = first ? dropLeadingBlank(e.lines) : e.lines;
-        if (lines.length) print(lines.join('\n'), 'out');
+        if (lines.length > MAX_LINES) {
+          print(lines.slice(0, MAX_LINES).join('\n'), 'out');
+          print(`[Simulator] Showing the first ${MAX_LINES.toLocaleString('en-US')} of ${lines.length.toLocaleString('en-US')} lines. Real PowerShell prints them all.`, 'sim');
+        } else if (lines.length) print(lines.join('\n'), 'out');
       } else if (e.type === 'host') print(e.text, 'out');
       else if (e.type === 'error') print(renderError(e.err), e.err.sim ? 'sim' : 'err');
       else if (e.type === 'note') print(e.text, 'sim');

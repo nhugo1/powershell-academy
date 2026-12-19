@@ -8,6 +8,7 @@
 //   -Confirm:$false does not stop that prompt.
 
 import { PSError, MSG } from '../errors.js';
+import { pushAll } from '../util.js';
 import {
   fullPath, getNode, canonicalPath, resolvePaths, sortedChildren, fsObject, childPath, parentPath, leafName,
   isHidden, isReadOnly, removeNode, nowIso, HIDDEN,
@@ -98,7 +99,7 @@ export default [
           let lines = it.node.content ? it.node.content.slice() : [`[binary file: ${leafName(it.path)}]`];
           if (p.TotalCount !== undefined && p.TotalCount >= 0) lines = lines.slice(0, p.TotalCount);
           if (p.Tail !== undefined && p.Tail >= 0) lines = p.Tail === 0 ? [] : lines.slice(-p.Tail);
-          out.push(...lines);
+          pushAll(out, lines);
         }
       }
       return out;
