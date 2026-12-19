@@ -624,113 +624,91 @@
  },
  {
   "id": "b05-if",
-  "cmd": "$freeGB = 12\nif ($freeGB -lt 15) {\n  'Low disk space'\n} else {\n  'Disk OK'\n}",
-  "sim": false
+  "cmd": "$freeGB = 12\nif ($freeGB -lt 15) {\n  'Low disk space'\n} else {\n  'Disk OK'\n}"
  },
  {
   "id": "b05-elseif",
-  "cmd": "$cpu = 75\nif ($cpu -gt 90) {\n  'Critical'\n} elseif ($cpu -gt 70) {\n  'Warning'\n} else {\n  'OK'\n}",
-  "sim": false
+  "cmd": "$cpu = 75\nif ($cpu -gt 90) {\n  'Critical'\n} elseif ($cpu -gt 70) {\n  'Warning'\n} else {\n  'OK'\n}"
  },
  {
   "id": "b05-foreach",
-  "cmd": "$servers = 'FS-01', 'PRN-01', 'DC-01'\nforeach ($s in $servers) {\n  \"Checking $s\"\n}",
-  "sim": false
+  "cmd": "$servers = 'FS-01', 'PRN-01', 'DC-01'\nforeach ($s in $servers) {\n  \"Checking $s\"\n}"
  },
  {
   "id": "b05-for",
-  "cmd": "for ($i = 1; $i -le 3; $i++) {\n  \"Attempt $i\"\n}",
-  "sim": false
+  "cmd": "for ($i = 1; $i -le 3; $i++) {\n  \"Attempt $i\"\n}"
  },
  {
   "id": "b05-while",
-  "cmd": "$tries = 0\nwhile ($tries -lt 3) {\n  $tries++\n}\n\"Tried $tries times\"",
-  "sim": false
+  "cmd": "$tries = 0\nwhile ($tries -lt 3) {\n  $tries++\n}\n\"Tried $tries times\""
  },
  {
   "id": "b05-switch",
-  "cmd": "$code = 5\nswitch ($code) {\n  0 { 'Success' }\n  5 { 'Access denied' }\n  default { 'Other error' }\n}",
-  "sim": false
+  "cmd": "$code = 5\nswitch ($code) {\n  0 { 'Success' }\n  5 { 'Access denied' }\n  default { 'Other error' }\n}"
  },
  {
   "id": "b05-switch-wild",
-  "cmd": "$name = 'PRN-01'\nswitch -Wildcard ($name) {\n  'PRN-*' { 'Printer' }\n  'DC-*' { 'Domain controller' }\n  default { 'Unknown' }\n}",
-  "sim": false
+  "cmd": "$name = 'PRN-01'\nswitch -Wildcard ($name) {\n  'PRN-*' { 'Printer' }\n  'DC-*' { 'Domain controller' }\n  default { 'Unknown' }\n}"
  },
  {
   "id": "b05-break",
-  "cmd": "foreach ($n in 1..10) {\n  if ($n -eq 4) { break }\n  $n\n}",
-  "sim": false
+  "cmd": "foreach ($n in 1..10) {\n  if ($n -eq 4) { break }\n  $n\n}"
  },
  {
   "id": "b05-continue",
-  "cmd": "foreach ($n in 1..5) {\n  if ($n -eq 3) { continue }\n  $n\n}",
-  "sim": false
+  "cmd": "foreach ($n in 1..5) {\n  if ($n -eq 3) { continue }\n  $n\n}"
  },
  {
   "id": "b05-null-left",
-  "cmd": "$list = 'a', 'b'\n$list -eq $null\n'---'\n$null -eq $list",
-  "sim": false
+  "cmd": "$list = 'a', 'b'\n$list -eq $null\n'---'\n$null -eq $list"
  },
  {
   "id": "b05-empty-if",
-  "cmd": "$found = Get-Process -Name nosuchprocess -ErrorAction SilentlyContinue\nif ($found) { 'Running' } else { 'Not running' }",
-  "sim": false
+  "cmd": "$found = Get-Process -Name nosuchprocess -ErrorAction SilentlyContinue\nif ($found) { 'Running' } else { 'Not running' }"
  },
  {
   "id": "b05-zero-false",
-  "cmd": "if (0) { 'true' } else { 'false' }\nif ('0') { 'true' } else { 'false' }",
-  "sim": false
+  "cmd": "if (0) { 'true' } else { 'false' }\nif ('0') { 'true' } else { 'false' }"
  },
  {
   "id": "b05-assign-bug",
-  "cmd": "$status = 'Stopped'\nif ($status = 'Running') { \"Status is $status\" }",
-  "sim": false
+  "cmd": "$status = 'Stopped'\nif ($status = 'Running') { \"Status is $status\" }"
  },
  {
   "id": "b06-func",
-  "cmd": "function Get-Greeting {\n  param($Name)\n  \"Hello, $Name\"\n}\nGet-Greeting -Name 'Sam'",
-  "sim": false
+  "cmd": "function Get-Greeting {\n  param($Name)\n  \"Hello, $Name\"\n}\nGet-Greeting -Name 'Sam'"
  },
  {
   "id": "b06-default",
-  "cmd": "function Test-LowDisk {\n  param([int]$FreeGB = 20)\n  $FreeGB -lt 15\n}\nTest-LowDisk\nTest-LowDisk -FreeGB 10",
-  "sim": false
+  "cmd": "function Test-LowDisk {\n  param([int]$FreeGB = 20)\n  $FreeGB -lt 15\n}\nTest-LowDisk\nTest-LowDisk -FreeGB 10"
  },
  {
   "id": "b06-typed-err",
-  "cmd": "function Test-LowDisk {\n  param([int]$FreeGB)\n  $FreeGB -lt 15\n}\nTest-LowDisk -FreeGB 'lots'",
-  "sim": false
+  "cmd": "function Test-LowDisk {\n  param([int]$FreeGB)\n  $FreeGB -lt 15\n}\nTest-LowDisk -FreeGB 'lots'"
  },
  {
   "id": "b06-output",
-  "cmd": "function Get-Two {\n  'one'\n  'two'\n}\n(Get-Two).Count",
-  "sim": false
+  "cmd": "function Get-Two {\n  'one'\n  'two'\n}\n(Get-Two).Count"
  },
  {
   "id": "b06-return",
-  "cmd": "function Get-Status {\n  'checking...'\n  return 'OK'\n}\n$r = Get-Status\n$r",
-  "sim": false
+  "cmd": "function Get-Status {\n  'checking...'\n  return 'OK'\n}\n$r = Get-Status\n$r"
  },
  {
   "id": "b06-scope",
-  "cmd": "function Set-Count {\n  $count = 5\n}\nSet-Count\n\"count is [$count]\"",
-  "sim": false
+  "cmd": "function Set-Count {\n  $count = 5\n}\nSet-Count\n\"count is [$count]\""
  },
  {
   "id": "b06-positional",
-  "cmd": "function Get-Greeting {\n  param($Name)\n  \"Hello, $Name\"\n}\nGet-Greeting Sam",
-  "sim": false
+  "cmd": "function Get-Greeting {\n  param($Name)\n  \"Hello, $Name\"\n}\nGet-Greeting Sam"
  },
  {
   "id": "b06-whatif",
-  "cmd": "function Remove-OldLog {\n  [CmdletBinding(SupportsShouldProcess)]\n  param($Path)\n  if ($PSCmdlet.ShouldProcess($Path, 'Delete log')) {\n    \"Deleting $Path\"\n  }\n}\nRemove-OldLog -Path 'C:\\Logs\\old.log' -WhatIf",
-  "sim": false
+  "cmd": "function Remove-OldLog {\n  [CmdletBinding(SupportsShouldProcess)]\n  param($Path)\n  if ($PSCmdlet.ShouldProcess($Path, 'Delete log')) {\n    \"Deleting $Path\"\n  }\n}\nRemove-OldLog -Path 'C:\\Logs\\old.log' -WhatIf"
  },
  {
   "id": "b06-whatif-run",
-  "cmd": "function Remove-OldLog {\n  [CmdletBinding(SupportsShouldProcess)]\n  param($Path)\n  if ($PSCmdlet.ShouldProcess($Path, 'Delete log')) {\n    \"Deleting $Path\"\n  }\n}\nRemove-OldLog -Path 'C:\\Logs\\old.log'",
-  "sim": false
+  "cmd": "function Remove-OldLog {\n  [CmdletBinding(SupportsShouldProcess)]\n  param($Path)\n  if ($PSCmdlet.ShouldProcess($Path, 'Delete log')) {\n    \"Deleting $Path\"\n  }\n}\nRemove-OldLog -Path 'C:\\Logs\\old.log'"
  },
  {
   "id": "b06-mandatory-type",
@@ -740,96 +718,91 @@
  {
   "id": "b07-nonterm",
   "cmd": "Get-Item C:\\ps-test\\nope.txt\n'Still running'",
-  "sim": false,
-  "real": true
+  "real": true,
+  "sim": false
  },
  {
   "id": "b07-stop",
   "cmd": "Get-Item C:\\ps-test\\nope.txt -ErrorAction Stop\n'Still running'",
-  "sim": false,
-  "real": true
+  "real": true,
+  "sim": false
  },
  {
   "id": "b07-try",
   "cmd": "try {\n  Get-Item C:\\ps-test\\nope.txt -ErrorAction Stop\n  'Found it'\n} catch {\n  \"Failed: $($_.Exception.Message)\"\n}",
-  "sim": false,
-  "real": true
+  "real": true,
+  "sim": false
  },
  {
   "id": "b07-try-nonterm",
   "cmd": "try {\n  Get-Item C:\\ps-test\\nope.txt\n} catch {\n  'Caught it'\n}\n'After try'",
-  "sim": false,
-  "real": true
+  "real": true,
+  "sim": false
  },
  {
   "id": "b07-finally",
-  "cmd": "try {\n  throw 'Disk full'\n} catch {\n  \"Error: $_\"\n} finally {\n  'Cleanup runs'\n}",
-  "sim": false
+  "cmd": "try {\n  throw 'Disk full'\n} catch {\n  \"Error: $_\"\n} finally {\n  'Cleanup runs'\n}"
  },
  {
   "id": "b07-silent",
   "cmd": "Get-Item C:\\ps-test\\nope.txt -ErrorAction SilentlyContinue\n'No error shown'\n$Error.Count -gt 0",
-  "sim": false,
-  "real": true
+  "real": true,
+  "sim": false
  },
  {
   "id": "b07-errvar",
   "cmd": "Get-Item C:\\ps-test\\nope.txt -ErrorAction SilentlyContinue -ErrorVariable problems\n$problems.Count",
-  "sim": false,
-  "real": true
+  "real": true,
+  "sim": false
  },
  {
   "id": "b07-throw",
-  "cmd": "throw 'Printer PRN-01 is offline'",
-  "sim": false
+  "cmd": "throw 'Printer PRN-01 is offline'"
  },
  {
   "id": "b07-pref",
-  "cmd": "$ErrorActionPreference",
-  "sim": false
+  "cmd": "$ErrorActionPreference"
  },
  {
   "id": "b07-catch-type",
   "cmd": "try {\n  Get-Item C:\\ps-test\\nope.txt -ErrorAction Stop\n} catch [System.Management.Automation.ItemNotFoundException] {\n  'Not found'\n} catch {\n  'Some other error'\n}",
-  "sim": false,
-  "real": true
+  "real": true,
+  "sim": false
  },
  {
   "id": "b08-import",
   "cmd": "Import-Csv C:\\ps-test\\users.csv",
-  "sim": false,
   "real": true,
-  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'"
+  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'",
+  "sim": false
  },
  {
   "id": "b08-import-where",
   "cmd": "Import-Csv C:\\ps-test\\users.csv | Where-Object Locked -eq 'True'",
-  "sim": false,
   "real": true,
-  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'"
+  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'",
+  "sim": false
  },
  {
   "id": "b08-csv-string",
   "cmd": "$u = Import-Csv C:\\ps-test\\users.csv\n$u[0].Locked.GetType().Name",
-  "sim": false,
   "real": true,
-  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'"
+  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'",
+  "sim": false
  },
  {
   "id": "b08-export",
   "cmd": "[pscustomobject]@{ Name = 'PRN-01'; Status = 'Offline' } | Export-Csv C:\\ps-test\\printers.csv\nGet-Content C:\\ps-test\\printers.csv",
-  "sim": false,
-  "real": true
+  "real": true,
+  "sim": false
  },
  {
   "id": "b08-hash",
-  "cmd": "$printer = @{ Name = 'PRN-01'; Status = 'Offline' }\n$printer.Status",
-  "sim": false
+  "cmd": "$printer = @{ Name = 'PRN-01'; Status = 'Offline' }\n$printer.Status"
  },
  {
   "id": "b08-pscustom",
-  "cmd": "[pscustomobject]@{ Name = 'PRN-01'; Status = 'Offline'; Floor = 2 }",
-  "sim": false
+  "cmd": "[pscustomobject]@{ Name = 'PRN-01'; Status = 'Offline'; Floor = 2 }"
  },
  {
   "id": "b08-json",
@@ -844,25 +817,24 @@
  {
   "id": "b08-testpath",
   "cmd": "Test-Path C:\\ps-test\\notes.txt\nTest-Path C:\\ps-test\\nope.txt",
-  "sim": false,
-  "real": true
+  "real": true,
+  "sim": false
  },
  {
   "id": "b08-join",
   "cmd": "Join-Path -Path C:\\ps-test -ChildPath report.txt",
-  "sim": false,
-  "real": true
+  "real": true,
+  "sim": false
  },
  {
   "id": "b08-add",
   "cmd": "Add-Content C:\\ps-test\\notes.txt -Value 'Second line'\nGet-Content C:\\ps-test\\notes.txt",
-  "sim": false,
-  "real": true
+  "real": true,
+  "sim": false
  },
  {
   "id": "b08-calc",
-  "cmd": "[pscustomobject]@{ Name = 'setup.exe'; Length = 73400320 } | Select-Object Name, @{ Name = 'SizeMB'; Expression = { $_.Length / 1MB } }",
-  "sim": false
+  "cmd": "[pscustomobject]@{ Name = 'setup.exe'; Length = 73400320 } | Select-Object Name, @{ Name = 'SizeMB'; Expression = { $_.Length / 1MB } }"
  },
  {
   "id": "b08-splat",
@@ -872,8 +844,8 @@
  {
   "id": "b08-outfile",
   "cmd": "'line one' | Out-File C:\\ps-test\\report.txt\nGet-Content C:\\ps-test\\report.txt",
-  "sim": false,
-  "real": true
+  "real": true,
+  "sim": false
  },
  {
   "id": "b08-json-depth",
@@ -883,37 +855,36 @@
  {
   "id": "b05-lt",
   "cmd": "if (40 < 15) { 'low' }",
-  "sim": false
+  "compare": "message"
  },
  {
   "id": "b05-eqeq",
   "cmd": "if (40 == 15) { 'low' }",
-  "sim": false
+  "compare": "message"
  },
  {
   "id": "b06-before",
-  "cmd": "Get-Greeting\nfunction Get-Greeting { 'Hello' }",
-  "sim": false
+  "cmd": "Get-Greeting\nfunction Get-Greeting { 'Hello' }"
  },
  {
   "id": "b06-mandatory-prompt",
   "cmd": "function Get-Thing {\n  param([Parameter(Mandatory)][string]$Name)\n  \"Got $Name\"\n}\nGet-Thing",
-  "sim": false,
-  "stdin": "PRN-01"
+  "stdin": "PRN-01",
+  "sim": false
  },
  {
   "id": "b08-false-string",
   "cmd": "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Locked } | Select-Object -ExpandProperty Name",
-  "sim": false,
   "real": true,
-  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'"
+  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'",
+  "sim": false
  },
  {
   "id": "b08-true-compare",
   "cmd": "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Locked -eq 'True' } | Select-Object -ExpandProperty Name",
-  "sim": false,
   "real": true,
-  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'"
+  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'",
+  "sim": false
  },
  {
   "id": "b10-native",

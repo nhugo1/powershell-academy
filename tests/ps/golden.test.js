@@ -36,7 +36,12 @@ for (const c of cases) {
     }
     const actual = normalizeOutput(r.text);
     const exp = normalizeOutput(expected);
-    if (c.compare === 'lastLine') {
+    if (c.compare === 'message') {
+      // The golden run wraps the typed line in a harness prefix, so only the
+      // message under "Line |" is comparable.
+      const msg = (t) => squash(t.split('\n').filter((l) => /^ {5}\| ?\S/.test(l) && !/^ {5}\|\s+~/.test(l)).map((l) => l.replace(/^ {5}\| /, '')).join(' '));
+      assert.equal(msg(actual), msg(exp));
+    } else if (c.compare === 'lastLine') {
       assert.equal(actual.split('\n').pop(), exp.split('\n').pop());
     } else {
       assert.equal(actual, exp);

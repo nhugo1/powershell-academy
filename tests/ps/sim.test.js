@@ -137,7 +137,7 @@ test('helpful parse errors for operators from other languages', () => {
   const sh = newShell();
   const r = sh.run('1 == 1');
   assert.ok(r.parseError);
-  assert.match(r.text, /-eq/);
+  assert.match(r.text, /assignment expression is not valid/); // real wording, golden b05-eqeq
 });
 
 test('Sort-Object -Stable keeps the input order for ties', () => {

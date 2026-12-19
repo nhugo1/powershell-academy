@@ -17,9 +17,10 @@ export class PSError extends Error {
    *   sim         a limitation of the simulator, not a real PowerShell error
    *   reason      shown before the colon when there is no command, the way
    *               PowerShell 7 shows expression errors ("InvalidArgument: ...")
+   *   span        where in the typed text the error happened (for the Line | display)
    *   verify      wording not yet checked against real PowerShell
    */
-  constructor(message, { command = null, category = 'NotSpecified', terminating = true, sim = false, verify = false, reason = null } = {}) {
+  constructor(message, { command = null, category = 'NotSpecified', terminating = true, sim = false, verify = false, reason = null, span = null } = {}) {
     super(message);
     this.command = command;
     this.category = category;
@@ -27,6 +28,7 @@ export class PSError extends Error {
     this.sim = sim;
     this.verify = verify;
     this.reason = reason;
+    this.span = span; // { start, end } in the typed text: where the error happened
   }
 }
 

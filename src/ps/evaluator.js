@@ -16,19 +16,10 @@ import { PSError, NeedsPrompt, MSG } from './errors.js';
 import { bindParameters } from './binder.js';
 import { getProp } from './format.js';
 import { toScriptBlock } from './parser.js';
-
-/** Variable scopes: lookups walk up to the parent. Names are case-insensitive. */
-class Scope {
-  constructor(parent = null) { this.parent = parent; this.vars = new Map(); }
-  find(name) {
-    const k = name.toLowerCase();
-    for (let s = this; s; s = s.parent) if (s.vars.has(k)) return s;
-    return null;
-  }
-  get(name) { const s = this.find(name); return s ? s.vars.get(name.toLowerCase()) : undefined; }
-  set(name, v) { (this.find(name) || this).vars.set(name.toLowerCase(), v); }
-  setLocal(name, v) { this.vars.set(name.toLowerCase(), v); }
-}
+import { Scope } from './scope.js';
+import { execStatements, execStatement, isSignal } from './control.js';
+import { castValue } from './convert.js';
+import { lookupFunction, invokeFunction } from './functions.js';
 
 export class Evaluator {
   /**
@@ -38,6 +29,11 @@ export class Evaluator {
     this.shell = shell;
     this.global = new Scope();
     this.scope = this.global;
+    this.halted = false;       // set when a top-level return/break ends the script
+    this.steps = 0;            // statements run by the current command (loop guard)
+    this.depth = 0;            // function call depth (recursion guard)
+    this.currentError = null;  // the error a catch block is handling (for a bare `throw`)
+    this.global.setLocal('ErrorActionPreference', 'Continue');
   }
 
   // ---------------- variables ----------------
@@ -67,17 +63,23 @@ export class Evaluator {
    */
   runStatement(st, ctx) {
     this.ctx = ctx;
-    if (st.type === 'Assignment') { this.assign(st); return []; }
-    return this.runPipeline(st, true);
+    this.steps = 0;
+    this.depth = 0;
+    if (st.type === 'Pipeline') return this.runPipeline(st, true);
+    const out = [];
+    try {
+      execStatement(this, st, out);
+    } catch (e) {
+      if (!isSignal(e)) throw e;
+      this.halted = true; // a top-level return/break ends the whole script
+    }
+    return out;
   }
 
   /** Evaluate statements and collect all output (used by scriptblocks and $( )). */
   runStatements(statements) {
     const out = [];
-    for (const st of statements) {
-      if (st.type === 'Assignment') this.assign(st);
-      else pushAll(out, this.runPipeline(st, false));
-    }
+    execStatements(this, statements, out);
     return out;
   }
 
@@ -141,6 +143,14 @@ export class Evaluator {
 
   invokeCommand(node, input) {
     const name = node.name;
+    // A function the learner defined (an alias of the same name wins).
+    if (!this.shell.aliases.has(name.toLowerCase())) {
+      const fn = lookupFunction(this, name);
+      if (fn) {
+        this.ctx.commands.push({ name: fn.name, typed: name, params: {}, text: node.text, userFunction: true });
+        return invokeFunction(this, fn, node, input);
+      }
+    }
     const found = this.resolveCommand(name);
     if (!found) throw this.shell.unknownCommandError(name);
     const { impl } = found;
@@ -176,6 +186,7 @@ export class Evaluator {
       writeHost: (text) => { if (captureHost) extraOut.push(text); else ctx.events.push({ type: 'host', text }); },
       writeError: (err) => {
         err.command ||= impl.name;
+        err.span ||= { start: node.start, end: node.end };
         err.terminating = false;
         ctx.hadError = true;
         if (ea === 'silentlycontinue' || ea === 'ignore') return;
@@ -247,6 +258,7 @@ export class Evaluator {
           return out.map(toStr).join(' ');
         }).join('');
       case 'Variable': return this.getVar(node.name);
+      case 'Cast': return castValue(node.typeName, this.evalExpr(node.operand));
       case 'Member': return this.getMember(this.evalExpr(node.target), node.name);
       case 'MethodCall': return this.callMethod(this.evalExpr(node.target), node.name, node.args.map((a) => this.evalExpr(a)));
       case 'Index': return this.getIndex(this.evalExpr(node.target), this.evalExpr(node.index));

@@ -146,7 +146,26 @@ export function createTerminal({ sh, history = [], onSave = () => {}, onResult =
     onResult(r, line);
   }
 
+  /** PowerShell asks for a value (a mandatory parameter): show the question and a text box. */
+  function showTextPrompt(p) {
+    print('', 'out');
+    for (const l of p.lines) print(l, 'out');
+    const box = h('input', { class: 'term-input', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': p.label.trim() });
+    const send = () => {
+      const a = box.value;
+      print(p.label + a, 'out');
+      execute(pending.line, [...pending.answers, a]);
+    };
+    mount(choiceBox,
+      h('div', { class: 'small muted' }, 'PowerShell is asking for a value:'),
+      h('form', { class: 'term-input-row', onsubmit: (e) => { e.preventDefault(); send(); } },
+        h('span', { class: 'term-ps' }, p.label), box, h('button', { class: 'btn small primary', type: 'submit' }, 'Send')));
+    choiceBox.classList.remove('hidden');
+    box.focus();
+  }
+
   function showPrompt(p) {
+    if (p.kind === 'text') return showTextPrompt(p);
     // The question text, as PowerShell prints it, then answer buttons.
     print('', 'out');
     print(p.caption, 'out');

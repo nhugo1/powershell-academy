@@ -26,6 +26,7 @@
 import { Lexer } from './lexer.js';
 import { PSError, MSG } from './errors.js';
 import { ScriptBlock } from './values.js';
+import { parseKeywordStatement, readBracketBody } from './statements.js';
 
 const COMPARISON = /^-[ci]?(eq|ne|gt|ge|lt|le|like|notlike|match|notmatch|contains|notcontains|in|notin|replace|split)$|^-(join|is|isnot|as)$/;
 const LOGICAL = new Set(['-and', '-or', '-xor']);
@@ -78,11 +79,28 @@ export class Parser {
     return out;
   }
 
+  /** One statement. Every node records where it sits in the text (start/end), for error messages. */
   parseStatement() {
+    let start;
+    try { start = this.peek('arg').start; } catch { start = this.lx.pos; }
+    const node = this.parseStatementInner();
+    if (node.start === undefined) { node.start = start; node.end = this.lx.pos; }
+    return node;
+  }
+
+  parseStatementInner() {
+    const kw = parseKeywordStatement(this);
+    if (kw) return kw;
     const start = this.lx.pos;
     const pipeline = this.parsePipeline();
     // Assignment: the pipeline was a single variable expression followed by '='
     const nt = this.peek('expr');
+    // $i++ and $i--
+    if (nt.type === 'IncDec' && pipeline.elements.length === 1 && pipeline.elements[0].type === 'ExprElement' &&
+        pipeline.elements[0].expr.type === 'Variable') {
+      this.next('expr');
+      return { type: 'IncDec', target: pipeline.elements[0].expr, op: nt.value };
+    }
     if ((nt.type === 'Assign' || nt.type === 'AssignOp') && pipeline.elements.length === 1 &&
         pipeline.elements[0].type === 'ExprElement' && ['Variable', 'Member', 'Index'].includes(pipeline.elements[0].expr.type)) {
       this.next('expr');
@@ -404,8 +422,15 @@ export class Parser {
         return { type: 'ScriptBlockExpr', script: { type: 'Script', statements }, text };
       }
       case 'HashStart': return this.parseHashtable(t);
-      case 'LBracket':
-        throw this.err('Type literals like [int] or [pscustomobject] are not supported in this simulator yet.', t);
+      case 'LBracket': {
+        // A type cast: [int]$x   [string]5   [pscustomobject]@{ ... }
+        const typeName = readBracketBody(this, t);
+        if (this.peek('expr').type === 'ColonColon') {
+          throw this.err('Static members like [Type]::Member are not supported in this simulator.', this.peek('expr'));
+        }
+        const operand = this.parsePostfix(this.parsePrimary('expr'));
+        return { type: 'Cast', typeName, operand };
+      }
       case 'Generic':
         throw this.err(`Unexpected token '${t.value}' in expression or statement.`, t);
       case 'EOF':

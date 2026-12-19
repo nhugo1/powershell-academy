@@ -199,13 +199,21 @@ export class Lexer {
     if (c === '.') return mk('Dot', 1);
     if (c === '[') return mk('LBracket', 1);
     if (c === ']') return mk('RBracket', 1);
-    if (c === '=' && n1 === '=') throw this.error("'==' is not a PowerShell operator. Use -eq to compare values.", start);
+    if (c === '=' && n1 === '=') {
+      // golden b05-eqeq: PowerShell points at the value LEFT of "==" (it sees an assignment to it).
+      let b = start;
+      while (b > 0 && /\s/.test(t[b - 1])) b--;
+      while (b > 0 && !/[\s(]/.test(t[b - 1])) b--;
+      throw this.error('The assignment expression is not valid. The input to an assignment operator must be an object that is able to accept assignments, such as a variable or a property.', b);
+    }
     if ((c === '+' || c === '-' || c === '*' || c === '/') && n1 === '=') return mk('AssignOp', 2, { value: c + '=' });
     if (c === '=') return mk('Assign', 1, { value: '=' });
-    if (c === '!' && n1 === '=') throw this.error("'!=' is not a PowerShell operator. Use -ne for 'not equal'.", start);
+    if (c === '!' && n1 === '=') throw this.error("Unexpected token '!=' in expression or statement.", start); // checked in pwsh 7.7.1
+    if ((c === '+' || c === '-') && n1 === c) return mk('IncDec', 2, { value: c + c });
     if ('+-*/%!'.includes(c)) return mk('Op', 1, { value: c });
     if (c === '&') return mk('Amp', 1);
-    if (c === '>' || c === '<') throw this.error(`'${c}' is not a comparison operator in PowerShell. Use -gt or -lt.`, start);
+    if (c === '<') throw this.error("The '<' operator is reserved for future use.", start); // golden b05-lt
+    if (c === '>') throw this.error("'>' is not a comparison operator in PowerShell. Use -gt. (In real PowerShell, > redirects output to a file.)", start);
 
     // An identifier in expression mode: property and method names after a dot,
     // and hashtable keys. (Command names are always read in argument mode.)

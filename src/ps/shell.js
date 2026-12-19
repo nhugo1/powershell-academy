@@ -70,6 +70,7 @@ export function createShell(data) {
     strings,
     cmdlets,
     aliases,
+    functions: new Map(),   // functions the learner defined: name (lowercase) -> definition
 
     pathInfo() {
       return psObject(['System.Management.Automation.PathInfo', 'System.Object'], {
@@ -218,12 +219,38 @@ export function createShell(data) {
 
   const evaluator = new Evaluator(shell);
 
-  function render(events) {
+  /**
+   * An error on the 2nd line or later of a typed script shows the line it
+   * came from, with ~~~ under the spot (PowerShell 7 ConciseView, golden b06-typed-err).
+   * An error on line 1 stays a single line.
+   */
+  function withLine(err, source) {
+    if (!err.span || err.sim || !source) return err;
+    const before = source.slice(0, err.span.start);
+    const lineNo = before.split('\n').length;
+    if (lineNo === 1) return err;
+    const lineStart = before.lastIndexOf('\n') + 1;
+    let lineEnd = source.indexOf('\n', lineStart);
+    if (lineEnd < 0) lineEnd = source.length;
+    const text = source.slice(lineStart, lineEnd).replace(/\r$/, '');
+    let a = err.span.start;
+    let z = Math.min(err.span.end, lineEnd);
+    while (a < z && /\s/.test(source[a])) a++;   // underline the text, not the space before it
+    while (z > a && /\s/.test(source[z - 1])) z--;
+    const col = a - lineStart;
+    const len = Math.max(1, z - a);
+    const msg = `\nLine |\n${String(lineNo).padStart(4)} |  ${text}\n     |  ${' '.repeat(col)}${'~'.repeat(len)}\n     | ${err.message.split('\n').join('\n     | ')}`;
+    const copy = new PSError(msg, { command: err.command || err.reason || 'Error', category: err.category });
+    return copy;
+  }
+
+  function render(events, source = '') {
     const out = [];
     for (const e of events) {
       if (e.type === 'output') pushAll(out, e.lines);
       else if (e.type === 'host') out.push(e.text);
-      else if (e.type === 'error') out.push(renderError(e.err));
+      else if (e.type === 'error') out.push(renderError(withLine(e.err, source)));
+      else if (e.type === 'prompt' && e.kind === 'text') out.push('', ...e.lines, e.label + e.answer);
       else if (e.type === 'prompt') out.push('', e.caption, e.message, `${strings.promptChoices} ${e.answer}`);
       else if (e.type === 'note') out.push(e.text);
     }
@@ -235,7 +262,7 @@ export function createShell(data) {
     evaluator,
     /** Tab completion, see complete.js. */
     complete(line, cursor) { return complete(api, line, cursor); },
-    reset() { machine = createMachine(data.machine); evaluator.global.vars.clear(); },
+    reset() { machine = createMachine(data.machine); evaluator.global.vars.clear(); evaluator.global.setLocal('ErrorActionPreference', 'Continue'); shell.functions.clear(); },
     get machine() { return machine; },
     set machine(m) { machine = m; },
     get cwd() { return machine.cwd; },
@@ -256,8 +283,11 @@ export function createShell(data) {
       // Snapshot for replay if a prompt interrupts.
       const savedMachine = cloneMachine(machine);
       const savedVars = new Map(evaluator.global.vars);
+      const savedFunctions = new Map(shell.functions);
       const queue = answers.slice();
+      evaluator.halted = false;
       for (const st of ast.statements) {
+        if (evaluator.halted) break;
         if (st.type === 'Pipeline' && st.elements.length === 1 && st.elements[0].type === 'Command' &&
             ['cls', 'clear', 'clear-host'].includes(st.elements[0].name.toLowerCase())) {
           result.events.push({ type: 'clear' });
@@ -274,6 +304,7 @@ export function createShell(data) {
           if (err instanceof NeedsPrompt) {
             machine = savedMachine;
             evaluator.global.vars = savedVars;
+            shell.functions = savedFunctions;
             return { ...result, events: result.events.filter((e) => e.type === 'prompt'), prompt: err.prompt, text: '' };
           }
           if (!(err instanceof PSError)) {
@@ -288,7 +319,7 @@ export function createShell(data) {
         if (ctx.hadError) result.hadError = true;
         if (result.events.some((e) => e.type === 'error')) result.hadError = true;
       }
-      result.text = render(result.events);
+      result.text = render(result.events, line);
       return result;
     },
   };
