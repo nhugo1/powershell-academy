@@ -104,3 +104,25 @@ test('casts', () => {
   assert.equal(run('[string]5 + 5'), '55');
   assert.match(run('[int]"abc"'), /Cannot convert value "abc" to type "System.Int32"/);
 });
+
+test('errors: catch by type, $Error, -ErrorVariable, -ErrorAction Stop ends the script', () => {
+  assert.equal(run("try { Get-Item C:\\nope -ErrorAction Stop } catch [System.Management.Automation.ItemNotFoundException] { 'missing' }"), 'missing');
+  assert.equal(run("Get-Item C:\\nope -ErrorAction SilentlyContinue\n$Error.Count"), '1');
+  assert.equal(run("Get-Item C:\\nope -ErrorAction SilentlyContinue -ErrorVariable p\n$p.Count\n$p[0].Exception.Message"), "1\nCannot find path 'C:\\nope' because it does not exist.");
+  assert.doesNotMatch(run("Get-Item C:\\nope -ErrorAction Stop\n'after'"), /after/);
+  assert.match(run("Get-Item C:\\nope\n'after'"), /after/); // a non-terminating error does not stop the script
+});
+
+test('splatting a hashtable', () => {
+  assert.equal(run("$p = @{ Name = 'PRN-01'; Status = 'Offline' }\nfunction Show { param($Name, $Status) \"$Name is $Status\" }\nShow @p"), 'PRN-01 is Offline');
+  assert.equal(run("$p = @{ Path = 'C:\\Windows' }\nTest-Path @p"), 'True');
+});
+
+test('files and data: CSV, JSON, Out-File round trip', () => {
+  const sh = newShell();
+  sh.run("Set-Content C:\\ps-test\\u.csv -Value 'Name,Locked','Sam,False','Ana,True'");
+  assert.equal(run("Import-Csv C:\\ps-test\\u.csv | Where-Object { $_.Locked -eq 'True' } | Select-Object -ExpandProperty Name", sh), 'Ana');
+  assert.equal(run("'a','b' | ConvertTo-Json -Compress", sh), '["a","b"]');
+  assert.equal(run("(('{\"a\":[1,2,3]}' | ConvertFrom-Json).a | Measure-Object -Sum).Sum", sh), '6');
+  assert.equal(run("Join-Path 'C:\\ps-test\\' '\\x.txt'", sh), 'C:\\ps-test\\x.txt');
+});

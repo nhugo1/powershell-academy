@@ -17,7 +17,7 @@ import { wildcardMatch, hasWildcard } from '../compare.js';
 import { psObject, toStr, isPSObject, enumerate } from '../values.js';
 
 /** Paths from -Path/-LiteralPath, or from pipeline objects (their PSPath) or strings. */
-function inputPaths(api, p, { literalOnly = false } = {}) {
+export function inputPaths(api, p, { literalOnly = false } = {}) {
   const list = [];
   for (const x of p.Path || []) list.push({ path: x, literal: false });
   for (const x of p.LiteralPath || []) list.push({ path: x, literal: true });
@@ -28,7 +28,7 @@ function inputPaths(api, p, { literalOnly = false } = {}) {
   return list;
 }
 
-function resolveOrError(api, { path, literal }, opts = {}) {
+export function resolveOrError(api, { path, literal }, opts = {}) {
   const m = api.machine;
   const found = literal ? (getNode(m, fullPath(m, path)) ? [{ node: getNode(m, fullPath(m, path)), path: canonicalPath(m, fullPath(m, path)) }] : []) : resolvePaths(m, path, opts);
   if (found.length === 0 && (literal || !hasWildcard(path))) {

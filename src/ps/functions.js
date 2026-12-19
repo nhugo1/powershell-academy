@@ -56,7 +56,7 @@ export function invokeFunction(ev, fn, node, input) {
     }
   };
 
-  const args = node.args;
+  const args = ev.expandSplats(node.args);
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
     if (a.kind !== 'param') { positional.push(ev.evalArgument(a.value)); continue; }

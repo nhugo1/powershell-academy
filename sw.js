@@ -6,7 +6,7 @@
 // CACHE_PREFIX are deleted, never other projects' caches, and never the
 // progress data (that lives in localStorage, not in caches).
 
-const VERSION = '0.8.0';
+const VERSION = '0.8.1';
 const CACHE_PREFIX = 'psacademy-static-';
 const CACHE = CACHE_PREFIX + VERSION;
 
@@ -80,6 +80,7 @@ const PRECACHE = [
   'src/ps/cmdlets/filesystem.js',
   'src/ps/cmdlets/pipeline.js',
   'src/ps/cmdlets/output.js',
+  'src/ps/cmdlets/data.js',
   'content/machine.json',
   'content/views.json',
   'content/ps-params.json',

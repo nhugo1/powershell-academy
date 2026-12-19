@@ -28,18 +28,19 @@ import services from './cmdlets/services.js';
 import filesystem from './cmdlets/filesystem.js';
 import pipeline from './cmdlets/pipeline.js';
 import output from './cmdlets/output.js';
+import data_ from './cmdlets/data.js';
 
-const ALL_CMDLETS = [...services, ...filesystem, ...pipeline, ...output];
+const ALL_CMDLETS = [...services, ...filesystem, ...pipeline, ...output, ...data_];
 
 // Real commands the simulator knows about but does not run (taught later).
 const KNOWN_NOT_SIMULATED = [
   'Get-WinEvent', 'Get-EventLog', 'Get-CimInstance', 'Get-WmiObject', 'Test-NetConnection', 'Resolve-DnsName',
   'Get-NetIPConfiguration', 'Get-NetIPAddress', 'Get-NetAdapter', 'Invoke-Command', 'Enter-PSSession', 'New-PSSession',
   'Get-ADUser', 'Unlock-ADAccount', 'Set-ADAccountPassword', 'Get-ADGroupMember', 'Add-ADGroupMember', 'Connect-MgGraph',
-  'Get-MgUser', 'Connect-ExchangeOnline', 'Get-Mailbox', 'Import-Csv', 'Export-Csv', 'ConvertTo-Json', 'ConvertFrom-Json',
-  'Select-String', 'Out-File', 'Get-ScheduledTask', 'Get-LocalUser', 'Get-LocalGroupMember', 'Get-Volume', 'Get-Disk',
+  'Get-MgUser', 'Connect-ExchangeOnline', 'Get-Mailbox', 'ConvertFrom-Json',
+  'Select-String', 'Get-ScheduledTask', 'Get-LocalUser', 'Get-LocalGroupMember', 'Get-Volume', 'Get-Disk',
   'Set-ExecutionPolicy', 'Get-ExecutionPolicy', 'Invoke-WebRequest', 'Invoke-RestMethod', 'Invoke-Expression',
-  'Copy-Item', 'Move-Item', 'Rename-Item', 'Get-Item', 'Test-Path', 'Stop-Process', 'Start-Process', 'Get-History',
+  'Copy-Item', 'Move-Item', 'Rename-Item', 'Stop-Process', 'Start-Process', 'Get-History',
   'Get-Alias', 'Out-GridView', 'Get-Variable', 'Clear-Host', 'Get-PSDrive', 'Get-ItemProperty', 'Get-Hotfix', 'Restart-Computer',
   'Stop-Computer', 'Get-Credential', 'Install-Module', 'Import-Module', 'Get-Module', 'Update-Help', 'Out-String', 'Tee-Object',
 ];
@@ -262,7 +263,7 @@ export function createShell(data) {
     evaluator,
     /** Tab completion, see complete.js. */
     complete(line, cursor) { return complete(api, line, cursor); },
-    reset() { machine = createMachine(data.machine); evaluator.global.vars.clear(); evaluator.global.setLocal('ErrorActionPreference', 'Continue'); shell.functions.clear(); },
+    reset() { machine = createMachine(data.machine); evaluator.global.vars.clear(); evaluator.global.setLocal('ErrorActionPreference', 'Continue'); evaluator.errorList = []; shell.functions.clear(); },
     get machine() { return machine; },
     set machine(m) { machine = m; },
     get cwd() { return machine.cwd; },
@@ -313,6 +314,8 @@ export function createShell(data) {
             console.error(err);
           } else {
             result.events.push({ type: 'error', err });
+            if (!err.sim) evaluator.recordError(err);
+            if (err.scriptTerminating) { result.hadError = true; break; } // -ErrorAction Stop / throw end the script
           }
           ctx.hadError = true;
         }

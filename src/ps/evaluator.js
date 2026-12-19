@@ -17,7 +17,7 @@ import { bindParameters } from './binder.js';
 import { getProp } from './format.js';
 import { toScriptBlock } from './parser.js';
 import { Scope } from './scope.js';
-import { execStatements, execStatement, isSignal } from './control.js';
+import { execStatements, execStatement, isSignal, errorRecord } from './control.js';
 import { castValue } from './convert.js';
 import { lookupFunction, invokeFunction } from './functions.js';
 
@@ -34,6 +34,29 @@ export class Evaluator {
     this.depth = 0;            // function call depth (recursion guard)
     this.currentError = null;  // the error a catch block is handling (for a bare `throw`)
     this.global.setLocal('ErrorActionPreference', 'Continue');
+    this.errorList = [];       // $Error: newest first
+  }
+
+  /** Add an error to $Error (newest first, at most 256, like PowerShell's $MaximumErrorCount). */
+  recordError(err) {
+    this.errorList.unshift(errorRecord(err));
+    if (this.errorList.length > 256) this.errorList.length = 256;
+  }
+
+  /** Splatting: replace  @name  arguments with the hashtable's parameters (or an array's values). */
+  expandSplats(args) {
+    if (!args.some((a) => a.kind === 'splat')) return args;
+    const out = [];
+    for (const a of args) {
+      if (a.kind !== 'splat') { out.push(a); continue; }
+      const v = this.getVar(a.name);
+      if (v instanceof PSHashtable) {
+        for (const [k, val] of v.entries()) out.push({ kind: 'param', name: String(k), value: { type: 'Literal', value: val }, start: a.start, end: a.end, text: '-' + k });
+      } else {
+        for (const val of enumerate(v)) out.push({ kind: 'arg', value: { type: 'Literal', value: val }, start: a.start, end: a.end, text: toStr(val) });
+      }
+    }
+    return out;
   }
 
   // ---------------- variables ----------------
@@ -43,6 +66,7 @@ export class Evaluator {
     if (n === 'false') return false;
     if (n === 'null') return null;
     if (n === 'psitem') return this.scope.get('_') ?? null;
+    if (n === 'error') return this.errorList;
     if (n === 'home') return this.shell.machine.home;
     if (n === 'pwd') return this.shell.pathInfo();
     if (n.startsWith('env:')) return this.shell.envVar(name.slice(4));
@@ -155,10 +179,10 @@ export class Evaluator {
     if (!found) throw this.shell.unknownCommandError(name);
     const { impl } = found;
     const meta = this.shell.params.cmdlets[impl.name];
-    const { bound } = bindParameters(meta, this.shell.params, impl.name, node.args, (expr) => this.evalArgument(expr));
+    const { bound } = bindParameters(meta, this.shell.params, impl.name, this.expandSplats(node.args), (expr) => this.evalArgument(expr));
 
     // Parameters that exist in real PowerShell but the simulator does not model.
-    const IGNORED = new Set(['Verbose', 'Debug', 'ErrorAction', 'WhatIf', 'Confirm', 'WarningAction', 'InformationAction', 'ProgressAction']);
+    const IGNORED = new Set(['Verbose', 'Debug', 'ErrorAction', 'ErrorVariable', 'WhatIf', 'Confirm', 'WarningAction', 'InformationAction', 'ProgressAction']);
     for (const p of Object.keys(bound)) {
       if (!IGNORED.has(p) && !impl.supports.includes(p)) {
         throw new PSError(`-${p} is a real parameter of ${impl.name}, but this simulator does not support it yet.`, { sim: true });
@@ -173,6 +197,7 @@ export class Evaluator {
     const captureHost = node.redirects.some((r) => /^[6*]>&1$/.test(r.op));
     const captureErr = node.redirects.some((r) => /^[2*]>&1$/.test(r.op));
     const extraOut = [];
+    const collected = [];   // errors for -ErrorVariable
 
     let yesToAll = false;
     let noToAll = false;
@@ -189,8 +214,9 @@ export class Evaluator {
         err.span ||= { start: node.start, end: node.end };
         err.terminating = false;
         ctx.hadError = true;
+        if (ea !== 'ignore') { this.recordError(err); collected.push(errorRecord(err)); }
         if (ea === 'silentlycontinue' || ea === 'ignore') return;
-        if (ea === 'stop') { err.terminating = true; throw err; }
+        if (ea === 'stop') { err.terminating = true; err.scriptTerminating = true; throw err; }
         if (captureErr) extraOut.push(err.message);
         else ctx.events.push({ type: 'error', err });
       },
@@ -223,8 +249,19 @@ export class Evaluator {
       /** A remark from the simulator (shown in yellow, not an error). */
       note: (text) => ctx.events.push({ type: 'note', text: '[Simulator] ' + text }),
     };
-    const out = impl.run(api, bound) || [];
-    return [...out, ...extraOut];
+    try {
+      const out = impl.run(api, bound) || [];
+      return [...out, ...extraOut];
+    } finally {
+      // -ErrorVariable name  replaces the variable;  -ErrorVariable +name  adds to it.
+      if (bound.ErrorVariable) {
+        const raw = String(bound.ErrorVariable);
+        const append = raw.startsWith('+');
+        const name = append ? raw.slice(1) : raw;
+        const prev = append ? enumerate(this.getVar(name)) : [];
+        this.setVar(name, [...prev, ...collected]);
+      }
+    }
   }
 
   /** Run a script block with $_ set to `item`. Returns its output list. */

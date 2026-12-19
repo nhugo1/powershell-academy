@@ -24,6 +24,7 @@ for (const c of cases) {
     let expected = golden(c.id);
     assert.ok(expected !== null, 'no capture for this case');
     const sh = newShell();
+    if (c.pre) sh.run(c.pre); // set-up the capture also ran first
     let r = sh.run(c.cmd);
     if (c.stdin) {
       assert.ok(r.prompt, 'expected a prompt');

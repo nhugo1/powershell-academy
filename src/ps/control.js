@@ -230,7 +230,9 @@ function execThrow(ev, st) {
   }
   const v = collapse(ev.runPipeline(st.value, false));
   if (isPSObject(v) && v[HIDDEN]?.err) throw v[HIDDEN].err;
-  throw new PSError(toStr(v), { reason: 'Exception', category: 'OperationStopped' });
+  const err = new PSError(toStr(v), { reason: 'Exception', category: 'OperationStopped' });
+  err.scriptTerminating = true; // a throw ends the script unless a catch handles it
+  throw err;
 }
 
 function execTry(ev, st, out) {
@@ -239,6 +241,7 @@ function execTry(ev, st, out) {
   } catch (e) {
     // Prompts, break/continue/return, and simulator limits are not PowerShell errors.
     if (!(e instanceof PSError) || e.sim || e instanceof NeedsPrompt) throw e;
+    ev.recordError(e);
     const chain = exceptionChain(e);
     const clause = st.catches.find((c) => c.types.length === 0 || c.types.some((t) => typeMatches(t, chain)));
     if (!clause) throw e;

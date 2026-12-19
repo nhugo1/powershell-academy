@@ -202,6 +202,14 @@ export class Parser {
         args.push(p);
         continue;
       }
+      // Splatting: @params passes a hashtable's keys as named parameters.
+      const sp = /^[ \t]*@([A-Za-z_]\w*)(?=[\s|;)}]|$)/.exec(this.text.slice(this.lx.pos));
+      if (sp) {
+        const sStart = this.lx.pos;
+        this.lx.pos += sp[0].length;
+        args.push({ kind: 'splat', name: sp[1], start: sStart, end: this.lx.pos, text: '@' + sp[1] });
+        continue;
+      }
       const aStart = this.lx.pos;
       const value = this.parseArgValue();
       args.push({ kind: 'arg', value, start: aStart, end: this.lx.pos, text: this.text.slice(aStart, this.lx.pos).trim() });

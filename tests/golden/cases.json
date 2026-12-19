@@ -718,26 +718,23 @@
  {
   "id": "b07-nonterm",
   "cmd": "Get-Item C:\\ps-test\\nope.txt\n'Still running'",
-  "real": true,
-  "sim": false
+  "real": true
  },
  {
   "id": "b07-stop",
   "cmd": "Get-Item C:\\ps-test\\nope.txt -ErrorAction Stop\n'Still running'",
-  "real": true,
-  "sim": false
+  "real": true
  },
  {
   "id": "b07-try",
   "cmd": "try {\n  Get-Item C:\\ps-test\\nope.txt -ErrorAction Stop\n  'Found it'\n} catch {\n  \"Failed: $($_.Exception.Message)\"\n}",
-  "real": true,
-  "sim": false
+  "real": true
  },
  {
   "id": "b07-try-nonterm",
   "cmd": "try {\n  Get-Item C:\\ps-test\\nope.txt\n} catch {\n  'Caught it'\n}\n'After try'",
   "real": true,
-  "sim": false
+  "compare": "message"
  },
  {
   "id": "b07-finally",
@@ -746,14 +743,12 @@
  {
   "id": "b07-silent",
   "cmd": "Get-Item C:\\ps-test\\nope.txt -ErrorAction SilentlyContinue\n'No error shown'\n$Error.Count -gt 0",
-  "real": true,
-  "sim": false
+  "real": true
  },
  {
   "id": "b07-errvar",
   "cmd": "Get-Item C:\\ps-test\\nope.txt -ErrorAction SilentlyContinue -ErrorVariable problems\n$problems.Count",
-  "real": true,
-  "sim": false
+  "real": true
  },
  {
   "id": "b07-throw",
@@ -766,35 +761,30 @@
  {
   "id": "b07-catch-type",
   "cmd": "try {\n  Get-Item C:\\ps-test\\nope.txt -ErrorAction Stop\n} catch [System.Management.Automation.ItemNotFoundException] {\n  'Not found'\n} catch {\n  'Some other error'\n}",
-  "real": true,
-  "sim": false
+  "real": true
  },
  {
   "id": "b08-import",
   "cmd": "Import-Csv C:\\ps-test\\users.csv",
   "real": true,
-  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'",
-  "sim": false
+  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'"
  },
  {
   "id": "b08-import-where",
   "cmd": "Import-Csv C:\\ps-test\\users.csv | Where-Object Locked -eq 'True'",
   "real": true,
-  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'",
-  "sim": false
+  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'"
  },
  {
   "id": "b08-csv-string",
   "cmd": "$u = Import-Csv C:\\ps-test\\users.csv\n$u[0].Locked.GetType().Name",
   "real": true,
-  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'",
-  "sim": false
+  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'"
  },
  {
   "id": "b08-export",
   "cmd": "[pscustomobject]@{ Name = 'PRN-01'; Status = 'Offline' } | Export-Csv C:\\ps-test\\printers.csv\nGet-Content C:\\ps-test\\printers.csv",
-  "real": true,
-  "sim": false
+  "real": true
  },
  {
   "id": "b08-hash",
@@ -806,31 +796,27 @@
  },
  {
   "id": "b08-json",
-  "cmd": "[pscustomobject]@{ Name = 'PRN-01'; Status = 'Offline' } | ConvertTo-Json",
-  "sim": false
+  "cmd": "[pscustomobject]@{ Name = 'PRN-01'; Status = 'Offline' } | ConvertTo-Json"
  },
  {
   "id": "b08-fromjson",
-  "cmd": "$j = '{\"Name\":\"PRN-01\",\"Floor\":2}' | ConvertFrom-Json\n$j.Floor + 1",
-  "sim": false
+  "cmd": "$j = '{\"Name\":\"PRN-01\",\"Floor\":2}' | ConvertFrom-Json\n$j.Floor + 1"
  },
  {
   "id": "b08-testpath",
   "cmd": "Test-Path C:\\ps-test\\notes.txt\nTest-Path C:\\ps-test\\nope.txt",
-  "real": true,
-  "sim": false
+  "real": true
  },
  {
   "id": "b08-join",
   "cmd": "Join-Path -Path C:\\ps-test -ChildPath report.txt",
-  "real": true,
-  "sim": false
+  "real": true
  },
  {
   "id": "b08-add",
   "cmd": "Add-Content C:\\ps-test\\notes.txt -Value 'Second line'\nGet-Content C:\\ps-test\\notes.txt",
   "real": true,
-  "sim": false
+  "pre": "Set-Content C:\\ps-test\\notes.txt -Value 'Practice'"
  },
  {
   "id": "b08-calc",
@@ -838,19 +824,16 @@
  },
  {
   "id": "b08-splat",
-  "cmd": "$params = @{ Name = 'PRN-01'; Status = 'Offline' }\nfunction Show-Printer { param($Name, $Status) \"$Name is $Status\" }\nShow-Printer @params",
-  "sim": false
+  "cmd": "$params = @{ Name = 'PRN-01'; Status = 'Offline' }\nfunction Show-Printer { param($Name, $Status) \"$Name is $Status\" }\nShow-Printer @params"
  },
  {
   "id": "b08-outfile",
   "cmd": "'line one' | Out-File C:\\ps-test\\report.txt\nGet-Content C:\\ps-test\\report.txt",
-  "real": true,
-  "sim": false
+  "real": true
  },
  {
   "id": "b08-json-depth",
-  "cmd": "@{ a = @{ b = @{ c = @{ d = 1 } } } } | ConvertTo-Json -Compress",
-  "sim": false
+  "cmd": "@{ a = @{ b = @{ c = @{ d = 1 } } } } | ConvertTo-Json -Compress"
  },
  {
   "id": "b05-lt",
@@ -876,15 +859,13 @@
   "id": "b08-false-string",
   "cmd": "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Locked } | Select-Object -ExpandProperty Name",
   "real": true,
-  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'",
-  "sim": false
+  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'"
  },
  {
   "id": "b08-true-compare",
   "cmd": "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Locked -eq 'True' } | Select-Object -ExpandProperty Name",
   "real": true,
-  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'",
-  "sim": false
+  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'"
  },
  {
   "id": "b10-native",
