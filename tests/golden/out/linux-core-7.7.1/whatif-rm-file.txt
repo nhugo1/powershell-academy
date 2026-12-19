@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=whatif-rm-file
+# cmd: Remove-Item C:\ps-test\date.csv -WhatIf
+
+What if: Performing the operation "Remove File" on target "C:\ps-test\date.csv".

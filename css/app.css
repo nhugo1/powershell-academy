@@ -164,6 +164,43 @@ table.diff th, table.diff td { padding: 6px 4px; border-bottom: 1px solid var(--
 /* ---------- terminal (placeholder for M1) ---------- */
 .terminal-banner { font-size: 0.85rem; color: var(--warn); border: 1px dashed var(--warn); border-radius: 8px; padding: 6px 10px; }
 
+/* ---------- terminal ---------- */
+.term-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.term-head h1 { margin: 0.3em 0; }
+.btn-row.tight { margin: 0; }
+.term { background: #010409; border: 1px solid var(--line); border-radius: var(--radius); margin: 10px 0; overflow: hidden; }
+.term-out {
+  font-family: var(--mono); font-size: 0.8rem; line-height: 1.35;
+  padding: 10px; min-height: 40vh; max-height: 60vh; overflow-y: auto;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+/* Wrap off: long table rows scroll sideways INSIDE the terminal, never the page. */
+.term-out.nowrap { white-space: pre; overflow-x: auto; overflow-wrap: normal; }
+.term-line { margin: 0; }
+.term-line.echo { color: var(--accent); margin-top: 6px; }
+.term-line.err { color: var(--danger); }
+.term-line.sim { color: var(--warn); }
+.term-line.muted { color: var(--muted); }
+.term-choices { padding: 8px 10px; border-top: 1px solid var(--line); background: var(--bg-2); }
+.term-choices .btn-row { margin: 6px 0; }
+.term-input-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 8px 10px; border-top: 1px solid var(--line); background: var(--bg-2); }
+.term-ps { flex: 0 0 100%; font-family: var(--mono); font-size: 0.8rem; color: var(--muted); overflow-wrap: anywhere; }
+.term-input {
+  flex: 1 1 160px; min-width: 0; min-height: 44px; font-family: var(--mono); font-size: 16px; /* 16px stops iOS zoom */
+  background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 0 10px;
+}
+.chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px; border-top: 1px solid var(--line); -webkit-overflow-scrolling: touch; }
+.chip {
+  flex: 0 0 auto; min-width: 44px; min-height: 40px; padding: 0 10px; font-family: var(--mono); font-size: 1rem;
+  background: var(--bg-3); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
+}
+.chip:active { background: var(--accent); color: var(--accent-ink); }
+.pipeviz { list-style: none; padding: 0; margin: 8px 0; white-space: normal; font-family: var(--sans); }
+.pipeviz > li { border-left: 3px solid var(--accent); padding: 4px 10px; margin: 6px 0; background: var(--bg-2); border-radius: 0 8px 8px 0; }
+.pv-cmd { color: var(--accent); }
+.pv-count { color: var(--muted); }
+.pv-objs { padding-left: 1.1em; margin: 4px 0; }
+
 /* ---------- toast ---------- */
 #toast {
   position: fixed; left: 12px; right: 12px; z-index: 20;

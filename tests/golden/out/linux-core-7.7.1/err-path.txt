@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=err-path
+# cmd: Get-Content C:\ps-test\nope.txt
+
+Get-Content: Cannot find path 'C:\ps-test\nope.txt' because it does not exist.

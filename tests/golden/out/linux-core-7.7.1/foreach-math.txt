@@ -1,0 +1,6 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=foreach-math
+# cmd: 1..3 | ForEach-Object { $_ * 10 }
+
+10
+20
+30

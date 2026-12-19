@@ -1,0 +1,14 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gsv-fl
+# cmd: Get-Service Spooler | Format-List
+
+
+Name                : Spooler
+DisplayName         : Print Spooler
+Status              : Running
+DependentServices   : {}
+ServicesDependedOn  : {}
+CanPauseAndContinue : False
+CanShutdown         : False
+CanStop             : True
+ServiceType         : Win32OwnProcess
+

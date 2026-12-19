@@ -1,0 +1,12 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gps-measure-all
+# cmd: Get-Process | Measure-Object CPU -Sum -Average -Maximum -Minimum
+
+
+Count             : 24
+Average           : 93.2083333333333
+Sum               : 2237
+Maximum           : 900.5
+Minimum           : 0
+StandardDeviation : 
+Property          : CPU
+

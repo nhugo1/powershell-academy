@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=whatif-sc
+# cmd: Set-Content C:\ps-test\notes.txt -Value 'x' -WhatIf
+
+What if: Performing the operation "Set Content" on target "Path: C:\ps-test\notes.txt".

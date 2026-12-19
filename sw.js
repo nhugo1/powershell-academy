@@ -6,7 +6,7 @@
 // CACHE_PREFIX are deleted, never other projects' caches, and never the
 // progress data (that lives in localStorage, not in caches).
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const CACHE_PREFIX = 'psacademy-static-';
 const CACHE = CACHE_PREFIX + VERSION;
 
@@ -39,6 +39,34 @@ const PRECACHE = [
   'src/ui/profile.js',
   'src/ui/firstrun.js',
   'src/ui/placeholder.js',
+  'src/ui/terminal.js',
+  'src/ui/terminal-screen.js',
+  'src/ui/pipeviz.js',
+  'src/engine/sim.js',
+  'src/ps/ast.js',
+  'src/ps/binder.js',
+  'src/ps/compare.js',
+  'src/ps/complete.js',
+  'src/ps/errors.js',
+  'src/ps/evaluator.js',
+  'src/ps/format.js',
+  'src/ps/lexer.js',
+  'src/ps/machine.js',
+  'src/ps/netsort.js',
+  'src/ps/parser.js',
+  'src/ps/shell.js',
+  'src/ps/strings.js',
+  'src/ps/values.js',
+  'src/ps/cmdlets/services.js',
+  'src/ps/cmdlets/filesystem.js',
+  'src/ps/cmdlets/pipeline.js',
+  'src/ps/cmdlets/output.js',
+  'content/machine.json',
+  'content/views.json',
+  'content/ps-params.json',
+  'content/ps-aliases.json',
+  'content/help.json',
+  'content/ps-members.json',
   'content/index.json',
   'content/section-01.json',
 ];

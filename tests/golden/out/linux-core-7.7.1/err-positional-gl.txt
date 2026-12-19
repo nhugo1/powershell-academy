@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=err-positional-gl
+# cmd: Get-Location extra
+
+Get-Location: A positional parameter cannot be found that accepts argument 'extra'.

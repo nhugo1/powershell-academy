@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=err-param
+# cmd: Get-Date -Nmae x
+
+Get-Date: A parameter cannot be found that matches parameter name 'Nmae'.

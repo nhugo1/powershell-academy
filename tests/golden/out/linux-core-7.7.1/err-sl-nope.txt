@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=err-sl-nope
+# cmd: Set-Location C:\ps-test\nope
+
+Set-Location: Cannot find path 'C:\ps-test\nope' because it does not exist.

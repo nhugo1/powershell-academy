@@ -1,0 +1,25 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gsv-where-simple
+# cmd: Get-Service | Where-Object Status -eq Running
+
+
+Status   Name               DisplayName
+------   ----               -----------
+Running  Appinfo            Application Information
+Running  AudioSrv           Windows Audio
+Running  bthserv            Bluetooth Support Service
+Running  CryptSvc           Cryptographic Services
+Running  Dhcp               DHCP Client
+Running  Dnscache           DNS Client
+Running  EventLog           Windows Event Log
+Running  LanmanServer       Server
+Running  LanmanWorkstation  Workstation
+Running  mpssvc             Windows Defender Firewall
+Running  Schedule           Task Scheduler
+Running  Spooler            Print Spooler
+Running  SysMain            SysMain
+Running  Themes             Themes
+Running  UsoSvc             Update Orchestrator Service
+Running  WinDefend          Microsoft Defender Antivirus Service
+Running  WSearch            Windows Search
+Running  wuauserv           Windows Update
+

@@ -1,0 +1,908 @@
+{
+ "_about": "Fictional lab computer used by the simulator and by the golden-file fixture. Names are modeled on Windows but this is not a real system snapshot.",
+ "computerName": "WS-TECH01",
+ "userName": "tech",
+ "home": "C:\\Users\\tech",
+ "services": [
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [],
+   "Name": "Appinfo",
+   "DisplayName": "Application Information",
+   "Status": "Running",
+   "StartType": "Manual"
+  },
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [],
+   "Name": "AudioSrv",
+   "DisplayName": "Windows Audio",
+   "Status": "Running",
+   "StartType": "Automatic"
+  },
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [],
+   "Name": "BITS",
+   "DisplayName": "Background Intelligent Transfer Service",
+   "Status": "Stopped",
+   "StartType": "Manual"
+  },
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [],
+   "Name": "bthserv",
+   "DisplayName": "Bluetooth Support Service",
+   "Status": "Running",
+   "StartType": "Manual"
+  },
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [],
+   "Name": "CryptSvc",
+   "DisplayName": "Cryptographic Services",
+   "Status": "Running",
+   "StartType": "Automatic"
+  },
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [],
+   "Name": "Dhcp",
+   "DisplayName": "DHCP Client",
+   "Status": "Running",
+   "StartType": "Automatic"
+  },
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [],
+   "Name": "Dnscache",
+   "DisplayName": "DNS Client",
+   "Status": "Running",
+   "StartType": "Automatic"
+  },
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [],
+   "Name": "EventLog",
+   "DisplayName": "Windows Event Log",
+   "Status": "Running",
+   "StartType": "Automatic"
+  },
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [],
+   "Name": "Fax",
+   "DisplayName": "Fax",
+   "Status": "Stopped",
+   "StartType": "Manual"
+  },
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [],
+   "Name": "LanmanServer",
+   "DisplayName": "Server",
+   "Status": "Running",
+   "StartType": "Automatic"
+  },
+  {
+   "DependentServices": [
+    "Netlogon"
+   ],
+   "ServicesDependedOn": [],
+   "Name": "LanmanWorkstation",
+   "DisplayName": "Workstation",
+   "Status": "Running",
+   "StartType": "Automatic"
+  },
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [],
+   "Name": "mpssvc",
+   "DisplayName": "Windows Defender Firewall",
+   "Status": "Running",
+   "StartType": "Automatic"
+  },
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [
+    "LanmanWorkstation"
+   ],
+   "Name": "Netlogon",
+   "DisplayName": "Netlogon",
+   "Status": "Stopped",
+   "StartType": "Manual"
+  },
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [],
+   "Name": "RemoteRegistry",
+   "DisplayName": "Remote Registry",
+   "Status": "Stopped",
+   "StartType": "Disabled"
+  },
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [],
+   "Name": "Schedule",
+   "DisplayName": "Task Scheduler",
+   "Status": "Running",
+   "StartType": "Automatic"
+  },
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [],
+   "Name": "seclogon",
+   "DisplayName": "Secondary Logon",
+   "Status": "Stopped",
+   "StartType": "Manual"
+  },
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [],
+   "Name": "Spooler",
+   "DisplayName": "Print Spooler",
+   "Status": "Running",
+   "StartType": "Automatic"
+  },
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [],
+   "Name": "SysMain",
+   "DisplayName": "SysMain",
+   "Status": "Running",
+   "StartType": "Automatic"
+  },
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [],
+   "Name": "TermService",
+   "DisplayName": "Remote Desktop Services",
+   "Status": "Stopped",
+   "StartType": "Manual"
+  },
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [],
+   "Name": "Themes",
+   "DisplayName": "Themes",
+   "Status": "Running",
+   "StartType": "Automatic"
+  },
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [],
+   "Name": "UsoSvc",
+   "DisplayName": "Update Orchestrator Service",
+   "Status": "Running",
+   "StartType": "Automatic"
+  },
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [],
+   "Name": "W32Time",
+   "DisplayName": "Windows Time",
+   "Status": "Stopped",
+   "StartType": "Manual"
+  },
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [],
+   "Name": "WinDefend",
+   "DisplayName": "Microsoft Defender Antivirus Service",
+   "Status": "Running",
+   "StartType": "Automatic"
+  },
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [],
+   "Name": "WinRM",
+   "DisplayName": "Windows Remote Management (WS-Management)",
+   "Status": "Stopped",
+   "StartType": "Manual"
+  },
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [],
+   "Name": "WSearch",
+   "DisplayName": "Windows Search",
+   "Status": "Running",
+   "StartType": "Automatic"
+  },
+  {
+   "DependentServices": [],
+   "ServicesDependedOn": [],
+   "Name": "wuauserv",
+   "DisplayName": "Windows Update",
+   "Status": "Running",
+   "StartType": "Manual"
+  }
+ ],
+ "processes": [
+  {
+   "ProcessName": "chrome",
+   "Id": 4120,
+   "SI": 1,
+   "Handles": 1620,
+   "NPM": 53248,
+   "PM": 220463104,
+   "WS": 281542656,
+   "CPU": 95.5
+  },
+  {
+   "ProcessName": "chrome",
+   "Id": 4388,
+   "SI": 1,
+   "Handles": 410,
+   "NPM": 18432,
+   "PM": 67895296,
+   "WS": 92536832,
+   "CPU": 12.25
+  },
+  {
+   "ProcessName": "chrome",
+   "Id": 5012,
+   "SI": 1,
+   "Handles": 302,
+   "NPM": 14336,
+   "PM": 42467328,
+   "WS": 63963136,
+   "CPU": 4.75
+  },
+  {
+   "ProcessName": "csrss",
+   "Id": 520,
+   "SI": 0,
+   "Handles": 610,
+   "NPM": 12288,
+   "PM": 2359296,
+   "WS": 5767168,
+   "CPU": 3.5
+  },
+  {
+   "ProcessName": "csrss",
+   "Id": 604,
+   "SI": 1,
+   "Handles": 1105,
+   "NPM": 22528,
+   "PM": 3145728,
+   "WS": 7602176,
+   "CPU": 18.75
+  },
+  {
+   "ProcessName": "dwm",
+   "Id": 1180,
+   "SI": 1,
+   "Handles": 1250,
+   "NPM": 40960,
+   "PM": 101187584,
+   "WS": 126615552,
+   "CPU": 210.5
+  },
+  {
+   "ProcessName": "explorer",
+   "Id": 3920,
+   "SI": 1,
+   "Handles": 2950,
+   "NPM": 92160,
+   "PM": 89391104,
+   "WS": 168296448,
+   "CPU": 44.25
+  },
+  {
+   "ProcessName": "Idle",
+   "Id": 0,
+   "SI": 0,
+   "Handles": 0,
+   "NPM": 0,
+   "PM": 65536,
+   "WS": 8192,
+   "CPU": 0
+  },
+  {
+   "ProcessName": "lsass",
+   "Id": 700,
+   "SI": 0,
+   "Handles": 1480,
+   "NPM": 26624,
+   "PM": 10223616,
+   "WS": 22544384,
+   "CPU": 15.5
+  },
+  {
+   "ProcessName": "ms-teams",
+   "Id": 7024,
+   "SI": 1,
+   "Handles": 2210,
+   "NPM": 71680,
+   "PM": 325582848,
+   "WS": 421789696,
+   "CPU": 130.75
+  },
+  {
+   "ProcessName": "MsMpEng",
+   "Id": 3012,
+   "SI": 0,
+   "Handles": 1050,
+   "NPM": 122880,
+   "PM": 293863424,
+   "WS": 241696768,
+   "CPU": 610.25
+  },
+  {
+   "ProcessName": "notepad",
+   "Id": 8120,
+   "SI": 1,
+   "Handles": 240,
+   "NPM": 11264,
+   "PM": 4718592,
+   "WS": 19136512,
+   "CPU": 0.25
+  },
+  {
+   "ProcessName": "OUTLOOK",
+   "Id": 6608,
+   "SI": 1,
+   "Handles": 3010,
+   "NPM": 153600,
+   "PM": 200015872,
+   "WS": 267911168,
+   "CPU": 75.5
+  },
+  {
+   "ProcessName": "powershell",
+   "Id": 7740,
+   "SI": 1,
+   "Handles": 680,
+   "NPM": 30720,
+   "PM": 65536000,
+   "WS": 84672512,
+   "CPU": 2.5
+  },
+  {
+   "ProcessName": "RuntimeBroker",
+   "Id": 6100,
+   "SI": 1,
+   "Handles": 330,
+   "NPM": 16384,
+   "PM": 7602176,
+   "WS": 26738688,
+   "CPU": 1.25
+  },
+  {
+   "ProcessName": "SearchHost",
+   "Id": 5560,
+   "SI": 1,
+   "Handles": 990,
+   "NPM": 61440,
+   "PM": 115605504,
+   "WS": 157810688,
+   "CPU": 20.5
+  },
+  {
+   "ProcessName": "spoolsv",
+   "Id": 2716,
+   "SI": 0,
+   "Handles": 450,
+   "NPM": 24576,
+   "PM": 6815744,
+   "WS": 15466496,
+   "CPU": 1.5
+  },
+  {
+   "ProcessName": "svchost",
+   "Id": 812,
+   "SI": 0,
+   "Handles": 1210,
+   "NPM": 18432,
+   "PM": 8650752,
+   "WS": 23592960,
+   "CPU": 30.25
+  },
+  {
+   "ProcessName": "svchost",
+   "Id": 1044,
+   "SI": 0,
+   "Handles": 640,
+   "NPM": 14336,
+   "PM": 5767168,
+   "WS": 12845056,
+   "CPU": 8.75
+  },
+  {
+   "ProcessName": "svchost",
+   "Id": 1188,
+   "SI": 0,
+   "Handles": 890,
+   "NPM": 20480,
+   "PM": 13369344,
+   "WS": 29884416,
+   "CPU": 40.5
+  },
+  {
+   "ProcessName": "svchost",
+   "Id": 2240,
+   "SI": 0,
+   "Handles": 300,
+   "NPM": 10240,
+   "PM": 3407872,
+   "WS": 9961472,
+   "CPU": 2.25
+  },
+  {
+   "ProcessName": "System",
+   "Id": 4,
+   "SI": 0,
+   "Handles": 4100,
+   "NPM": 0,
+   "PM": 196608,
+   "WS": 155648,
+   "CPU": 900.5
+  },
+  {
+   "ProcessName": "Taskmgr",
+   "Id": 8456,
+   "SI": 1,
+   "Handles": 520,
+   "NPM": 28672,
+   "PM": 25690112,
+   "WS": 54788096,
+   "CPU": 6.5
+  },
+  {
+   "ProcessName": "winlogon",
+   "Id": 612,
+   "SI": 1,
+   "Handles": 280,
+   "NPM": 12288,
+   "PM": 3670016,
+   "WS": 11796480,
+   "CPU": 0.75
+  }
+ ],
+ "fs": {
+  "name": "C:",
+  "type": "dir",
+  "lastWrite": "2026-01-10T08:00:00",
+  "attrs": [
+   "Directory"
+  ],
+  "children": [
+   {
+    "name": "Logs",
+    "type": "dir",
+    "lastWrite": "2026-12-18T23:59:00",
+    "attrs": [
+     "Directory"
+    ],
+    "children": [
+     {
+      "name": "app-2026-12-17.log",
+      "type": "file",
+      "lastWrite": "2026-12-17T23:59:00",
+      "attrs": [
+       "Archive"
+      ],
+      "content": [
+       "2026-12-17 09:00:01 INFO  App started",
+       "2026-12-17 09:05:12 WARN  Disk space below 15%",
+       "2026-12-17 17:30:44 INFO  App stopped"
+      ]
+     },
+     {
+      "name": "app.log",
+      "type": "file",
+      "lastWrite": "2026-12-18T23:59:00",
+      "attrs": [
+       "Archive"
+      ],
+      "content": [
+       "2026-12-18 08:58:02 INFO  App started",
+       "2026-12-18 09:12:40 ERROR Cannot reach print server PRN-01",
+       "2026-12-18 09:13:05 INFO  Retrying connection",
+       "2026-12-18 09:13:35 ERROR Cannot reach print server PRN-01",
+       "2026-12-18 17:31:10 INFO  App stopped"
+      ]
+     },
+     {
+      "name": "backup.log",
+      "type": "file",
+      "lastWrite": "2026-12-18T02:00:00",
+      "attrs": [
+       "Archive"
+      ],
+      "content": [
+       "2026-12-18 02:00:00 Backup started",
+       "2026-12-18 02:41:19 Backup finished: 1,204 files"
+      ]
+     },
+     {
+      "name": "error.log",
+      "type": "file",
+      "lastWrite": "2026-12-18T09:13:35",
+      "attrs": [
+       "Archive"
+      ],
+      "content": [
+       "09:12:40 Cannot reach print server PRN-01",
+       "09:13:35 Cannot reach print server PRN-01"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Program Files",
+    "type": "dir",
+    "lastWrite": "2026-06-02T10:20:00",
+    "attrs": [
+     "Directory",
+     "ReadOnly"
+    ],
+    "children": [
+     {
+      "name": "Contoso Helpdesk",
+      "type": "dir",
+      "lastWrite": "2026-06-02T10:20:00",
+      "attrs": [
+       "Directory"
+      ],
+      "children": [
+       {
+        "name": "helpdesk.exe",
+        "type": "file",
+        "lastWrite": "2026-05-28T16:45:00",
+        "attrs": [
+         "Archive"
+        ],
+        "length": 4718592
+       },
+       {
+        "name": "settings.ini",
+        "type": "file",
+        "lastWrite": "2026-06-02T10:20:00",
+        "attrs": [
+         "Archive"
+        ],
+        "content": [
+         "[General]",
+         "Server=helpdesk.contoso.local",
+         "Port=443"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "ps-test",
+    "type": "dir",
+    "lastWrite": "2026-12-15T14:02:00",
+    "attrs": [
+     "Directory"
+    ],
+    "children": [
+     {
+      "name": "archive",
+      "type": "dir",
+      "lastWrite": "2026-12-15T14:02:00",
+      "attrs": [
+       "Directory"
+      ],
+      "children": [
+       {
+        "name": "old-report.csv",
+        "type": "file",
+        "lastWrite": "2026-11-30T16:00:00",
+        "attrs": [
+         "Archive"
+        ],
+        "content": [
+         "Name,Tickets",
+         "Alex,14",
+         "Sam,9"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "date.csv",
+      "type": "file",
+      "lastWrite": "2026-12-15T14:00:00",
+      "attrs": [
+       "Archive"
+      ],
+      "content": [
+       "Date,Event",
+       "2026-12-01,Patch night",
+       "2026-12-15,Printer swap"
+      ]
+     },
+     {
+      "name": "notes.txt",
+      "type": "file",
+      "lastWrite": "2026-12-15T14:01:00",
+      "attrs": [
+       "Archive"
+      ],
+      "content": [
+       "Practice folder for PowerShell Academy.",
+       "Safe to delete things here."
+      ]
+     },
+     {
+      "name": "readonly.txt",
+      "type": "file",
+      "lastWrite": "2026-12-15T14:02:00",
+      "attrs": [
+       "Archive",
+       "ReadOnly"
+      ],
+      "content": [
+       "This file is read-only."
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Temp",
+    "type": "dir",
+    "lastWrite": "2026-12-19T06:00:00",
+    "attrs": [
+     "Directory"
+    ],
+    "children": [
+     {
+      "name": "old",
+      "type": "dir",
+      "lastWrite": "2026-11-01T12:00:00",
+      "attrs": [
+       "Directory"
+      ],
+      "children": [
+       {
+        "name": "a.tmp",
+        "type": "file",
+        "lastWrite": "2026-11-01T12:00:00",
+        "attrs": [
+         "Archive"
+        ],
+        "length": 20480
+       },
+       {
+        "name": "b.tmp",
+        "type": "file",
+        "lastWrite": "2026-11-01T12:00:00",
+        "attrs": [
+         "Archive"
+        ],
+        "length": 1024
+       }
+      ]
+     },
+     {
+      "name": "cache.tmp",
+      "type": "file",
+      "lastWrite": "2026-12-19T06:00:00",
+      "attrs": [
+       "Archive"
+      ],
+      "length": 524288
+     },
+     {
+      "name": "install.log",
+      "type": "file",
+      "lastWrite": "2026-12-10T11:22:00",
+      "attrs": [
+       "Archive"
+      ],
+      "content": [
+       "Install started",
+       "Install finished with exit code 0"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Users",
+    "type": "dir",
+    "lastWrite": "2026-01-10T08:00:00",
+    "attrs": [
+     "Directory"
+    ],
+    "children": [
+     {
+      "name": "tech",
+      "type": "dir",
+      "lastWrite": "2026-12-19T06:00:00",
+      "attrs": [
+       "Directory"
+      ],
+      "children": [
+       {
+        "name": "AppData",
+        "type": "dir",
+        "lastWrite": "2026-01-10T08:05:00",
+        "attrs": [
+         "Directory",
+         "Hidden"
+        ],
+        "children": []
+       },
+       {
+        "name": "Desktop",
+        "type": "dir",
+        "lastWrite": "2026-12-18T17:40:00",
+        "attrs": [
+         "Directory"
+        ],
+        "children": [
+         {
+          "name": "todo.txt",
+          "type": "file",
+          "lastWrite": "2026-12-18T17:40:00",
+          "attrs": [
+           "Archive"
+          ],
+          "content": [
+           "Fix printer on 2nd floor",
+           "Reset password for jsmith",
+           "Update ticket 4512"
+          ]
+         }
+        ]
+       },
+       {
+        "name": "Documents",
+        "type": "dir",
+        "lastWrite": "2026-12-17T15:10:00",
+        "attrs": [
+         "Directory"
+        ],
+        "children": [
+         {
+          "name": "report.docx",
+          "type": "file",
+          "lastWrite": "2026-12-12T10:30:00",
+          "attrs": [
+           "Archive"
+          ],
+          "length": 48213
+         },
+         {
+          "name": "servers.txt",
+          "type": "file",
+          "lastWrite": "2026-12-17T15:10:00",
+          "attrs": [
+           "Archive"
+          ],
+          "content": [
+           "FS-01",
+           "PRN-01",
+           "DC-01"
+          ]
+         },
+         {
+          "name": "tickets.csv",
+          "type": "file",
+          "lastWrite": "2026-12-16T12:00:00",
+          "attrs": [
+           "Archive"
+          ],
+          "content": [
+           "Id,User,Issue,Status",
+           "4510,jsmith,Password reset,Closed",
+           "4511,alee,Printer offline,Open",
+           "4512,mgarcia,Outlook crash,Open"
+          ]
+         }
+        ]
+       },
+       {
+        "name": "Downloads",
+        "type": "dir",
+        "lastWrite": "2026-12-14T09:00:00",
+        "attrs": [
+         "Directory"
+        ],
+        "children": [
+         {
+          "name": "invoice.pdf",
+          "type": "file",
+          "lastWrite": "2026-12-11T08:15:00",
+          "attrs": [
+           "Archive"
+          ],
+          "length": 183402
+         },
+         {
+          "name": "setup.exe",
+          "type": "file",
+          "lastWrite": "2026-12-14T09:00:00",
+          "attrs": [
+           "Archive"
+          ],
+          "length": 73400320
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Windows",
+    "type": "dir",
+    "lastWrite": "2026-12-01T03:00:00",
+    "attrs": [
+     "Directory"
+    ],
+    "children": [
+     {
+      "name": "System32",
+      "type": "dir",
+      "lastWrite": "2026-12-01T03:00:00",
+      "attrs": [
+       "Directory"
+      ],
+      "children": [
+       {
+        "name": "drivers",
+        "type": "dir",
+        "lastWrite": "2026-12-01T03:00:00",
+        "attrs": [
+         "Directory"
+        ],
+        "children": []
+       },
+       {
+        "name": "cmd.exe",
+        "type": "file",
+        "lastWrite": "2026-10-15T03:00:00",
+        "attrs": [
+         "Archive"
+        ],
+        "length": 323584
+       },
+       {
+        "name": "notepad.exe",
+        "type": "file",
+        "lastWrite": "2026-10-15T03:00:00",
+        "attrs": [
+         "Archive"
+        ],
+        "length": 360448
+       }
+      ]
+     },
+     {
+      "name": "Temp",
+      "type": "dir",
+      "lastWrite": "2026-12-18T22:00:00",
+      "attrs": [
+       "Directory"
+      ],
+      "children": [
+       {
+        "name": "update.tmp",
+        "type": "file",
+        "lastWrite": "2026-12-18T22:00:00",
+        "attrs": [
+         "Archive"
+        ],
+        "length": 8192
+       }
+      ]
+     },
+     {
+      "name": "explorer.exe",
+      "type": "file",
+      "lastWrite": "2026-10-15T03:00:00",
+      "attrs": [
+       "Archive"
+      ],
+      "length": 5320704
+     }
+    ]
+   }
+  ]
+ }
+}

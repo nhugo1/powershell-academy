@@ -1,0 +1,16 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gci-fl
+# cmd: Get-ChildItem C:\ps-test\notes.txt | Format-List
+
+
+    Directory: C:\ps-test
+
+Name           : notes.txt
+Length         : 70
+CreationTime   : 12/15/2026 2:01:00 PM
+LastWriteTime  : 12/15/2026 2:01:00 PM
+LastAccessTime : 12/15/2026 2:01:00 PM
+Mode           : -a---
+LinkType       : 
+Target         : 
+VersionInfo    : 
+

@@ -1,0 +1,11 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gsv-dollar-q
+# cmd: Get-Service | ? Status -eq Stopped | % Name
+
+BITS
+Fax
+Netlogon
+RemoteRegistry
+seclogon
+TermService
+W32Time
+WinRM

@@ -1,0 +1,8 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gsv-name
+# cmd: Get-Service -Name Spooler
+
+
+Status   Name               DisplayName
+------   ----               -----------
+Running  Spooler            Print Spooler
+

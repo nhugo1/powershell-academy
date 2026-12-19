@@ -1,0 +1,11 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gci-sort-len
+# cmd: Get-ChildItem C:\Users\tech\Downloads | Sort-Object Length -Descending
+
+
+    Directory: C:\Users\tech\Downloads
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/14/2026  9:00 AM       73400320 setup.exe
+-a---          12/11/2026  8:15 AM         183402 invoice.pdf
+

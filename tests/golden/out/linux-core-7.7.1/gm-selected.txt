@@ -1,0 +1,15 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gm-selected
+# cmd: Get-Service | Select-Object Name, Status -First 1 | Get-Member
+
+
+   TypeName: Selected.System.Management.Automation.PSCustomObject
+
+Name        MemberType   Definition
+----        ----------   ----------
+Equals      Method       bool Equals(System.Object obj)
+GetHashCode Method       int GetHashCode()
+GetType     Method       type GetType()
+ToString    Method       string ToString()
+Name        NoteProperty string Name=Appinfo
+Status      NoteProperty ServiceControllerStatus Status=Running
+

@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=err-missing-arg
+# cmd: Get-Process | Select-Object -First
+
+Select-Object: Missing an argument for parameter 'First'. Specify a parameter of type 'System.Int32' and try again.

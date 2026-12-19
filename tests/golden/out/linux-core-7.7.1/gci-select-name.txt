@@ -1,0 +1,11 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gci-select-name
+# cmd: Get-ChildItem C:\Logs | Select-Object Name, Length
+
+
+Name               Length
+----               ------
+app-2026-12-17.log    126
+app.log               245
+backup.log             86
+error.log              86
+

@@ -1,0 +1,10 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gps-select
+# cmd: Get-Process | Sort-Object CPU -Descending | Select-Object -First 3 Name, Id, CPU
+
+
+Name      Id     CPU
+----      --     ---
+System     4 900.500
+MsMpEng 3012 610.250
+dwm     1180 210.500
+

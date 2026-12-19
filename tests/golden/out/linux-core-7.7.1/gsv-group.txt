@@ -1,0 +1,9 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gsv-group
+# cmd: Get-Service | Group-Object Status
+
+
+Count Name                      Group
+----- ----                      -----
+    8 Stopped                   {BITS, Fax, Netlogon, RemoteRegistry…}
+   18 Running                   {Appinfo, AudioSrv, bthserv, CryptSvc…}
+

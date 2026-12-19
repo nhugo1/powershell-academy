@@ -1,0 +1,12 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gsv-sort-desc
+# cmd: Get-Service | Sort-Object Name -Descending | Select-Object -First 5
+
+
+Status   Name               DisplayName
+------   ----               -----------
+Running  wuauserv           Windows Update
+Running  WSearch            Windows Search
+Stopped  WinRM              Windows Remote Management (WS-Managem…
+Running  WinDefend          Microsoft Defender Antivirus Service
+Stopped  W32Time            Windows Time
+

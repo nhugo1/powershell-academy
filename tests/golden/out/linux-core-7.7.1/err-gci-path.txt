@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=err-gci-path
+# cmd: Get-ChildItem C:\ps-test\nope
+
+Get-ChildItem: Cannot find path 'C:\ps-test\nope' because it does not exist.

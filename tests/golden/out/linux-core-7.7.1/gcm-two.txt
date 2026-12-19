@@ -1,0 +1,9 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gcm-two
+# cmd: Get-Command Get-Content, Remove-Item
+
+
+CommandType     Name                                               Version    Source
+-----------     ----                                               -------    ------
+Cmdlet          Get-Content                                        7.0.0.0    Microsoft.PowerShell.Management
+Cmdlet          Remove-Item                                        7.0.0.0    Microsoft.PowerShell.Management
+

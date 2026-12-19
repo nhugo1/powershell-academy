@@ -1,0 +1,8 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gc
+# cmd: Get-Content C:\Logs\app.log
+
+2026-12-18 08:58:02 INFO  App started
+2026-12-18 09:12:40 ERROR Cannot reach print server PRN-01
+2026-12-18 09:13:05 INFO  Retrying connection
+2026-12-18 09:13:35 ERROR Cannot reach print server PRN-01
+2026-12-18 17:31:10 INFO  App stopped

@@ -1,0 +1,7 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gsv-foreach
+# cmd: Get-Service -Name s* | ForEach-Object { $_.Name.ToUpper() }
+
+SCHEDULE
+SECLOGON
+SPOOLER
+SYSMAIN

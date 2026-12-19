@@ -1,0 +1,37 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gm-int
+# cmd: 5 | Get-Member
+
+
+   TypeName: System.Int32
+
+Name                 MemberType Definition
+----                 ---------- ----------
+CompareTo            Method     int CompareTo(System.Object value), int CompareTo(int value), int IComparable.CompareT…
+Equals               Method     bool Equals(System.Object obj), bool Equals(int obj), bool IEquatable[int].Equals(int …
+GetByteCount         Method     int IBinaryInteger[int].GetByteCount()
+GetHashCode          Method     int GetHashCode()
+GetShortestBitLength Method     int IBinaryInteger[int].GetShortestBitLength()
+GetType              Method     type GetType()
+GetTypeCode          Method     System.TypeCode GetTypeCode(), System.TypeCode IConvertible.GetTypeCode()
+ToBoolean            Method     bool IConvertible.ToBoolean(System.IFormatProvider provider)
+ToByte               Method     byte IConvertible.ToByte(System.IFormatProvider provider)
+ToChar               Method     char IConvertible.ToChar(System.IFormatProvider provider)
+ToDateTime           Method     datetime IConvertible.ToDateTime(System.IFormatProvider provider)
+ToDecimal            Method     decimal IConvertible.ToDecimal(System.IFormatProvider provider)
+ToDouble             Method     double IConvertible.ToDouble(System.IFormatProvider provider)
+ToInt16              Method     short IConvertible.ToInt16(System.IFormatProvider provider)
+ToInt32              Method     int IConvertible.ToInt32(System.IFormatProvider provider)
+ToInt64              Method     long IConvertible.ToInt64(System.IFormatProvider provider)
+ToSByte              Method     sbyte IConvertible.ToSByte(System.IFormatProvider provider)
+ToSingle             Method     float IConvertible.ToSingle(System.IFormatProvider provider)
+ToString             Method     string ToString(), string ToString(string format), string ToString(System.IFormatProvi…
+ToType               Method     System.Object IConvertible.ToType(type conversionType, System.IFormatProvider provider)
+ToUInt16             Method     ushort IConvertible.ToUInt16(System.IFormatProvider provider)
+ToUInt32             Method     uint IConvertible.ToUInt32(System.IFormatProvider provider)
+ToUInt64             Method     ulong IConvertible.ToUInt64(System.IFormatProvider provider)
+TryFormat            Method     bool TryFormat(System.Span[char] destination, [ref] int charsWritten, System.ReadOnlyS…
+TryWriteBigEndian    Method     bool IBinaryInteger[int].TryWriteBigEndian(System.Span[byte] destination, [ref] int by…
+TryWriteLittleEndian Method     bool IBinaryInteger[int].TryWriteLittleEndian(System.Span[byte] destination, [ref] int…
+WriteBigEndian       Method     int IBinaryInteger[int].WriteBigEndian(byte[] destination), int IBinaryInteger[int].Wr…
+WriteLittleEndian    Method     int IBinaryInteger[int].WriteLittleEndian(byte[] destination), int IBinaryInteger[int]…
+

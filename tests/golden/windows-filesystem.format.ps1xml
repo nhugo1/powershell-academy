@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The Windows "children" views for files and folders, transcribed from
+  PowerShell v7.7.1 source: src/System.Management.Automation/FormatAndOutput/
+  DefaultFormatters/FileSystem_format_ps1xml.cs (the non-UNIX views).
+  Linux pwsh puts a Unix view first; the golden fixture prepends this file so
+  real PowerShell formats fixture objects with the Windows view.
+-->
+<Configuration>
+  <Controls>
+    <Control>
+      <Name>FileSystemTypes-GroupingFormat</Name>
+      <CustomControl><CustomEntries><CustomEntry><CustomItem><Frame><CustomItem>
+        <Text>    Directory: </Text>
+        <ExpressionBinding><ScriptBlock>$_.PSParentPath.Replace("Microsoft.PowerShell.Core\FileSystem::", "")</ScriptBlock></ExpressionBinding>
+      </CustomItem></Frame></CustomItem></CustomEntry></CustomEntries></CustomControl>
+    </Control>
+  </Controls>
+  <ViewDefinitions>
+    <View>
+      <Name>children</Name>
+      <ViewSelectedBy><TypeName>System.IO.DirectoryInfo</TypeName><TypeName>System.IO.FileInfo</TypeName></ViewSelectedBy>
+      <GroupBy><PropertyName>PSParentPath</PropertyName><CustomControlName>FileSystemTypes-GroupingFormat</CustomControlName></GroupBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader><Label>Mode</Label><Width>7</Width><Alignment>Left</Alignment></TableColumnHeader>
+          <TableColumnHeader><Label>LastWriteTime</Label><Width>26</Width><Alignment>Right</Alignment></TableColumnHeader>
+          <TableColumnHeader><Label>Length</Label><Width>14</Width><Alignment>Right</Alignment></TableColumnHeader>
+          <TableColumnHeader><Label>Name</Label><Alignment>Left</Alignment></TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries><TableRowEntry><Wrap/><TableColumnItems>
+          <TableColumnItem><PropertyName>ModeWithoutHardLink</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>LastWriteTimeString</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>LengthString</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>NameString</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+  </ViewDefinitions>
+</Configuration>

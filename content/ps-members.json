@@ -1,0 +1,627 @@
+{
+ "_about": "Get-Member data. See tools/build-members.mjs for sources.",
+ "types": {
+  "System.String": {
+   "source": "golden:gm-string",
+   "members": [
+    {
+     "Name": "Clone",
+     "MemberType": "Method",
+     "Definition": "System.Object Clone(), System.Object ICloneable.Clone()"
+    },
+    {
+     "Name": "CompareTo",
+     "MemberType": "Method",
+     "Definition": "int CompareTo(System.Object value), int CompareTo(string strB), int ICompar…"
+    },
+    {
+     "Name": "Contains",
+     "MemberType": "Method",
+     "Definition": "bool Contains(string value), bool Contains(string value, System.StringCompa…"
+    },
+    {
+     "Name": "CopyTo",
+     "MemberType": "Method",
+     "Definition": "void CopyTo(int sourceIndex, char[] destination, int destinationIndex, int …"
+    },
+    {
+     "Name": "EndsWith",
+     "MemberType": "Method",
+     "Definition": "bool EndsWith(string value), bool EndsWith(string value, System.StringCompa…"
+    },
+    {
+     "Name": "EnumerateRunes",
+     "MemberType": "Method",
+     "Definition": "System.Text.StringRuneEnumerator EnumerateRunes()"
+    },
+    {
+     "Name": "Equals",
+     "MemberType": "Method",
+     "Definition": "bool Equals(System.Object obj), bool Equals(string value), bool Equals(stri…"
+    },
+    {
+     "Name": "GetEnumerator",
+     "MemberType": "Method",
+     "Definition": "System.CharEnumerator GetEnumerator(), System.Collections.IEnumerator IEnum…"
+    },
+    {
+     "Name": "GetHashCode",
+     "MemberType": "Method",
+     "Definition": "int GetHashCode(), int GetHashCode(System.StringComparison comparisonType)"
+    },
+    {
+     "Name": "GetPinnableReference",
+     "MemberType": "Method",
+     "Definition": "System.Char&, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, Pu…"
+    },
+    {
+     "Name": "GetType",
+     "MemberType": "Method",
+     "Definition": "type GetType()"
+    },
+    {
+     "Name": "GetTypeCode",
+     "MemberType": "Method",
+     "Definition": "System.TypeCode GetTypeCode(), System.TypeCode IConvertible.GetTypeCode()"
+    },
+    {
+     "Name": "IndexOf",
+     "MemberType": "Method",
+     "Definition": "int IndexOf(char value), int IndexOf(char value, int startIndex), int Index…"
+    },
+    {
+     "Name": "IndexOfAny",
+     "MemberType": "Method",
+     "Definition": "int IndexOfAny(char[] anyOf), int IndexOfAny(char[] anyOf, int startIndex),…"
+    },
+    {
+     "Name": "Insert",
+     "MemberType": "Method",
+     "Definition": "string Insert(int startIndex, string value)"
+    },
+    {
+     "Name": "IsNormalized",
+     "MemberType": "Method",
+     "Definition": "bool IsNormalized(), bool IsNormalized(System.Text.NormalizationForm normal…"
+    },
+    {
+     "Name": "LastIndexOf",
+     "MemberType": "Method",
+     "Definition": "int LastIndexOf(char value), int LastIndexOf(char value, int startIndex), i…"
+    },
+    {
+     "Name": "LastIndexOfAny",
+     "MemberType": "Method",
+     "Definition": "int LastIndexOfAny(char[] anyOf), int LastIndexOfAny(char[] anyOf, int star…"
+    },
+    {
+     "Name": "Normalize",
+     "MemberType": "Method",
+     "Definition": "string Normalize(), string Normalize(System.Text.NormalizationForm normaliz…"
+    },
+    {
+     "Name": "PadLeft",
+     "MemberType": "Method",
+     "Definition": "string PadLeft(int totalWidth), string PadLeft(int totalWidth, char padding…"
+    },
+    {
+     "Name": "PadRight",
+     "MemberType": "Method",
+     "Definition": "string PadRight(int totalWidth), string PadRight(int totalWidth, char paddi…"
+    },
+    {
+     "Name": "Remove",
+     "MemberType": "Method",
+     "Definition": "string Remove(int startIndex, int count), string Remove(int startIndex)"
+    },
+    {
+     "Name": "Replace",
+     "MemberType": "Method",
+     "Definition": "string Replace(string oldValue, string newValue, bool ignoreCase, culturein…"
+    },
+    {
+     "Name": "ReplaceLineEndings",
+     "MemberType": "Method",
+     "Definition": "string ReplaceLineEndings(), string ReplaceLineEndings(string replacementTe…"
+    },
+    {
+     "Name": "Split",
+     "MemberType": "Method",
+     "Definition": "string[] Split(char separator, System.StringSplitOptions options = System.S…"
+    },
+    {
+     "Name": "StartsWith",
+     "MemberType": "Method",
+     "Definition": "bool StartsWith(string value), bool StartsWith(string value, System.StringC…"
+    },
+    {
+     "Name": "Substring",
+     "MemberType": "Method",
+     "Definition": "string Substring(int startIndex), string Substring(int startIndex, int leng…"
+    },
+    {
+     "Name": "ToBoolean",
+     "MemberType": "Method",
+     "Definition": "bool IConvertible.ToBoolean(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToByte",
+     "MemberType": "Method",
+     "Definition": "byte IConvertible.ToByte(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToChar",
+     "MemberType": "Method",
+     "Definition": "char IConvertible.ToChar(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToCharArray",
+     "MemberType": "Method",
+     "Definition": "char[] ToCharArray(), char[] ToCharArray(int startIndex, int length)"
+    },
+    {
+     "Name": "ToDateTime",
+     "MemberType": "Method",
+     "Definition": "datetime IConvertible.ToDateTime(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToDecimal",
+     "MemberType": "Method",
+     "Definition": "decimal IConvertible.ToDecimal(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToDouble",
+     "MemberType": "Method",
+     "Definition": "double IConvertible.ToDouble(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToInt16",
+     "MemberType": "Method",
+     "Definition": "short IConvertible.ToInt16(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToInt32",
+     "MemberType": "Method",
+     "Definition": "int IConvertible.ToInt32(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToInt64",
+     "MemberType": "Method",
+     "Definition": "long IConvertible.ToInt64(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToLower",
+     "MemberType": "Method",
+     "Definition": "string ToLower(), string ToLower(cultureinfo culture)"
+    },
+    {
+     "Name": "ToLowerInvariant",
+     "MemberType": "Method",
+     "Definition": "string ToLowerInvariant()"
+    },
+    {
+     "Name": "ToLowerOrdinal",
+     "MemberType": "Method",
+     "Definition": "string ToLowerOrdinal()"
+    },
+    {
+     "Name": "ToSByte",
+     "MemberType": "Method",
+     "Definition": "sbyte IConvertible.ToSByte(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToSingle",
+     "MemberType": "Method",
+     "Definition": "float IConvertible.ToSingle(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToString",
+     "MemberType": "Method",
+     "Definition": "string ToString(), string ToString(System.IFormatProvider provider), string…"
+    },
+    {
+     "Name": "ToType",
+     "MemberType": "Method",
+     "Definition": "System.Object IConvertible.ToType(type conversionType, System.IFormatProvid…"
+    },
+    {
+     "Name": "ToUInt16",
+     "MemberType": "Method",
+     "Definition": "ushort IConvertible.ToUInt16(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToUInt32",
+     "MemberType": "Method",
+     "Definition": "uint IConvertible.ToUInt32(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToUInt64",
+     "MemberType": "Method",
+     "Definition": "ulong IConvertible.ToUInt64(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToUpper",
+     "MemberType": "Method",
+     "Definition": "string ToUpper(), string ToUpper(cultureinfo culture)"
+    },
+    {
+     "Name": "ToUpperInvariant",
+     "MemberType": "Method",
+     "Definition": "string ToUpperInvariant()"
+    },
+    {
+     "Name": "ToUpperOrdinal",
+     "MemberType": "Method",
+     "Definition": "string ToUpperOrdinal()"
+    },
+    {
+     "Name": "Trim",
+     "MemberType": "Method",
+     "Definition": "string Trim(), string Trim(char trimChar), string Trim(System.Text.Rune tri…"
+    },
+    {
+     "Name": "TrimEnd",
+     "MemberType": "Method",
+     "Definition": "string TrimEnd(), string TrimEnd(char trimChar), string TrimEnd(System.Text…"
+    },
+    {
+     "Name": "TrimStart",
+     "MemberType": "Method",
+     "Definition": "string TrimStart(), string TrimStart(char trimChar), string TrimStart(Syste…"
+    },
+    {
+     "Name": "TryCopyTo",
+     "MemberType": "Method",
+     "Definition": "bool TryCopyTo(System.Span[char] destination)"
+    },
+    {
+     "Name": "Chars",
+     "MemberType": "ParameterizedProperty",
+     "Definition": "char Chars(int index) {get;}"
+    },
+    {
+     "Name": "Length",
+     "MemberType": "Property",
+     "Definition": "int Length {get;}"
+    }
+   ]
+  },
+  "System.Int32": {
+   "source": "golden:gm-int",
+   "members": [
+    {
+     "Name": "CompareTo",
+     "MemberType": "Method",
+     "Definition": "int CompareTo(System.Object value), int CompareTo(int value), int IComparable.CompareT…"
+    },
+    {
+     "Name": "Equals",
+     "MemberType": "Method",
+     "Definition": "bool Equals(System.Object obj), bool Equals(int obj), bool IEquatable[int].Equals(int …"
+    },
+    {
+     "Name": "GetByteCount",
+     "MemberType": "Method",
+     "Definition": "int IBinaryInteger[int].GetByteCount()"
+    },
+    {
+     "Name": "GetHashCode",
+     "MemberType": "Method",
+     "Definition": "int GetHashCode()"
+    },
+    {
+     "Name": "GetShortestBitLength",
+     "MemberType": "Method",
+     "Definition": "int IBinaryInteger[int].GetShortestBitLength()"
+    },
+    {
+     "Name": "GetType",
+     "MemberType": "Method",
+     "Definition": "type GetType()"
+    },
+    {
+     "Name": "GetTypeCode",
+     "MemberType": "Method",
+     "Definition": "System.TypeCode GetTypeCode(), System.TypeCode IConvertible.GetTypeCode()"
+    },
+    {
+     "Name": "ToBoolean",
+     "MemberType": "Method",
+     "Definition": "bool IConvertible.ToBoolean(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToByte",
+     "MemberType": "Method",
+     "Definition": "byte IConvertible.ToByte(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToChar",
+     "MemberType": "Method",
+     "Definition": "char IConvertible.ToChar(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToDateTime",
+     "MemberType": "Method",
+     "Definition": "datetime IConvertible.ToDateTime(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToDecimal",
+     "MemberType": "Method",
+     "Definition": "decimal IConvertible.ToDecimal(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToDouble",
+     "MemberType": "Method",
+     "Definition": "double IConvertible.ToDouble(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToInt16",
+     "MemberType": "Method",
+     "Definition": "short IConvertible.ToInt16(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToInt32",
+     "MemberType": "Method",
+     "Definition": "int IConvertible.ToInt32(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToInt64",
+     "MemberType": "Method",
+     "Definition": "long IConvertible.ToInt64(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToSByte",
+     "MemberType": "Method",
+     "Definition": "sbyte IConvertible.ToSByte(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToSingle",
+     "MemberType": "Method",
+     "Definition": "float IConvertible.ToSingle(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToString",
+     "MemberType": "Method",
+     "Definition": "string ToString(), string ToString(string format), string ToString(System.IFormatProvi…"
+    },
+    {
+     "Name": "ToType",
+     "MemberType": "Method",
+     "Definition": "System.Object IConvertible.ToType(type conversionType, System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToUInt16",
+     "MemberType": "Method",
+     "Definition": "ushort IConvertible.ToUInt16(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToUInt32",
+     "MemberType": "Method",
+     "Definition": "uint IConvertible.ToUInt32(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "ToUInt64",
+     "MemberType": "Method",
+     "Definition": "ulong IConvertible.ToUInt64(System.IFormatProvider provider)"
+    },
+    {
+     "Name": "TryFormat",
+     "MemberType": "Method",
+     "Definition": "bool TryFormat(System.Span[char] destination, [ref] int charsWritten, System.ReadOnlyS…"
+    },
+    {
+     "Name": "TryWriteBigEndian",
+     "MemberType": "Method",
+     "Definition": "bool IBinaryInteger[int].TryWriteBigEndian(System.Span[byte] destination, [ref] int by…"
+    },
+    {
+     "Name": "TryWriteLittleEndian",
+     "MemberType": "Method",
+     "Definition": "bool IBinaryInteger[int].TryWriteLittleEndian(System.Span[byte] destination, [ref] int…"
+    },
+    {
+     "Name": "WriteBigEndian",
+     "MemberType": "Method",
+     "Definition": "int IBinaryInteger[int].WriteBigEndian(byte[] destination), int IBinaryInteger[int].Wr…"
+    },
+    {
+     "Name": "WriteLittleEndian",
+     "MemberType": "Method",
+     "Definition": "int IBinaryInteger[int].WriteLittleEndian(byte[] destination), int IBinaryInteger[int]…"
+    }
+   ]
+  },
+  "System.ServiceProcess.ServiceController#StartupType": {
+   "source": "docs:PowerShell-Docs reference/7.5 Get-Member.md Example 1",
+   "verify": true,
+   "note": "The docs example heading reads \"System.Service.ServiceController#StartupType\"; the namespace is System.ServiceProcess, so the heading here uses that. Not checked on Windows.",
+   "members": [
+    {
+     "Name": "Name",
+     "MemberType": "AliasProperty",
+     "Definition": "Name = ServiceName"
+    },
+    {
+     "Name": "RequiredServices",
+     "MemberType": "AliasProperty",
+     "Definition": "RequiredServices = ServicesDependedOn"
+    },
+    {
+     "Name": "Disposed",
+     "MemberType": "Event",
+     "Definition": "System.EventHandler Disposed(System.Object, System.EventArgs)"
+    },
+    {
+     "Name": "Close",
+     "MemberType": "Method",
+     "Definition": "void Close()"
+    },
+    {
+     "Name": "Continue",
+     "MemberType": "Method",
+     "Definition": "void Continue()"
+    },
+    {
+     "Name": "Dispose",
+     "MemberType": "Method",
+     "Definition": "void Dispose(), void IDisposable.Dispose()"
+    },
+    {
+     "Name": "Equals",
+     "MemberType": "Method",
+     "Definition": "bool Equals(System.Object obj)"
+    },
+    {
+     "Name": "ExecuteCommand",
+     "MemberType": "Method",
+     "Definition": "void ExecuteCommand(int command)"
+    },
+    {
+     "Name": "GetHashCode",
+     "MemberType": "Method",
+     "Definition": "int GetHashCode()"
+    },
+    {
+     "Name": "GetLifetimeService",
+     "MemberType": "Method",
+     "Definition": "System.Object GetLifetimeService()"
+    },
+    {
+     "Name": "GetType",
+     "MemberType": "Method",
+     "Definition": "type GetType()"
+    },
+    {
+     "Name": "InitializeLifetimeService",
+     "MemberType": "Method",
+     "Definition": "System.Object InitializeLifetimeService()"
+    },
+    {
+     "Name": "Pause",
+     "MemberType": "Method",
+     "Definition": "void Pause()"
+    },
+    {
+     "Name": "Refresh",
+     "MemberType": "Method",
+     "Definition": "void Refresh()"
+    },
+    {
+     "Name": "Start",
+     "MemberType": "Method",
+     "Definition": "void Start(), void Start(string[] args)"
+    },
+    {
+     "Name": "Stop",
+     "MemberType": "Method",
+     "Definition": "void Stop()"
+    },
+    {
+     "Name": "WaitForStatus",
+     "MemberType": "Method",
+     "Definition": "void WaitForStatus(System.ServiceProcess.ServiceControllerSt..."
+    },
+    {
+     "Name": "BinaryPathName",
+     "MemberType": "Property",
+     "Definition": "System.String {get;set;}"
+    },
+    {
+     "Name": "CanPauseAndContinue",
+     "MemberType": "Property",
+     "Definition": "bool CanPauseAndContinue {get;}"
+    },
+    {
+     "Name": "CanShutdown",
+     "MemberType": "Property",
+     "Definition": "bool CanShutdown {get;}"
+    },
+    {
+     "Name": "CanStop",
+     "MemberType": "Property",
+     "Definition": "bool CanStop {get;}"
+    },
+    {
+     "Name": "Container",
+     "MemberType": "Property",
+     "Definition": "System.ComponentModel.IContainer Container {get;}"
+    },
+    {
+     "Name": "DelayedAutoStart",
+     "MemberType": "Property",
+     "Definition": "System.Boolean {get;set;}"
+    },
+    {
+     "Name": "DependentServices",
+     "MemberType": "Property",
+     "Definition": "System.ServiceProcess.ServiceController[] DependentServices {get;}"
+    },
+    {
+     "Name": "Description",
+     "MemberType": "Property",
+     "Definition": "System.String {get;set;}"
+    },
+    {
+     "Name": "DisplayName",
+     "MemberType": "Property",
+     "Definition": "string DisplayName {get;set;}"
+    },
+    {
+     "Name": "MachineName",
+     "MemberType": "Property",
+     "Definition": "string MachineName {get;set;}"
+    },
+    {
+     "Name": "ServiceHandle",
+     "MemberType": "Property",
+     "Definition": "System.Runtime.InteropServices.SafeHandle ServiceHandle {get;}"
+    },
+    {
+     "Name": "ServiceName",
+     "MemberType": "Property",
+     "Definition": "string ServiceName {get;set;}"
+    },
+    {
+     "Name": "ServicesDependedOn",
+     "MemberType": "Property",
+     "Definition": "System.ServiceProcess.ServiceController[] ServicesDependedOn {get;}"
+    },
+    {
+     "Name": "ServiceType",
+     "MemberType": "Property",
+     "Definition": "System.ServiceProcess.ServiceType ServiceType {get;}"
+    },
+    {
+     "Name": "Site",
+     "MemberType": "Property",
+     "Definition": "System.ComponentModel.ISite Site {get;set;}"
+    },
+    {
+     "Name": "StartType",
+     "MemberType": "Property",
+     "Definition": "System.ServiceProcess.ServiceStartMode StartType {get;}"
+    },
+    {
+     "Name": "StartupType",
+     "MemberType": "Property",
+     "Definition": "Microsoft.PowerShell.Commands.ServiceStartupType {get;set;}"
+    },
+    {
+     "Name": "Status",
+     "MemberType": "Property",
+     "Definition": "System.ServiceProcess.ServiceControllerStatus Status {get;}"
+    },
+    {
+     "Name": "UserName",
+     "MemberType": "Property",
+     "Definition": "System.String {get;set;}"
+    },
+    {
+     "Name": "ToString",
+     "MemberType": "ScriptMethod",
+     "Definition": "System.Object ToString();"
+    }
+   ]
+  }
+ }
+}

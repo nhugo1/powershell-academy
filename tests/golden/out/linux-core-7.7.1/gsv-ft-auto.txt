@@ -1,0 +1,12 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gsv-ft-auto
+# cmd: Get-Service -Name w* | Format-Table -AutoSize
+
+
+Status  Name      DisplayName
+------  ----      -----------
+Stopped W32Time   Windows Time
+Running WinDefend Microsoft Defender Antivirus Service
+Stopped WinRM     Windows Remote Management (WS-Management)
+Running WSearch   Windows Search
+Running wuauserv  Windows Update
+

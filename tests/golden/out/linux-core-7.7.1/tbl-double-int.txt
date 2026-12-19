@@ -1,0 +1,9 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=tbl-double-int
+# cmd: Get-Process Idle, System | Select-Object Name, CPU
+
+
+Name       CPU
+----       ---
+Idle     0.000
+System 900.500
+

@@ -1,0 +1,8 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=rule-4props
+# cmd: [pscustomobject]@{A=1;B=2;C=3;D=4}
+
+
+A B C D
+- - - -
+1 2 3 4
+

@@ -1,0 +1,10 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gsv-where-and
+# cmd: Get-Service | Where-Object { $_.Status -eq 'Running' -and $_.StartType -eq 'Manual' }
+
+
+Status   Name               DisplayName
+------   ----               -----------
+Running  Appinfo            Application Information
+Running  bthserv            Bluetooth Support Service
+Running  wuauserv           Windows Update
+

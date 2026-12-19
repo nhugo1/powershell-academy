@@ -1,0 +1,11 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gsv-sort-multi
+# cmd: Get-Service | Sort-Object Status, Name | Select-Object -First 4
+
+
+Status   Name               DisplayName
+------   ----               -----------
+Stopped  BITS               Background Intelligent Transfer Servi…
+Stopped  Fax                Fax
+Stopped  Netlogon           Netlogon
+Stopped  RemoteRegistry     Remote Registry
+

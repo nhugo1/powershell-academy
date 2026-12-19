@@ -1,0 +1,15 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gci-root
+# cmd: Get-ChildItem C:\
+
+
+    Directory: C:\
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d----          12/18/2026 11:59 PM                Logs
+d-r--            6/2/2026 10:20 AM                Program Files
+d----          12/15/2026  2:02 PM                ps-test
+d----          12/19/2026  6:00 AM                Temp
+d----           1/10/2026  8:00 AM                Users
+d----           12/1/2026  3:00 AM                Windows
+

@@ -1,0 +1,12 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gsv-gt-stopped
+# cmd: Get-Service | Where-Object Status -gt Stopped | Measure-Object
+
+
+Count             : 18
+Average           : 
+Sum               : 
+Maximum           : 
+Minimum           : 
+StandardDeviation : 
+Property          : 
+

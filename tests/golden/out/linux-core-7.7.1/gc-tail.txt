@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gc-tail
+# cmd: Get-Content C:\Logs\app.log -Tail 2
+
+2026-12-18 09:13:35 ERROR Cannot reach print server PRN-01
+2026-12-18 17:31:10 INFO  App stopped

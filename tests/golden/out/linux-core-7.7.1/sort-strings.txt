@@ -1,0 +1,7 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=sort-strings
+# cmd: 'banana','Apple','cherry','apple' | Sort-Object
+
+Apple
+apple
+banana
+cherry

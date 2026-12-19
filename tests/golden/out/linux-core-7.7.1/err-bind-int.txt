@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=err-bind-int
+# cmd: Get-Process | Select-Object -First abc
+
+Select-Object: Cannot bind parameter 'First'. Cannot convert value "abc" to type "System.Int32". Error: "The input string 'abc' was not in a correct format."

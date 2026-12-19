@@ -1,0 +1,12 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gps-sort-ws
+# cmd: Get-Process | Sort-Object WS -Descending | Select-Object -First 5
+
+
+ NPM(K)    PM(M)      WS(M)     CPU(s)      Id  SI ProcessName
+ ------    -----      -----     ------      --  -- -----------
+     70   310.50     402.25     130.75    7024   1 ms-teams
+     52   210.25     268.50      95.50    4120   1 chrome
+    150   190.75     255.50      75.50    6608   1 OUTLOOK
+    120   280.25     230.50     610.25    3012   0 MsMpEng
+     90    85.25     160.50      44.25    3920   1 explorer
+

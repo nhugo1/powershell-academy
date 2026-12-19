@@ -1,0 +1,7 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gsv-expand
+# cmd: Get-Service -Name s* | Select-Object -ExpandProperty Name
+
+Schedule
+seclogon
+Spooler
+SysMain

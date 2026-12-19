@@ -1,0 +1,10 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gsv-group-start
+# cmd: Get-Service | Group-Object StartType
+
+
+Count Name                      Group
+----- ----                      -----
+   15 Automatic                 {AudioSrv, CryptSvc, Dhcp, Dnscache…}
+   10 Manual                    {Appinfo, BITS, bthserv, Fax…}
+    1 Disabled                  {RemoteRegistry}
+

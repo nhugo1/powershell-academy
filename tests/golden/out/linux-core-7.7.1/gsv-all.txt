@@ -1,0 +1,33 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gsv-all
+# cmd: Get-Service
+
+
+Status   Name               DisplayName
+------   ----               -----------
+Running  Appinfo            Application Information
+Running  AudioSrv           Windows Audio
+Stopped  BITS               Background Intelligent Transfer Servi…
+Running  bthserv            Bluetooth Support Service
+Running  CryptSvc           Cryptographic Services
+Running  Dhcp               DHCP Client
+Running  Dnscache           DNS Client
+Running  EventLog           Windows Event Log
+Stopped  Fax                Fax
+Running  LanmanServer       Server
+Running  LanmanWorkstation  Workstation
+Running  mpssvc             Windows Defender Firewall
+Stopped  Netlogon           Netlogon
+Stopped  RemoteRegistry     Remote Registry
+Running  Schedule           Task Scheduler
+Stopped  seclogon           Secondary Logon
+Running  Spooler            Print Spooler
+Running  SysMain            SysMain
+Stopped  TermService        Remote Desktop Services
+Running  Themes             Themes
+Running  UsoSvc             Update Orchestrator Service
+Stopped  W32Time            Windows Time
+Running  WinDefend          Microsoft Defender Antivirus Service
+Stopped  WinRM              Windows Remote Management (WS-Managem…
+Running  WSearch            Windows Search
+Running  wuauserv           Windows Update
+

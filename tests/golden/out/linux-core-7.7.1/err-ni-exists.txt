@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=err-ni-exists
+# cmd: New-Item C:\ps-test\notes.txt -ItemType File
+
+New-Item: The file 'C:\ps-test\notes.txt' already exists.

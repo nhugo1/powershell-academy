@@ -1,0 +1,9 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gsv-wild
+# cmd: Get-Service -Name win*
+
+
+Status   Name               DisplayName
+------   ----               -----------
+Running  WinDefend          Microsoft Defender Antivirus Service
+Stopped  WinRM              Windows Remote Management (WS-Managem…
+

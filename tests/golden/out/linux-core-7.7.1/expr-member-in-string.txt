@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=expr-member-in-string
+# cmd: $s = Get-Service Spooler; "Status: $s.Status"
+
+Status: Spooler.Status

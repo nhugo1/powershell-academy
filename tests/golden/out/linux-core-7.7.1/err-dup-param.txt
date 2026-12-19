@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=err-dup-param
+# cmd: Get-Date -Date 2026-01-01 -Date 2026-01-02
+
+Get-Date: Cannot bind parameter because parameter 'Date' is specified more than once. To provide multiple values to parameters that can accept multiple values, use the array syntax. For example, "-parameter value1,value2,value3".

@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=expr-arith
+# cmd: 2 + 3 * 4
+
+14

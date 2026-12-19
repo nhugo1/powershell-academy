@@ -1,0 +1,7 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gci-name
+# cmd: Get-ChildItem C:\Logs | Select-Object -ExpandProperty Name
+
+app-2026-12-17.log
+app.log
+backup.log
+error.log

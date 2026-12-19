@@ -1,0 +1,6 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=sort-unique
+# cmd: 'b','a','B','c' | Sort-Object -Unique
+
+a
+b
+c

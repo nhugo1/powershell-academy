@@ -8,7 +8,8 @@ import { renderSection } from './ui/section.js';
 import { renderLesson } from './ui/lesson.js';
 import { renderProfile } from './ui/profile.js';
 import { renderFirstRun } from './ui/firstrun.js';
-import { renderTerminalPlaceholder, renderReviewPlaceholder } from './ui/placeholder.js';
+import { renderReviewPlaceholder } from './ui/placeholder.js';
+import { renderTerminal } from './ui/terminal-screen.js';
 
 // ---- storage ----
 const ls = probeLocalStorage();
@@ -29,7 +30,7 @@ const ROUTES = [
   [/^#\/learn$/, renderLearn, 'learn'],
   [/^#\/section\/([\w-]+)$/, renderSection, 'learn'],
   [/^#\/lesson\/([\w-]+)$/, renderLesson, 'learn'],
-  [/^#\/terminal$/, renderTerminalPlaceholder, 'terminal'],
+  [/^#\/terminal$/, renderTerminal, 'terminal'],
   [/^#\/review$/, renderReviewPlaceholder, 'review'],
   [/^#\/profile(?:\/(\w+))?$/, renderProfile, 'profile'],
 ];
@@ -49,12 +50,17 @@ async function route() {
     a.setAttribute('aria-current', a.dataset.tab === tab ? 'page' : 'false');
   }
   const token = ++renderToken;
+  // Each screen draws into its own container. If the learner switches screens
+  // while a slow one is still loading, its late output lands in a detached
+  // container instead of painting over the new screen.
+  const screen = h('div', { class: 'screen' });
+  view.replaceChildren(screen);
   try {
-    await render(view, ctx, params);
+    await render(screen, ctx, params);
   } catch (err) {
     if (token !== renderToken) return;
     console.error(err);
-    mount(view, h('h1', {}, 'Something went wrong'), h('p', { class: 'mono small' }, String(err.message || err)),
+    mount(screen, h('h1', {}, 'Something went wrong'), h('p', { class: 'mono small' }, String(err.message || err)),
       h('a', { class: 'btn', href: '#/learn' }, 'Back to Learn'));
   }
   if (token === renderToken) window.scrollTo(0, 0);

@@ -1,0 +1,8 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gcm-one
+# cmd: Get-Command Get-Content
+
+
+CommandType     Name                                               Version    Source
+-----------     ----                                               -------    ------
+Cmdlet          Get-Content                                        7.0.0.0    Microsoft.PowerShell.Management
+

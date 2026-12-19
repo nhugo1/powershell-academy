@@ -1,0 +1,613 @@
+[
+ {
+  "id": "gsv-all",
+  "cmd": "Get-Service"
+ },
+ {
+  "id": "gsv-name",
+  "cmd": "Get-Service -Name Spooler"
+ },
+ {
+  "id": "gsv-pos",
+  "cmd": "Get-Service Spooler"
+ },
+ {
+  "id": "gsv-wild",
+  "cmd": "Get-Service -Name win*"
+ },
+ {
+  "id": "gsv-display",
+  "cmd": "Get-Service -DisplayName *Windows*"
+ },
+ {
+  "id": "gsv-fl",
+  "cmd": "Get-Service Spooler | Format-List"
+ },
+ {
+  "id": "gsv-where-simple",
+  "cmd": "Get-Service | Where-Object Status -eq Running"
+ },
+ {
+  "id": "gsv-where-sb",
+  "cmd": "Get-Service | Where-Object { $_.Status -eq 'Stopped' }"
+ },
+ {
+  "id": "gsv-where-and",
+  "cmd": "Get-Service | Where-Object { $_.Status -eq 'Running' -and $_.StartType -eq 'Manual' }"
+ },
+ {
+  "id": "gsv-sort-status",
+  "cmd": "Get-Service | Sort-Object Status"
+ },
+ {
+  "id": "gsv-sort-desc",
+  "cmd": "Get-Service | Sort-Object Name -Descending | Select-Object -First 5"
+ },
+ {
+  "id": "gsv-select-2",
+  "cmd": "Get-Service | Select-Object -Property Name, Status -First 3"
+ },
+ {
+  "id": "gsv-select-4",
+  "cmd": "Get-Service | Select-Object Name, DisplayName, Status, StartType -First 2"
+ },
+ {
+  "id": "gsv-select-5",
+  "cmd": "Get-Service | Select-Object Name, DisplayName, Status, StartType, CanStop -First 2"
+ },
+ {
+  "id": "gsv-select-last",
+  "cmd": "Get-Service | Select-Object -Last 2"
+ },
+ {
+  "id": "gsv-expand",
+  "cmd": "Get-Service -Name s* | Select-Object -ExpandProperty Name"
+ },
+ {
+  "id": "gsv-measure",
+  "cmd": "Get-Service | Measure-Object"
+ },
+ {
+  "id": "gsv-group",
+  "cmd": "Get-Service | Group-Object Status"
+ },
+ {
+  "id": "gsv-group-start",
+  "cmd": "Get-Service | Group-Object StartType"
+ },
+ {
+  "id": "gsv-ft",
+  "cmd": "Get-Service -Name w* | Format-Table Name, Status"
+ },
+ {
+  "id": "gsv-ft-auto",
+  "cmd": "Get-Service -Name w* | Format-Table -AutoSize"
+ },
+ {
+  "id": "gsv-fl-props",
+  "cmd": "Get-Service -Name w* | Format-List Name, Status"
+ },
+ {
+  "id": "gsv-ft-sort",
+  "cmd": "Get-Service -Name w* | Format-Table | Sort-Object Name"
+ },
+ {
+  "id": "gsv-ft-select",
+  "cmd": "Get-Service -Name w* | Format-Table | Select-Object Name"
+ },
+ {
+  "id": "gsv-count",
+  "cmd": "(Get-Service).Count"
+ },
+ {
+  "id": "gsv-var",
+  "cmd": "$svc = Get-Service -Name Spooler; $svc.Status"
+ },
+ {
+  "id": "gsv-foreach",
+  "cmd": "Get-Service -Name s* | ForEach-Object { $_.Name.ToUpper() }"
+ },
+ {
+  "id": "gsv-foreach-member",
+  "cmd": "Get-Service -Name s* | ForEach-Object Name"
+ },
+ {
+  "id": "gsv-sort-multi",
+  "cmd": "Get-Service | Sort-Object Status, Name | Select-Object -First 4"
+ },
+ {
+  "id": "gps-all",
+  "cmd": "Get-Process"
+ },
+ {
+  "id": "gps-name",
+  "cmd": "Get-Process -Name chrome"
+ },
+ {
+  "id": "gps-sort-ws",
+  "cmd": "Get-Process | Sort-Object WS -Descending | Select-Object -First 5"
+ },
+ {
+  "id": "gps-measure-ws",
+  "cmd": "Get-Process chrome | Measure-Object WS -Sum"
+ },
+ {
+  "id": "gps-measure-all",
+  "cmd": "Get-Process | Measure-Object CPU -Sum -Average -Maximum -Minimum"
+ },
+ {
+  "id": "gps-where-gt",
+  "cmd": "Get-Process | Where-Object WS -gt 200MB"
+ },
+ {
+  "id": "gps-select",
+  "cmd": "Get-Process | Sort-Object CPU -Descending | Select-Object -First 3 Name, Id, CPU"
+ },
+ {
+  "id": "gps-group",
+  "cmd": "Get-Process | Group-Object Name | Sort-Object Count -Descending | Select-Object -First 3"
+ },
+ {
+  "id": "gps-id",
+  "cmd": "Get-Process -Id 4120"
+ },
+ {
+  "id": "gci-home",
+  "cmd": "Get-ChildItem"
+ },
+ {
+  "id": "gci-force",
+  "cmd": "Get-ChildItem -Force"
+ },
+ {
+  "id": "gci-path",
+  "cmd": "Get-ChildItem C:\\Logs"
+ },
+ {
+  "id": "gci-filter",
+  "cmd": "Get-ChildItem C:\\Logs -Filter *.log"
+ },
+ {
+  "id": "gci-wild",
+  "cmd": "Get-ChildItem C:\\Logs\\app*"
+ },
+ {
+  "id": "gci-recurse",
+  "cmd": "Get-ChildItem C:\\Temp -Recurse"
+ },
+ {
+  "id": "gci-root",
+  "cmd": "Get-ChildItem C:\\"
+ },
+ {
+  "id": "gci-sort-len",
+  "cmd": "Get-ChildItem C:\\Users\\tech\\Downloads | Sort-Object Length -Descending"
+ },
+ {
+  "id": "gci-select-name",
+  "cmd": "Get-ChildItem C:\\Logs | Select-Object Name, Length"
+ },
+ {
+  "id": "gci-fl",
+  "cmd": "Get-ChildItem C:\\ps-test\\notes.txt | Format-List"
+ },
+ {
+  "id": "gci-measure",
+  "cmd": "Get-ChildItem C:\\Logs | Measure-Object Length -Sum"
+ },
+ {
+  "id": "gci-file",
+  "cmd": "Get-ChildItem C:\\ps-test -File"
+ },
+ {
+  "id": "gci-ps-test",
+  "cmd": "Get-ChildItem C:\\ps-test"
+ },
+ {
+  "id": "gc",
+  "cmd": "Get-Content C:\\Logs\\app.log"
+ },
+ {
+  "id": "gc-total",
+  "cmd": "Get-Content C:\\Logs\\app.log -TotalCount 2"
+ },
+ {
+  "id": "gc-tail",
+  "cmd": "Get-Content C:\\Logs\\app.log -Tail 2"
+ },
+ {
+  "id": "gc-where",
+  "cmd": "Get-Content C:\\Logs\\app.log | Where-Object { $_ -like '*ERROR*' }"
+ },
+ {
+  "id": "gc-match",
+  "cmd": "Get-Content C:\\Logs\\app.log | Where-Object { $_ -match 'PRN-\\d+' }"
+ },
+ {
+  "id": "gc-measure-line",
+  "cmd": "Get-Content C:\\Logs\\app.log | Measure-Object -Line"
+ },
+ {
+  "id": "gc-count",
+  "cmd": "(Get-Content C:\\Logs\\app.log).Count"
+ },
+ {
+  "id": "gl",
+  "cmd": "Get-Location"
+ },
+ {
+  "id": "expr-arith",
+  "cmd": "2 + 3 * 4"
+ },
+ {
+  "id": "expr-paren",
+  "cmd": "(2 + 3) * 4"
+ },
+ {
+  "id": "expr-concat",
+  "cmd": "'Hello ' + 'World'"
+ },
+ {
+  "id": "expr-expand",
+  "cmd": "$name = 'Spooler'; \"Service: $name\""
+ },
+ {
+  "id": "expr-single",
+  "cmd": "$name = 'Spooler'; 'Service: $name'"
+ },
+ {
+  "id": "expr-subexpr",
+  "cmd": "\"Count: $((1,2,3).Count)\""
+ },
+ {
+  "id": "expr-member-in-string",
+  "cmd": "$s = Get-Service Spooler; \"Status: $s.Status\""
+ },
+ {
+  "id": "expr-member-subexpr",
+  "cmd": "$s = Get-Service Spooler; \"Status: $($s.Status)\""
+ },
+ {
+  "id": "expr-eq-case",
+  "cmd": "'abc' -eq 'ABC'"
+ },
+ {
+  "id": "expr-like",
+  "cmd": "'Spooler' -like 'spo*'"
+ },
+ {
+  "id": "expr-notlike",
+  "cmd": "'Spooler' -notlike '*ool*'"
+ },
+ {
+  "id": "expr-match",
+  "cmd": "'PRN-01' -match '\\d+'"
+ },
+ {
+  "id": "expr-contains",
+  "cmd": "1,2,3 -contains 2"
+ },
+ {
+  "id": "expr-array-eq",
+  "cmd": "1,2,3,2 -eq 2"
+ },
+ {
+  "id": "expr-not-prec",
+  "cmd": "-not 1 -eq 2"
+ },
+ {
+  "id": "expr-and-or",
+  "cmd": "$true -or $false -and $false"
+ },
+ {
+  "id": "expr-mb",
+  "cmd": "1MB"
+ },
+ {
+  "id": "expr-gt-str",
+  "cmd": "'10' -gt '9'"
+ },
+ {
+  "id": "expr-gt-num",
+  "cmd": "10 -gt '9'"
+ },
+ {
+  "id": "expr-null-eq",
+  "cmd": "$null -eq $undefinedVariable"
+ },
+ {
+  "id": "expr-comma-plus",
+  "cmd": "1,2 + 3"
+ },
+ {
+  "id": "expr-range",
+  "cmd": "1..5"
+ },
+ {
+  "id": "expr-len",
+  "cmd": "'Spooler'.Length"
+ },
+ {
+  "id": "expr-upper",
+  "cmd": "'spooler'.ToUpper()"
+ },
+ {
+  "id": "expr-bool",
+  "cmd": "$true"
+ },
+ {
+  "id": "expr-div",
+  "cmd": "7 / 2"
+ },
+ {
+  "id": "expr-array-index",
+  "cmd": "$a = 'x','y','z'; $a[1]"
+ },
+ {
+  "id": "rule-4props",
+  "cmd": "[pscustomobject]@{A=1;B=2;C=3;D=4}",
+  "sim": false
+ },
+ {
+  "id": "rule-5props",
+  "cmd": "[pscustomobject]@{A=1;B=2;C=3;D=4;E=5}",
+  "sim": false
+ },
+ {
+  "id": "write-output",
+  "cmd": "Write-Output 'one','two'"
+ },
+ {
+  "id": "write-host",
+  "cmd": "Write-Host 'Done' 6>&1"
+ },
+ {
+  "id": "date-fixed",
+  "cmd": "Get-Date -Date '2026-12-19 06:31'"
+ },
+ {
+  "id": "date-prop",
+  "cmd": "(Get-Date -Date '2026-12-19 06:31').DayOfWeek"
+ },
+ {
+  "id": "err-notfound",
+  "cmd": "Get-Servce"
+ },
+ {
+  "id": "err-param",
+  "cmd": "Get-Date -Nmae x"
+ },
+ {
+  "id": "err-ambig-rm",
+  "cmd": "Remove-Item -f x",
+  "real": true
+ },
+ {
+  "id": "err-ambig-gci",
+  "cmd": "Get-ChildItem -f x",
+  "real": true
+ },
+ {
+  "id": "err-positional",
+  "cmd": "Get-Date a b c"
+ },
+ {
+  "id": "err-positional-gl",
+  "cmd": "Get-Location extra",
+  "real": true
+ },
+ {
+  "id": "err-path",
+  "cmd": "Get-Content C:\\ps-test\\nope.txt",
+  "real": true
+ },
+ {
+  "id": "err-gci-path",
+  "cmd": "Get-ChildItem C:\\ps-test\\nope",
+  "real": true
+ },
+ {
+  "id": "whatif-rm-file",
+  "cmd": "Remove-Item C:\\ps-test\\date.csv -WhatIf",
+  "real": true
+ },
+ {
+  "id": "whatif-rm-dir",
+  "cmd": "Remove-Item C:\\ps-test\\archive -Recurse -WhatIf",
+  "real": true
+ },
+ {
+  "id": "whatif-rm-wild",
+  "cmd": "Remove-Item C:\\ps-test\\*.csv -WhatIf",
+  "real": true
+ },
+ {
+  "id": "whatif-ni",
+  "cmd": "New-Item C:\\ps-test\\new.txt -ItemType File -WhatIf",
+  "real": true
+ },
+ {
+  "id": "whatif-ni-dir",
+  "cmd": "New-Item C:\\ps-test\\newdir -ItemType Directory -WhatIf",
+  "real": true
+ },
+ {
+  "id": "whatif-sc",
+  "cmd": "Set-Content C:\\ps-test\\notes.txt -Value 'x' -WhatIf",
+  "real": true
+ },
+ {
+  "id": "rm-children-prompt",
+  "cmd": "Remove-Item C:\\ps-test\\archive",
+  "real": true,
+  "stdin": "N"
+ },
+ {
+  "id": "rm-children-confirm-false",
+  "cmd": "Remove-Item C:\\ps-test\\archive -Confirm:$false",
+  "real": true,
+  "stdin": "N"
+ },
+ {
+  "id": "gcm-one",
+  "cmd": "Get-Command Get-Content",
+  "real": true
+ },
+ {
+  "id": "gcm-alias",
+  "cmd": "Get-Command dir",
+  "real": true
+ },
+ {
+  "id": "gcm-two",
+  "cmd": "Get-Command Get-Content, Remove-Item",
+  "real": true
+ },
+ {
+  "id": "err-missing-arg",
+  "cmd": "Get-Process | Select-Object -First"
+ },
+ {
+  "id": "err-bind-int",
+  "cmd": "Get-Process | Select-Object -First abc"
+ },
+ {
+  "id": "err-gc-dir",
+  "cmd": "Get-Content C:\\ps-test\\archive",
+  "real": true
+ },
+ {
+  "id": "err-ni-exists",
+  "cmd": "New-Item C:\\ps-test\\notes.txt -ItemType File",
+  "real": true
+ },
+ {
+  "id": "err-expr-pipe",
+  "cmd": "Get-Process | 5",
+  "compare": "lastLine"
+ },
+ {
+  "id": "err-rm-nope",
+  "cmd": "Remove-Item C:\\ps-test\\nope.txt",
+  "real": true
+ },
+ {
+  "id": "err-sl-nope",
+  "cmd": "Set-Location C:\\ps-test\\nope",
+  "real": true
+ },
+ {
+  "id": "err-dup-param",
+  "cmd": "Get-Date -Date 2026-01-01 -Date 2026-01-02"
+ },
+ {
+  "id": "err-unexpected-token",
+  "cmd": "1 -foo 2",
+  "compare": "lastLine"
+ },
+ {
+  "id": "whatif-rm-dir-norecurse",
+  "cmd": "Remove-Item C:\\ps-test\\archive -WhatIf",
+  "real": true,
+  "stdin": "N"
+ },
+ {
+  "id": "confirm-rm-file",
+  "cmd": "Remove-Item C:\\ps-test\\date.csv -Confirm",
+  "real": true,
+  "stdin": "N"
+ },
+ {
+  "id": "gm-string",
+  "cmd": "'abc' | Get-Member"
+ },
+ {
+  "id": "gm-int",
+  "cmd": "5 | Get-Member"
+ },
+ {
+  "id": "gm-selected",
+  "cmd": "Get-Service | Select-Object Name, Status -First 1 | Get-Member",
+  "sim": false,
+  "note": "fixture objects are PSCustomObjects, so the TypeName differs from real services; used only to confirm the NoteProperty format"
+ },
+ {
+  "id": "tbl-double-big",
+  "cmd": "[pscustomobject]@{a=1234567.5;b='x'}",
+  "sim": false
+ },
+ {
+  "id": "tbl-double-int",
+  "cmd": "Get-Process Idle, System | Select-Object Name, CPU"
+ },
+ {
+  "id": "gsv-gt-stopped",
+  "cmd": "Get-Service | Where-Object Status -gt Stopped | Measure-Object"
+ },
+ {
+  "id": "gsv-dollar-q",
+  "cmd": "Get-Service | ? Status -eq Stopped | % Name"
+ },
+ {
+  "id": "sort-strings",
+  "cmd": "'banana','Apple','cherry','apple' | Sort-Object"
+ },
+ {
+  "id": "sort-unique",
+  "cmd": "'b','a','B','c' | Sort-Object -Unique"
+ },
+ {
+  "id": "group-names",
+  "cmd": "'b','a','B','c','a' | Group-Object"
+ },
+ {
+  "id": "measure-nums",
+  "cmd": "1,2,3,4 | Measure-Object -Sum -Average"
+ },
+ {
+  "id": "foreach-math",
+  "cmd": "1..3 | ForEach-Object { $_ * 10 }"
+ },
+ {
+  "id": "select-calc",
+  "cmd": "Get-Process chrome | Select-Object Name, @{Name='WS(MB)'; Expression={ $_.WS / 1MB }}"
+ },
+ {
+  "id": "gci-name",
+  "cmd": "Get-ChildItem C:\\Logs | Select-Object -ExpandProperty Name"
+ },
+ {
+  "id": "gci-hidden-count",
+  "cmd": "(Get-ChildItem -Force).Count"
+ },
+ {
+  "id": "date-format",
+  "cmd": "Get-Date -Date '2026-12-19 06:31' -Format 'yyyy-MM-dd HH:mm'"
+ },
+ {
+  "id": "write-output-num",
+  "cmd": "Write-Output 42"
+ },
+ {
+  "id": "var-array-count",
+  "cmd": "$names = 'a','b','c'; $names.Count"
+ },
+ {
+  "id": "member-enum",
+  "cmd": "(Get-Service -Name w*).Name"
+ },
+ {
+  "id": "string-methods",
+  "cmd": "'  Print Spooler  '.Trim().Replace('Print ', '')"
+ },
+ {
+  "id": "like-array",
+  "cmd": "'app.log','error.log','notes.txt' -like '*.log'"
+ },
+ {
+  "id": "whatif-rm-dir-norecurse-y",
+  "cmd": "Remove-Item C:\\ps-test\\archive -WhatIf",
+  "real": true,
+  "stdin": "Y"
+ }
+]

@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=whatif-ni-dir
+# cmd: New-Item C:\ps-test\newdir -ItemType Directory -WhatIf
+
+What if: Performing the operation "Create Directory" on target "Destination: C:\ps-test\newdir".

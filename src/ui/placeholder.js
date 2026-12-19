@@ -1,13 +1,6 @@
 // Temporary screens for tabs whose features arrive in later milestones.
 import { h, mount } from './dom.js';
 
-export function renderTerminalPlaceholder(view) {
-  mount(view,
-    h('h1', {}, 'Terminal'),
-    h('div', { class: 'terminal-banner' }, 'Simulated PowerShell. Close to the real thing, but not identical.'),
-    h('p', { class: 'muted' }, 'The practice terminal arrives in the next update (milestone 2).'));
-}
-
 export function renderReviewPlaceholder(view) {
   mount(view,
     h('h1', {}, 'Review'),

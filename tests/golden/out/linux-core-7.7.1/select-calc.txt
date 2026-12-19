@@ -1,0 +1,10 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=select-calc
+# cmd: Get-Process chrome | Select-Object Name, @{Name='WS(MB)'; Expression={ $_.WS / 1MB }}
+
+
+Name    WS(MB)
+----    ------
+chrome 268.500
+chrome  88.250
+chrome      61
+

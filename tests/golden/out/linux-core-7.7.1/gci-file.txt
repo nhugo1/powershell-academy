@@ -1,0 +1,12 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gci-file
+# cmd: Get-ChildItem C:\ps-test -File
+
+
+    Directory: C:\ps-test
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/15/2026  2:00 PM             61 date.csv
+-a---          12/15/2026  2:01 PM             70 notes.txt
+-ar--          12/15/2026  2:02 PM             25 readonly.txt
+

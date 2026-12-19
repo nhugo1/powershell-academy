@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gc-count
+# cmd: (Get-Content C:\Logs\app.log).Count
+
+5

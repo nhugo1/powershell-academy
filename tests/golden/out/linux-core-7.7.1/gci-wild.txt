@@ -1,0 +1,11 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gci-wild
+# cmd: Get-ChildItem C:\Logs\app*
+
+
+    Directory: C:\Logs
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/17/2026 11:59 PM            126 app-2026-12-17.log
+-a---          12/18/2026 11:59 PM            245 app.log
+

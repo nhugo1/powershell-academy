@@ -1,0 +1,10 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gps-group
+# cmd: Get-Process | Group-Object Name | Sort-Object Count -Descending | Select-Object -First 3
+
+
+Count Name                      Group
+----- ----                      -----
+    4 svchost                   {System.Diagnostics.Process (svchost), System.Diagnostics.Process (svchost), System.Di…
+    3 chrome                    {System.Diagnostics.Process (chrome), System.Diagnostics.Process (chrome), System.Diag…
+    2 csrss                     {System.Diagnostics.Process (csrss), System.Diagnostics.Process (csrss)}
+

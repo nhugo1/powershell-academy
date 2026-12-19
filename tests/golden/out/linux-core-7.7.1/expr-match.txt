@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=expr-match
+# cmd: 'PRN-01' -match '\d+'
+
+True

@@ -1,0 +1,522 @@
+{
+ "source": "MicrosoftDocs/PowerShell-Docs main, reference/7.5/Microsoft.PowerShell.Management",
+ "cmdlets": {
+  "Get-Service": {
+   "params": [
+    {
+     "name": "DependentServices",
+     "aliases": [
+      "DS"
+     ],
+     "type": "SwitchParameter",
+     "switch": true,
+     "positions": [
+      {
+       "sets": "(All)",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "DisplayName",
+     "aliases": [],
+     "type": "String[]",
+     "switch": false,
+     "positions": [
+      {
+       "sets": "DisplayName",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "Exclude",
+     "aliases": [],
+     "type": "String[]",
+     "switch": false,
+     "positions": [
+      {
+       "sets": "(All)",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "Include",
+     "aliases": [],
+     "type": "String[]",
+     "switch": false,
+     "positions": [
+      {
+       "sets": "(All)",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "InputObject",
+     "aliases": [],
+     "type": "ServiceController[]",
+     "switch": false,
+     "positions": [
+      {
+       "sets": "InputObject",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": true,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "Name",
+     "aliases": [
+      "ServiceName"
+     ],
+     "type": "String[]",
+     "switch": false,
+     "positions": [
+      {
+       "sets": "Default",
+       "position": "0"
+      }
+     ],
+     "fromPipeline": true,
+     "fromPipelineByName": true
+    },
+    {
+     "name": "RequiredServices",
+     "aliases": [
+      "SDO",
+      "ServicesDependedOn"
+     ],
+     "type": "SwitchParameter",
+     "switch": true,
+     "positions": [
+      {
+       "sets": "(All)",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    }
+   ]
+  },
+  "Start-Service": {
+   "params": [
+    {
+     "name": "DisplayName",
+     "aliases": [],
+     "type": "String[]",
+     "switch": false,
+     "positions": [
+      {
+       "sets": "DisplayName",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "Exclude",
+     "aliases": [],
+     "type": "String[]",
+     "switch": false,
+     "positions": [
+      {
+       "sets": "(All)",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "Include",
+     "aliases": [],
+     "type": "String[]",
+     "switch": false,
+     "positions": [
+      {
+       "sets": "(All)",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "InputObject",
+     "aliases": [],
+     "type": "ServiceController[]",
+     "switch": false,
+     "positions": [
+      {
+       "sets": "InputObject",
+       "position": "0"
+      }
+     ],
+     "fromPipeline": true,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "Name",
+     "aliases": [
+      "ServiceName"
+     ],
+     "type": "String[]",
+     "switch": false,
+     "positions": [
+      {
+       "sets": "Default",
+       "position": "0"
+      }
+     ],
+     "fromPipeline": true,
+     "fromPipelineByName": true
+    },
+    {
+     "name": "PassThru",
+     "aliases": [],
+     "type": "SwitchParameter",
+     "switch": true,
+     "positions": [
+      {
+       "sets": "(All)",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "Confirm",
+     "aliases": [
+      "cf"
+     ],
+     "type": "SwitchParameter",
+     "switch": true,
+     "positions": [
+      {
+       "sets": "(All)",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "WhatIf",
+     "aliases": [
+      "wi"
+     ],
+     "type": "SwitchParameter",
+     "switch": true,
+     "positions": [
+      {
+       "sets": "(All)",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    }
+   ]
+  },
+  "Stop-Service": {
+   "params": [
+    {
+     "name": "DisplayName",
+     "aliases": [],
+     "type": "String[]",
+     "switch": false,
+     "positions": [
+      {
+       "sets": "DisplayName",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "Exclude",
+     "aliases": [],
+     "type": "String[]",
+     "switch": false,
+     "positions": [
+      {
+       "sets": "(All)",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "Force",
+     "aliases": [],
+     "type": "SwitchParameter",
+     "switch": true,
+     "positions": [
+      {
+       "sets": "(All)",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "Include",
+     "aliases": [],
+     "type": "String[]",
+     "switch": false,
+     "positions": [
+      {
+       "sets": "(All)",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "InputObject",
+     "aliases": [],
+     "type": "ServiceController[]",
+     "switch": false,
+     "positions": [
+      {
+       "sets": "InputObject",
+       "position": "0"
+      }
+     ],
+     "fromPipeline": true,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "Name",
+     "aliases": [
+      "ServiceName"
+     ],
+     "type": "String[]",
+     "switch": false,
+     "positions": [
+      {
+       "sets": "Default",
+       "position": "0"
+      }
+     ],
+     "fromPipeline": true,
+     "fromPipelineByName": true
+    },
+    {
+     "name": "NoWait",
+     "aliases": [],
+     "type": "SwitchParameter",
+     "switch": true,
+     "positions": [
+      {
+       "sets": "(All)",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "PassThru",
+     "aliases": [],
+     "type": "SwitchParameter",
+     "switch": true,
+     "positions": [
+      {
+       "sets": "(All)",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "Confirm",
+     "aliases": [
+      "cf"
+     ],
+     "type": "SwitchParameter",
+     "switch": true,
+     "positions": [
+      {
+       "sets": "(All)",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "WhatIf",
+     "aliases": [
+      "wi"
+     ],
+     "type": "SwitchParameter",
+     "switch": true,
+     "positions": [
+      {
+       "sets": "(All)",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    }
+   ]
+  },
+  "Restart-Service": {
+   "params": [
+    {
+     "name": "DisplayName",
+     "aliases": [],
+     "type": "String[]",
+     "switch": false,
+     "positions": [
+      {
+       "sets": "DisplayName",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "Exclude",
+     "aliases": [],
+     "type": "String[]",
+     "switch": false,
+     "positions": [
+      {
+       "sets": "(All)",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "Force",
+     "aliases": [],
+     "type": "SwitchParameter",
+     "switch": true,
+     "positions": [
+      {
+       "sets": "(All)",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "Include",
+     "aliases": [],
+     "type": "String[]",
+     "switch": false,
+     "positions": [
+      {
+       "sets": "(All)",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "InputObject",
+     "aliases": [],
+     "type": "ServiceController[]",
+     "switch": false,
+     "positions": [
+      {
+       "sets": "InputObject",
+       "position": "0"
+      }
+     ],
+     "fromPipeline": true,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "Name",
+     "aliases": [
+      "ServiceName"
+     ],
+     "type": "String[]",
+     "switch": false,
+     "positions": [
+      {
+       "sets": "Default",
+       "position": "0"
+      }
+     ],
+     "fromPipeline": true,
+     "fromPipelineByName": true
+    },
+    {
+     "name": "PassThru",
+     "aliases": [],
+     "type": "SwitchParameter",
+     "switch": true,
+     "positions": [
+      {
+       "sets": "(All)",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "Confirm",
+     "aliases": [
+      "cf"
+     ],
+     "type": "SwitchParameter",
+     "switch": true,
+     "positions": [
+      {
+       "sets": "(All)",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    },
+    {
+     "name": "WhatIf",
+     "aliases": [
+      "wi"
+     ],
+     "type": "SwitchParameter",
+     "switch": true,
+     "positions": [
+      {
+       "sets": "(All)",
+       "position": "Named"
+      }
+     ],
+     "fromPipeline": false,
+     "fromPipelineByName": false
+    }
+   ]
+  }
+ }
+}

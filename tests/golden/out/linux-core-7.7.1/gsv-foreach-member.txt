@@ -1,0 +1,7 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gsv-foreach-member
+# cmd: Get-Service -Name s* | ForEach-Object Name
+
+Schedule
+seclogon
+Spooler
+SysMain

@@ -1,0 +1,12 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gps-measure-ws
+# cmd: Get-Process chrome | Measure-Object WS -Sum
+
+
+Count             : 3
+Average           : 
+Sum               : 438042624
+Maximum           : 
+Minimum           : 
+StandardDeviation : 
+Property          : WS
+

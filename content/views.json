@@ -1,0 +1,77 @@
+{
+  "_about": "Predefined output views, transcribed from PowerShell v7.7.1 source (src/System.Management.Automation/FormatAndOutput/DefaultFormatters/*.cs) and checked against golden captures in tests/golden. Types with no entry here use the default rule: 4 or fewer properties -> table, 5 or more -> list.",
+  "views": {
+    "System.ServiceProcess.ServiceController": {
+      "source": "ps-source:DotNetTypes_format_ps1xml.cs; golden:gsv-all",
+      "table": [
+        { "prop": "Status", "width": 8 },
+        { "prop": "Name", "width": 18 },
+        { "prop": "DisplayName", "width": 38 }
+      ],
+      "list": ["Name", "DisplayName", "Status", "DependentServices", "ServicesDependedOn", "CanPauseAndContinue", "CanShutdown", "CanStop", "ServiceType"]
+    },
+    "System.Diagnostics.Process": {
+      "source": "ps-source:DotNetTypes_format_ps1xml.cs; golden:gps-all",
+      "table": [
+        { "label": "NPM(K)", "calc": "npmK", "width": 7, "align": "right" },
+        { "label": "PM(M)", "calc": "pmM", "width": 8, "align": "right" },
+        { "label": "WS(M)", "calc": "wsM", "width": 10, "align": "right" },
+        { "label": "CPU(s)", "calc": "cpuS", "width": 10, "align": "right" },
+        { "prop": "Id", "width": 7, "align": "right" },
+        { "prop": "SI", "width": 3, "align": "right" },
+        { "prop": "ProcessName" }
+      ]
+    },
+    "System.IO.FileInfo": {
+      "source": "ps-source:FileSystem_format_ps1xml.cs (Windows 'children' views); golden:gci-*",
+      "groupBy": { "prop": "PSParentPath", "label": "    Directory: ", "strip": "Microsoft.PowerShell.Core\\FileSystem::" },
+      "table": [
+        { "label": "Mode", "prop": "ModeWithoutHardLink", "width": 7, "align": "left" },
+        { "label": "LastWriteTime", "prop": "LastWriteTimeString", "width": 26, "align": "right" },
+        { "label": "Length", "prop": "LengthString", "width": 14, "align": "right" },
+        { "label": "Name", "prop": "NameString", "align": "left" }
+      ],
+      "list": [
+        { "prop": "Name" }, { "label": "Length", "prop": "LengthString" }, { "prop": "CreationTime" }, { "prop": "LastWriteTime" },
+        { "prop": "LastAccessTime" }, { "prop": "Mode" }, { "prop": "LinkType" }, { "prop": "Target" }, { "prop": "VersionInfo" }
+      ]
+    },
+    "System.IO.DirectoryInfo": {
+      "sameAs": "System.IO.FileInfo",
+      "list": [
+        { "prop": "Name" }, { "prop": "CreationTime" }, { "prop": "LastWriteTime" }, { "prop": "LastAccessTime" },
+        { "prop": "Mode" }, { "prop": "LinkType" }, { "prop": "Target" }
+      ]
+    },
+    "Microsoft.PowerShell.Commands.GroupInfo": {
+      "source": "ps-source:PowerShellCore_format_ps1xml.cs; golden:gsv-group",
+      "table": [
+        { "prop": "Count", "width": 5, "align": "right" },
+        { "prop": "Name", "width": 25 },
+        { "prop": "Group" }
+      ]
+    },
+    "System.Management.Automation.PathInfo": {
+      "source": "ps-source:PowerShellCore_format_ps1xml.cs; golden:gl",
+      "table": [{ "prop": "Path" }]
+    },
+    "System.Management.Automation.CommandInfo": {
+      "source": "ps-source:PowerShellCore_format_ps1xml.cs; golden:gcm-*",
+      "table": [
+        { "prop": "CommandType", "width": 15 },
+        { "label": "Name", "prop": "DisplayName", "width": 50 },
+        { "prop": "Version", "width": 10 },
+        { "prop": "Source" }
+      ]
+    },
+    "Microsoft.PowerShell.Commands.MemberDefinition": {
+      "source": "ps-source:PowerShellCore_format_ps1xml.cs; golden:gm-*",
+      "groupBy": { "prop": "TypeName", "label": "   TypeName: " },
+      "table": [{ "prop": "Name" }, { "prop": "MemberType" }, { "prop": "Definition" }]
+    },
+    "System.DateTime": {
+      "source": "golden:date-fixed",
+      "display": "dateFull"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=tbl-double-big
+# cmd: [pscustomobject]@{a=1234567.5;b='x'}
+
+
+          a b
+          - -
+1234567.500 x
+

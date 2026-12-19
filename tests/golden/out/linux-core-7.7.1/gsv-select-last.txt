@@ -1,0 +1,9 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gsv-select-last
+# cmd: Get-Service | Select-Object -Last 2
+
+
+Status   Name               DisplayName
+------   ----               -----------
+Running  WSearch            Windows Search
+Running  wuauserv           Windows Update
+

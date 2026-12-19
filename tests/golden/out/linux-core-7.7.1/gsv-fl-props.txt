@@ -1,0 +1,19 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gsv-fl-props
+# cmd: Get-Service -Name w* | Format-List Name, Status
+
+
+Name   : W32Time
+Status : Stopped
+
+Name   : WinDefend
+Status : Running
+
+Name   : WinRM
+Status : Stopped
+
+Name   : WSearch
+Status : Running
+
+Name   : wuauserv
+Status : Running
+

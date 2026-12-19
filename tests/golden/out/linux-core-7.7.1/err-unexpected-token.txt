@@ -1,0 +1,9 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=err-unexpected-token
+# cmd: 1 -foo 2
+
+ParserError: 
+Line |
+   1 |  … fixture.ps1' -MachinePath '/home/user/content/machine.json'; 1 -foo 2
+     |                                                                   ~~~~
+     | Unexpected token '-foo' in expression or statement.
+

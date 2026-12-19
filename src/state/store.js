@@ -90,6 +90,19 @@ export function createStore(storage, { now = () => Date.now() } = {}) {
       emit();
     },
 
+    /**
+     * Read/write one of the app's OTHER keys (terminal machine and history),
+     * as JSON. Only names listed in KEYS (not 'state') are allowed.
+     */
+    readExtra(name) {
+      if (!KEYS[name] || name === 'state') throw new Error('unknown key ' + name);
+      try { const raw = storage.getItem(KEYS[name]); return raw == null ? null : JSON.parse(raw); } catch { return null; }
+    },
+    writeExtra(name, value) {
+      if (!KEYS[name] || name === 'state') throw new Error('unknown key ' + name);
+      return safeSet(KEYS[name], JSON.stringify(value));
+    },
+
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     blockedReason: () => blockedReason,
     lastSaveOk: () => lastSaveOk,

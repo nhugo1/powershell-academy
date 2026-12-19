@@ -1,0 +1,10 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=group-names
+# cmd: 'b','a','B','c','a' | Group-Object
+
+
+Count Name                      Group
+----- ----                      -----
+    2 a                         {a, a}
+    2 b                         {b, B}
+    1 c                         {c}
+

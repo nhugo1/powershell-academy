@@ -1,0 +1,10 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gps-name
+# cmd: Get-Process -Name chrome
+
+
+ NPM(K)    PM(M)      WS(M)     CPU(s)      Id  SI ProcessName
+ ------    -----      -----     ------      --  -- -----------
+     52   210.25     268.50      95.50    4120   1 chrome
+     18    64.75      88.25      12.25    4388   1 chrome
+     14    40.50      61.00       4.75    5012   1 chrome
+

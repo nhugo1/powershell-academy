@@ -1,0 +1,33 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gsv-sort-status
+# cmd: Get-Service | Sort-Object Status
+
+
+Status   Name               DisplayName
+------   ----               -----------
+Stopped  Netlogon           Netlogon
+Stopped  WinRM              Windows Remote Management (WS-Managem…
+Stopped  BITS               Background Intelligent Transfer Servi…
+Stopped  W32Time            Windows Time
+Stopped  TermService        Remote Desktop Services
+Stopped  Fax                Fax
+Stopped  seclogon           Secondary Logon
+Stopped  RemoteRegistry     Remote Registry
+Running  WinDefend          Microsoft Defender Antivirus Service
+Running  UsoSvc             Update Orchestrator Service
+Running  Themes             Themes
+Running  SysMain            SysMain
+Running  Spooler            Print Spooler
+Running  Schedule           Task Scheduler
+Running  Appinfo            Application Information
+Running  mpssvc             Windows Defender Firewall
+Running  LanmanWorkstation  Workstation
+Running  LanmanServer       Server
+Running  EventLog           Windows Event Log
+Running  Dnscache           DNS Client
+Running  Dhcp               DHCP Client
+Running  CryptSvc           Cryptographic Services
+Running  bthserv            Bluetooth Support Service
+Running  AudioSrv           Windows Audio
+Running  WSearch            Windows Search
+Running  wuauserv           Windows Update
+

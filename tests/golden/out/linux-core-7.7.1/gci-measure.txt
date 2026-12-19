@@ -1,0 +1,12 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gci-measure
+# cmd: Get-ChildItem C:\Logs | Measure-Object Length -Sum
+
+
+Count             : 4
+Average           : 
+Sum               : 543
+Maximum           : 
+Minimum           : 
+StandardDeviation : 
+Property          : Length
+

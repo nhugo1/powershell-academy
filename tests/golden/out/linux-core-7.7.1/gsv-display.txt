@@ -1,0 +1,14 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gsv-display
+# cmd: Get-Service -DisplayName *Windows*
+
+
+Status   Name               DisplayName
+------   ----               -----------
+Running  AudioSrv           Windows Audio
+Running  EventLog           Windows Event Log
+Running  mpssvc             Windows Defender Firewall
+Stopped  W32Time            Windows Time
+Stopped  WinRM              Windows Remote Management (WS-Managem…
+Running  WSearch            Windows Search
+Running  wuauserv           Windows Update
+

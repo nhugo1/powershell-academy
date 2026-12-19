@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=expr-not-prec
+# cmd: -not 1 -eq 2
+
+False

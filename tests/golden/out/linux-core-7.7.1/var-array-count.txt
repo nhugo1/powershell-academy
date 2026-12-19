@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=var-array-count
+# cmd: $names = 'a','b','c'; $names.Count
+
+3

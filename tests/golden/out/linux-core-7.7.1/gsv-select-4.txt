@@ -1,0 +1,9 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gsv-select-4
+# cmd: Get-Service | Select-Object Name, DisplayName, Status, StartType -First 2
+
+
+Name     DisplayName              Status StartType
+----     -----------              ------ ---------
+Appinfo  Application Information Running    Manual
+AudioSrv Windows Audio           Running Automatic
+

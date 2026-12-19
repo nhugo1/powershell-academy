@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=err-rm-nope
+# cmd: Remove-Item C:\ps-test\nope.txt
+
+Remove-Item: Cannot find path 'C:\ps-test\nope.txt' because it does not exist.

@@ -1,0 +1,15 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gsv-where-sb
+# cmd: Get-Service | Where-Object { $_.Status -eq 'Stopped' }
+
+
+Status   Name               DisplayName
+------   ----               -----------
+Stopped  BITS               Background Intelligent Transfer Servi…
+Stopped  Fax                Fax
+Stopped  Netlogon           Netlogon
+Stopped  RemoteRegistry     Remote Registry
+Stopped  seclogon           Secondary Logon
+Stopped  TermService        Remote Desktop Services
+Stopped  W32Time            Windows Time
+Stopped  WinRM              Windows Remote Management (WS-Managem…
+

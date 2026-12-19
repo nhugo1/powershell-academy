@@ -1,0 +1,16 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gsv-select-5
+# cmd: Get-Service | Select-Object Name, DisplayName, Status, StartType, CanStop -First 2
+
+
+Name        : Appinfo
+DisplayName : Application Information
+Status      : Running
+StartType   : Manual
+CanStop     : True
+
+Name        : AudioSrv
+DisplayName : Windows Audio
+Status      : Running
+StartType   : Automatic
+CanStop     : True
+

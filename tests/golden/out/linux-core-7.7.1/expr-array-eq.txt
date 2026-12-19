@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=expr-array-eq
+# cmd: 1,2,3,2 -eq 2
+
+2
+2

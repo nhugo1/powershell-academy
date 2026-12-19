@@ -1,0 +1,8 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=expr-range
+# cmd: 1..5
+
+1
+2
+3
+4
+5

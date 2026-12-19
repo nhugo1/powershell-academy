@@ -1,0 +1,9 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=whatif-rm-dir-norecurse
+# cmd: Remove-Item C:\ps-test\archive -WhatIf
+N
+
+
+Confirm
+The item at C:\ps-test\archive has children and the Recurse parameter was not specified. If you 
+continue, all children will be removed with the item. Are you sure you want to continue?
+[Y] Yes  [A] Yes to All  [N] No  [L] No to All  [S] Suspend  [?] Help (default is "Y"): N

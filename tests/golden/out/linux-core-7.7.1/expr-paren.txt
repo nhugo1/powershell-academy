@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=expr-paren
+# cmd: (2 + 3) * 4
+
+20

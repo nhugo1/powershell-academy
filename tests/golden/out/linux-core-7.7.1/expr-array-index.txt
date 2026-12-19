@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=expr-array-index
+# cmd: $a = 'x','y','z'; $a[1]
+
+y

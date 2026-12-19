@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gci-hidden-count
+# cmd: (Get-ChildItem -Force).Count
+
+4

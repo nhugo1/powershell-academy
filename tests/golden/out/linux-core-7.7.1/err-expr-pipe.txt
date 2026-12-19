@@ -1,0 +1,9 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=err-expr-pipe
+# cmd: Get-Process | 5
+
+ParserError: 
+Line |
+   1 |  … .ps1' -MachinePath '/home/user/content/machine.json'; Get-Process | 5
+     |                                                                        ~
+     | Expressions are only allowed as the first element of a pipeline.
+

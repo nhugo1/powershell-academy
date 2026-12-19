@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=whatif-ni
+# cmd: New-Item C:\ps-test\new.txt -ItemType File -WhatIf
+
+What if: Performing the operation "Create File" on target "Destination: C:\ps-test\new.txt".

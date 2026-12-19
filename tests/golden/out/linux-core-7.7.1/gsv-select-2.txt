@@ -1,0 +1,10 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gsv-select-2
+# cmd: Get-Service | Select-Object -Property Name, Status -First 3
+
+
+Name      Status
+----      ------
+Appinfo  Running
+AudioSrv Running
+BITS     Stopped
+

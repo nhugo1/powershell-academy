@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=expr-expand
+# cmd: $name = 'Spooler'; "Service: $name"
+
+Service: Spooler

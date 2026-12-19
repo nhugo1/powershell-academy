@@ -1,0 +1,19 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=gci-recurse
+# cmd: Get-ChildItem C:\Temp -Recurse
+
+
+    Directory: C:\Temp
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d----           11/1/2026 12:00 PM                old
+-a---          12/19/2026  6:00 AM         524288 cache.tmp
+-a---          12/10/2026 11:22 AM             52 install.log
+
+    Directory: C:\Temp\old
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---           11/1/2026 12:00 PM          20480 a.tmp
+-a---           11/1/2026 12:00 PM           1024 b.tmp
+

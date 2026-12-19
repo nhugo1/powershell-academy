@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=err-gc-dir
+# cmd: Get-Content C:\ps-test\archive
+
+Get-Content: Unable to get content because it is a directory: 'C:\ps-test\archive'. Please use 'Get-ChildItem' instead.
