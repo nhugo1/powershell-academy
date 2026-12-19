@@ -45,3 +45,15 @@ export async function sectionOf(itemId) {
   const secId = String(itemId).split('-')[0];
   return loadSection(secId);
 }
+
+/**
+ * Cmdlet names used in a section's code (for the terminal's chip bar), in
+ * order of first use. Taken from content, so new sections need no code.
+ */
+export function sectionCommands(sec, max = 8) {
+  const out = [];
+  const add = (code) => { for (const m of String(code || '').matchAll(/\b[A-Z][a-z]+-[A-Z][A-Za-z]+\b/g)) if (!out.includes(m[0])) out.push(m[0]); };
+  for (const l of sec.lessons) for (const st of l.steps) if (st.type === 'code') add(st.code);
+  for (const p of sec.pbqs || []) for (const c of p.solution || []) add(c);
+  return out.slice(0, max);
+}

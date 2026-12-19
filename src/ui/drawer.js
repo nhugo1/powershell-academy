@@ -5,8 +5,8 @@ import { h } from './dom.js';
 import { createTerminal } from './terminal.js';
 import { strings } from '../ps/strings.js';
 
-export function createDrawer(sh) {
-  const term = createTerminal({ sh });
+export function createDrawer(sh, commands = []) {
+  const term = createTerminal({ sh, commands });
   const close = () => { el.classList.remove('open'); document.body.classList.remove('drawer-open'); };
   const el = h('div', { class: 'drawer', role: 'dialog', 'aria-label': 'Practice terminal', 'aria-modal': 'false' },
     h('div', { class: 'drawer-head' },

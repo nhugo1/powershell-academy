@@ -259,3 +259,26 @@ table.diff th, table.diff td { padding: 6px 4px; border-bottom: 1px solid var(--
 @media (prefers-reduced-motion: reduce) { .drawer { transition: none; } }
 .ok-text { color: var(--ok); }
 .drawer:not(.open) { visibility: hidden; transition: transform 0.2s, visibility 0s 0.2s; }
+.chip.cmd { font-size: 0.85rem; color: var(--accent); }
+.pv-table-wrap { overflow-x: auto; margin: 4px 0; }
+.pv-table { border-collapse: collapse; font-size: 0.72rem; white-space: nowrap; }
+.pv-table th, .pv-table td { text-align: left; padding: 2px 8px 2px 0; border-bottom: 1px solid var(--line); }
+.pv-table th { color: var(--muted); font-weight: 600; }
+
+/* ---------- Spot the Danger ---------- */
+.script { display: flex; flex-direction: column; gap: 4px; margin: 12px 0; }
+.script-line {
+  display: flex; gap: 8px; align-items: flex-start; text-align: left; width: 100%;
+  background: #010409; color: var(--text); border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px; font: inherit; min-height: 44px;
+}
+.script-line code { font-family: var(--mono); font-size: 0.8rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.script-line .ln { color: var(--muted); font-family: var(--mono); font-size: 0.75rem; min-width: 1.6em; text-align: right; padding-top: 1px; }
+.script-line.flagged { border-color: var(--danger); background: #2d1515; }
+.script-line.hit { border-color: var(--danger); background: #2d1515; }
+.script-line.miss { border: 2px dashed var(--danger); }
+.script-line.false-alarm { border-color: var(--warn); }
+.sl-body { min-width: 0; }
+.sl-tag { font-weight: 600; margin-top: 4px; }
+.hit .sl-tag, .miss .sl-tag { color: var(--danger); }
+.false-alarm .sl-tag { color: var(--warn); }

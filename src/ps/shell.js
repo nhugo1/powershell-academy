@@ -182,6 +182,16 @@ export function createShell(data) {
       return lines;
     },
 
+    /**
+     * True when the simulator's member list for this type is incomplete:
+     * no captured or documented list, and not a PSCustomObject (whose
+     * properties are all known). Get-Member and Format-List * then say so.
+     */
+    membersPartial(x, typeName) {
+      if (data.members.types[typeName]) return false;
+      return isPSObject(x) && !/PSCustomObject$|^Selected\./.test(typeName) && !/PSCustomObject$/.test(typeNamesOf(x)[1] || '');
+    },
+
     /** Get-Member data for one value. */
     members(x, typeName) {
       const canned = data.members.types[typeName];

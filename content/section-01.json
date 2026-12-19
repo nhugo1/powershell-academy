@@ -19,7 +19,7 @@
     {
      "type": "text",
      "title": "Two PowerShells",
-     "md": "There are two versions you will meet at work:\n\n- **Windows PowerShell 5.1**. The program is `powershell.exe`.\n- **PowerShell 7**. The program is `pwsh.exe`.\n\nMost commands work in both. When they differ, lessons in this app call it out in a blue box.",
+     "md": "There are two versions you will meet at work:\n\n- **Windows PowerShell 5.1**. The program is `powershell.exe`.\n- **PowerShell 7**. The program is `pwsh.exe`.\n\nThey install separately and run side by side on the same PC. Most commands work in both. When they differ, lessons in this app call it out in a blue box.",
      "source": "brief"
     },
     {
@@ -184,8 +184,8 @@
     },
     {
      "type": "text",
-     "title": "In scripts, write it out",
-     "md": "At the prompt, short names save typing. In a script, write **full parameter names**. They are easier to read, and a short name can become ambiguous when a newer version adds a parameter that starts the same way.",
+     "title": "Recognize them, don't write them",
+     "md": "You will see shortened parameter names in other people's commands, so learn to **recognize** them. Don't **write** them in scripts: Microsoft does not guarantee that a short name keeps working in later versions, because a new parameter can start with the same letters.\n\nOne more catch: this simulator knows fewer parameters than real PowerShell. A short name that works here can be ambiguous on a real PC.",
      "source": "brief"
     }
    ]
@@ -287,6 +287,62 @@
      "title": "Help on a real PC",
      "md": "Real PowerShell does not ship with the full help files. On a new PC, `Get-Help` may show only a short summary until someone runs `Update-Help` to download them.\n\n`Get-Help Get-Service -Online` opens the Microsoft Learn page in a browser instead.",
      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Help.md"
+    }
+   ]
+  },
+  {
+   "id": "s01-l7",
+   "title": "Preview changes with -WhatIf",
+   "steps": [
+    {
+     "type": "text",
+     "title": "Look before you change",
+     "md": "Commands that change things (stop a service, delete a file) have a **-WhatIf** switch. With it, PowerShell prints what it **would** do and changes nothing.\n\nUse it every time you are not completely sure what a command will touch.",
+     "source": "brief"
+    },
+    {
+     "type": "code",
+     "title": "Preview stopping a service",
+     "md": "Try it, then check that Spooler is still running.",
+     "code": "Stop-Service -Name Spooler -WhatIf",
+     "source": "ps-source: PowerShell Service.cs (the target is \"DisplayName (Name)\")",
+     "after": "Run `Get-Service -Name Spooler`: still **Running**. Nothing was stopped."
+    },
+    {
+     "type": "predict",
+     "title": "Predict the output",
+     "md": "A file preview:",
+     "code": "Remove-Item C:\\ps-test\\date.csv -WhatIf",
+     "options": [
+      "What if: Performing the operation \"Remove File\" on target \"C:\\ps-test\\date.csv\".",
+      "Remove-Item: The file C:\\ps-test\\date.csv was removed.",
+      "(nothing: the file is deleted silently)"
+     ],
+     "answer": 0,
+     "explain": "`-WhatIf` describes the action and the target, then stops. Older Microsoft documentation shows slightly different wording (`Performing operation \"Remove File\" on Target ...`): the exact text varies between versions, the meaning does not.",
+     "source": "golden:whatif-rm-file",
+     "simulated": true,
+     "optionsAreOutput": true
+    },
+    {
+     "type": "code",
+     "title": "Ask before each change",
+     "md": "**-Confirm** makes PowerShell ask before it acts. Try it and answer **N** (No).",
+     "code": "Remove-Item C:\\ps-test\\date.csv -Confirm",
+     "source": "golden:confirm-rm-file",
+     "after": "**Y** does it, **N** skips it, **A** and **L** mean Yes or No to all the remaining items."
+    },
+    {
+     "type": "text",
+     "title": "-Confirm:$false",
+     "md": "Some commands ask for confirmation on their own when the action is risky. Adding **`-Confirm:$false`** turns that question off.\n\nSo when you see `-Confirm:$false` in a script, read it as \"don't ask me, just do it\". In scripts written by AI or copied from the internet, that is a line to look at twice.",
+     "source": "brief"
+    },
+    {
+     "type": "text",
+     "title": "Your new habit",
+     "md": "Before running a command that changes something:\n\n1. Run it with **-WhatIf** first.\n2. Read the targets it lists. Are they the ones you meant?\n3. Only then run it for real.\n\nThe Section 1 boss challenge tests exactly this.",
+     "source": "app"
     }
    ]
   },
@@ -427,16 +483,16 @@
    "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Service.md"
   },
   {
-   "id": "s01-q8",
-   "q": "`Get-Command -Noun Service` lists:",
+   "id": "s01-q9",
+   "q": "What does `-WhatIf` do?",
    "options": [
-    "Every cmdlet whose noun is Service",
-    "Every running service",
-    "Help for the Service cmdlets"
+    "Shows what the command would do, and changes nothing",
+    "Asks Yes/No before each change",
+    "Runs the command and then shows what changed"
    ],
    "answer": 0,
-   "explain": "`Get-Command` finds commands. **-Noun** filters by the part after the dash.",
-   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Command.md"
+   "explain": "`-WhatIf` only describes. `-Confirm` is the one that asks before each change.",
+   "source": "brief"
   }
  ],
  "pbqs": [

@@ -2,7 +2,7 @@
 
 A phone-first web app that teaches PowerShell to help desk technicians, from zero to reading and auditing admin scripts. Plain HTML, CSS and JavaScript: no framework, no build step, no backend. Installable and works offline.
 
-Status: milestone 1 (app shell, saving, backups, offline). See `PLAN.md`.
+Status: milestone 4. Part A (sections 1 to 4) is live: lessons, practice terminal, quizzes, tickets, bosses, pipeline view and Spot the Danger. See `PLAN.md`.
 
 ## Run locally
 
@@ -43,11 +43,17 @@ What a section file can hold (see `content/section-01.json` and `PLAN.md`):
 - `lessons[].steps[]` of type `text`, `code` (Copy and Try it), `predict` (Predict the output) or `warning`.
   Every step needs `"source"` or `"verify": true`.
 - `quiz` (5 to 8 questions), `pbqs` (help desk tickets) and `boss`. Tickets are graded by `checks`:
-  machine state, commands used (or forbidden), or "last output equals this command's output".
+  machine state (service status, path exists, file contains text, current folder), commands used (or forbidden),
+  or output ("last output equals this command's output", `"any": true` for any output during the attempt,
+  or "last output contains this text"). A lesson or ticket `setup` can set service states and the starting folder.
+- `danger`: Spot the Danger scripts. Each line has `code` and `risk` (`"high"`, `"medium"` or `null`);
+  risky lines need `why` and a question `q` (`q`, `options`, `answer`). Explanations use verified facts only.
+- A `code` step with `"tryIt": false` is shown but not run (for example the registry, which the simulator does not have).
 - `"live": true` turns on Try it and the terminal for that section.
 
 The tests run every `code` step in the simulator, check that every simulated `predict` answer
-equals the simulator's real output, and that every ticket's `solution` passes while doing nothing fails.
+equals the simulator's real output, that every ticket's `solution` passes while doing nothing fails,
+and that every Spot the Danger script is well formed.
 
 ## Re-capturing real PowerShell output
 

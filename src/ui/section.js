@@ -21,7 +21,7 @@ export async function renderSection(view, ctx, [sectionId]) {
         return row(`#/lesson/${l.id}`, st, l.title,
           st === 'in-progress' ? `Step ${step + 1} of ${l.steps.length}` : `${l.steps.length} steps`);
       })),
-    sec.quiz?.length && h('h2', {}, 'Practice'),
+    (sec.quiz?.length || sec.danger?.length) && h('h2', {}, 'Practice'),
     h('ol', { class: 'list' },
       sec.quiz?.length && (() => {
         const q = state.quizzes[`${sec.id}-quiz`];
@@ -31,6 +31,10 @@ export async function renderSection(view, ctx, [sectionId]) {
       (sec.pbqs || []).map((p) => {
         const r = state.pbqs[p.id];
         return row(`#/pbq/${p.id}`, r?.doneAt ? 'done' : 'new', `Ticket: ${p.title}`, r?.doneAt ? 'Solved' : `${p.xp} XP`);
+      }),
+      (sec.danger || []).map((d) => {
+        const r = state.danger[d.id];
+        return row(`#/danger/${d.id}`, r?.doneAt ? 'done' : 'new', `Spot the Danger: ${d.title}`, r?.doneAt ? `Best ${r.best} of ${d.xp} XP` : `${d.xp} XP`);
       }),
       sec.boss && (() => {
         const r = state.bosses[sec.boss.id];

@@ -2,7 +2,7 @@
 // machine's final state and on the structure of the commands used.
 import { h, mount } from './dom.js';
 import { mdBlock } from './markdown.js';
-import { sectionOf, loadSection } from '../engine/content.js';
+import { sectionOf, loadSection, sectionCommands } from '../engine/content.js';
 import { newSimShell } from '../engine/sim.js';
 import { applySetup, createLog, recordRun, grade, passed } from '../engine/grader.js';
 import { awardPbq, noteHint, XP } from '../engine/xp.js';
@@ -37,7 +37,7 @@ async function renderChallenge(view, ctx, sec, pbq, kind) {
     sh = await newSimShell();
     applySetup(sh, pbq.setup);
     log = createLog();
-    term = createTerminal({ sh, onResult: (r) => recordRun(log, r) });
+    term = createTerminal({ sh, commands: sectionCommands(sec), onResult: (r) => recordRun(log, r) });
     termBox.replaceChildren(term.el);
     results.replaceChildren();
   }

@@ -1,0 +1,566 @@
+{
+ "id": "s03",
+ "number": 3,
+ "part": "A",
+ "live": true,
+ "title": "The pipeline and objects",
+ "summary": "Commands output objects. Look inside them with Get-Member, then select, sort, measure and group them.",
+ "lessons": [
+  {
+   "id": "s03-l1",
+   "title": "Everything is an object",
+   "steps": [
+    {
+     "type": "text",
+     "title": "Not just text",
+     "md": "In most shells, a command prints text. In PowerShell, a command outputs **objects**: structured things with named **properties**.\n\nA service object has properties like **Name**, **Status** and **StartType**. The table you see is only one way of displaying them.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Objects.md"
+    },
+    {
+     "type": "code",
+     "title": "One service, one object",
+     "code": "Get-Service -Name Spooler",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Service.md"
+    },
+    {
+     "type": "code",
+     "title": "Read one property",
+     "md": "Put the command in parentheses, then a dot and the property name:",
+     "code": "(Get-Service -Name Spooler).Status",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Properties.md",
+     "after": "You get just the value, not a table. That is useful when you need one fact."
+    },
+    {
+     "type": "code",
+     "title": "Store it first",
+     "md": "You can also save the object in a **variable** (more on those in Section 4) and read its properties:",
+     "code": "$svc = Get-Service -Name Spooler\n$svc.Status",
+     "source": "golden:gsv-var"
+    },
+    {
+     "type": "predict",
+     "title": "Strings are objects too",
+     "md": "Even text is an object. A string has a **Length** property.",
+     "code": "'Spooler'.Length",
+     "options": [
+      "7",
+      "Spooler",
+      "'Spooler'.Length"
+     ],
+     "answer": 0,
+     "explain": "**Length** is the number of characters in the string.",
+     "source": "golden:expr-len",
+     "simulated": true,
+     "optionsAreOutput": true
+    },
+    {
+     "type": "code",
+     "title": "A property of many objects",
+     "md": "Ask for a property of a list of objects, and you get that property from each one:",
+     "code": "(Get-Service -Name w*).Name",
+     "source": "golden:member-enum",
+     "note51vs7": "This works in Windows PowerShell 3.0 and later, including 5.1."
+    }
+   ]
+  },
+  {
+   "id": "s03-l2",
+   "title": "Methods: things objects can do",
+   "steps": [
+    {
+     "type": "text",
+     "title": "Methods",
+     "md": "Objects also have **methods**: actions you can ask them to do. You call a method with a dot, its name, and parentheses: `.ToUpper()`.\n\nThe parentheses are required for every method call, even when empty. Without them, the method does not run.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Methods.md"
+    },
+    {
+     "type": "code",
+     "title": "Change case",
+     "code": "'spooler'.ToUpper()",
+     "source": "golden:expr-upper"
+    },
+    {
+     "type": "code",
+     "title": "Clean up text",
+     "md": "Methods can be chained. This removes spaces at both ends, then replaces part of the text:",
+     "code": "'  Print Spooler  '.Trim().Replace('Print ', '')",
+     "source": "golden:string-methods"
+    },
+    {
+     "type": "predict",
+     "title": "Predict the output",
+     "code": "'Spooler'.StartsWith('Sp')",
+     "options": [
+      "True",
+      "Sp",
+      "Spooler"
+     ],
+     "answer": 0,
+     "explain": "`StartsWith` answers a yes/no question, so it returns **True** or **False**.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Methods.md",
+     "simulated": true,
+     "optionsAreOutput": true
+    },
+    {
+     "type": "text",
+     "title": "Methods that change things",
+     "md": "Some objects have methods that **change** the system. A service object has `.Stop()` and `.Start()` methods, for example.\n\nPrefer the cmdlets (`Stop-Service`, `Start-Service`): they have **-WhatIf** and **-Confirm** parameters. A method call has no parameters like that.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Stop-Service.md"
+    }
+   ]
+  },
+  {
+   "id": "s03-l3",
+   "title": "Get-Member: what is inside?",
+   "steps": [
+    {
+     "type": "text",
+     "title": "Get-Member",
+     "md": "How do you find out what properties and methods an object has? Pipe it to **`Get-Member`**. It lists the object's type and its members.\n\nThis is the most useful discovery command after Get-Help and Get-Command.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Member.md"
+    },
+    {
+     "type": "code",
+     "title": "Members of a string",
+     "code": "'abc' | Get-Member",
+     "source": "golden:gm-string",
+     "after": "**TypeName** is the kind of object: `System.String`. Then each member: its name, whether it is a Method or a Property, and its definition."
+    },
+    {
+     "type": "code",
+     "title": "Members of a service",
+     "code": "Get-Service -Name Spooler | Get-Member",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Member.md",
+     "after": "Look for **Status**, **StartType** and **DisplayName** in the Property rows. **Stop** and **Start** are in the Method rows."
+    },
+    {
+     "type": "predict",
+     "title": "What kind of object?",
+     "md": "What TypeName does a plain number have?",
+     "code": "5 | Get-Member",
+     "options": [
+      "TypeName: System.Int32",
+      "TypeName: System.String",
+      "TypeName: System.Number"
+     ],
+     "answer": 0,
+     "explain": "Whole numbers like 5 are **System.Int32** (a 32-bit integer). Run it in the terminal to see its members.",
+     "source": "golden:gm-int"
+    },
+    {
+     "type": "text",
+     "title": "Only the properties",
+     "md": "`Get-Member -MemberType Property` lists only the properties. You will use this when you want to know which columns you can select or sort by.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Member.md"
+    }
+   ]
+  },
+  {
+   "id": "s03-l4",
+   "title": "Select-Object: choose what to keep",
+   "steps": [
+    {
+     "type": "text",
+     "title": "The pipeline",
+     "md": "The `|` character is the **pipeline**: it sends the objects from one command into the next. Each command does one job.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Pipelines.md"
+    },
+    {
+     "type": "code",
+     "title": "Pick properties",
+     "md": "**Select-Object** keeps only the properties you name:",
+     "code": "Get-ChildItem C:\\Logs | Select-Object Name, Length",
+     "source": "golden:gci-select-name",
+     "after": "Tap **Show the pipeline** under the output to see the objects after each `|` stage."
+    },
+    {
+     "type": "code",
+     "title": "The first few",
+     "md": "**-First** keeps the first objects, **-Last** the last ones:",
+     "code": "Get-Service -Name s* | Select-Object -First 2",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Select-Object.md"
+    },
+    {
+     "type": "code",
+     "title": "Just the values",
+     "md": "**-ExpandProperty** outputs the values themselves instead of objects with one property:",
+     "code": "Get-Service -Name s* | Select-Object -ExpandProperty Name",
+     "source": "golden:gsv-expand"
+    },
+    {
+     "type": "text",
+     "title": "Table or list?",
+     "md": "When no display format is set up for an object, PowerShell picks one: **4 or fewer properties: a table. 5 or more: a list.** It decides from the first object.\n\nObjects such as services and files have predefined views, which win over this rule.",
+     "source": "brief"
+    },
+    {
+     "type": "predict",
+     "title": "Four properties",
+     "code": "Get-Service | Select-Object Name, DisplayName, Status, StartType -First 2",
+     "options": [
+      "Name     DisplayName                         Status StartType\n----     -----------                         ------ ---------\nAppinfo  Application Information            Running    Manual\nAudioSrv Windows Audio                      Running Automatic",
+      "Name        : Appinfo\nDisplayName : Application Information\nStatus      : Running\nStartType   : Manual\n\nName        : AudioSrv\nDisplayName : Windows Audio\nStatus      : Running\nStartType   : Automatic",
+      "Status   Name               DisplayName\n------   ----               -----------\nRunning  Appinfo            Application Information\nRunning  AudioSrv           Windows Audio"
+     ],
+     "answer": 0,
+     "explain": "Four properties, so a **table**. Add a fifth property and it becomes a list: try adding `, CanStop`.",
+     "source": "golden:gsv-select-4",
+     "simulated": true,
+     "optionsAreOutput": true
+    }
+   ]
+  },
+  {
+   "id": "s03-l5",
+   "title": "Sort-Object",
+   "steps": [
+    {
+     "type": "code",
+     "title": "Sort by a property",
+     "code": "Get-ChildItem C:\\Users\\tech\\Downloads | Sort-Object Length -Descending",
+     "source": "golden:gci-sort-len",
+     "after": "**-Descending** puts the biggest first. The default is ascending (smallest first)."
+    },
+    {
+     "type": "code",
+     "title": "Sort, then take the top",
+     "md": "Sort, then Select: the classic \"top 5\" pattern.",
+     "code": "Get-Process | Sort-Object WS -Descending | Select-Object -First 5",
+     "source": "golden:gps-sort-ws",
+     "after": "**WS** is the working set, the memory a process is using. This is a quick \"what is eating the RAM?\" check."
+    },
+    {
+     "type": "code",
+     "title": "Two sort keys",
+     "md": "Sort by Status, then by Name within each status:",
+     "code": "Get-Service | Sort-Object Status, Name | Select-Object -First 4",
+     "source": "golden:gsv-sort-multi"
+    },
+    {
+     "type": "predict",
+     "title": "Order matters",
+     "md": "Which goes first in the pipeline to find the 3 processes using the most CPU?",
+     "code": "Get-Process | Sort-Object CPU -Descending | Select-Object -First 3 Name, Id, CPU",
+     "options": [
+      "Sort first, then Select: you must sort everything before you take the top 3",
+      "Select first, then Sort: it is faster and gives the same answer",
+      "It does not matter"
+     ],
+     "answer": 0,
+     "explain": "If you Select the first 3 before sorting, you only sort 3 random processes.",
+     "source": "golden:gps-select"
+    },
+    {
+     "type": "text",
+     "title": "Ties",
+     "md": "When two objects have the same sort value, plain `Sort-Object` does not promise to keep their original order. Add **-Stable** if the original order of ties matters.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Sort-Object.md",
+     "note51vs7": "`-Stable` was added in PowerShell 6.2, so Windows PowerShell 5.1 does not have it."
+    }
+   ]
+  },
+  {
+   "id": "s03-l6",
+   "title": "Measure and group",
+   "steps": [
+    {
+     "type": "code",
+     "title": "Count things",
+     "md": "**Measure-Object** counts objects:",
+     "code": "Get-Service | Measure-Object",
+     "source": "golden:gsv-measure"
+    },
+    {
+     "type": "code",
+     "title": "Add up a property",
+     "md": "With a property and **-Sum**, it adds up values. Total size of the logs:",
+     "code": "Get-ChildItem C:\\Logs | Measure-Object Length -Sum",
+     "source": "golden:gci-measure"
+    },
+    {
+     "type": "code",
+     "title": "Group by a property",
+     "md": "**Group-Object** puts objects with the same value together and counts them:",
+     "code": "Get-Service | Group-Object Status",
+     "source": "golden:gsv-group",
+     "after": "The **Group** column holds the actual objects in each group."
+    },
+    {
+     "type": "predict",
+     "title": "Predict the output",
+     "md": "How many services does this count?",
+     "code": "(Get-Service).Count",
+     "options": [
+      "26",
+      "18",
+      "1"
+     ],
+     "answer": 0,
+     "explain": "There are 26 services on this practice PC (a real PC will have more). `.Count` gives the number of objects.",
+     "source": "golden:var-array-count",
+     "simulated": true,
+     "optionsAreOutput": true
+    },
+    {
+     "type": "text",
+     "title": "Recap",
+     "md": "- Commands output **objects** with **properties** and **methods**\n- `Get-Member` shows what an object has\n- `Select-Object` keeps properties or the first/last objects\n- `Sort-Object` sorts; sort **before** you take the top N\n- `Measure-Object` counts and sums; `Group-Object` groups\n- 4 or fewer properties: table; 5 or more: list (unless a view is predefined)",
+     "source": "app"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "id": "s03-q1",
+   "q": "Which command lists the properties and methods of an object?",
+   "options": [
+    "`Get-Member`",
+    "`Get-Help`",
+    "`Get-Command`"
+   ],
+   "answer": 0,
+   "explain": "`Get-Member` shows an object's type and members.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Member.md"
+  },
+  {
+   "id": "s03-q2",
+   "q": "What does `(Get-Service -Name Spooler).Status` output?",
+   "options": [
+    "Just the status value, like Running",
+    "A table with Status, Name and DisplayName",
+    "An error: you cannot use a dot after parentheses"
+   ],
+   "answer": 0,
+   "explain": "The dot reads one property of the object.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Properties.md"
+  },
+  {
+   "id": "s03-q3",
+   "q": "An object without a predefined view has 5 properties. How is it displayed?",
+   "options": [
+    "As a list",
+    "As a table",
+    "As a single line of text"
+   ],
+   "answer": 0,
+   "explain": "4 or fewer: table. 5 or more: list.",
+   "source": "brief"
+  },
+  {
+   "id": "s03-q4",
+   "q": "Which finds the 5 largest files in a folder?",
+   "options": [
+    "`Get-ChildItem | Sort-Object Length -Descending | Select-Object -First 5`",
+    "`Get-ChildItem | Select-Object -First 5 | Sort-Object Length -Descending`",
+    "`Get-ChildItem | Sort-Object -First 5 Length`"
+   ],
+   "answer": 0,
+   "explain": "Sort everything first, then take the top 5.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Sort-Object.md"
+  },
+  {
+   "id": "s03-q5",
+   "q": "What is the difference between `Select-Object Name` and `Select-Object -ExpandProperty Name`?",
+   "options": [
+    "The first outputs objects with a Name property; the second outputs just the name values",
+    "There is no difference",
+    "The second also sorts by name"
+   ],
+   "answer": 0,
+   "explain": "-ExpandProperty gives you the values themselves.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Select-Object.md"
+  },
+  {
+   "id": "s03-q6",
+   "q": "Why call `.ToUpper()` with parentheses?",
+   "options": [
+    "A method call needs parentheses; without them the method does not run",
+    "They are optional",
+    "They make it case-sensitive"
+   ],
+   "answer": 0,
+   "explain": "The parentheses are required for every method call, even when empty.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Methods.md"
+  },
+  {
+   "id": "s03-q7",
+   "q": "Why prefer `Stop-Service` over a service object's `.Stop()` method?",
+   "options": [
+    "The cmdlet supports -WhatIf and -Confirm",
+    "The method only works in 5.1",
+    "The method needs a reboot"
+   ],
+   "answer": 0,
+   "explain": "Stop-Service has -WhatIf and -Confirm parameters; a method call has no parameters like that.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Stop-Service.md"
+  }
+ ],
+ "pbqs": [
+  {
+   "id": "s03-p1",
+   "title": "What is filling Downloads?",
+   "xp": 50,
+   "ticket": "**From:** A user\n\n\"My disk is almost full.\" Find the **single biggest file** in `C:\\Users\\tech\\Downloads`. Your last command should show only that one file.",
+   "checks": [
+    {
+     "kind": "command",
+     "cmdlet": "Sort-Object",
+     "label": "Sorted the files"
+    },
+    {
+     "kind": "output",
+     "sameAs": "Get-ChildItem C:\\Users\\tech\\Downloads | Sort-Object Length -Descending | Select-Object -First 1",
+     "label": "Your last command shows just the biggest file"
+    }
+   ],
+   "hints": [
+    "Sort by **Length** with the biggest first, then keep only the first one.",
+    "`Get-ChildItem C:\\Users\\tech\\Downloads | Sort-Object Length -Descending | Select-Object -First 1`"
+   ],
+   "solution": [
+    "Get-ChildItem C:\\Users\\tech\\Downloads | Sort-Object Length -Descending | Select-Object -First 1"
+   ],
+   "alsoAccept": [
+    [
+     "Get-ChildItem C:\\Users\\tech\\Downloads | Sort-Object Length | Select-Object -Last 1"
+    ]
+   ],
+   "explain": "Sort, then Select. Sorting ascending and taking the **last** one also works.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Sort-Object.md"
+  },
+  {
+   "id": "s03-p2",
+   "title": "The PC is slow",
+   "xp": 50,
+   "ticket": "**From:** A user\n\n\"Everything is slow.\" Show the **3 processes using the most memory** (the **WS** property).",
+   "checks": [
+    {
+     "kind": "output",
+     "sameAs": "Get-Process | Sort-Object WS -Descending | Select-Object -First 3",
+     "label": "Your last command shows the top 3 processes by WS"
+    }
+   ],
+   "hints": [
+    "Sort-Object WS, biggest first, then Select-Object.",
+    "`Get-Process | Sort-Object WS -Descending | Select-Object -First 3`"
+   ],
+   "solution": [
+    "Get-Process | Sort-Object WS -Descending | Select-Object -First 3"
+   ],
+   "explain": "WS (working set) is the memory a process is using right now.",
+   "source": "golden:gps-sort-ws"
+  },
+  {
+   "id": "s03-p3",
+   "title": "How many services?",
+   "xp": 40,
+   "ticket": "**From:** Your team lead\n\n\"For the asset record: how many services does this PC have?\" Run a command that shows the count.",
+   "checks": [
+    {
+     "kind": "output",
+     "contains": "26",
+     "label": "Your last command shows the count (26)"
+    }
+   ],
+   "hints": [
+    "`Measure-Object` counts objects. So does the `.Count` property.",
+    "`Get-Service | Measure-Object`"
+   ],
+   "solution": [
+    "Get-Service | Measure-Object"
+   ],
+   "alsoAccept": [
+    [
+     "(Get-Service).Count"
+    ]
+   ],
+   "explain": "Both work. `Measure-Object` can also sum and average a property.",
+   "source": "golden:gsv-measure"
+  }
+ ],
+ "boss": {
+  "id": "s03-boss",
+  "title": "Health check report",
+  "xp": 100,
+  "ticket": "**From:** Your team lead\n\nBefore we hand this PC back:\n\n1. Find out which properties a **process** object has (run the discovery command on `Get-Process`).\n2. Show the **one** process with the highest **CPU**, showing only its **Name** and **CPU**.\n3. Show how many services are in each **Status** (Running, Stopped).",
+  "checks": [
+   {
+    "kind": "command",
+    "cmdlet": "Get-Member",
+    "label": "Used Get-Member"
+   },
+   {
+    "kind": "output",
+    "sameAs": "Get-Process | Sort-Object CPU -Descending | Select-Object -First 1 Name, CPU",
+    "any": true,
+    "label": "Showed the top CPU process, Name and CPU only"
+   },
+   {
+    "kind": "output",
+    "sameAs": "Get-Service | Group-Object Status",
+    "any": true,
+    "label": "Showed services grouped by Status"
+   }
+  ],
+  "hints": [
+   "Step 3 is Group-Object. Step 2 is Sort, then Select with -First and the two property names.",
+   "`Get-Process | Sort-Object CPU -Descending | Select-Object -First 1 Name, CPU` and `Get-Service | Group-Object Status`"
+  ],
+  "solution": [
+   "Get-Process | Get-Member",
+   "Get-Process | Sort-Object CPU -Descending | Select-Object -First 1 Name, CPU",
+   "Get-Service | Group-Object Status"
+  ],
+  "explain": "Discover with Get-Member, then Sort, Select and Group. These four cmdlets answer most \"what is going on with this PC\" questions.",
+  "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Sort-Object.md"
+ },
+ "danger": [
+  {
+   "id": "s03-d1",
+   "title": "\"Stop whatever is using memory\" script",
+   "xp": 40,
+   "source": "brief",
+   "intro": "A coworker asked an AI for a one-liner to \"fix a slow PC\" and pasted it into the ticket. Which lines would you **not** run as written?",
+   "takeaway": "A pipeline sends **every** object from one command to the next. Before piping into a verb that changes things (Stop, Remove, Set), look at what the left side outputs, and add -WhatIf.",
+   "lines": [
+    {
+     "code": "Get-Process | Sort-Object WS -Descending | Select-Object -First 5",
+     "why": "Only reads and displays. Safe."
+    },
+    {
+     "code": "Get-Process | Stop-Process -Force",
+     "risk": "high",
+     "why": "No filter: **every** process the left side outputs goes to Stop-Process, including Windows processes. There is no -WhatIf to preview it.",
+     "q": {
+      "q": "Which processes would this try to stop?",
+      "options": [
+       "Every process that Get-Process lists",
+       "Only the process using the most memory",
+       "Only processes the user started"
+      ],
+      "answer": 0
+     }
+    },
+    {
+     "code": "Get-Service | Where-Object Status -eq Running | Stop-Service",
+     "risk": "high",
+     "why": "Sends **every running service** to Stop-Service, including ones Windows needs, like the event log and networking services. Preview with -WhatIf first and you would see the long list.",
+     "q": {
+      "q": "What would `-WhatIf` at the end of this line show?",
+      "options": [
+       "A \"What if\" line for each running service, and nothing would be stopped",
+       "Only the first service it would stop",
+       "An error, because Stop-Service does not support -WhatIf"
+      ],
+      "answer": 0
+     }
+    },
+    {
+     "code": "Get-Service | Group-Object Status",
+     "why": "Only counts services by status."
+    }
+   ]
+  }
+ ]
+}

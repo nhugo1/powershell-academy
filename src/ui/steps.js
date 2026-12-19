@@ -81,7 +81,11 @@ export function sourceLine(item) {
   let text = null;
   if (s.startsWith('golden:')) text = 'Checked by running it in real PowerShell 7.7.1.';
   else if (s.startsWith('docs:')) text = 'Source: Microsoft Learn documentation (' + s.slice(5).split('/').pop().replace(/\.md$/, '') + ').';
-  else if (s.startsWith('ps-source')) text = 'Source: PowerShell source code (format and message definitions).';
+  else if (s.startsWith('ps-source')) {
+    // "ps-source: <file and what it shows>" -> show the detail after the colon.
+    const detail = s.includes(':') ? s.slice(s.indexOf(':') + 1).trim() : '';
+    text = 'Source: PowerShell source code' + (detail ? ', ' + detail.replace(/^PowerShell\s+/, '') : '') + '.';
+  }
   else if (s === 'brief') text = 'Source: verified fact list.';
   else if (s.startsWith('sim')) text = 'Output from the simulator, which matches real PowerShell 7 for this command.';
   return text ? h('p', { class: 'source' }, text) : null;

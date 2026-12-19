@@ -44,7 +44,10 @@ export default [
       const m = api.machine;
       const roots = inputPaths(api, p);
       if (roots.length === 0) roots.push({ path: m.cwd, literal: true });
+      // Each result keeps its path relative to the folder asked for, because
+      // -Name with -Recurse prints "old\a.tmp", not "a.tmp" (checked in pwsh 7.7.1).
       const out = [];
+      const add = (node, full, rel) => out.push({ obj: fsObject(node, full), rel });
       const keep = (c) => {
         if (p.Filter && !wildcardMatch(c.name, p.Filter)) return false;
         if (p.Include && !p.Include.some((i) => wildcardMatch(c.name, i))) return false;
@@ -56,10 +59,11 @@ export default [
       };
       const visible = (c) => p.Force || p.Hidden || !isHidden(c);
       const maxDepth = p.Depth !== undefined ? Number(p.Depth) : (p.Recurse ? Infinity : 0);
-      const walk = (node, path, depth) => {
+      // Folders first, then files; then recurse into each folder (FileSystemProvider.cs).
+      const walk = (node, path, depth, rel) => {
         const kids = sortedChildren(node).filter(visible);
-        for (const c of kids) if (keep(c)) out.push(fsObject(c, childPath(path, c.name)));
-        if (depth < maxDepth) for (const c of kids.filter((k) => k.type === 'dir')) walk(c, childPath(path, c.name), depth + 1);
+        for (const c of kids) if (keep(c)) add(c, childPath(path, c.name), rel + c.name);
+        if (depth < maxDepth) for (const c of kids.filter((k) => k.type === 'dir')) walk(c, childPath(path, c.name), depth + 1, rel + c.name + '\\');
       };
       for (const r of roots) {
         const parts = r.path;
@@ -68,16 +72,16 @@ export default [
         if (!r.literal && hasWildcard(leafName(fullPath(m, parts)))) {
           for (const it of items) {
             if (!keep(it.node)) continue;
-            out.push(fsObject(it.node, it.path));
+            add(it.node, it.path, it.node.name);
           }
           continue;
         }
         for (const it of items) {
-          if (it.node.type === 'file') { if (keep(it.node)) out.push(fsObject(it.node, it.path)); continue; }
-          walk(it.node, it.path, 0);
+          if (it.node.type === 'file') { if (keep(it.node)) add(it.node, it.path, it.node.name); continue; }
+          walk(it.node, it.path, 0, '');
         }
       }
-      return p.Name ? out.map((o) => o.Name) : out;
+      return p.Name ? out.map((o) => o.rel) : out.map((o) => o.obj);
     },
   },
   {

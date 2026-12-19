@@ -1,26 +1,42 @@
-// Pipeline visualizer: shows what came out of each stage of a pipeline.
-// The shell keeps every stage's objects (result.stages), so this only draws.
+// Pipeline visualizer: after each "|" stage, a small table of the objects
+// that came out of it. The shell keeps every stage's objects (result.stages),
+// so this only draws them. Tables use the same columns as PowerShell's
+// default view of that type (or the first few properties).
 import { h } from './dom.js';
-import { typeNamesOf, toStr, isPSObject } from '../ps/values.js';
+import { typeNamesOf, isPSObject } from '../ps/values.js';
+import { cellText } from '../ps/format.js';
 
-const SHOW = 5; // objects listed per stage
-
-/** One short label for an object: "ServiceController: Spooler". */
-function label(o) {
-  if (o === null || o === undefined) return '$null';
-  if (!isPSObject(o)) return `${typeof o === 'string' ? 'String' : shortType(typeNamesOf(o)[0])}: ${toStr(o)}`;
-  const type = shortType(typeNamesOf(o)[0]);
-  const name = o.Name ?? o.ProcessName ?? o.Path ?? Object.values(o)[0];
-  return `${type}: ${toStr(name)}`;
-}
+const ROWS = 5; // objects shown per stage
 
 const shortType = (t) => String(t || 'Object').split('.').pop().replace(/#.*/, '');
 
-export function renderPipeline(stages) {
-  return h('ol', { class: 'pipeviz' }, stages.map((s, i) => h('li', {},
-    h('div', { class: 'pv-cmd mono' }, (i > 0 ? '| ' : '') + s.text),
-    h('div', { class: 'pv-count small' }, `${s.objects.length} object${s.objects.length === 1 ? '' : 's'} out`),
-    s.objects.length ? h('ul', { class: 'pv-objs mono small' },
-      s.objects.slice(0, SHOW).map((o) => h('li', {}, label(o))),
-      s.objects.length > SHOW ? h('li', { class: 'muted' }, `… and ${s.objects.length - SHOW} more`) : null) : null)));
+function stageTable(objs, formatter) {
+  const shown = objs.slice(0, ROWS);
+  const first = shown.find((o) => o !== null && o !== undefined);
+  if (first === undefined) return null;
+  let columns;
+  let more = 0;
+  if (isPSObject(first)) ({ columns, more } = formatter.previewColumns(first));
+  else columns = [{ label: 'Value', get: (o) => o }];
+  return h('div', { class: 'pv-table-wrap' },
+    h('table', { class: 'pv-table mono' },
+      h('thead', {}, h('tr', {}, columns.map((c) => h('th', {}, c.label)))),
+      h('tbody', {}, shown.map((o) => h('tr', {}, columns.map((c) => {
+        const v = isPSObject(o) || columns.length > 1 ? c.get(o) : o;
+        return h('td', {}, typeof v === 'string' && c.calc ? v : cellText(v));
+      }))))),
+    more ? h('div', { class: 'small muted' }, `+ ${more} more propert${more === 1 ? 'y' : 'ies'} not shown`) : null);
+}
+
+export function renderPipeline(stages, formatter) {
+  return h('ol', { class: 'pipeviz' }, stages.map((s, i) => {
+    const n = s.objects.length;
+    const first = s.objects.find((o) => o !== null && o !== undefined);
+    const type = first === undefined ? '' : shortType(typeNamesOf(first)[0]);
+    return h('li', {},
+      h('div', { class: 'pv-cmd mono' }, (i > 0 ? '| ' : '') + s.text),
+      h('div', { class: 'pv-count small' }, `${n} object${n === 1 ? '' : 's'} out${type ? ` · ${type}` : ''}`),
+      stageTable(s.objects, formatter),
+      n > ROWS ? h('div', { class: 'small muted' }, `… and ${n - ROWS} more`) : null);
+  }));
 }

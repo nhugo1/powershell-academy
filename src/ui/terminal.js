@@ -7,6 +7,7 @@
 //     history   array of earlier commands (newest last), or []
 //     onSave()  called after every command (persist machine + history)
 //     onResult(result, line)  called after every completed command
+//     commands  extra chips: cmdlet names used in the current lesson
 //   t.el is the element to mount; t.run(line) runs a command as if typed.
 
 import { h } from './dom.js';
@@ -17,7 +18,7 @@ import { renderPipeline } from './pipeviz.js';
 const CHIPS = ['Tab', '↑', '↓', '|', '-', '$', '$_', '{', '}', "'", '"', '\\', '*', '(', ')', '.', ',', '='];
 const MAX_HISTORY = 200;
 
-export function createTerminal({ sh, history = [], onSave = () => {}, onResult = () => {}, wrap = true }) {
+export function createTerminal({ sh, history = [], onSave = () => {}, onResult = () => {}, wrap = true, commands = [] }) {
   let hist = history.slice(-MAX_HISTORY);
   let histPos = hist.length;   // hist.length = the new, unsent line
   let draft = '';
@@ -34,9 +35,9 @@ export function createTerminal({ sh, history = [], onSave = () => {}, onResult =
   const form = h('form', { class: 'term-input-row', onsubmit: (e) => { e.preventDefault(); submit(); } }, promptLabel, input, runBtn);
   const choiceBox = h('div', { class: 'term-choices hidden' });
   const chips = h('div', { class: 'chips', role: 'toolbar', 'aria-label': 'Keys' },
-    CHIPS.map((c) => h('button', {
-      type: 'button', class: 'chip', onpointerdown: (e) => e.preventDefault(), // keep the keyboard open
-      onclick: () => chip(c),
+    [...CHIPS.slice(0, 3), ...commands, ...CHIPS.slice(3)].map((c) => h('button', {
+      type: 'button', class: commands.includes(c) ? 'chip cmd' : 'chip', onpointerdown: (e) => e.preventDefault(), // keep the keyboard open
+      onclick: () => (commands.includes(c) ? insert(c + ' ') : chip(c)),
     }, c)));
   const wrapBtn = h('button', { type: 'button', class: 'btn small ghost', 'aria-pressed': String(wrap), onclick: toggleWrap }, wrap ? 'Wrap: on' : 'Wrap: off');
   const el = h('div', { class: 'term' }, out, choiceBox, form, chips);
@@ -180,7 +181,7 @@ export function createTerminal({ sh, history = [], onSave = () => {}, onResult =
     }
     if (r.stages && r.stages.length > 1) {
       const box = h('div', { class: 'term-line' });
-      const btn = h('button', { type: 'button', class: 'btn small ghost', onclick: () => { btn.remove(); box.append(renderPipeline(r.stages)); } }, 'Show the pipeline');
+      const btn = h('button', { type: 'button', class: 'btn small ghost', onclick: () => { btn.remove(); box.append(renderPipeline(r.stages, sh.shell.formatter)); } }, 'Show the pipeline');
       box.append(btn);
       out.append(box);
       out.scrollTop = out.scrollHeight;

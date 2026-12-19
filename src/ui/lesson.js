@@ -1,6 +1,6 @@
 // Lesson screen: one step at a time, Back/Next, exact resume.
 import { h, mount } from './dom.js';
-import { findLesson } from '../engine/content.js';
+import { findLesson, sectionCommands } from '../engine/content.js';
 import { newSimShell } from '../engine/sim.js';
 import { applySetup } from '../engine/grader.js';
 import { awardLesson } from '../engine/xp.js';
@@ -30,7 +30,7 @@ export async function renderLesson(view, ctx, [lessonId]) {
       if (!drawer) {
         const sh = await newSimShell();
         applySetup(sh, lesson.setup);
-        drawer = createDrawer(sh);
+        drawer = createDrawer(sh, sectionCommands(section));
       }
       drawer.open(code);
     },

@@ -182,3 +182,10 @@ test('Get-Command -Noun Service lists all real service cmdlets', () => {
   assert.doesNotMatch(t, /\[Simulator\]/);
   assert.match(sh.run('Get-Command -Verb Stop').text, /\[Simulator\]/);
 });
+
+test('Get-ChildItem -Recurse -Name prints paths relative to the start folder', () => {
+  // Same order and format as real pwsh 7.7.1 (folders, then files, then each subfolder).
+  const sh = newShell();
+  assert.equal(sh.run('Get-ChildItem C:\\Temp -Recurse -Name').text, 'old\ncache.tmp\ninstall.log\nold\\a.tmp\nold\\b.tmp');
+  assert.equal(sh.run('Get-ChildItem C:\\Temp -Recurse -Name -Filter *.tmp').text, 'cache.tmp\nold\\a.tmp\nold\\b.tmp');
+});

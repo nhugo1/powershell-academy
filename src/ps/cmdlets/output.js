@@ -77,6 +77,13 @@ export default [
       } else {
         const props = p.Property ? enumerate(p.Property).map((x) => (x instanceof PSHashtable ? x : toStr(x))) : null;
         const all = props && props.length === 1 && props[0] === '*';
+        if (all && objs.length) {
+          // Real objects can have properties the simulator does not model.
+          const t = memberTypeName(objs[0]);
+          const known = api.shell.members(objs[0], t).filter((m) => /Property$/.test(m.MemberType)).map((m) => m.Name.toLowerCase());
+          const missing = known.filter((n) => !Object.keys(objs[0]).some((k) => k.toLowerCase() === n));
+          if (missing.length || api.shell.membersPartial(objs[0], t)) api.note('Real PowerShell shows more properties here. The simulator only models some of them.');
+        }
         const specs = all ? ['*'] : props ? formatProps(api, objs, props).map((s) => (typeof s === 'string' ? s : s.label)) : null;
         lines = f.formatListLines(objs, { props: specs });
       }
@@ -162,6 +169,9 @@ export default [
         for (const m of members) {
           out.push(psObject(['Microsoft.PowerShell.Commands.MemberDefinition', 'System.Object'], { TypeName: typeName, Name: m.Name, MemberType: m.MemberType, Definition: m.Definition }));
         }
+      }
+      if ([...seen].some((t) => api.shell.membersPartial(items.find((x) => memberTypeName(x) === t), t))) {
+        api.note('Real objects of this type have many more members. This list shows only the ones the simulator models.');
       }
       return out;
     },

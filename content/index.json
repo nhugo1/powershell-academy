@@ -1,10 +1,37 @@
 {
   "parts": [
-    { "id": "A", "title": "Foundations", "note": "Practice live in the simulated terminal." },
-    { "id": "B", "title": "Scripting", "note": "Read, predict and spot problems in scripts." },
-    { "id": "C", "title": "Administration", "note": "Read, predict and spot. Practice only on a lab or test system." }
+    {
+      "id": "A",
+      "title": "Foundations",
+      "note": "Practice live in the simulated terminal."
+    },
+    {
+      "id": "B",
+      "title": "Scripting",
+      "note": "Read, predict and spot problems in scripts."
+    },
+    {
+      "id": "C",
+      "title": "Administration",
+      "note": "Read, predict and spot. Practice only on a lab or test system."
+    }
   ],
   "sections": [
-    { "id": "s01", "file": "section-01.json" }
+    {
+      "id": "s01",
+      "file": "section-01.json"
+    },
+    {
+      "id": "s02",
+      "file": "section-02.json"
+    },
+    {
+      "id": "s03",
+      "file": "section-03.json"
+    },
+    {
+      "id": "s04",
+      "file": "section-04.json"
+    }
   ]
 }

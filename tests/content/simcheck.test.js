@@ -35,11 +35,31 @@ for (const sec of sections) {
     if (sec.quiz) assert.ok(sec.quiz.length >= 5 && sec.quiz.length <= 8, `${sec.id}: quiz needs 5-8 questions`);
   });
 
+  // Spot the Danger scripts: every script needs risky lines, and each risky
+  // line needs an explanation and a well-formed question.
+  for (const d of sec.danger || []) {
+    test(`${d.id}: Spot the Danger script is well formed`, () => {
+      assert.ok(d.id.startsWith(sec.id + '-'), 'id prefix');
+      assert.ok(d.source || d.verify, 'source or verify');
+      assert.ok(d.title && d.intro && d.takeaway, 'title, intro, takeaway');
+      assert.ok(Number.isInteger(d.xp) && d.xp > 0, 'xp');
+      const risky = d.lines.filter((l) => l.risk);
+      assert.ok(risky.length >= 1, 'at least one risky line');
+      assert.ok(d.lines.length > risky.length, 'at least one safe line');
+      for (const l of d.lines) {
+        assert.ok(l.risk === null || l.risk === undefined || l.risk === 'high' || l.risk === 'medium', `risk value: ${l.risk}`);
+        if (!l.risk) continue;
+        assert.ok(l.why, `why for: ${l.code}`);
+        assert.ok(l.q && l.q.q && l.q.options.length >= 3 && l.q.answer >= 0 && l.q.answer < l.q.options.length, `question for: ${l.code}`);
+      }
+    });
+  }
+
   if (!sec.live) continue;
 
   for (const l of sec.lessons) {
     l.steps.forEach((st, i) => {
-      if (st.type === 'code') {
+      if (st.type === 'code' && st.tryIt !== false) {
         test(`${l.id} step ${i + 1}: "${st.code}" runs in the simulator`, () => {
           const r = shellWith(l.setup).run(st.code);
           assert.ok(!r.parseError || st.expectError, r.text);

@@ -5,12 +5,15 @@
 //   { kind: "state", service: "Spooler", status: "Running" }
 //   { kind: "state", path: "C:\\Temp\\old", exists: false }
 //   { kind: "state", cwd: "C:\\Temp" }
+//   { kind: "state", path: "C:\\Temp\\a.txt", contains: "PRN-01" }   file text contains
 //   { kind: "command", cmdlet: "Get-Service", params: { Name: "Spooler" } }
 //       -> some command run used this cmdlet (aliases count) with these values
 //   { kind: "command", cmdlet: "Remove-Item", params: { Recurse: true }, forbid: true }
 //       -> fails if such a command ran (WhatIf runs do not count as running)
 //   { kind: "output", sameAs: "Get-Service | Where-Object Status -eq Stopped" }
 //       -> the learner's last error-free output equals what this command shows
+//   { kind: "output", sameAs: "...", any: true }   -> ANY output during the attempt (multi-step bosses)
+//   { kind: "output", contains: "26" }             -> the last output contains this text
 // Every check may have "label" (shown to the learner) and "optional".
 
 import { getNode, fullPath } from '../ps/machine.js';
@@ -33,12 +36,12 @@ export function applySetup(sh, setup = {}) {
 
 /** A log of one PBQ attempt: every command, its parsed structure, and outputs. */
 export function createLog() {
-  return { commands: [], lastOutput: null };
+  return { commands: [], lastOutput: null, outputs: [] };
 }
 
 export function recordRun(log, result) {
   for (const c of result.commands) log.commands.push(c);
-  if (!result.hadError && !result.prompt) log.lastOutput = result.text;
+  if (!result.hadError && !result.prompt) { log.lastOutput = result.text; log.outputs.push(result.text); }
 }
 
 const sameValue = (actual, expected) => {
@@ -68,6 +71,9 @@ export function grade(pbq, sh, log, reference) {
       if (ch.service) {
         const s = sh.machine.services.find((x) => x.Name.toLowerCase() === ch.service.toLowerCase());
         ok = !!s && s.Status === ch.status;
+      } else if (ch.path && ch.contains !== undefined) {
+        const node = getNode(sh.machine, fullPath(sh.machine, ch.path));
+        ok = !!node && node.type === 'file' && (node.content || []).join('\n').toLowerCase().includes(ch.contains.toLowerCase());
       } else if (ch.path) {
         ok = !!getNode(sh.machine, fullPath(sh.machine, ch.path)) === (ch.exists !== false);
       } else if (ch.cwd) {
@@ -79,8 +85,12 @@ export function grade(pbq, sh, log, reference) {
       const runs = wantsWhatIf ? log.commands : log.commands.filter((c) => !c.params.WhatIf);
       const used = runs.some((c) => commandMatches(c, ch));
       ok = ch.forbid ? !used : used;
+    } else if (ch.kind === 'output' && ch.contains !== undefined) {
+      ok = log.lastOutput !== null && log.lastOutput.toLowerCase().includes(ch.contains.toLowerCase());
     } else if (ch.kind === 'output') {
-      ok = log.lastOutput !== null && normalizeOutput(log.lastOutput) === normalizeOutput(reference(ch.sameAs));
+      const want = normalizeOutput(reference(ch.sameAs));
+      const pool = ch.any ? log.outputs : log.lastOutput === null ? [] : [log.lastOutput];
+      ok = pool.some((o) => normalizeOutput(o) === want);
     }
     return { label: ch.label || describe(ch), ok, optional: !!ch.optional };
   });
@@ -90,6 +100,7 @@ export const passed = (results) => results.every((r) => r.ok || r.optional);
 
 function describe(ch) {
   if (ch.kind === 'state' && ch.service) return `${ch.service} is ${ch.status}`;
+  if (ch.kind === 'state' && ch.path && ch.contains !== undefined) return `${ch.path} contains "${ch.contains}"`;
   if (ch.kind === 'state' && ch.path) return `${ch.path} ${ch.exists === false ? 'is gone' : 'exists'}`;
   if (ch.kind === 'state' && ch.cwd) return `You are in ${ch.cwd}`;
   if (ch.kind === 'command') {

@@ -50,3 +50,15 @@ export function noteHint(store, kind, id, n) {
     r.hints = Math.max(r.hints || 0, n);
   });
 }
+
+/** Spot the Danger finished with `earned` XP (already scaled by score). Best only. */
+export function awardDanger(store, id, earned) {
+  let got = 0;
+  store.update((s) => {
+    const r = s.danger[id] ||= { best: 0, attempts: 0, doneAt: null };
+    r.attempts++;
+    if (earned > r.best) { got = earned - r.best; r.best = earned; s.xp += got; }
+    if (!r.doneAt) r.doneAt = Date.now();
+  });
+  return got;
+}

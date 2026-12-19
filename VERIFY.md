@@ -22,6 +22,18 @@ Facts found while checking (now built in):
 - Typed parameter prefixes match the cmdlet's own parameters before provider parameters: `Get-ChildItem -Fil` means `-Filter`, not `-File`, and `-F` is ambiguous between `-Filter -Force` only (checked in pwsh 7.7.1).
 - `Stop-Service` refuses only if a dependent service is **running** (source: `Service.cs`).
 - Tables are fitted to one column less than the console width (119 of 120).
+- `Get-ChildItem -Recurse -Name` prints paths relative to the starting folder (`old\a.tmp`), folders before files at each level (source: `FileSystemProvider.cs`; checked in pwsh 7.7.1).
+- A command name that is not found is retried with `Get-` in front: `location` runs `Get-Location` (checked in pwsh 7.7.1).
+- `Remove-Item` deletes with .NET `File.Delete` / `DirectoryInfo.Delete`: nothing goes to the Recycle Bin (source: `FileSystemProvider.cs`).
+- `Stop-Service -WhatIf` prints a "What if" line before checking dependent services, so a piped list of services previews every one (source: `Service.cs`).
+- A method name without parentheses does not run the method (`'abc'.ToUpper` lists its definitions; checked in pwsh 7.7.1).
+- `Sort-Object -Stable` was added in PowerShell 6.2, so Windows PowerShell 5.1 does not have it (Sort-Object docs).
+
+Simulator limits the app tells the learner about (a `[Simulator]` note appears in the terminal):
+
+- `Get-Member` on objects whose full member list is not stored (for example processes) shows only the members the simulator knows.
+- `Format-List *` on services shows only the properties the simulator stores.
+- `Get-Command` lists only the commands the simulator knows, unless the search is the service noun (that list is complete for PowerShell 7.5 on Windows).
 
 ## Lesson content marked "verify"
 
@@ -30,6 +42,7 @@ Facts found while checking (now built in):
 | Windows 10 and 11 come with Windows PowerShell 5.1; PowerShell 7 is a separate install | Section 1, lesson "What PowerShell is" | On the brief's not-verified list |
 | Starting/stopping services usually needs "Run as administrator" | Section 1, lesson "Verb-Noun cmdlets" | Not captured (no Windows) |
 | 5.1 shows longer multi-line errors | Section 1, lesson "Reading errors" (blue 5.1 box) | 5.1 not captured |
+| Meaning of the Mode letters (d a r h s) and that 5.1 shows the same four columns | Section 2, lesson "Listing files" | Windows view not captured (Linux shows Unix modes) |
 
 ## Open items (not run on Windows yet)
 

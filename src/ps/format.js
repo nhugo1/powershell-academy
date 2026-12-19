@@ -290,7 +290,19 @@ export function createFormatter(viewData) {
     return { lines };
   }
 
-  return { formatOutput, formatTableLines, formatListLines, findView, renderTable, propColumns };
+  /**
+   * Columns for a small preview table (pipeline visualizer): the type's view
+   * columns if it has one, else its first `max` properties.
+   * Returns { columns: [{ label, get }], more: number of hidden properties }.
+   */
+  function previewColumns(obj, max = 4) {
+    const view = findView(obj);
+    if (view?.table) return { columns: viewColumns(view), more: 0 };
+    const names = propsOf(obj);
+    return { columns: propColumns(names.slice(0, max)), more: Math.max(0, names.length - max) };
+  }
+
+  return { formatOutput, formatTableLines, formatListLines, findView, renderTable, propColumns, previewColumns };
 }
 
 export function isFormatRecord(v) {
