@@ -1,0 +1,11 @@
+{
+  "name": "powershell-academy",
+  "private": true,
+  "type": "module",
+  "description": "Phone-first PowerShell learning app. No build step; Node is only used for tests.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "serve": "python3 -m http.server 8080"
+  }
+}

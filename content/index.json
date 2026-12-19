@@ -1,0 +1,10 @@
+{
+  "parts": [
+    { "id": "A", "title": "Foundations", "note": "Practice live in the simulated terminal." },
+    { "id": "B", "title": "Scripting", "note": "Read, predict and spot problems in scripts." },
+    { "id": "C", "title": "Administration", "note": "Read, predict and spot. Practice only on a lab or test system." }
+  ],
+  "sections": [
+    { "id": "s01", "file": "section-01.json" }
+  ]
+}

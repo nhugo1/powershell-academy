@@ -1,0 +1,34 @@
+{
+  "id": "s01",
+  "number": 1,
+  "part": "A",
+  "title": "Cmdlets, parameters and help",
+  "summary": "Placeholder for milestone 1. The full section arrives in milestone 3.",
+  "placeholder": true,
+  "lessons": [
+    {
+      "id": "s01-l1",
+      "title": "How this app works",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Welcome",
+          "md": "This is a placeholder lesson to test saving and resuming.\n\nTap **Next**, then close the app completely and reopen it. You should land back on the same step.",
+          "source": "app"
+        },
+        {
+          "type": "text",
+          "title": "Your progress is saved",
+          "md": "Every step you take is saved on this device right away.\n\nBrowsers can still clear saved data, so use **Profile > Back up progress** every week. A backup is a short piece of text you can paste back in later.",
+          "source": "app"
+        },
+        {
+          "type": "text",
+          "title": "Coming next",
+          "md": "Next updates add:\n- a simulated PowerShell terminal\n- full lessons with *Try it* and *Predict the output*\n- quizzes and help desk ticket challenges\n\nTap **Finish lesson** to mark this one done.",
+          "source": "app"
+        }
+      ]
+    }
+  ]
+}
