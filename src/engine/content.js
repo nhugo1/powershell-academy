@@ -39,3 +39,9 @@ export async function findLesson(lessonId) {
   }
   return null;
 }
+
+/** The section that owns an item id like "s01-p2" (ids start with the section id). */
+export async function sectionOf(itemId) {
+  const secId = String(itemId).split('-')[0];
+  return loadSection(secId);
+}

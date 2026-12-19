@@ -23,6 +23,14 @@ Facts found while checking (now built in):
 - `Stop-Service` refuses only if a dependent service is **running** (source: `Service.cs`).
 - Tables are fitted to one column less than the console width (119 of 120).
 
+## Lesson content marked "verify"
+
+| Item | Where | Why not verified |
+| --- | --- | --- |
+| Windows 10 and 11 come with Windows PowerShell 5.1; PowerShell 7 is a separate install | Section 1, lesson "What PowerShell is" | On the brief's not-verified list |
+| Starting/stopping services usually needs "Run as administrator" | Section 1, lesson "Verb-Noun cmdlets" | Not captured (no Windows) |
+| 5.1 shows longer multi-line errors | Section 1, lesson "Reading errors" (blue 5.1 box) | 5.1 not captured |
+
 ## Open items (not run on Windows yet)
 
 Run `tests/golden/capture.ps1` on Windows in both `powershell.exe` (5.1) and `pwsh` (7) to check these. Output goes to its own folder, so nothing is overwritten.

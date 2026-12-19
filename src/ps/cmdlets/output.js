@@ -170,7 +170,11 @@ export default [
     name: 'Get-Command',
     supports: ['Name', 'Verb', 'Noun', 'Module', 'CommandType'],
     run(api, p) {
-      return api.shell.commandInfos(p);
+      const out = api.shell.commandInfos(p);
+      // Only "-Noun Service" lists are complete (see shell.js); say so otherwise.
+      const serviceOnly = p.Noun && p.Noun.every((n) => /^service$/i.test(n)) && !p.Verb;
+      if (!p.Name && !serviceOnly) api.note('Real PowerShell lists more commands here. This list has only the commands the simulator knows.');
+      return out;
     },
   },
   {

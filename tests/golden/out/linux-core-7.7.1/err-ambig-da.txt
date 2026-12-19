@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=err-ambig-da
+# cmd: Get-Date -Da '2026-12-19 06:31'
+
+Get-Date: Parameter cannot be processed because the parameter name 'Da' is ambiguous. Possible matches include: -Date -Day.

@@ -18,12 +18,31 @@ export async function renderSection(view, ctx, [sectionId]) {
       sec.lessons.map((l) => {
         const st = lessonStatus(state, l);
         const step = state.lessons[l.id]?.step ?? 0;
-        return h('li', {},
-          h('a', { class: `row ${st}`, href: `#/lesson/${l.id}` },
-            h('span', { class: 'node-icon', 'aria-hidden': 'true' }, ICON[st]),
-            h('span', { class: 'node-text' },
-              h('span', { class: 'node-title' }, l.title),
-              h('span', { class: 'node-sub' },
-                st === 'in-progress' ? `Step ${step + 1} of ${l.steps.length}` : `${l.steps.length} steps`))));
-      })));
+        return row(`#/lesson/${l.id}`, st, l.title,
+          st === 'in-progress' ? `Step ${step + 1} of ${l.steps.length}` : `${l.steps.length} steps`);
+      })),
+    sec.quiz?.length && h('h2', {}, 'Practice'),
+    h('ol', { class: 'list' },
+      sec.quiz?.length && (() => {
+        const q = state.quizzes[`${sec.id}-quiz`];
+        return row(`#/quiz/${sec.id}`, q ? (q.best === sec.quiz.length ? 'done' : 'in-progress') : 'new', 'Quiz',
+          q ? `Best ${q.best} of ${sec.quiz.length}` : `${sec.quiz.length} questions`);
+      })(),
+      (sec.pbqs || []).map((p) => {
+        const r = state.pbqs[p.id];
+        return row(`#/pbq/${p.id}`, r?.doneAt ? 'done' : 'new', `Ticket: ${p.title}`, r?.doneAt ? 'Solved' : `${p.xp} XP`);
+      }),
+      sec.boss && (() => {
+        const r = state.bosses[sec.boss.id];
+        return row(`#/boss/${sec.id}`, r?.doneAt ? 'done' : 'new', `Boss: ${sec.boss.title}`, r?.doneAt ? 'Solved' : `${sec.boss.xp} XP`);
+      })()));
+}
+
+function row(href, st, title, sub) {
+  return h('li', {},
+    h('a', { class: `row ${st}`, href },
+      h('span', { class: 'node-icon', 'aria-hidden': 'true' }, ICON[st]),
+      h('span', { class: 'node-text' },
+        h('span', { class: 'node-title' }, title),
+        h('span', { class: 'node-sub' }, sub))));
 }

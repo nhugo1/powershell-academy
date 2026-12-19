@@ -129,7 +129,12 @@ export class Evaluator {
   resolveCommand(name) {
     const lower = name.toLowerCase();
     const target = this.shell.aliases.get(lower) || name;
-    const impl = this.shell.cmdlets.get(target.toLowerCase());
+    let impl = this.shell.cmdlets.get(target.toLowerCase());
+    // Implicit "Get-": if no command has this name, PowerShell tries Get-<name>
+    // (docs: PSScriptAnalyzer AvoidUsingCmdletAliases; checked in pwsh 7.7.1:
+    // "location" runs Get-Location). Real PowerShell first looks for a program
+    // with that name on the PATH; the simulator has no programs.
+    if (!impl && !lower.includes('-')) impl = this.shell.cmdlets.get('get-' + lower);
     return impl ? { impl, viaAlias: this.shell.aliases.has(lower) ? lower : null } : null;
   }
 
@@ -203,6 +208,8 @@ export class Evaluator {
         throw new NeedsPrompt({ caption, message, choices: this.shell.strings.promptChoices });
       },
       invoke: (sb, item, extra = {}) => this.invokeScriptBlock(sb, item, extra),
+      /** A remark from the simulator (shown in yellow, not an error). */
+      note: (text) => ctx.events.push({ type: 'note', text: '[Simulator] ' + text }),
     };
     const out = impl.run(api, bound) || [];
     return [...out, ...extraOut];

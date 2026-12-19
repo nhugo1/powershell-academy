@@ -38,6 +38,23 @@ node --test
 
 No JavaScript changes are needed.
 
+What a section file can hold (see `content/section-01.json` and `PLAN.md`):
+
+- `lessons[].steps[]` of type `text`, `code` (Copy and Try it), `predict` (Predict the output) or `warning`.
+  Every step needs `"source"` or `"verify": true`.
+- `quiz` (5 to 8 questions), `pbqs` (help desk tickets) and `boss`. Tickets are graded by `checks`:
+  machine state, commands used (or forbidden), or "last output equals this command's output".
+- `"live": true` turns on Try it and the terminal for that section.
+
+The tests run every `code` step in the simulator, check that every simulated `predict` answer
+equals the simulator's real output, and that every ticket's `solution` passes while doing nothing fails.
+
+## Re-capturing real PowerShell output
+
+`tests/golden/capture.ps1` runs the commands in `tests/golden/cases.json` in real PowerShell and saves
+the output. `-Only id1,id2` re-captures some cases. On Windows, run it in both shells (it says how at the top);
+each run writes its own folder, so nothing is overwritten.
+
 ## Where progress is stored
 
 In `localStorage` under keys starting with `psacademy:v1:`. Nothing else on the origin is read or cleared. Back up from **Profile**.

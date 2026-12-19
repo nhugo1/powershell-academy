@@ -168,3 +168,17 @@ test('Get-Help and Get-Command answer from the content files', () => {
   assert.match(sh.run('Get-Command -Noun Service').text, /Stop-Service/);
   assert.match(sh.run('Get-Service | Get-Member -MemberType Method').text, /Stop/);
 });
+
+test('implicit Get- prefix: "service" runs Get-Service', () => {
+  const sh = newShell();
+  assert.equal(sh.run('service Spooler').text, sh.run('Get-Service Spooler').text);
+  assert.match(sh.run('childitem C:\\nope').text, /^Get-ChildItem: Cannot find path/);
+});
+
+test('Get-Command -Noun Service lists all real service cmdlets', () => {
+  const sh = newShell();
+  const t = sh.run('Get-Command -Noun Service').text;
+  for (const n of ['New-Service', 'Set-Service', 'Suspend-Service', 'Get-Service']) assert.match(t, new RegExp(n));
+  assert.doesNotMatch(t, /\[Simulator\]/);
+  assert.match(sh.run('Get-Command -Verb Stop').text, /\[Simulator\]/);
+});

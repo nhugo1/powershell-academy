@@ -216,3 +216,46 @@ table.diff th, table.diff td { padding: 6px 4px; border-bottom: 1px solid var(--
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* ---------- lesson steps ---------- */
+.code-block { position: relative; background: #010409; border: 1px solid var(--line); border-radius: 8px; margin: 12px 0; }
+.code-block pre { margin: 0; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.9rem; }
+.code-actions { display: flex; gap: 8px; padding: 0 10px 10px; }
+.note { border-left: 3px solid var(--warn); padding: 6px 12px; margin: 12px 0; background: var(--bg-2); border-radius: 0 8px 8px 0; font-size: 0.95rem; }
+.note.v51 { border-left-color: var(--accent); }
+.warn-text { color: var(--warn); }
+.options { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.option {
+  text-align: left; min-height: var(--tap); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--bg-2); color: var(--text); font: inherit;
+}
+.option pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8rem; }
+.option.right { border-color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); }
+.option.wrong { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+.option:disabled { cursor: default; }
+.feedback { margin: 10px 0; padding: 10px 12px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--line); }
+.feedback.ok { border-color: var(--ok); }
+.feedback.bad { border-color: var(--danger); }
+.sim-out { background: #010409; border-radius: 8px; padding: 10px; font-family: var(--mono); font-size: 0.78rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.source { font-size: 0.75rem; color: var(--muted); margin-top: 18px; }
+.verify-flag { color: var(--warn); }
+.check-list { list-style: none; padding: 0; }
+.check-list li { padding: 4px 0; }
+.check-list .ok { color: var(--ok); }
+.check-list .bad { color: var(--danger); }
+.ticket { border-left: 4px solid var(--accent); }
+
+/* ---------- Try it drawer ---------- */
+.drawer {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; max-height: 85vh; overflow-y: auto;
+  background: var(--bg); border-top: 1px solid var(--line); border-radius: 16px 16px 0 0;
+  padding: 8px 12px calc(12px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform 0.2s;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.6);
+}
+.drawer.open { transform: none; }
+.drawer .term { margin: 6px 0 0; }
+.drawer .term-out { min-height: 25vh; max-height: 40vh; }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .drawer { transition: none; } }
+.ok-text { color: var(--ok); }
+.drawer:not(.open) { visibility: hidden; transition: transform 0.2s, visibility 0s 0.2s; }

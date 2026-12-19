@@ -36,7 +36,8 @@ export function renderMarkdown(md) {
   let code = null;
 
   const flushPara = () => { if (para.length) { out.push('<p>' + inline(para.join(' ')) + '</p>'); para = []; } };
-  const flushList = () => { if (list) { out.push('<ul>' + list.map((li) => '<li>' + inline(li) + '</li>').join('') + '</ul>'); list = null; } };
+  let listTag = 'ul';
+  const flushList = () => { if (list) { out.push(`<${listTag}>` + list.map((li) => '<li>' + inline(li) + '</li>').join('') + `</${listTag}>`); list = null; } };
 
   for (const line of lines) {
     if (code !== null) {
@@ -45,7 +46,16 @@ export function renderMarkdown(md) {
       continue;
     }
     if (line.trim().startsWith('```')) { flushPara(); flushList(); code = []; continue; }
-    if (/^\s*- /.test(line)) { flushPara(); (list ||= []).push(line.replace(/^\s*- /, '')); continue; }
+    // "- item" bullets and "1. item" numbered lists
+    const li = /^\s*(- |\d+\. )/.exec(line);
+    if (li) {
+      const tag = li[1] === '- ' ? 'ul' : 'ol';
+      if (list && tag !== listTag) flushList();
+      flushPara();
+      listTag = tag;
+      (list ||= []).push(line.slice(li[0].length));
+      continue;
+    }
     if (!line.trim()) { flushPara(); flushList(); continue; }
     flushList();
     para.push(line.trim());

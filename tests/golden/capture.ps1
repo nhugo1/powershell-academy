@@ -35,7 +35,7 @@ $exe = if ($PSVersionTable.PSEdition -eq 'Desktop') { 'powershell.exe' } else { 
 $fixture = Join-Path $PSScriptRoot 'fixture.ps1'
 $machine = Join-Path $root 'content/machine.json'
 
-if ($Only) { $cases = $cases | Where-Object { $Only -contains $_.id } }
+if ($Only) { $Only = $Only -split "," | ForEach-Object Trim; $cases = $cases | Where-Object { $Only -contains $_.id } }
 foreach ($c in $cases) {
   Reset-Scratch
   $cmd = $c.cmd

@@ -42,6 +42,13 @@ const KNOWN_NOT_SIMULATED = [
   'Get-Alias', 'Out-GridView', 'Get-Variable', 'Clear-Host', 'Get-PSDrive', 'Get-ItemProperty', 'Get-Hotfix', 'Restart-Computer',
   'Stop-Computer', 'Get-Credential', 'Install-Module', 'Import-Module', 'Get-Module', 'Update-Help', 'Out-String', 'Tee-Object',
 ];
+// Real cmdlets that Get-Command lists but the simulator does not run, so
+// lists like "Get-Command -Noun Service" are complete. Source: Microsoft docs,
+// reference/7.5/Microsoft.PowerShell.Management (one page per cmdlet).
+const LISTED_NOT_SIMULATED = ['New-Service', 'Remove-Service', 'Resume-Service', 'Set-Service', 'Suspend-Service']
+  .map((name) => ({ name, module: 'Microsoft.PowerShell.Management', version: '7.0.0.0' }));
+KNOWN_NOT_SIMULATED.push(...LISTED_NOT_SIMULATED.map((c) => c.name));
+
 const WINDOWS_PROGRAMS = ['ipconfig', 'ping', 'nslookup', 'tracert', 'whoami', 'hostname', 'netstat', 'gpupdate', 'gpresult',
   'sfc', 'dism', 'chkdsk', 'net', 'netsh', 'shutdown', 'tasklist', 'taskkill', 'systeminfo', 'robocopy', 'xcopy', 'cmd', 'notepad', 'sc.exe', 'msiexec', 'wmic', 'curl', 'wget'];
 
@@ -98,12 +105,15 @@ export function createShell(data) {
     /** Get-Command results. */
     commandInfos(p) {
       const infos = [];
-      for (const c of ALL_CMDLETS) {
-        const meta = data.params.cmdlets[c.name];
+      const cmdletList = [
+        ...ALL_CMDLETS.map((c) => ({ name: c.name, module: data.params.cmdlets[c.name].module, version: data.params.cmdlets[c.name].version })),
+        ...LISTED_NOT_SIMULATED,
+      ];
+      for (const c of cmdletList) {
         const [verb, noun] = c.name.split('-');
         infos.push(psObject(['System.Management.Automation.CmdletInfo', 'System.Management.Automation.CommandInfo', 'System.Object'], {
-          CommandType: 'Cmdlet', Name: c.name, DisplayName: c.name, Version: meta.version, Source: meta.module,
-          Verb: verb, Noun: noun, ModuleName: meta.module,
+          CommandType: 'Cmdlet', Name: c.name, DisplayName: c.name, Version: c.version, Source: c.module,
+          Verb: verb, Noun: noun, ModuleName: c.module,
         }, { ToString() { return this.Name; } }));
       }
       for (const [a, target] of Object.entries(data.aliases.ps7Windows)) {

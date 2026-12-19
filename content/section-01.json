@@ -1,34 +1,600 @@
 {
-  "id": "s01",
-  "number": 1,
-  "part": "A",
-  "title": "Cmdlets, parameters and help",
-  "summary": "Placeholder for milestone 1. The full section arrives in milestone 3.",
-  "placeholder": true,
-  "lessons": [
+ "id": "s01",
+ "number": 1,
+ "part": "A",
+ "live": true,
+ "title": "Cmdlets, parameters and help",
+ "summary": "Run your first cmdlets, give them parameters, and find help without leaving PowerShell.",
+ "lessons": [
+  {
+   "id": "s01-l1",
+   "title": "What PowerShell is",
+   "steps": [
     {
-      "id": "s01-l1",
-      "title": "How this app works",
-      "steps": [
-        {
-          "type": "text",
-          "title": "Welcome",
-          "md": "This is a placeholder lesson to test saving and resuming.\n\nTap **Next**, then close the app completely and reopen it. You should land back on the same step.",
-          "source": "app"
-        },
-        {
-          "type": "text",
-          "title": "Your progress is saved",
-          "md": "Every step you take is saved on this device right away.\n\nBrowsers can still clear saved data, so use **Profile > Back up progress** every week. A backup is a short piece of text you can paste back in later.",
-          "source": "app"
-        },
-        {
-          "type": "text",
-          "title": "Coming next",
-          "md": "Next updates add:\n- a simulated PowerShell terminal\n- full lessons with *Try it* and *Predict the output*\n- quizzes and help desk ticket challenges\n\nTap **Finish lesson** to mark this one done.",
-          "source": "app"
-        }
-      ]
+     "type": "text",
+     "title": "A shell that works with objects",
+     "md": "PowerShell is Microsoft's command shell and scripting language. You type a command, it runs, and it shows the result.\n\nThe big difference from the old Command Prompt: PowerShell commands return **objects**, not just text. A service is an object with properties like **Status** and **Name**. You will use those properties a lot in later sections.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Member.md"
+    },
+    {
+     "type": "text",
+     "title": "Two PowerShells",
+     "md": "There are two versions you will meet at work:\n\n- **Windows PowerShell 5.1**. The program is `powershell.exe`.\n- **PowerShell 7**. The program is `pwsh.exe`.\n\nMost commands work in both. When they differ, lessons in this app call it out in a blue box.",
+     "source": "brief"
+    },
+    {
+     "type": "text",
+     "title": "Which one is on a PC?",
+     "md": "Windows 10 and Windows 11 come with Windows PowerShell 5.1. PowerShell 7 is a separate install, so on a client's PC you may only have 5.1.\n\nCheck before you rely on a PowerShell 7 feature.",
+     "verify": true
+    },
+    {
+     "type": "text",
+     "title": "The practice terminal",
+     "md": "This app has a **simulated** PowerShell 7 terminal. It runs on a pretend Windows PC called **WS-TECH01**, so you can stop services and delete files without breaking anything real.\n\nIt is close to the real thing, but not identical. When a lesson says a result was **checked in real PowerShell**, it was captured from a real PowerShell 7.7.1 run.",
+     "source": "app"
+    },
+    {
+     "type": "code",
+     "title": "Your first command",
+     "md": "Tap **Try it** to run this in the practice terminal.",
+     "code": "Get-Date",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Date.md",
+     "after": "`Get-Date` shows the current date and time. In the simulator, that is your phone's clock."
+    },
+    {
+     "type": "predict",
+     "title": "Predict the output",
+     "md": "This asks for one specific date. What does PowerShell show?",
+     "code": "Get-Date -Date '2026-12-19 06:31'",
+     "options": [
+      "Saturday, December 19, 2026 6:31:00 AM",
+      "2026-12-19 06:31",
+      "12/19/2026 6:31 AM"
+     ],
+     "answer": 0,
+     "explain": "A date object is shown in the long format: day name, date, then time. This was captured with US English settings. A PC set to another region shows that region's format.",
+     "source": "golden:date-fixed",
+     "simulated": true,
+     "optionsAreOutput": true
     }
-  ]
+   ]
+  },
+  {
+   "id": "s01-l2",
+   "title": "Verb-Noun cmdlets",
+   "steps": [
+    {
+     "type": "text",
+     "title": "Verb-Noun names",
+     "md": "PowerShell commands are called **cmdlets** (say \"command-lets\"). Their names are **Verb-Noun**:\n\n- `Get-Service`: **get** the **services**\n- `Stop-Service`: **stop** a **service**\n- `Get-ChildItem`: **get** the items inside a folder\n\nThe verb says what happens. The noun says what it happens to.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Command.md"
+    },
+    {
+     "type": "code",
+     "title": "List the services",
+     "md": "Services are the background programs Windows runs, like the print spooler and Windows Update.",
+     "code": "Get-Service",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Service.md",
+     "after": "Each row is one service: its **Status**, its short **Name**, and its longer **DisplayName**. Long display names are cut off with `…` to fit the column."
+    },
+    {
+     "type": "code",
+     "title": "Ask for one service",
+     "md": "The **-Name** parameter picks a service by its short name.",
+     "code": "Get-Service -Name Spooler",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Service.md",
+     "after": "**Spooler** is the Print Spooler. Restarting it is a classic help desk fix for stuck print jobs."
+    },
+    {
+     "type": "predict",
+     "title": "Does case matter?",
+     "md": "Someone types the command all in lower case. What happens?",
+     "code": "get-service -name spooler",
+     "options": [
+      "Status   Name               DisplayName\n------   ----               -----------\nRunning  Spooler            Print Spooler",
+      "get-service: The term 'get-service' is not recognized as a name of a cmdlet, function, script file, or executable program.",
+      "Get-Service: Cannot find any service with service name 'spooler'."
+     ],
+     "answer": 0,
+     "explain": "Cmdlet names, parameter names and service names are **not** case-sensitive. `get-service` works the same as `Get-Service`. (Checked in real PowerShell with `get-date -DATE`.)",
+     "source": "golden:case-insens",
+     "simulated": true,
+     "optionsAreOutput": true
+    },
+    {
+     "type": "code",
+     "title": "Wildcards",
+     "md": "`*` means \"any characters\". This finds services whose name **starts with** win.",
+     "code": "Get-Service -Name win*",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Service.md",
+     "after": "`*win*` would find names that **contain** win anywhere."
+    },
+    {
+     "type": "code",
+     "title": "Verbs that change things",
+     "md": "`Get-` only looks. Other verbs change the PC: `Start-Service`, `Stop-Service`, `Restart-Service`.",
+     "code": "Restart-Service -Name Spooler",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Restart-Service.md",
+     "after": "No output means it worked. Run `Get-Service -Name Spooler` to check it is **Running**."
+    },
+    {
+     "type": "text",
+     "title": "Admin rights",
+     "md": "On a real PC, starting, stopping and restarting services usually needs PowerShell opened with **Run as administrator**. Without it you get an access error.",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "s01-l3",
+   "title": "Parameters",
+   "steps": [
+    {
+     "type": "text",
+     "title": "Named parameters",
+     "md": "A parameter starts with a dash: `-Name`. Most are followed by a value:\n\n`Get-Service -Name Spooler`\n\nHere **Name** is the parameter and **Spooler** is its value. A parameter can take several values separated by commas: `-Name Spooler, BITS`.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Command_Syntax.md"
+    },
+    {
+     "type": "code",
+     "title": "Positional parameters",
+     "md": "Some parameters work without their name, if the value is in the right position. For `Get-Service`, the first value goes to **-Name**:",
+     "code": "Get-Service Spooler",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Service.md",
+     "after": "Same result as `Get-Service -Name Spooler`. In help, a positional parameter looks like `[[-Name] <String[]>]`: the brackets around `-Name` mean the name itself is optional."
+    },
+    {
+     "type": "code",
+     "title": "Switch parameters",
+     "md": "A **switch** has no value. Using it turns something on. `-Name` on `Get-ChildItem` is a switch that shows only names:",
+     "code": "Get-ChildItem C:\\Logs -Name",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
+     "after": "Careful: `-Name` is a switch here, but on `Get-Service` it takes a value. Each cmdlet has its own parameters."
+    },
+    {
+     "type": "text",
+     "title": "Shortened parameter names",
+     "md": "You can type just the start of a parameter name, as long as only one parameter starts that way. `-Dat` works for `-Date`.\n\nIf two parameters start the same way, PowerShell refuses and lists them.",
+     "source": "golden:prefix-dat"
+    },
+    {
+     "type": "predict",
+     "title": "Predict the output",
+     "md": "`Get-Date` has a **-Date** parameter and a **-Day** parameter.",
+     "code": "Get-Date -Da '2026-12-19 06:31'",
+     "options": [
+      "Saturday, December 19, 2026 6:31:00 AM",
+      "Get-Date: Parameter cannot be processed because the parameter name 'Da' is ambiguous. Possible matches include: -Date -Day.",
+      "Get-Date: A parameter cannot be found that matches parameter name 'Da'."
+     ],
+     "answer": 1,
+     "explain": "`-Da` could mean `-Date` or `-Day`, so PowerShell stops with an **ambiguous** error instead of guessing.",
+     "source": "golden:err-ambig-da",
+     "simulated": true,
+     "optionsAreOutput": true
+    },
+    {
+     "type": "code",
+     "title": "Misspelled parameters",
+     "md": "A misspelled parameter gives a clear error. Read the quoted name to spot the typo:",
+     "code": "Get-Date -Nmae x",
+     "source": "golden:err-param",
+     "after": "The fix is `-Name`... but `Get-Date` has no `-Name` at all. Use `Get-Help Get-Date` to see which parameters a cmdlet has."
+    },
+    {
+     "type": "text",
+     "title": "In scripts, write it out",
+     "md": "At the prompt, short names save typing. In a script, write **full parameter names**. They are easier to read, and a short name can become ambiguous when a newer version adds a parameter that starts the same way.",
+     "source": "brief"
+    }
+   ]
+  },
+  {
+   "id": "s01-l4",
+   "title": "Finding commands",
+   "steps": [
+    {
+     "type": "text",
+     "title": "Get-Command",
+     "md": "`Get-Command` finds commands. You can search by verb, by noun, or by name with wildcards.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Command.md"
+    },
+    {
+     "type": "code",
+     "title": "Everything about services",
+     "md": "**-Noun** finds every cmdlet that works on one kind of thing:",
+     "code": "Get-Command -Noun Service",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Command.md",
+     "after": "These are all the service cmdlets in PowerShell 7 on Windows. The simulator runs Get, Start, Stop and Restart; the others are explained later."
+    },
+    {
+     "type": "code",
+     "title": "Search with a wildcard",
+     "md": "Wildcards work too. This finds every command ending in **-Service**:",
+     "code": "Get-Command *-Service",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Command.md"
+    },
+    {
+     "type": "text",
+     "title": "Aliases",
+     "md": "An **alias** is a short name for a cmdlet. Some built-in ones on Windows:\n\n- `gsv` = `Get-Service`\n- `dir`, `ls`, `gci` = `Get-ChildItem`\n- `cd` = `Set-Location`\n- `gc`, `cat`, `type` = `Get-Content`\n\nThey exist so old Command Prompt and Linux habits keep working.",
+     "source": "ps-source: PowerShell v7.7.1 InitialSessionState.cs (built-in aliases)"
+    },
+    {
+     "type": "code",
+     "title": "What is that alias?",
+     "md": "Not sure what an alias runs? Ask `Get-Command`:",
+     "code": "Get-Command dir",
+     "source": "golden:gcm-alias"
+    },
+    {
+     "type": "text",
+     "title": "Use full names in scripts",
+     "md": "Microsoft's script checker (PSScriptAnalyzer) warns about aliases in scripts: different people know different aliases, so scripts full of them are hard to read. Type aliases at the prompt if you like, but write full cmdlet names in scripts.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs-Modules/PSScriptAnalyzer/Rules/AvoidUsingCmdletAliases.md",
+     "note51vs7": "`sc` is an alias for `Set-Content` only in Windows PowerShell 5.1. PowerShell 7 removed it, so in PowerShell 7 on Windows `sc` runs **sc.exe**, the Service Control program. Same letters, very different command."
+    },
+    {
+     "type": "predict",
+     "title": "A sneaky shortcut",
+     "md": "There is no command or alias called `service`. What happens?",
+     "code": "service Spooler",
+     "options": [
+      "Status   Name               DisplayName\n------   ----               -----------\nRunning  Spooler            Print Spooler",
+      "service: The term 'service' is not recognized as a name of a cmdlet, function, script file, or executable program.\nCheck the spelling of the name, or if a path was included, verify that the path is correct and try again."
+     ],
+     "answer": 0,
+     "explain": "When no command has that name, PowerShell tries again with **Get-** in front, so `service` runs `Get-Service`. Handy at the prompt, confusing in a script. (Documented by Microsoft, and checked in real PowerShell 7.7.1 with `location`.)",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs-Modules/PSScriptAnalyzer/Rules/AvoidUsingCmdletAliases.md",
+     "simulated": true,
+     "optionsAreOutput": true
+    }
+   ]
+  },
+  {
+   "id": "s01-l5",
+   "title": "Get-Help",
+   "steps": [
+    {
+     "type": "text",
+     "title": "Help is built in",
+     "md": "`Get-Help` explains a cmdlet: what it does, its syntax, and examples. It is the first place to look when you meet an unfamiliar command in a script.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Help.md"
+    },
+    {
+     "type": "code",
+     "title": "Help for one cmdlet",
+     "code": "Get-Help Get-Service",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Help.md",
+     "after": "The simulator shows a shortened version of the Microsoft Learn page."
+    },
+    {
+     "type": "code",
+     "title": "Just the examples",
+     "md": "Examples are often the fastest way to learn a cmdlet:",
+     "code": "Get-Help Get-Service -Examples",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Help.md"
+    },
+    {
+     "type": "text",
+     "title": "Reading the syntax",
+     "md": "The SYNTAX part uses a few symbols:\n\n- `[ ]` around a parameter: optional.\n- `[[-Name] <String[]>]`: the parameter **name** is optional too (positional).\n- `<String>`: the type of value to type. You don't type the angle brackets.\n- `[]` after a type, like `<String[]>`: you can give several values, separated by commas.\n- No `< >` after it, like `[-Force]`: a switch.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Command_Syntax.md"
+    },
+    {
+     "type": "text",
+     "title": "Help on a real PC",
+     "md": "Real PowerShell does not ship with the full help files. On a new PC, `Get-Help` may show only a short summary until someone runs `Update-Help` to download them.\n\n`Get-Help Get-Service -Online` opens the Microsoft Learn page in a browser instead.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Help.md"
+    }
+   ]
+  },
+  {
+   "id": "s01-l6",
+   "title": "Reading errors",
+   "steps": [
+    {
+     "type": "text",
+     "title": "Errors are red",
+     "md": "In PowerShell 7, an error shows the command name, a colon, and the message, in red. Read the message slowly: it usually says exactly what is wrong.",
+     "source": "golden:err-notfound",
+     "note51vs7": "Windows PowerShell 5.1 shows longer errors over several lines, with the position of the problem and a category. The message text is usually similar."
+    },
+    {
+     "type": "predict",
+     "title": "Predict the output",
+     "md": "A typo in the cmdlet name:",
+     "code": "Get-Servce",
+     "options": [
+      "Get-Servce: The term 'Get-Servce' is not recognized as a name of a cmdlet, function, script file, or executable program.\nCheck the spelling of the name, or if a path was included, verify that the path is correct and try again.",
+      "Status   Name               DisplayName\n------   ----               -----------\nRunning  Spooler            Print Spooler",
+      "Get-Servce: A parameter cannot be found that matches parameter name 'Servce'."
+     ],
+     "answer": 0,
+     "explain": "\"Not recognized\" means PowerShell found no command with that name. Check the spelling first.",
+     "source": "golden:err-notfound",
+     "simulated": true,
+     "optionsAreOutput": true
+    },
+    {
+     "type": "code",
+     "title": "Wrong path",
+     "md": "Asking for a file that does not exist:",
+     "code": "Get-Content C:\\ps-test\\nope.txt",
+     "source": "golden:err-path",
+     "after": "\"Cannot find path\" means the file or folder is not there. Check the path, and remember `Get-ChildItem` lists what **is** there."
+    },
+    {
+     "type": "text",
+     "title": "Let Tab do the typing",
+     "md": "Type part of a name and press **Tab**: PowerShell completes cmdlet names, parameter names and file paths. Press Tab again to cycle through matches. It prevents most typos.\n\nOn your phone, use the **Tab** chip above the keyboard. Try `Get-Se` then Tab.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Tab_Expansion.md"
+    },
+    {
+     "type": "text",
+     "title": "Section recap",
+     "md": "- Cmdlets are **Verb-Noun**.\n- Parameters start with `-`. Some are positional, some are switches, and names can be shortened if unique.\n- `Get-Command` finds commands; `Get-Help` explains them.\n- Aliases are fine at the prompt; full names in scripts.\n- Read errors slowly: they say what is wrong.\n\nNext: the quiz and the help desk tickets for this section.",
+     "source": "app"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "id": "s01-q1",
+   "q": "Which program starts **PowerShell 7**?",
+   "options": [
+    "`pwsh.exe`",
+    "`powershell.exe`",
+    "`ps7.exe`",
+    "`cmd.exe`"
+   ],
+   "answer": 0,
+   "explain": "PowerShell 7 is `pwsh.exe`. `powershell.exe` is Windows PowerShell 5.1.",
+   "source": "brief"
+  },
+  {
+   "id": "s01-q2",
+   "q": "`Get-Service Spooler` does the same as:",
+   "options": [
+    "`Get-Service -Name Spooler`",
+    "`Get-Service -DisplayName Spooler`",
+    "Nothing: it is an error"
+   ],
+   "answer": 0,
+   "explain": "The first value without a parameter name goes to the positional parameter **-Name**.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Service.md"
+  },
+  {
+   "id": "s01-q3",
+   "q": "Why does `Get-Date -Da '2026-12-19'` fail?",
+   "options": [
+    "`-Da` matches both `-Date` and `-Day`",
+    "`-Da` is not a parameter at all",
+    "Dates must be typed without quotes"
+   ],
+   "answer": 0,
+   "explain": "A shortened parameter name must match only one parameter. Otherwise PowerShell reports it as ambiguous and lists the matches.",
+   "source": "golden:err-ambig-da"
+  },
+  {
+   "id": "s01-q4",
+   "q": "Which command shows only the examples for `Get-Service`?",
+   "options": [
+    "`Get-Help Get-Service -Examples`",
+    "`Get-Command Get-Service -Examples`",
+    "`Get-Service -Help`"
+   ],
+   "answer": 0,
+   "explain": "`Get-Help` with **-Examples** shows just the examples.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Help.md"
+  },
+  {
+   "id": "s01-q5",
+   "q": "In **PowerShell 7 on Windows**, what does `sc` run?",
+   "options": [
+    "The Windows program sc.exe (Service Control)",
+    "`Set-Content`",
+    "`Start-Service`"
+   ],
+   "answer": 0,
+   "explain": "`sc` was an alias for `Set-Content` only in Windows PowerShell 5.1. PowerShell 7 does not have it, so Windows runs sc.exe.",
+   "source": "ps-source: PowerShell v7.7.1 InitialSessionState.cs (built-in aliases)"
+  },
+  {
+   "id": "s01-q6",
+   "q": "You are writing a script for other techs. Which is better?",
+   "options": [
+    "`Get-ChildItem -Path C:\\Temp`",
+    "`gci C:\\Temp`",
+    "Both are equally readable"
+   ],
+   "answer": 0,
+   "explain": "Full cmdlet and parameter names are easier for everyone to read. Microsoft's script checker warns about aliases in scripts.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs-Modules/PSScriptAnalyzer/Rules/AvoidUsingCmdletAliases.md"
+  },
+  {
+   "id": "s01-q7",
+   "q": "What does `Get-Service -Name win*` return?",
+   "options": [
+    "Services whose name starts with \"win\"",
+    "Services whose name contains \"win\"",
+    "Only a service named exactly \"win*\""
+   ],
+   "answer": 0,
+   "explain": "`*` matches any characters, so `win*` means \"starts with win\". Use `*win*` for \"contains win\".",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Service.md"
+  },
+  {
+   "id": "s01-q8",
+   "q": "`Get-Command -Noun Service` lists:",
+   "options": [
+    "Every cmdlet whose noun is Service",
+    "Every running service",
+    "Help for the Service cmdlets"
+   ],
+   "answer": 0,
+   "explain": "`Get-Command` finds commands. **-Noun** filters by the part after the dash.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Command.md"
+  }
+ ],
+ "pbqs": [
+  {
+   "id": "s01-p1",
+   "title": "Printing is stuck",
+   "xp": 50,
+   "ticket": "**From:** Front desk\n\n\"Nothing will print. The printer is on and has paper.\"\n\nYou suspect the **Print Spooler** service (name: `Spooler`). **Check its status first**, then get it running.",
+   "setup": {
+    "services": {
+     "Spooler": "Stopped"
+    }
+   },
+   "checks": [
+    {
+     "kind": "command",
+     "cmdlet": "Get-Service",
+     "label": "Checked the service with Get-Service"
+    },
+    {
+     "kind": "state",
+     "service": "Spooler",
+     "status": "Running",
+     "label": "Spooler is Running"
+    }
+   ],
+   "hints": [
+    "`Get-Service -Name Spooler` shows its status.",
+    "The verb that starts a service is **Start**: `Start-Service -Name Spooler`."
+   ],
+   "solution": [
+    "Get-Service -Name Spooler",
+    "Start-Service -Name Spooler",
+    "Get-Service -Name Spooler"
+   ],
+   "explain": "Check, fix, check again: that habit makes your ticket notes accurate. `Restart-Service` would also have worked.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Start-Service.md"
+  },
+  {
+   "id": "s01-p2",
+   "title": "Which commands manage services?",
+   "xp": 40,
+   "ticket": "**From:** Your team lead\n\n\"Before you touch any services, show me the list of **all the cmdlets that work on services**.\"\n\nLeave the list on screen as your last command.",
+   "checks": [
+    {
+     "kind": "command",
+     "cmdlet": "Get-Command",
+     "label": "Used Get-Command"
+    },
+    {
+     "kind": "output",
+     "sameAs": "Get-Command -Noun Service",
+     "label": "Your last command shows every service cmdlet"
+    }
+   ],
+   "hints": [
+    "`Get-Command` can filter by the noun: the part after the dash.",
+    "`Get-Command -Noun Service`"
+   ],
+   "solution": [
+    "Get-Command -Noun Service"
+   ],
+   "alsoAccept": [
+    [
+     "Get-Command *-Service"
+    ],
+    [
+     "gcm -Noun Service"
+    ]
+   ],
+   "explain": "`Get-Command -Noun Service` and `Get-Command *-Service` both work.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Command.md"
+  },
+  {
+   "id": "s01-p3",
+   "title": "Clock is wrong",
+   "xp": 50,
+   "ticket": "**From:** Accounting\n\n\"My PC clock is a few minutes off.\"\n\nCheck whether the **Windows Time** service (name: `W32Time`) is running and leave the result on screen. **Only look. Don't change anything yet:** your lead wants to decide.",
+   "checks": [
+    {
+     "kind": "output",
+     "sameAs": "Get-Service -Name W32Time",
+     "label": "Your last command shows the W32Time service"
+    },
+    {
+     "kind": "state",
+     "service": "W32Time",
+     "status": "Stopped",
+     "label": "W32Time was left as it was"
+    },
+    {
+     "kind": "command",
+     "cmdlet": "Start-Service",
+     "forbid": true,
+     "label": "Did not start any service"
+    }
+   ],
+   "hints": [
+    "Which verb only looks? **Get**.",
+    "`Get-Service -Name W32Time`"
+   ],
+   "solution": [
+    "Get-Service -Name W32Time"
+   ],
+   "alsoAccept": [
+    [
+     "Get-Service W32Time"
+    ],
+    [
+     "gsv w32time"
+    ]
+   ],
+   "explain": "Reading before changing is the safe default. Your ticket note: \"W32Time is Stopped; waiting for approval to start it.\"",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Service.md"
+  }
+ ],
+ "boss": {
+  "id": "s01-boss",
+  "title": "Look before you leap",
+  "xp": 100,
+  "ticket": "**From:** Your team lead\n\n1. Printing is down again. Get the **Print Spooler** (`Spooler`) running.\n2. Someone suggested stopping the **Themes** service to \"speed things up\". **Show me what would happen** if you stopped it, **without actually stopping it**.",
+  "setup": {
+   "services": {
+    "Spooler": "Stopped"
+   }
+  },
+  "checks": [
+   {
+    "kind": "state",
+    "service": "Spooler",
+    "status": "Running",
+    "label": "Spooler is Running"
+   },
+   {
+    "kind": "command",
+    "cmdlet": "Stop-Service",
+    "params": {
+     "Name": "Themes",
+     "WhatIf": true
+    },
+    "label": "Previewed stopping Themes with -WhatIf"
+   },
+   {
+    "kind": "state",
+    "service": "Themes",
+    "status": "Running",
+    "label": "Themes is still Running"
+   }
+  ],
+  "hints": [
+   "Every cmdlet that changes something has a parameter that only **describes** what it would do.",
+   "`Stop-Service -Name Themes -WhatIf`"
+  ],
+  "solution": [
+   "Start-Service -Name Spooler",
+   "Stop-Service -Name Themes -WhatIf"
+  ],
+  "explain": "`-WhatIf` prints \"What if: ...\" and changes nothing. Use it before any command you are unsure about, especially ones copied from the internet or written by AI.",
+  "source": "brief"
+ }
 }

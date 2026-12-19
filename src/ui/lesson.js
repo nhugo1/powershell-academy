@@ -1,18 +1,45 @@
-// Lesson screen. M1 version: text steps with Back/Next and exact resume.
-// (Code samples, Try it, Predict the output arrive in M3.)
+// Lesson screen: one step at a time, Back/Next, exact resume.
 import { h, mount } from './dom.js';
-import { mdBlock } from './markdown.js';
 import { findLesson } from '../engine/content.js';
+import { newSimShell } from '../engine/sim.js';
+import { applySetup } from '../engine/grader.js';
+import { awardLesson } from '../engine/xp.js';
+import { renderStep } from './steps.js';
+import { createDrawer } from './drawer.js';
+
+let drawer = null; // one per lesson visit
 
 export async function renderLesson(view, ctx, [lessonId]) {
   const found = await findLesson(lessonId);
   if (!found) { mount(view, h('p', {}, 'Lesson not found.'), h('a', { href: '#/learn' }, 'Back to Learn')); return; }
   const { section, lesson } = found;
 
-  // Make sure there is a progress record, so "resume" knows about this lesson.
   if (!ctx.store.get().lessons[lesson.id]) {
     ctx.store.update((s) => { s.lessons[lesson.id] = { step: 0, done: false, doneAt: null }; });
   }
+
+  drawer?.destroy();
+  drawer = null;
+  const leave = () => { drawer?.destroy(); drawer = null; window.removeEventListener('hashchange', leave); };
+  window.addEventListener('hashchange', leave);
+
+  const env = {
+    live: !!section.live,
+    toast: ctx.toast,
+    async tryIt(code) {
+      if (!drawer) {
+        const sh = await newSimShell();
+        applySetup(sh, lesson.setup);
+        drawer = createDrawer(sh);
+      }
+      drawer.open(code);
+    },
+    async simulate(code, setup) {
+      const sh = await newSimShell();
+      applySetup(sh, setup || lesson.setup);
+      return sh.run(code).text;
+    },
+  };
 
   const draw = () => {
     const rec = ctx.store.get().lessons[lesson.id];
@@ -22,17 +49,14 @@ export async function renderLesson(view, ctx, [lessonId]) {
 
     const go = (delta) => {
       ctx.store.update((s) => { s.lessons[lesson.id].step = Math.max(0, i + delta); });
+      drawer?.close();
       draw();
-      view.scrollTo?.(0, 0);
       window.scrollTo(0, 0);
     };
     const finish = () => {
-      ctx.store.update((s) => {
-        const r = s.lessons[lesson.id];
-        if (!r.done) { r.done = true; r.doneAt = Date.now(); }
-        r.step = 0;
-      });
-      ctx.toast('Lesson complete');
+      const got = awardLesson(ctx.store, lesson.id);
+      ctx.store.update((s) => { s.lessons[lesson.id].step = 0; });
+      ctx.toast(got ? `Lesson complete · +${got} XP` : 'Lesson complete');
       ctx.navigate(`#/section/${section.id}`);
     };
 
@@ -42,12 +66,13 @@ export async function renderLesson(view, ctx, [lessonId]) {
         h('div', { class: 'progress-fill', style: `width:${((i + 1) / lesson.steps.length) * 100}%` })),
       h('p', { class: 'muted small' }, `${lesson.title} · step ${i + 1} of ${lesson.steps.length}`),
       step.title && h('h1', {}, step.title),
-      mdBlock(step.md),
+      renderStep(step, env),
       h('div', { class: 'step-nav' },
         h('button', { class: 'btn ghost', disabled: i === 0, onclick: () => go(-1) }, 'Back'),
         last
           ? h('button', { class: 'btn primary', onclick: finish }, 'Finish lesson')
-          : h('button', { class: 'btn primary', onclick: () => go(1) }, 'Next')));
+          : h('button', { class: 'btn primary', onclick: () => go(1) }, 'Next')),
+      env.live && h('p', { class: 'center' }, h('button', { type: 'button', class: 'btn small ghost', onclick: () => env.tryIt() }, 'Open practice terminal')));
   };
   draw();
 }

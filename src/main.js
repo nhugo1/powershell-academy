@@ -10,6 +10,8 @@ import { renderProfile } from './ui/profile.js';
 import { renderFirstRun } from './ui/firstrun.js';
 import { renderReviewPlaceholder } from './ui/placeholder.js';
 import { renderTerminal } from './ui/terminal-screen.js';
+import { renderQuiz } from './ui/quiz.js';
+import { renderPbq, renderBoss } from './ui/pbq.js';
 
 // ---- storage ----
 const ls = probeLocalStorage();
@@ -30,6 +32,9 @@ const ROUTES = [
   [/^#\/learn$/, renderLearn, 'learn'],
   [/^#\/section\/([\w-]+)$/, renderSection, 'learn'],
   [/^#\/lesson\/([\w-]+)$/, renderLesson, 'learn'],
+  [/^#\/quiz\/([\w-]+)$/, renderQuiz, 'learn'],
+  [/^#\/pbq\/([\w-]+)$/, renderPbq, 'learn'],
+  [/^#\/boss\/([\w-]+)$/, renderBoss, 'learn'],
   [/^#\/terminal$/, renderTerminal, 'terminal'],
   [/^#\/review$/, renderReviewPlaceholder, 'review'],
   [/^#\/profile(?:\/(\w+))?$/, renderProfile, 'profile'],
