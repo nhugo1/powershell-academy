@@ -67,6 +67,9 @@ and that every Spot the Danger script is well formed.
 the output. `-Only id1,id2` re-captures some cases. On Windows, run it in both shells (it says how at the top);
 each run writes its own folder, so nothing is overwritten.
 
+`tests/golden/windows-check.ps1` checks the few items still marked `verify` (see `VERIFY.md`). It only reads,
+and writes a report to `tests/golden/out/windows-check-<version>.txt`. Run it on Windows in both shells.
+
 ## Where progress is stored
 
 In `localStorage` under keys starting with `psacademy:v1:`. Nothing else on the origin is read or cleared. Back up from **Profile**.

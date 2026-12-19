@@ -1,0 +1,14 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=vf-measure
+# cmd: 'a','b' | Measure-Object -Sum
+
+Measure-Object: Input object "a" is not numeric.
+Measure-Object: Input object "b" is not numeric.
+
+Count             : 2
+Average           : 
+Sum               : 
+Maximum           : 
+Minimum           : 
+StandardDeviation : 
+Property          : 
+

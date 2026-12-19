@@ -15,15 +15,18 @@ export class PSError extends Error {
    *   category    PowerShell error category (informational)
    *   terminating stops the whole statement (parse/binding errors)
    *   sim         a limitation of the simulator, not a real PowerShell error
+   *   reason      shown before the colon when there is no command, the way
+   *               PowerShell 7 shows expression errors ("InvalidArgument: ...")
    *   verify      wording not yet checked against real PowerShell
    */
-  constructor(message, { command = null, category = 'NotSpecified', terminating = true, sim = false, verify = false } = {}) {
+  constructor(message, { command = null, category = 'NotSpecified', terminating = true, sim = false, verify = false, reason = null } = {}) {
     super(message);
     this.command = command;
     this.category = category;
     this.terminating = terminating;
     this.sim = sim;
     this.verify = verify;
+    this.reason = reason;
   }
 }
 
@@ -35,7 +38,8 @@ export class NeedsPrompt extends Error {
 /** Format an error the way the console shows it. */
 export function renderError(err) {
   if (err.sim) return `[Simulator] ${err.message}`;
-  return err.command ? `${err.command}: ${err.message}` : err.message;
+  if (err.command) return `${err.command}: ${err.message}`;
+  return err.reason ? `${err.reason}: ${err.message}` : err.message;
 }
 
 // ---- message templates ----
@@ -69,6 +73,8 @@ export const MSG = {
   fileExists: (path) => `The file '${path}' already exists.`,
   // verify (Windows-specific wording)
   readOnly: (path) => `Cannot remove item ${path}: You do not have sufficient access rights to perform this operation.`,
+  // golden: vf-setcontent-dir
+  contentDirectory: (path) => `Unable to clear content of '${path}' because it is a directory. Clear-Content is only supported on files.`,
   // verify
   accessDenied: (path) => `Access to the path '${path}' is denied.`,
   // golden: err-expr-pipe

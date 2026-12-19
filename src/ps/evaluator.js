@@ -252,9 +252,24 @@ export class Evaluator {
       case 'Unary': return this.evalUnary(node);
       case 'Binary': return this.evalBinary(node);
       case 'Range': {
-        const a = toNumber(this.evalExpr(node.from));
-        const b = toNumber(this.evalExpr(node.to));
-        if (Number.isNaN(a) || Number.isNaN(b)) throw new PSError('The range operator needs numbers on both sides.', { category: 'InvalidArgument', verify: true });
+        const from = this.evalExpr(node.from);
+        const to = this.evalExpr(node.to);
+        // PowerShell 7: 'a'..'c' gives the characters a, b, c (golden: vf-range-char).
+        if (typeof from === 'string' && typeof to === 'string' && from.length === 1 && to.length === 1 && Number.isNaN(toNumber(from)) && Number.isNaN(toNumber(to))) {
+          const s = from.charCodeAt(0);
+          const e = to.charCodeAt(0);
+          const d = s <= e ? 1 : -1;
+          const chars = [];
+          for (let i = s; d > 0 ? i <= e : i >= e; i += d) chars.push(String.fromCharCode(i));
+          return chars;
+        }
+        const a = toNumber(from);
+        const b = toNumber(to);
+        if (Number.isNaN(a) || Number.isNaN(b)) {
+          // golden: vf-range-bad
+          const badSide = Number.isNaN(a) ? from : to;
+          throw new PSError(`The input string '${toStr(badSide)}' was not in a correct format.`, { category: 'InvalidOperation', reason: 'OperationStopped' });
+        }
         const out = [];
         const step = a <= b ? 1 : -1;
         for (let i = Math.round(a); step > 0 ? i <= Math.round(b) : i >= Math.round(b); i += step) out.push(i);

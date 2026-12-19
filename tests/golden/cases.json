@@ -919,5 +919,128 @@
   "id": "b10-native",
   "cmd": "$out = hostname\n$out.GetType().Name",
   "sim": false
+ },
+ {
+  "id": "vf-gcm-missing",
+  "cmd": "Get-Command Get-Nothing"
+ },
+ {
+  "id": "vf-help-missing",
+  "cmd": "Get-Help Get-Nothing",
+  "sim": false
+ },
+ {
+  "id": "vf-where-string",
+  "cmd": "1 | Where-Object -FilterScript 'abc'"
+ },
+ {
+  "id": "vf-expand-two",
+  "cmd": "Get-Service | Select-Object -ExpandProperty Name, Status"
+ },
+ {
+  "id": "vf-enum-bad",
+  "cmd": "Get-Service | Where-Object Status -eq 'Bogus'",
+  "sim": false
+ },
+ {
+  "id": "vf-compare-int",
+  "cmd": "5 -gt 'abc'"
+ },
+ {
+  "id": "vf-regex",
+  "cmd": "'a' -match '['"
+ },
+ {
+  "id": "vf-arith",
+  "cmd": "5 - 'abc'"
+ },
+ {
+  "id": "vf-range-char",
+  "cmd": "'a'..'c'"
+ },
+ {
+  "id": "vf-range-bad",
+  "cmd": "1..'x'"
+ },
+ {
+  "id": "vf-proc-id",
+  "cmd": "Get-Process -Id 99999",
+  "pre": "Remove-Item Function:Get-Process",
+  "sim": false
+ },
+ {
+  "id": "vf-proc-name",
+  "cmd": "Get-Process -Name nothinghere",
+  "pre": "Remove-Item Function:Get-Process",
+  "sim": false
+ },
+ {
+  "id": "vf-measure",
+  "cmd": "'a','b' | Measure-Object -Sum"
+ },
+ {
+  "id": "vf-cd-file",
+  "cmd": "Set-Location C:\\ps-test\\notes.txt",
+  "real": true
+ },
+ {
+  "id": "vf-newitem-missing",
+  "cmd": "New-Item -Path C:\\ps-test\\nope\\x.txt -ItemType File",
+  "real": true
+ },
+ {
+  "id": "vf-setcontent-missing",
+  "cmd": "Set-Content -Path C:\\ps-test\\nope\\x.txt -Value hi",
+  "real": true
+ },
+ {
+  "id": "vf-setcontent-dir",
+  "cmd": "Set-Content -Path C:\\ps-test\\archive -Value hi",
+  "real": true
+ },
+ {
+  "id": "vf-readhost-nonint",
+  "cmd": "pwsh -NoProfile -NonInteractive -Command \"Read-Host 'Name'\"",
+  "sim": false
+ },
+ {
+  "id": "vf-tnc-linux",
+  "cmd": "Get-Command Test-NetConnection",
+  "sim": false
+ },
+ {
+  "id": "vf-resolve-linux",
+  "cmd": "Get-Command Resolve-DnsName",
+  "sim": false
+ },
+ {
+  "id": "vf-execpol-linux",
+  "cmd": "Get-ExecutionPolicy",
+  "sim": false
+ },
+ {
+  "id": "vf-measure-mixed",
+  "cmd": "1,'a',2 | Measure-Object -Sum"
+ },
+ {
+  "id": "vf-measure-max-str",
+  "cmd": "'b','a' | Measure-Object -Maximum -Minimum"
+ },
+ {
+  "id": "vf-enum-eq",
+  "cmd": "Get-Service | Where-Object Status -eq 'Bogus' | Measure-Object"
+ },
+ {
+  "id": "vf-enum-gt",
+  "cmd": "(Get-Service -Name Spooler).Status -gt 'Bogus'",
+  "sim": false
+ },
+ {
+  "id": "vf-regex-paren",
+  "cmd": "'a' -match '('"
+ },
+ {
+  "id": "vf-regex-star",
+  "cmd": "'a' -match '*a'"
  }
 ]

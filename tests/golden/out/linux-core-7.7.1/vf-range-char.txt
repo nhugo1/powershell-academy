@@ -1,0 +1,6 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=vf-range-char
+# cmd: 'a'..'c'
+
+a
+b
+c

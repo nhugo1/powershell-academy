@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=vf-setcontent-dir
+# cmd: Set-Content -Path C:\ps-test\archive -Value hi
+
+Set-Content: Unable to clear content of 'C:\ps-test\archive' because it is a directory. Clear-Content is only supported on files.

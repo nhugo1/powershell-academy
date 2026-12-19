@@ -5,14 +5,14 @@ Everything the app teaches is either checked (a captured PowerShell run, a Micro
 ## Check environment
 
 - PowerShell 7.7.1 on Linux (Ubuntu 24.04) is installed in the build container for golden capture.
-- Windows PowerShell 5.1 and PowerShell on Windows: not available yet. A capture script will be provided (`tests/golden/capture.ps1`).
-- Documentation: read from Microsoft's documentation source repositories on GitHub (the source of Microsoft Learn), since learn.microsoft.com itself is blocked in the build environment.
-- The Windows module docs (Defender, networking, DNS, Active Directory; repository `MicrosoftDocs/windows-powershell-docs`) could not be reached. Content that depends on them is marked `verify`, or uses only the brief's verified facts.
+- Windows PowerShell 5.1 and PowerShell on Windows: not available in the build environment. Two scripts are ready for a Windows PC: `tests/golden/capture.ps1` (all golden cases) and `tests/golden/windows-check.ps1` (the last flagged items below). Both only read.
+- Documentation: read from Microsoft's documentation source repositories on GitHub (the source of Microsoft Learn), since learn.microsoft.com itself is blocked in the build environment. Used: `MicrosoftDocs/PowerShell-Docs`, `windowsserverdocs`, `SupportArticles-docs` (Microsoft support articles), `entra-docs`, `win32`, `learn` (Learn training modules), `microsoftgraph-docs-powershell` and `microsoftgraph/microsoft-graph-docs-contrib`.
+- The Windows module reference (`MicrosoftDocs/windows-powershell-docs`: Defender, networking, DNS, Active Directory cmdlet pages) and the Exchange reference (`office-docs-powershell`) could not be reached. Facts about those cmdlets come from the other repositories above, where Microsoft's articles use them; three items found nowhere stay marked `verify`.
 
 ## How the simulator was checked
 
-- `tests/golden/cases.json` lists 144 commands. `tests/golden/capture.ps1` ran each one in real PowerShell 7.7.1 (Linux, a 120-column pseudo-terminal) and saved the output in `tests/golden/out/linux-core-7.7.1/`.
-- `tests/ps/golden.test.js` runs the same commands in the simulator and compares the output. **All 140 comparable cases match.** (4 cases are marked `"sim": false`: they only checked a formatting rule.)
+- `tests/golden/cases.json` lists 229 commands. `tests/golden/capture.ps1` ran each one in real PowerShell 7.7.1 (Linux, a 120-column pseudo-terminal) and saved the output in `tests/golden/out/linux-core-7.7.1/`.
+- `tests/ps/golden.test.js` runs the same commands in the simulator and compares the output. **All 161 comparable cases match.** (Cases marked `"sim": false` record lesson facts or Windows-only behavior, not simulator output.)
 - Linux has no services and shows Unix file columns. So the capture loads `tests/golden/fixture.ps1`: stand-in `Get-Service`, `Get-Process`, `Get-ChildItem`, `Get-Content` and `Get-Location` functions that return objects with the real Windows type names, so the real formatting views and pipeline cmdlets run on them. Cases marked `"real": true` use the real cmdlets on a real scratch folder instead.
 - Version comparison: table cells with decimals show 3 decimals (`900.500`) in PowerShell 7.4.13, 7.5.13, 7.6.10 and 7.7.1.
 
@@ -44,34 +44,61 @@ Simulator limits the app tells the learner about (a `[Simulator]` note appears i
 - `Format-List *` on services shows only the properties the simulator stores.
 - `Get-Command` lists only the commands the simulator knows, unless the search is the service noun (that list is complete for PowerShell 7.5 on Windows).
 
-## Lesson content marked "verify"
+## Still marked "verify"
+
+Run `tests/golden/windows-check.ps1` on Windows to settle these.
 
 | Item | Where | Why not verified |
 | --- | --- | --- |
-| Windows 10 and 11 come with Windows PowerShell 5.1; PowerShell 7 is a separate install | Section 1, lesson "What PowerShell is" | On the brief's not-verified list |
-| Starting/stopping services usually needs "Run as administrator" | Section 1, lesson "Verb-Noun cmdlets" | Not captured (no Windows) |
-| 5.1 shows longer multi-line errors | Section 1, lesson "Reading errors" (blue 5.1 box) | 5.1 not captured |
-| The default execution policy (depends on Windows edition and Group Policy) | Section 6, lesson "Scripts and execution policy" | On the brief's not-verified list |
-| `Set-MpPreference -DisableRealtimeMonitoring` turns off Defender real-time protection | Section 7, Spot the Danger "Speed up script" | Defender module docs are in a repository this build could not reach |
-| `Set-ADAccountPassword -Reset -NewPassword` parameters | Section 8, Spot the Danger "Reset everyone at once" | AD module docs not reachable; the brief verifies only the cmdlet name |
-| Meaning of the Mode letters (d a r h s) and that 5.1 shows the same four columns | Section 2, lesson "Listing files" | Windows view not captured (Linux shows Unix modes) |
-| Event log level numbers (1 Critical, 2 Error, 3 Warning, 4 Information) | Section 9, lesson "Event logs with Get-WinEvent", step "Level numbers" | Windows event docs not reachable from this build |
-| `Get-CimInstance Win32_LogicalDisk` free-space example | Section 9, lesson "CIM: asking Windows about itself", step "Disk space" | Win32 class docs not reachable; not runnable on Linux |
-| Explanation of the "Clear the errors" script (deleting files in `C:\Windows\System32\winevt\Logs`) | Section 9, Spot the Danger | Windows-only; not captured |
-| Which platforms have `Test-NetConnection` | Section 10, lesson "Test-NetConnection", step "Where it runs" | NetTCPIP module docs not reachable |
-| How 5.1 `Test-Connection` output differs from 7 | Section 10, lesson "Test-Connection", step "5.1 is different" | 5.1 not captured |
-| `Resolve-DnsName` and `Clear-DnsClientCache` | Section 10, lesson "Old tools inside PowerShell", step "DNS lookups" | DnsClient docs not reachable |
-| Order the steps "Printer not printing", Fix the script "Port check that never checks the port", boss "The internet is down" | Section 10 exercises and boss | Use `Test-NetConnection` / DNS cmdlets above |
-| Explanation of the "Reset the network" script (`Disable-NetAdapter`, `Set-DnsClientServerAddress`) | Section 10, Spot the Danger | NetAdapter and DNS docs not reachable |
-| What `Enable-PSRemoting` changes by default | Section 11, lesson "PowerShell remoting", step "Turning it on" | The lesson tells the learner to read its help; cmdlet page not checked |
-| How RMM tools run scripts (often SYSTEM, which PowerShell, no prompts, output) | Section 11, lesson "RMM tools", steps "RMM" and "How RMM scripts differ" | Vendor-specific; no Microsoft source. The lesson says to check the tool's own docs |
-| Explanation of the RMM "maintenance" script | Section 11, Spot the Danger | Uses RMM facts above |
-| ActiveDirectory parameters (`Get-ADUser -Identity -Properties`, `Unlock-ADAccount`, `Get-ADGroupMember`) | Section 12, lessons "The ActiveDirectory module" and "Groups and passwords" | AD module docs not reachable; the brief verifies only cmdlet names |
-| Running the AD module from PowerShell 7 (`Import-Module -UseWindowsPowerShell`) | Section 12, step "In PowerShell 7?" | Not captured |
-| Microsoft Graph permission scope names | Section 12, lesson "Microsoft 365 from PowerShell", step "Graph permissions" | Graph docs not reachable |
-| Order the steps "Locked-out user", Fix the script "Old cloud script", boss "New starter script" | Section 12 exercises and boss | Use the AD/Graph facts above |
-| Explanation of the mailbox "backup" script (`Set-Mailbox -ForwardingSmtpAddress`) | Section 12, Spot the Danger | Exchange Online docs not reachable |
-| Explanation of the "Offboarding script" | Section 13, Spot the Danger | Uses AD and Exchange facts above |
+| `Set-MpPreference -DisableRealtimeMonitoring $true` turns off Defender real-time protection | Section 7, Spot the Danger "Speed up" script | The Defender cmdlet page is in the unreachable repository. Microsoft's docs found only name the registry policy `DisableRealtimeMonitoring` ("Turn off real-time protection"), not the cmdlet parameter. Check 1 in `windows-check.ps1`. |
+| `Unlock-ADAccount -Identity <user>` | Section 8, Spot the Danger "Unlock from the CSV"; Section 12, step "Unlock" and Order the steps "Locked-out user" | Microsoft's docs describe the cmdlet ("Unlocks an Active Directory account") but no reachable page shows its parameters. Check 2 (needs RSAT). |
+| Get-Member heading for services (`System.ServiceProcess.ServiceController#StartupType`) | Terminal | The docs example text looks like it has a typo. Check 3. |
+
+## Checked since milestone 6 (flags removed)
+
+| Item | Where | Source |
+| --- | --- | --- |
+| Windows PowerShell 5.1 is installed by default on Windows; PowerShell 7 installs side by side | Section 1 | Install PowerShell on Windows (PowerShell-Docs) |
+| Only Administrators can start/stop services, and they need an elevated session | Section 1 | Start-Service docs (5.1 and 7.5) |
+| 5.1 errors: several lines with `At line:1 char:1` (NormalView); 7 uses ConciseView | Section 1 | about_Preference_Variables (5.1 and 7.5) |
+| Mode letters `l d a r h s`; 5.1 shows the same columns | Section 2 | Get-ChildItem docs (5.1 and 7.5) |
+| Default execution policy: 5.1 Restricted on clients, RemoteSigned on servers; Unrestricted on Linux/macOS. For 7 the lesson says the docs page contradicts itself (**Default** entry: RemoteSigned on clients and servers; **Undefined** entry and a later section: Restricted on clients) and teaches checking with `Get-ExecutionPolicy -List` | Section 6 | about_Execution_Policies (5.1 and 7.5); `Get-ExecutionPolicy` on Linux (case `vf-execpol-linux`) |
+| `Set-ADAccountPassword -Identity -Reset -NewPassword (ConvertTo-SecureString ...)` | Sections 8, 13 | Entra docs: Revoke user access |
+| Event levels 1 Critical, 2 Error, 3 Warning, 4 Information | Section 9 | Win32 docs: Windows Event Log LevelType; Get-WinEvent docs |
+| `Win32_LogicalDisk` FreeSpace and Size are in bytes | Section 9 | Win32 docs: Win32_LogicalDisk class |
+| "Clear the errors" script, now `Get-WinEvent -ListLog * \| ForEach-Object { wevtutil cl $_.LogName }` | Section 9 | wevtutil docs ("Clears events from the specified event log"); Get-WinEvent docs. The old version deleted files in `winevt\Logs`, which could not be checked. |
+| Test-NetConnection: `-Port`, TcpTestSucceeded True/False | Section 10 | Windows Server docs: Replace a KMS host |
+| Test-NetConnection is not part of PowerShell (absent on Linux) | Section 10 | Case `vf-tnc-linux` |
+| TCP port 445 is SMB | Section 10 | Support article: SMB sharing not accessible when TCP port 445 listening |
+| Trace route: taught as `Test-Connection -Traceroute` (7) and `tracert`; `Test-NetConnection -TraceRoute` was removed because no source showed it | Section 10 | Test-Connection docs (7.5); tracert docs |
+| 5.1 `Test-Connection` uses `-ComputerName`, has no `-TcpPort`/`-Traceroute` | Section 10 | Test-Connection docs (5.1 and 7.5) |
+| `Resolve-DnsName -Name`, `Clear-DnsClientCache` (Windows 8 and later), `ipconfig /flushdns` | Section 10 | Entra troubleshooting docs; support article on DFS Namespace; ipconfig docs |
+| `Get-NetAdapter \| Disable-NetAdapter`; `Set-DnsClientServerAddress -InterfaceIndex 12 -ServerAddresses ...` | Section 10 | Get-Command docs Example 15; Windows Server Core docs. The script now uses `-InterfaceIndex`, the documented form. |
+| The printer exercise (port 9100) became a file-share exercise (port 445): no source for 9100 | Section 10 | as above |
+| What `Enable-PSRemoting` does; on by default on Windows Server | Section 11 | Enable-PSRemoting docs |
+| RMM: rewritten to make no vendor claims; with `-NonInteractive`, Read-Host fails | Section 11 | Case `vf-readhost-nonint` |
+| `Add-LocalGroupMember -Group Administrators`; `Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled False` | Section 11 | Add-LocalGroupMember docs (5.1); support article: Remote Desktop can't connect |
+| `Get-ADUser -Identity -Properties` (LockedOut, LastLogonDate) | Section 12 | Learn training: Manage user accounts with PowerShell; PowerShell 101 |
+| `Get-ADGroupMember -Identity`; piping members into another AD cmdlet | Sections 12, 13 | Entra docs: Secure computer accounts; Windows Server docs: Deploy Work Folders |
+| `Add-ADGroupMember -Identity -Members` | Sections 12, 13 | Support article: gMSA setup and upgrade failures |
+| `Connect-MgGraph -Scopes 'User.Read.All'`; User.Create / User.ReadWrite.All for creating users | Section 12 | Connect-MgGraph docs; Graph API: Create user |
+| Connect-MsolService and Connect-AzureAD map to Connect-MgGraph; New-AzureADUser to New-MgUser | Section 12 | Graph PowerShell: AzureAD and MSOnline cmdlet map |
+| `Set-Mailbox -ForwardingSmtpAddress`, `-DeliverToMailboxAndForward` | Section 12 | Support article: senders not receiving out-of-office notifications |
+
+## Simulator errors checked since milestone 6
+
+Every simulator error message that was marked `verify` and can run on Linux was captured in pwsh 7.7.1 (cases `vf-*`). Fixed where the simulator was wrong:
+
+- `5 -gt 'abc'` shows `InvalidArgument: Cannot convert value "abc" to type "System.Int32"...` (not "Could not compare").
+- Expression errors show their category first (`InvalidArgument:`, `OperationStopped:`), as PowerShell 7 does.
+- `-eq` with a name that is not in an enum is just False; only ordering operators (`-gt`, `-lt`) raise an error.
+- Broken regex patterns show .NET's wording: `Invalid pattern '[' at offset 1. Unterminated [] set.`
+- `'a'..'c'` gives a, b, c in PowerShell 7; `1..'x'` shows `The input string 'x' was not in a correct format.`
+- `Measure-Object -Sum` on text writes one error per non-number and still outputs the result, with Sum left empty.
+- `Set-Content` on a folder: `Unable to clear content of '...' because it is a directory. Clear-Content is only supported on files.`
+- The Get-Help "not found" link had a missing slash.
+
+Still marked `verify` in the simulator code (Windows-only): service start errors, the read-only file error, and regex errors other than the common ones above.
 
 ## Found while capturing Part C
 
@@ -90,10 +117,9 @@ Run `tests/golden/capture.ps1` on Windows in both `powershell.exe` (5.1) and `pw
 | Get-Process columns on Windows (NPM(K) PM(M) WS(M) CPU(s) Id SI ProcessName) | Terminal | PowerShell source |
 | Service error texts (not found, dependents, cannot start) | Terminal | `ServiceResources.resx` in PowerShell source |
 | Order of the parameters in ambiguity errors for service cmdlets | Terminal | Microsoft docs order (`orderVerify` in `ps-params.json`) |
-| Get-Member heading for services `System.ServiceProcess.ServiceController#StartupType` | Terminal | docs Example 1 (the docs text itself looks like it has a typo) |
 | Windows-only provider parameters, e.g. `-Stream` on Get-Content and Remove-Item | Parameter binding | Not simulated |
-| Remove-Item on a read-only or protected item: exact Windows error text | Terminal | Marked `verify` in `src/ps/errors.js` |
-| Windows PowerShell 5.1 differences: error display (5.1 shows a longer multi-line error), `...` instead of `…`, double formatting in tables | Lessons mention 5.1 differs | Not captured |
+| Remove-Item / Set-Content on a read-only or protected item: exact Windows error text | Terminal | Marked `verify` in `src/ps/errors.js` |
+| Windows PowerShell 5.1 differences in tables: `...` instead of `…`, number formatting | Terminal | Not captured (the error display difference is now from the docs) |
 | Date/time: .NET puts a narrow no-break space (U+202F) before AM/PM; the simulator shows a normal space | Get-Date, file times | Captured on Linux; Windows depends on regional settings |
 | Practice-machine data (which services exist, their states, file times) | Terminal | Made up for practice. It is realistic, not copied from a real PC. |
 

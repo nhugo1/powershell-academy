@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=vf-expand-two
+# cmd: Get-Service | Select-Object -ExpandProperty Name, Status
+
+Select-Object: Cannot convert 'System.Object[]' to the type 'System.String' required by parameter 'ExpandProperty'. Specified method is not supported.

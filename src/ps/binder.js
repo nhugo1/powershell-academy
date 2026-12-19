@@ -69,7 +69,7 @@ function convert(param, value, commandName) {
       }
       case 'ScriptBlock':
         if (!(v instanceof ScriptBlock)) {
-          throw new PSError(`Cannot bind parameter '${param.name}'. Cannot convert the "${toStr(v)}" value of type "${typeName(v)}" to type "System.Management.Automation.ScriptBlock".`, { command: commandName, category: 'InvalidArgument', verify: true });
+          throw new PSError(`Cannot bind parameter '${param.name}'. Cannot convert the "${toStr(v)}" value of type "${typeName(v)}" to type "System.Management.Automation.ScriptBlock".`, { command: commandName, category: 'InvalidArgument' }); // golden: vf-where-string
         }
         return v;
       case 'SwitchParameter': return toBool(v);
@@ -79,7 +79,7 @@ function convert(param, value, commandName) {
   if (isArray) return (Array.isArray(value) ? value : [value]).map(one);
   if (Array.isArray(value) && ['String', 'Int32', 'Int64', 'DateTime'].includes(base)) {
     if (value.length === 1) return one(value[0]);
-    throw new PSError(`Cannot convert 'System.Object[]' to the type '${SYSTEM_TYPE(base)}' required by parameter '${param.name}'. Specified method is not supported.`, { command: commandName, category: 'InvalidArgument', verify: true });
+    throw new PSError(`Cannot convert 'System.Object[]' to the type '${SYSTEM_TYPE(base)}' required by parameter '${param.name}'. Specified method is not supported.`, { command: commandName, category: 'InvalidArgument' }); // golden: vf-expand-two
   }
   return one(value);
 }

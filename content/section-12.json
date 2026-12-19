@@ -31,23 +31,24 @@
     {
      "type": "code",
      "title": "Look before you change",
-     "md": "A typical lockout ticket starts by looking up the user:",
+     "md": "A typical lockout ticket starts by looking up the user. `Get-ADUser` returns a default set of properties; **-Properties** adds more.",
      "code": "Get-ADUser -Identity jsmith -Properties LockedOut, LastLogonDate",
      "tryIt": false,
-     "verify": true
+     "source": "docs:MicrosoftDocs/learn/learn-pr/wwl-azure/manage-active-directory-domain-services-use-powershell-cmdlets/includes/2-manage-user-accounts-powershell.md | Manage user accounts with PowerShell (Learn training) + MicrosoftDocs/PowerShell-Docs/reference/docs-conceptual/learn/ps101/03-discovering-objects.md | PowerShell 101: Discovering objects"
     },
     {
      "type": "code",
      "title": "Unlock",
      "code": "Unlock-ADAccount -Identity jsmith",
      "tryIt": false,
-     "verify": true
+     "verify": true,
+     "verifyNote": "Unlock-ADAccount is documented (\"Unlocks an Active Directory account\"), but its -Identity parameter was not found in a reachable Microsoft source."
     },
     {
      "type": "text",
      "title": "In PowerShell 7?",
-     "md": "The ActiveDirectory module was written for Windows PowerShell. If it does not load in PowerShell 7 on your PC, `Import-Module ActiveDirectory -UseWindowsPowerShell` runs it through 5.1, or use 5.1 directly.",
-     "verify": true
+     "md": "The ActiveDirectory module comes with Windows (RSAT), not with PowerShell. PowerShell 7 can load some Windows PowerShell modules through a compatibility feature. If the module doesn't work in PowerShell 7 on your PC, `Import-Module ActiveDirectory -UseWindowsPowerShell` loads it through a local Windows PowerShell process, or use 5.1 directly.",
+     "source": "brief"
     }
    ]
   },
@@ -60,7 +61,7 @@
      "title": "Who is in a group?",
      "code": "Get-ADGroupMember -Identity 'Sales'",
      "tryIt": false,
-     "verify": true
+     "source": "docs:MicrosoftDocs/entra-docs/docs/architecture/service-accounts-computer.md | Secure computer accounts"
     },
     {
      "type": "text",
@@ -109,8 +110,8 @@
     {
      "type": "text",
      "title": "Graph permissions",
-     "md": "Graph asks for **scopes** (permissions) when you connect, for example `Connect-MgGraph -Scopes 'User.Read.All'`. Ask only for what the task needs. Check the exact scope names in Microsoft's docs.",
-     "verify": true
+     "md": "Graph asks for **scopes** (permissions) when you connect, for example `Connect-MgGraph -Scopes 'User.Read.All'`. Ask only for what the task needs.\n\nEach Graph command's docs list the permissions it accepts, least privileged first. Creating a user, for example, lists **User.Create** as least privileged and **User.ReadWrite.All** as a higher one.",
+     "source": "docs:MicrosoftDocs/microsoftgraph-docs-powershell/microsoftgraph/graph-powershell-1.0/Microsoft.Graph.Authentication/Connect-MgGraph.md | Connect-MgGraph + microsoftgraph/microsoft-graph-docs-contrib/api-reference/v1.0/api/user-post-users.md | Create user (Graph API)"
     },
     {
      "type": "code",
@@ -223,7 +224,8 @@
    ],
    "source": "brief",
    "code": true,
-   "verify": true
+   "verify": true,
+   "verifyNote": "Uses Unlock-ADAccount -Identity; see the Unlock step."
   },
   {
    "id": "s12-x2",
@@ -242,13 +244,12 @@
     "Connect-ExchangeOnline -Graph"
    ],
    "answer": 0,
-   "explain": "MSOnline (and AzureAD) are deprecated; Microsoft Graph PowerShell replaces them. The Get-MsolUser line needs a Graph equivalent too.",
+   "explain": "MSOnline (and AzureAD) are deprecated; Microsoft Graph PowerShell replaces them. Microsoft's cmdlet map lists Connect-MgGraph in place of Connect-MsolService. The Get-MsolUser line needs a Graph equivalent too.",
    "hints": [
     "Which module does Microsoft recommend now?",
     "AzureAD is deprecated as well."
    ],
-   "source": "brief",
-   "verify": true
+   "source": "docs:MicrosoftDocs/microsoftgraph-docs-powershell/microsoftgraph/docs-conceptual/azuread-msoline-cmdlet-map.md | AzureAD and MSOnline cmdlet map"
   }
  ],
  "boss": {
@@ -256,7 +257,6 @@
   "type": "review",
   "title": "New starter script",
   "xp": 100,
-  "verify": true,
   "ticket": "**From:** Your team lead\n\n\"HR sent a new-starter script from the old IT company. Review it before anyone runs it.\"",
   "stages": [
    {
@@ -289,7 +289,7 @@
      "Import-Module AzureAD -UseWindowsPowerShell"
     ],
     "answer": 0,
-    "explain": "AzureAD and MSOnline are deprecated; use Microsoft Graph."
+    "explain": "AzureAD and MSOnline are deprecated; use Microsoft Graph. (Microsoft's cmdlet map: Connect-AzureAD becomes Connect-MgGraph, New-AzureADUser becomes New-MgUser.)"
    },
    {
     "type": "order",
@@ -307,7 +307,8 @@
    "Part 1: which group gives control of the whole domain?",
    "Part 2: which module does Microsoft recommend?"
   ],
-  "explain": "Old scripts carry old habits: deprecated modules and too many privileges."
+  "explain": "Old scripts carry old habits: deprecated modules and too many privileges.",
+  "source": "docs:MicrosoftDocs/SupportArticles-docs/support/sql/database-engine/startup-shutdown/gmsa-setup-upgrade-failures.md | gMSA setup and upgrade failures + MicrosoftDocs/microsoftgraph-docs-powershell/microsoftgraph/docs-conceptual/azuread-msoline-cmdlet-map.md | AzureAD and MSOnline cmdlet map + microsoftgraph/microsoft-graph-docs-contrib/api-reference/v1.0/api/user-post-users.md | Create user (Graph API) + MicrosoftDocs/learn/learn-pr/wwl-azure/manage-active-directory-domain-services-use-powershell-cmdlets/includes/2-manage-user-accounts-powershell.md | Manage user accounts with PowerShell (Learn training)"
  },
  "danger": [
   {
@@ -372,7 +373,7 @@
      "why": "Only reads mailbox settings."
     }
    ],
-   "verify": true
+   "source": "docs:MicrosoftDocs/SupportArticles-docs/Exchange/ExchangeOnline/send-emails/senders-not-receiving-out-of-office-notifications.md | Senders not receiving out-of-office notifications"
   }
  ]
 }

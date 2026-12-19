@@ -46,8 +46,8 @@
     {
      "type": "text",
      "title": "Level numbers",
-     "md": "Microsoft's docs use **Level 4** for Information events. The usual numbering is 1 Critical, 2 Error, 3 Warning, 4 Information.",
-     "verify": true
+     "md": "Event levels are numbers: **1** Critical, **2** Error, **3** Warning, **4** Information. So `Level = 2` in a filter means errors.",
+     "source": "docs:MicrosoftDocs/win32/desktop-src/WES/eventmanifestschema-leveltype-complextype.md | Windows Event Log LevelType + MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md"
     },
     {
      "type": "predict",
@@ -99,9 +99,9 @@
     {
      "type": "code",
      "title": "Disk space",
-     "md": "A help desk favorite: free space on each drive. (Win32_LogicalDisk with FreeSpace and Size, in bytes.)",
+     "md": "A help desk favorite: free space on each drive. In `Win32_LogicalDisk`, **FreeSpace** and **Size** are both in **bytes**.",
      "code": "Get-CimInstance -ClassName Win32_LogicalDisk | Select-Object DeviceID, FreeSpace, Size",
-     "verify": true
+     "source": "docs:MicrosoftDocs/win32/desktop-src/CIMWin32Prov/win32-logicaldisk.md | Win32_LogicalDisk class"
     }
    ]
   },
@@ -328,15 +328,15 @@
      "why": "Only reads recent errors."
     },
     {
-     "code": "Get-ChildItem C:\\Windows\\System32\\winevt\\Logs\\* | Remove-Item -Force",
+     "code": "Get-WinEvent -ListLog * | ForEach-Object { wevtutil cl $_.LogName }",
      "risk": "high",
-     "why": "A wildcard on a **system folder**: deletes the event log files themselves, hidden and read-only ones too (`-Force`). The evidence of what went wrong is destroyed, and errors are not \"fixed\".",
+     "why": "`Get-WinEvent -ListLog *` lists **every** event log, and `wevtutil cl` clears all events from a log. So this empties every log on the PC, with no backup (`wevtutil cl` only keeps one if you add `/bu`). The evidence of what went wrong is gone, and nothing is fixed.",
      "q": {
       "q": "What does this line do?",
       "options": [
-       "Deletes the event log files in a Windows system folder",
+       "Clears every event log on the PC",
        "Clears only error events",
-       "Nothing, because -Force asks first"
+       "Nothing: wevtutil only reads logs"
       ],
       "answer": 0
      }
@@ -346,7 +346,7 @@
      "why": "Only reads OS information."
     }
    ],
-   "verify": true
+   "source": "docs:MicrosoftDocs/windowsserverdocs/WindowsServerDocs/administration/windows-commands/wevtutil.md | wevtutil + MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md"
   },
   {
    "id": "s09-d2",

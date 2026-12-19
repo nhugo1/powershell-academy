@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=vf-cd-file
+# cmd: Set-Location C:\ps-test\notes.txt
+
+Set-Location: Cannot find path 'C:\ps-test\notes.txt' because it does not exist.

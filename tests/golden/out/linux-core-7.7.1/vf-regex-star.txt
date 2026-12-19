@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=vf-regex-star
+# cmd: 'a' -match '*a'
+
+OperationStopped: Invalid pattern '*a' at offset 1. Quantifier '*' following nothing.

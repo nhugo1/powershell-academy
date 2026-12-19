@@ -59,7 +59,9 @@ export function scalarEquals(a, b, cs = false) {
     if (b instanceof PSEnum) return a.value === b.value;
     if (typeof b === 'string') {
       const e = makeEnum(a.typeName, b);
-      if (!e) throw new PSError(`Cannot convert value "${b}" to type "${a.typeName}". Error: "Unable to match the identifier name ${b} to a valid enumerator name. Specify one of the following enumerator names and try again:\n${enumNames(a.typeName)}"`, { category: 'InvalidArgument', verify: true });
+      // golden: vf-enum-eq. -eq with a name that is not in the enum is
+      // simply False (no error); ordering operators do raise an error.
+      if (!e) return false;
       return e.value === a.value;
     }
     return a.value === toNumber(b);
@@ -96,11 +98,14 @@ export function scalarCompare(a, b, cs = false) {
   }
   if (a instanceof PSEnum) {
     const bv = b instanceof PSEnum ? b.value : typeof b === 'string' ? makeEnum(a.typeName, b)?.value ?? NaN : toNumber(b);
+    // golden: vf-enum-gt (the message format; Windows shows the full type name)
+    if (Number.isNaN(bv)) throw new PSError(`Cannot convert value "${toStr(b)}" to type "${a.typeName}". Error: "Unable to match the identifier name ${toStr(b)} to a valid enumerator name. Specify one of the following enumerator names and try again:\n${enumNames(a.typeName)}"`, { category: 'InvalidArgument', reason: 'InvalidArgument' });
     return Math.sign(a.value - bv);
   }
   if (isNumber(a) || typeof a === 'boolean') {
     const nb = toNumber(b);
-    if (Number.isNaN(nb)) throw new PSError(`Could not compare "${toStr(a)}" to "${toStr(b)}". Error: "Cannot convert value "${toStr(b)}" to type "System.Int32". Error: "The input string '${toStr(b)}' was not in a correct format.""`, { category: 'InvalidOperation', verify: true });
+    // golden: vf-compare-int
+    if (Number.isNaN(nb)) throw new PSError(`Cannot convert value "${toStr(b)}" to type "System.Int32". Error: "The input string '${toStr(b)}' was not in a correct format."`, { category: 'InvalidArgument', reason: 'InvalidArgument' });
     return Math.sign(toNumber(a) - nb);
   }
   if (a instanceof PSDate && b instanceof PSDate) return Math.sign(a.valueOf() - b.valueOf());
@@ -150,12 +155,36 @@ export function compareOp(op, left, right, ctx) {
   return test(left);
 }
 
+/**
+ * The .NET wording for the most common broken patterns (golden: vf-regex,
+ * vf-regex-paren, vf-regex-star; others checked with pwsh 7.7.1 on Linux).
+ * Anything else gets a shorter message that is marked verify.
+ */
+export function regexError(p) {
+  const bad = (offset, why) => new PSError(`Invalid pattern '${p}' at offset ${offset}. ${why}`, { category: 'InvalidOperation', reason: 'OperationStopped' });
+  if (/^[*+?]/.test(p)) return bad(1, `Quantifier '${p[0]}' following nothing.`);
+  if (/(^|[^\\])(\\\\)*\\$/.test(p)) return bad(p.length, 'Illegal \\ at end of pattern.');
+  let depth = 0;
+  let inSet = false;
+  for (let i = 0; i < p.length; i++) {
+    const ch = p[i];
+    if (ch === '\\') { i++; continue; }
+    if (inSet) { if (ch === ']') inSet = false; continue; }
+    if (ch === '[') inSet = true;
+    else if (ch === '(') depth++;
+    else if (ch === ')') { depth--; if (depth < 0) return bad(i + 1, "Too many )'s."); }
+  }
+  if (inSet) return bad(p.length, 'Unterminated [] set.');
+  if (depth > 0) return bad(p.length, "Not enough )'s.");
+  return new PSError(`Invalid pattern '${p}'.`, { category: 'InvalidOperation', reason: 'OperationStopped', verify: true });
+}
+
 function regexMatch(x, pattern, cs, ctx) {
   let rx;
   try {
     rx = new RegExp(dotNetRegexToJs(toStr(pattern)), cs ? '' : 'i');
   } catch {
-    throw new PSError(`Invalid regular expression pattern: ${toStr(pattern)}.`, { category: 'InvalidOperation', verify: true });
+    throw regexError(toStr(pattern));
   }
   const m = rx.exec(toStr(x));
   if (m && ctx) {
@@ -187,7 +216,8 @@ export function arith(op, a, b) {
   const y = toNumber(b);
   if (Number.isNaN(x) || Number.isNaN(y)) {
     const bad = Number.isNaN(y) ? b : a;
-    throw new PSError(`Cannot convert value "${toStr(bad)}" to type "System.Int32". Error: "The input string '${toStr(bad)}' was not in a correct format."`, { category: 'InvalidArgument', verify: true });
+    // golden: vf-arith
+    throw new PSError(`Cannot convert value "${toStr(bad)}" to type "System.Int32". Error: "The input string '${toStr(bad)}' was not in a correct format."`, { category: 'InvalidArgument', reason: 'InvalidArgument' });
   }
   const dbl = isDouble(a) || isDouble(b);
   switch (op) {

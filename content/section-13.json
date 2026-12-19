@@ -335,7 +335,7 @@
      "why": "Only looks the user up."
     },
     {
-     "code": "Get-ADGroupMember -Identity 'Domain Admins' | ForEach-Object { Set-ADAccountPassword -Identity $_ -Reset -NewPassword (ConvertTo-SecureString 'Temp123!' -AsPlainText -Force) }",
+     "code": "Get-ADGroupMember -Identity 'Domain Admins' | Set-ADAccountPassword -Reset -NewPassword (ConvertTo-SecureString 'Temp123!' -AsPlainText -Force)",
      "risk": "high",
      "why": "Resets the password of **every Domain Admin**, not the leaver, to one plain-text password written in the script.",
      "q": {
@@ -363,7 +363,7 @@
      }
     }
    ],
-   "verify": true
+   "source": "docs:MicrosoftDocs/learn/learn-pr/wwl-azure/manage-active-directory-domain-services-use-powershell-cmdlets/includes/2-manage-user-accounts-powershell.md | Manage user accounts with PowerShell (Learn training) + MicrosoftDocs/entra-docs/docs/architecture/service-accounts-computer.md | Secure computer accounts + MicrosoftDocs/windowsserverdocs/WindowsServerDocs/storage/work-folders/deploy-work-folders.md | Deploy Work Folders + MicrosoftDocs/entra-docs/docs/identity/users/users-revoke-access.md | Revoke user access in Microsoft Entra ID + MicrosoftDocs/SupportArticles-docs/support/sql/database-engine/startup-shutdown/gmsa-setup-upgrade-failures.md | gMSA setup and upgrade failures"
   }
  ]
 }

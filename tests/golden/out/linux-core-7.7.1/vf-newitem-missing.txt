@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=vf-newitem-missing
+# cmd: New-Item -Path C:\ps-test\nope\x.txt -ItemType File
+
+New-Item: Could not find a part of the path 'C:\ps-test\nope\x.txt'.

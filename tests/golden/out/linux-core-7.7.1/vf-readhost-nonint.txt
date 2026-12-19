@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=vf-readhost-nonint
+# cmd: pwsh -NoProfile -NonInteractive -Command "Read-Host 'Name'"
+
+Read-Host: PowerShell is in NonInteractive mode. Read and Prompt functionality is not available.
+

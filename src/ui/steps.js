@@ -80,7 +80,11 @@ export function sourceLine(item) {
   const s = String(item.source || '');
   let text = null;
   if (s.startsWith('golden:')) text = 'Checked by running it in real PowerShell 7.7.1.';
-  else if (s.startsWith('docs:')) text = 'Source: Microsoft Learn documentation (' + s.slice(5).split('/').pop().replace(/\.md$/, '') + ').';
+  else if (s.startsWith('docs:')) {
+    // "docs:<path>" or "docs:<path> | <page title>", several joined with " + ".
+    const names = s.slice(5).split(' + ').map((p) => (p.includes(' | ') ? p.split(' | ')[1] : p.split('/').pop().replace(/\.md$/, '')).trim());
+    text = 'Source: Microsoft Learn documentation (' + names.join('; ') + ').';
+  }
   else if (s.startsWith('ps-source')) {
     // "ps-source: <file and what it shows>" -> show the detail after the colon.
     const detail = s.includes(':') ? s.slice(s.indexOf(':') + 1).trim() : '';

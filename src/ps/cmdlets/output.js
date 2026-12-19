@@ -132,7 +132,7 @@ export default [
         for (const id of p.Id) {
           const proc = m.processes.find((x) => x.Id === Number(id));
           if (proc) out.push(processObject(proc));
-          else api.writeError(new PSError(`Cannot find a process with the process identifier ${id}.`, { category: 'ObjectNotFound', verify: true }));
+          else api.writeError(new PSError(`Cannot find a process with the process identifier ${id}.`, { category: 'ObjectNotFound' }) /* golden: vf-proc-id */);
         }
         return out;
       }
@@ -141,7 +141,7 @@ export default [
       for (const n of names) {
         const found = m.processes.filter((x) => wildcardMatch(x.ProcessName, n));
         if (!found.length && !hasWildcard(n)) {
-          api.writeError(new PSError(`Cannot find a process with the name "${n}". Verify the process name and call the cmdlet again.`, { category: 'ObjectNotFound', verify: true }));
+          api.writeError(new PSError(`Cannot find a process with the name "${n}". Verify the process name and call the cmdlet again.`, { category: 'ObjectNotFound' }) /* golden: vf-proc-name */);
         }
         for (const f of found) if (!out.some((o) => o.Id === f.Id)) out.push(processObject(f));
       }

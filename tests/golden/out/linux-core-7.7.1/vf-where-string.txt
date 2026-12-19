@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=vf-where-string
+# cmd: 1 | Where-Object -FilterScript 'abc'
+
+Where-Object: Cannot bind parameter 'FilterScript'. Cannot convert the "abc" value of type "System.String" to type "System.Management.Automation.ScriptBlock".

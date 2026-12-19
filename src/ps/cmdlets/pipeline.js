@@ -170,8 +170,15 @@ export default [
         }
         const nums = values.map(toNumber);
         const want = (k) => all || p[k];
+        // golden: vf-measure, vf-measure-mixed. One (non-terminating) error per
+        // value that is not a number; the result still comes out, with the
+        // numeric statistics left empty.
+        let nonNumeric = false;
         if ((want('Sum') || want('Average') || want('StandardDeviation')) && nums.some(Number.isNaN)) {
-          throw new PSError(`Input object "${toStr(values[nums.findIndex(Number.isNaN)])}" is not numeric.`, { command: 'Measure-Object', category: 'InvalidType', verify: true });
+          nonNumeric = true;
+          values.forEach((v, i) => {
+            if (Number.isNaN(nums[i])) api.writeError(new PSError(`Input object "${toStr(v)}" is not numeric.`, { category: 'InvalidType' }));
+          });
         }
         const sum = nums.reduce((a, b) => a + b, 0);
         const avg = nums.length ? sum / nums.length : null;
@@ -187,11 +194,11 @@ export default [
         }
         return psObject(['Microsoft.PowerShell.Commands.GenericMeasureInfo', 'Microsoft.PowerShell.Commands.MeasureInfo', 'System.Object'], {
           Count: values.length,
-          Average: want('Average') && avg !== null ? new PSDouble(avg) : null,
-          Sum: want('Sum') ? new PSDouble(sum) : null,
+          Average: want('Average') && avg !== null && !nonNumeric ? new PSDouble(avg) : null,
+          Sum: want('Sum') && !nonNumeric ? new PSDouble(sum) : null,
           Maximum: want('Maximum') ? ext(1) : null,
           Minimum: want('Minimum') ? ext(-1) : null,
-          StandardDeviation: sd === null ? null : new PSDouble(sd),
+          StandardDeviation: sd === null || nonNumeric ? null : new PSDouble(sd),
           Property: prop === null ? null : toStr(prop instanceof PSHashtable ? hashLabel(prop) : prop),
         });
       });

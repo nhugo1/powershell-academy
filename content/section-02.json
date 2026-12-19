@@ -112,10 +112,9 @@
     {
      "type": "text",
      "title": "The Mode column",
-     "md": "Each letter in **Mode** is an attribute: `d` folder (directory), `a` archive, `r` read-only, `h` hidden, `s` system. A dash means \"not set\".",
-     "source": "ps-source: PowerShell FileSystem format view",
-     "note51vs7": "Windows PowerShell 5.1 shows the same four columns, but the Mode letters and widths can differ slightly.",
-     "verify": true
+     "md": "Each letter in **Mode** is an attribute: `l` link, `d` directory (folder), `a` archive, `r` read-only, `h` hidden, `s` system. A dash means that attribute is not set.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md + MicrosoftDocs/PowerShell-Docs/reference/5.1/Microsoft.PowerShell.Management/Get-ChildItem.md | Get-ChildItem (5.1)",
+     "note51vs7": "The Windows PowerShell 5.1 docs show the same four columns (Mode, LastWriteTime, Length, Name) and the same letters."
     },
     {
      "type": "code",

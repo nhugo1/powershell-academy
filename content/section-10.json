@@ -18,23 +18,23 @@
     },
     {
      "type": "text",
-     "title": "One cmdlet, three tests",
-     "md": "`Test-NetConnection` does what ping, a port check and tracert do:\n\n- **Ping**: `Test-NetConnection -ComputerName PRN-01`\n- **TCP port**: `Test-NetConnection -ComputerName FS-01 -Port 445`\n- **Trace route**: `Test-NetConnection -ComputerName 8.8.8.8 -TraceRoute`",
-     "source": "brief"
+     "title": "Ping and port tests",
+     "md": "`Test-NetConnection` checks whether a computer answers:\n\n- **Ping**: `Test-NetConnection -ComputerName PRN-01`\n- **TCP port**: `Test-NetConnection -ComputerName FS-01 -Port 445`\n\nWith `-Port`, the result's **TcpTestSucceeded** is **True** when the port answers and **False** when it doesn't (nothing listening, or a firewall in the way).",
+     "source": "docs:MicrosoftDocs/windowsserverdocs/WindowsServerDocs/get-started/kms-replace-host.md | Replace a KMS host"
     },
     {
      "type": "code",
      "title": "Is the file server reachable on SMB?",
      "md": "Port 445 is SMB (file sharing). The result says whether the TCP connection succeeded.",
      "code": "Test-NetConnection -ComputerName FS-01 -Port 445",
-     "source": "brief",
+     "source": "docs:MicrosoftDocs/SupportArticles-docs/support/windows-server/networking/smb-sharing-not-accessible-when-tcp-port-445-listen.md | SMB sharing not accessible when TCP port 445 listening + MicrosoftDocs/windowsserverdocs/WindowsServerDocs/get-started/kms-replace-host.md | Replace a KMS host",
      "tryIt": false
     },
     {
      "type": "text",
      "title": "Where it runs",
-     "md": "`Test-NetConnection` comes with Windows (the NetTCPIP module). Check which Windows versions and PowerShell versions have it on your lab PC.",
-     "verify": true
+     "md": "`Test-NetConnection` is not part of PowerShell itself. PowerShell 7 on Linux doesn't have it (checked: \"The term 'Test-NetConnection' is not recognized\"). Microsoft's Windows docs use it on Windows PCs and servers.",
+     "source": "golden:vf-tnc-linux"
     },
     {
      "type": "predict",
@@ -80,14 +80,14 @@
     {
      "type": "text",
      "title": "Ports and routes",
-     "md": "In PowerShell 7.5, Test-Connection also has **-TcpPort** and **-Traceroute**.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Test-Connection.md"
+     "md": "In PowerShell 7, Test-Connection also has **-TcpPort** and **-Traceroute**. To trace a route in any version, the classic `tracert` program still works: `tracert 8.8.8.8`.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Test-Connection.md + MicrosoftDocs/windowsserverdocs/WindowsServerDocs/administration/windows-commands/tracert.md | tracert"
     },
     {
      "type": "text",
      "title": "5.1 is different",
-     "md": "Windows PowerShell 5.1's Test-Connection has different parameters and output. Check `Get-Help Test-Connection` on the PC you use.",
-     "verify": true
+     "md": "Windows PowerShell 5.1's `Test-Connection` has different parameters: it uses **-ComputerName** where 7 uses **-TargetName**, and it has no **-TcpPort** or **-Traceroute**. **-Count** and **-Quiet** are in both.\n\nIn 5.1: `Test-Connection -ComputerName PRN-01 -Count 2`",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/5.1/Microsoft.PowerShell.Management/Test-Connection.md | Test-Connection (5.1) + MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Test-Connection.md"
     }
    ]
   },
@@ -120,8 +120,8 @@
     {
      "type": "text",
      "title": "DNS lookups",
-     "md": "For DNS, Windows has `Resolve-DnsName`, which returns objects, and `Clear-DnsClientCache` to flush the cache (like `ipconfig /flushdns`).",
-     "verify": true
+     "md": "For DNS lookups, Windows has `Resolve-DnsName`, for example `Resolve-DnsName -Name microsoft.com`. To empty the DNS cache, use `Clear-DnsClientCache` (Windows 8 and later) or the classic `ipconfig /flushdns`.",
+     "source": "docs:MicrosoftDocs/entra-docs/docs/global-secure-access/troubleshoot-app-access.md | Troubleshoot app access + MicrosoftDocs/SupportArticles-docs/support/windows-server/networking/troubleshoot-dfs-namespace-guidance.md | Guidance for troubleshooting DFS Namespace + MicrosoftDocs/windowsserverdocs/WindowsServerDocs/administration/windows-commands/ipconfig.md | ipconfig"
     },
     {
      "type": "text",
@@ -132,7 +132,7 @@
     {
      "type": "text",
      "title": "Recap",
-     "md": "- `Test-NetConnection`: ping, `-Port`, `-TraceRoute`\n- `Test-Connection`: pings, `-Count`, `-Quiet`\n- Ping OK but port fails: the service or a firewall\n- Programs like ipconfig return text; cmdlets return objects",
+     "md": "- `Test-NetConnection`: ping, and `-Port` for a TCP port (TcpTestSucceeded)\n- `Test-Connection`: pings, `-Count`, `-Quiet`; `-Traceroute` in PowerShell 7\n- Ping OK but port fails: the service or a firewall\n- Programs like ipconfig return text; cmdlets return objects",
      "source": "app"
     }
    ]
@@ -149,7 +149,7 @@
    ],
    "answer": 0,
    "explain": "-Port tests a TCP connection.",
-   "source": "brief"
+   "source": "docs:MicrosoftDocs/windowsserverdocs/WindowsServerDocs/get-started/kms-replace-host.md | Replace a KMS host"
   },
   {
    "id": "s10-q2",
@@ -201,46 +201,45 @@
   },
   {
    "id": "s10-q6",
-   "q": "Which Test-NetConnection parameter traces the route to a host?",
+   "q": "In PowerShell 7, which Test-Connection parameter traces the route to a host?",
    "options": [
-    "`-TraceRoute`",
+    "`-Traceroute`",
     "`-Hops`",
     "`-Path`"
    ],
    "answer": 0,
-   "explain": "Like tracert.",
-   "source": "brief"
+   "explain": "It does what the tracert program does.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Test-Connection.md"
   }
  ],
  "exercises": [
   {
    "id": "s10-x1",
    "type": "order",
-   "title": "Printer not printing",
+   "title": "Share won't open",
    "xp": 40,
-   "ticket": "Order the network checks for \"the printer PRN-01 doesn't print\".",
+   "ticket": "Order the checks for \"the shared folder on FS-01 won't open\".",
    "steps": [
-    "Test-NetConnection -ComputerName PRN-01",
-    "Test-NetConnection -ComputerName PRN-01 -Port 9100",
-    "Get-Service -Name Spooler",
+    "Resolve-DnsName -Name FS-01",
+    "Test-NetConnection -ComputerName FS-01",
+    "Test-NetConnection -ComputerName FS-01 -Port 445",
     "Write the results in the ticket"
    ],
-   "explain": "Is it reachable? Does the print port answer? Is the local spooler running? Then record what you found.",
+   "explain": "Does the name resolve? Does the server answer at all? Does SMB (TCP 445) answer? Then record what you found.",
    "hints": [
-    "Start with the simplest test: can you reach it at all?",
+    "Start with the name: without DNS, nothing else can reach it.",
     "Record results last."
    ],
-   "source": "brief",
+   "source": "docs:MicrosoftDocs/entra-docs/docs/global-secure-access/troubleshoot-app-access.md | Troubleshoot app access + MicrosoftDocs/windowsserverdocs/WindowsServerDocs/get-started/kms-replace-host.md | Replace a KMS host + MicrosoftDocs/SupportArticles-docs/support/windows-server/networking/smb-sharing-not-accessible-when-tcp-port-445-listen.md | SMB sharing not accessible when TCP port 445 listening",
    "code": true,
    "alsoAccept": [
     [
-     2,
-     0,
      1,
+     0,
+     2,
      3
     ]
-   ],
-   "verify": true
+   ]
   },
   {
    "id": "s10-x2",
@@ -259,13 +258,12 @@
     "$r = Test-NetConnection -ComputerName WEB-01:443"
    ],
    "answer": 0,
-   "explain": "Without -Port, Test-NetConnection only pings. Add -Port 443 to test the TCP connection.",
+   "explain": "Without -Port, Test-NetConnection runs a ping test, not a TCP port test. Add -Port 443; then TcpTestSucceeded is True when the port answers.",
    "hints": [
     "Which parameter makes Test-NetConnection test a TCP port?",
     "The port number goes in its own parameter, not in the name."
    ],
-   "source": "brief",
-   "verify": true
+   "source": "docs:MicrosoftDocs/windowsserverdocs/WindowsServerDocs/get-started/kms-replace-host.md | Replace a KMS host"
   }
  ],
  "boss": {
@@ -273,7 +271,6 @@
   "type": "review",
   "title": "\"The internet is down\"",
   "xp": 100,
-  "verify": true,
   "ticket": "**From:** Front desk\n\n\"Nothing works, the internet is down!\" Review your coworker's troubleshooting script.",
   "stages": [
    {
@@ -282,7 +279,7 @@
     "steps": [
      "Test-NetConnection -ComputerName 192.168.1.1",
      "Test-NetConnection -ComputerName 8.8.8.8",
-     "Resolve-DnsName example.com",
+     "Resolve-DnsName -Name example.com",
      "Invoke-WebRequest https://example.com"
     ],
     "explain": "Gateway, then the internet by IP, then DNS, then a real website: each step depends on the one before.",
@@ -294,16 +291,16 @@
     "lines": [
      "Test-NetConnection -ComputerName 8.8.8.8",
      "Restart-Computer -Force",
-     "Resolve-DnsName example.com"
+     "Resolve-DnsName -Name example.com"
     ],
     "broken": 1,
     "fixes": [
-     "Test-NetConnection -ComputerName 8.8.8.8 -TraceRoute",
+     "Test-Connection -TargetName 8.8.8.8 -Traceroute",
      "Restart-Computer",
      "Restart-Service -Name Dnscache -Force"
     ],
     "answer": 0,
-    "explain": "A troubleshooting script should look, not restart the PC. A trace route shows where the path stops."
+    "explain": "A troubleshooting script should look, not restart the PC. A trace route (Test-Connection -Traceroute in PowerShell 7) shows where the path stops."
    },
    {
     "type": "fix",
@@ -326,7 +323,8 @@
    "Part 1: start with the device nearest to the PC.",
    "Part 2: which line changes something?"
   ],
-  "explain": "Good network troubleshooting goes outward one hop at a time, and only looks."
+  "explain": "Good network troubleshooting goes outward one hop at a time, and only looks.",
+  "source": "docs:MicrosoftDocs/windowsserverdocs/WindowsServerDocs/get-started/kms-replace-host.md | Replace a KMS host + MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Test-Connection.md + MicrosoftDocs/entra-docs/docs/global-secure-access/troubleshoot-app-access.md | Troubleshoot app access + MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Invoke-WebRequest.md"
  },
  "danger": [
   {
@@ -355,7 +353,7 @@
      }
     },
     {
-     "code": "Set-DnsClientServerAddress -InterfaceAlias 'Wi-Fi' -ServerAddresses 1.2.3.4",
+     "code": "Set-DnsClientServerAddress -InterfaceIndex 12 -ServerAddresses 1.2.3.4",
      "risk": "medium",
      "why": "Points DNS at an unknown server. Whoever runs that server can answer DNS questions for this PC, and company names will stop resolving.",
      "q": {
@@ -369,7 +367,7 @@
      }
     }
    ],
-   "verify": true
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Command.md | Get-Command, Example 15 + MicrosoftDocs/windowsserverdocs/WindowsServerDocs/administration/server-core/server-core-administer.md | Administer a Server Core server"
   },
   {
    "id": "s10-d2",

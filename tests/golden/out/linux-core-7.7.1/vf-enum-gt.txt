@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=vf-enum-gt
+# cmd: (Get-Service -Name Spooler).Status -gt 'Bogus'
+
+InvalidArgument: Cannot convert value "Bogus" to type "ServiceControllerStatus". Error: "Unable to match the identifier name Bogus to a valid enumerator name. Specify one of the following enumerator names and try again:
+Stopped, StartPending, StopPending, Running, ContinuePending, PausePending, Paused"

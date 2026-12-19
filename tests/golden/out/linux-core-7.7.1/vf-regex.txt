@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=vf-regex
+# cmd: 'a' -match '['
+
+OperationStopped: Invalid pattern '[' at offset 1. Unterminated [] set.

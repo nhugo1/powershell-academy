@@ -426,7 +426,9 @@
      "code": "$rows | Where-Object { $_.Locked -eq 'True' } | Select-Object User",
      "why": "Lists only the rows marked True. Reading only."
     }
-   ]
+   ],
+   "verify": true,
+   "verifyNote": "Unlock-ADAccount is documented (\"Unlocks an Active Directory account\"), but its -Identity parameter was not found in a reachable Microsoft source."
   },
   {
    "id": "s08-d2",
@@ -468,7 +470,7 @@
      }
     }
    ],
-   "verify": true
+   "source": "docs:MicrosoftDocs/entra-docs/docs/identity/users/users-revoke-access.md | Revoke user access in Microsoft Entra ID"
   }
  ]
 }

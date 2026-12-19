@@ -118,7 +118,7 @@ export default [
       const full = fullPath(m, target);
       const node = getNode(m, full);
       if (!node) throw new PSError(MSG.pathNotFound(full), { command: 'Set-Location', category: 'ObjectNotFound' });
-      if (node.type !== 'dir') throw new PSError(MSG.pathNotFound(full), { command: 'Set-Location', category: 'ObjectNotFound', verify: true });
+      if (node.type !== 'dir') throw new PSError(MSG.pathNotFound(full), { command: 'Set-Location', category: 'ObjectNotFound' }); // golden: vf-cd-file
       m.cwd = canonicalPath(m, full);
       return p.PassThru ? [api.shell.pathInfo()] : [];
     },
@@ -140,7 +140,7 @@ export default [
         const op = type === 'file' ? 'Create File' : 'Create Directory';
         if (!api.shouldProcess(`Destination: ${full}`, op)) continue;
         if (!parent || parent.type !== 'dir') {
-          api.writeError(new PSError(`Could not find a part of the path '${full}'.`, { category: 'WriteError', verify: true }));
+          api.writeError(new PSError(`Could not find a part of the path '${full}'.`, { category: 'WriteError' })); // golden: vf-newitem-missing
           continue;
         }
         const existing = getNode(m, full);
@@ -172,13 +172,13 @@ export default [
           const full = fullPath(m, r.path);
           if (!api.shouldProcess(`Path: ${full}`, 'Set Content')) continue;
           const parent = getNode(m, parentPath(full));
-          if (!parent) { api.writeError(new PSError(`Could not find a part of the path '${full}'.`, { category: 'ObjectNotFound', verify: true })); continue; }
+          if (!parent) { api.writeError(new PSError(`Could not find a part of the path '${full}'.`, { category: 'ObjectNotFound' })) /* golden: vf-setcontent-missing */; continue; }
           parent.children.push({ name: leafName(full), type: 'file', lastWrite: nowIso(), attrs: ['Archive'], content: lines });
           continue;
         }
         for (const it of items) {
           if (!api.shouldProcess(`Path: ${it.path}`, 'Set Content')) continue;
-          if (it.node.type === 'dir') { api.writeError(new PSError(MSG.accessDenied(it.path), { category: 'PermissionDenied', verify: true })); continue; }
+          if (it.node.type === 'dir') { api.writeError(new PSError(MSG.contentDirectory(it.path), { category: 'InvalidOperation' })); continue; }
           if (isReadOnly(it.node)) { api.writeError(new PSError(MSG.accessDenied(it.path), { category: 'PermissionDenied', verify: true })); continue; }
           it.node.content = lines;
           delete it.node.length;

@@ -132,7 +132,7 @@ export function createShell(data) {
         for (const n of p.Name) {
           const matches = list.filter((i) => wildcardMatch(i.Name, n));
           if (!matches.length && !hasWildcard(n)) {
-            throw new PSError(MSG.commandNotFound(n), { command: 'Get-Command', category: 'ObjectNotFound', verify: true });
+            throw new PSError(MSG.commandNotFound(n), { command: 'Get-Command', category: 'ObjectNotFound' }); // golden: vf-gcm-missing
           }
           out.push(...sortCommands(matches).filter((x) => !out.includes(x)));
         }
@@ -159,7 +159,7 @@ export function createShell(data) {
       }
       const key = Object.keys(data.help.cmdlets).find((k) => k.toLowerCase() === target.toLowerCase());
       if (!key) {
-        throw new PSError(`Get-Help could not find ${name} in a help file in this session. To download updated help topics type: "Update-Help". To get help online, search for the help topic in the TechNet library at https:/go.microsoft.com/fwlink/?LinkID=107116.`, { command: 'Get-Help', category: 'ResourceUnavailable', verify: true });
+        throw new PSError(`Get-Help could not find ${name} in a help file in this session. To download updated help topics type: "Update-Help". To get help online, search for the help topic in the TechNet library at https://go.microsoft.com/fwlink/?LinkID=107116.`, { command: 'Get-Help', category: 'ResourceUnavailable' }); // golden: vf-help-missing
       }
       const h = data.help.cmdlets[key];
       const wrap = (text) => wrapText(text, 4, 100);

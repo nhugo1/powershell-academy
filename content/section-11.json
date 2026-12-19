@@ -31,8 +31,9 @@
     {
      "type": "text",
      "title": "Turning it on",
-     "md": "`Enable-PSRemoting` configures a computer to receive remote commands. What it changes by default (listeners, firewall rules, network profiles) depends on the Windows version; read its help on your lab PC before running it.",
-     "verify": true
+     "md": "`Enable-PSRemoting` turns remoting on (run PowerShell as administrator). Microsoft's docs list what it does: it starts the **WinRM** service and sets it to start automatically, creates a **listener** that accepts requests on any IP address, adds a **firewall exception** for WS-Management, and enables the remoting endpoints.\n\nRemoting is already on by default on **Windows Server**. Because it opens a listener, run it only on computers that need to receive commands.",
+     "note51vs7": "Run from PowerShell 7, it sets up endpoints for PowerShell 7 only. Endpoints for Windows PowerShell 5.1 are set up by running it in 5.1.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Enable-PSRemoting.md"
     },
     {
      "type": "text",
@@ -105,14 +106,14 @@
     {
      "type": "text",
      "title": "RMM",
-     "md": "Most help desks run scripts through an **RMM** (remote monitoring and management) tool instead of typing remoting commands. The RMM agent on each PC runs the script for you.",
-     "verify": true
+     "md": "Many help desks run scripts through an **RMM** (remote monitoring and management) tool instead of typing remoting commands: an agent installed on each managed PC runs the scripts you send it.",
+     "source": "app"
     },
     {
      "type": "text",
      "title": "How RMM scripts differ",
-     "md": "Things to check in your RMM's documentation, because they differ between tools:\n\n- **Which account** runs the script (often SYSTEM, not the logged-on user)\n- **Which PowerShell** (5.1 or 7)\n- Whether anyone can answer a **prompt** (usually no: Read-Host or a -Confirm prompt may hang or fail)\n- How **output and errors** come back to you",
-     "verify": true
+     "md": "RMM tools differ, so check your tool's documentation for:\n\n- **Which account** runs the script (the signed-in user, or a system account)\n- **Which PowerShell** runs it (5.1 or 7)\n- Whether anyone can answer a **prompt**\n- How **output and errors** come back to you\n\nWhen PowerShell runs with `-NonInteractive`, a prompt doesn't wait for an answer, it fails:\n\n`Read-Host: PowerShell is in NonInteractive mode. Read and Prompt functionality is not available.`",
+     "source": "golden:vf-readhost-nonint"
     },
     {
      "type": "text",
@@ -390,7 +391,7 @@
      }
     }
    ],
-   "verify": true
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/5.1/Microsoft.PowerShell.LocalAccounts/Add-LocalGroupMember.md + MicrosoftDocs/SupportArticles-docs/support/windows-server/remote/remote-desktop-cannot-connect-remote-computer.md | Remote Desktop can't connect to the remote computer"
   }
  ]
 }

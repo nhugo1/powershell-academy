@@ -164,8 +164,8 @@
     {
      "type": "text",
      "title": "What is the default?",
-     "md": "The default policy depends on the Windows edition and version, and companies often set it with Group Policy. Check with `Get-ExecutionPolicy -List` rather than assuming.",
-     "verify": true
+     "md": "On Windows, Microsoft's docs say:\n\n- **Windows PowerShell 5.1**: **Restricted** on Windows clients, **RemoteSigned** on Windows Server.\n- **PowerShell 7**: the page isn't consistent. Its list of policies says **RemoteSigned** for Windows clients and servers; another part says that with no policy set, a Windows client is **Restricted**.\n\nOn Linux and macOS it is **Unrestricted** and can't be changed. A policy can also come from **Group Policy**. So never assume: check with `Get-ExecutionPolicy -List`.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md + MicrosoftDocs/PowerShell-Docs/reference/5.1/Microsoft.PowerShell.Core/About/about_Execution_Policies.md | about_Execution_Policies (5.1)"
     },
     {
      "type": "text",

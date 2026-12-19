@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=vf-help-missing
+# cmd: Get-Help Get-Nothing
+
+Get-Help [Searching Help for Get-Nothing ...                                                                         ]Get-Help [Searching Help for Get-Nothing ...                                                                         ]Get-Help [Searching Help for Get-Nothing ...                                                                         ]Get-Help [Searching Help for Get-Nothing ...                                                                         ]                                                                                                                        Get-Help: Get-Help could not find Get-Nothing in a help file in this session. To download updated help topics type: "Update-Help". To get help online, search for the help topic in the TechNet library at https://go.microsoft.com/fwlink/?LinkID=107116.
+Get-Help [Searching Help for Get-Nothing ...                                                                         ]                                                                                                                        

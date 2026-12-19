@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=vf-setcontent-missing
+# cmd: Set-Content -Path C:\ps-test\nope\x.txt -Value hi
+
+Set-Content: Could not find a part of the path 'C:\ps-test\nope\x.txt'.

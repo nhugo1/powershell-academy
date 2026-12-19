@@ -25,8 +25,8 @@
     {
      "type": "text",
      "title": "Which one is on a PC?",
-     "md": "Windows 10 and Windows 11 come with Windows PowerShell 5.1. PowerShell 7 is a separate install, so on a client's PC you may only have 5.1.\n\nCheck before you rely on a PowerShell 7 feature.",
-     "verify": true
+     "md": "Windows comes with **Windows PowerShell 5.1** installed by default. **PowerShell 7** is a separate install: it goes into its own folder and runs side by side with 5.1, it doesn't replace it. So on a client's PC you may only have 5.1.\n\nCheck before you rely on a PowerShell 7 feature.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/docs-conceptual/install/install-powershell-on-windows.md | Install PowerShell on Windows"
     },
     {
      "type": "text",
@@ -121,8 +121,8 @@
     {
      "type": "text",
      "title": "Admin rights",
-     "md": "On a real PC, starting, stopping and restarting services usually needs PowerShell opened with **Run as administrator**. Without it you get an access error.",
-     "verify": true
+     "md": "By default, only members of the **Administrators** group can start, stop or restart a service, and even they need PowerShell opened with **Run as administrator** (an elevated session).",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Start-Service.md"
     }
    ]
   },
@@ -355,7 +355,7 @@
      "title": "Errors are red",
      "md": "In PowerShell 7, an error shows the command name, a colon, and the message, in red. Read the message slowly: it usually says exactly what is wrong.",
      "source": "golden:err-notfound",
-     "note51vs7": "Windows PowerShell 5.1 shows longer errors over several lines, with the position of the problem and a category. The message text is usually similar."
+     "note51vs7": "Windows PowerShell 5.1 shows errors over several lines: the message, then where it happened (`At line:1 char:1`) and the command that failed. The message itself is the same kind of text."
     },
     {
      "type": "predict",

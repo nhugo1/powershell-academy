@@ -1,0 +1,12 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=vf-measure-max-str
+# cmd: 'b','a' | Measure-Object -Maximum -Minimum
+
+
+Count             : 2
+Average           : 
+Sum               : 
+Maximum           : b
+Minimum           : a
+StandardDeviation : 
+Property          : 
+

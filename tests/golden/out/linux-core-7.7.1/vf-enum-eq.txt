@@ -1,0 +1,12 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=vf-enum-eq
+# cmd: Get-Service | Where-Object Status -eq 'Bogus' | Measure-Object
+
+
+Count             : 0
+Average           : 
+Sum               : 
+Maximum           : 
+Minimum           : 
+StandardDeviation : 
+Property          : 
+
