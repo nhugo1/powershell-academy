@@ -441,7 +441,7 @@ export class Evaluator {
     const n = name.toLowerCase();
     const s = toStr;
     if (target === null || target === undefined) {
-      throw new PSError("You cannot call a method on a null-valued expression.", { category: 'InvalidOperation' });
+      throw new PSError("You cannot call a method on a null-valued expression.", { category: 'InvalidOperation', reason: 'InvalidOperation' });
     }
     if (n === 'tostring' && args.length === 0) return toStr(target);
     if (n === 'gettype') return typeInfo(target);

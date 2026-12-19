@@ -225,7 +225,7 @@ export function arith(op, a, b) {
     case '-': return num(x - y, dbl);
     case '*': return num(x * y, dbl);
     case '/':
-      if (y === 0) throw new PSError('Attempted to divide by zero.', { category: 'NotSpecified' });
+      if (y === 0) throw new PSError('Attempted to divide by zero.', { category: 'NotSpecified', reason: 'RuntimeException' }) // pwsh 7.7.1;
       return num(x / y, dbl);
     case '%': return num(x % y, dbl);
     default: throw new PSError(`Operator ${op} is not supported.`, { sim: true });

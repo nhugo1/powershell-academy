@@ -112,6 +112,9 @@ function isoLocal(d) {
 function fromJson(v, asHashtable) {
   if (v === null) return null;
   if (typeof v === 'number') return Number.isInteger(v) ? num(v) : new PSDouble(v);
+  // PowerShell 7 turns ISO date text like "2026-12-19T06:31:00" into a DateTime (checked in pwsh 7.7.1).
+  // Dates with a Z or an offset depend on the time zone, so those stay text here.
+  if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(v)) return new PSDate(new Date(v));
   if (typeof v === 'string' || typeof v === 'boolean') return v;
   if (Array.isArray(v)) return v.map((x) => fromJson(x, asHashtable));
   if (asHashtable) {

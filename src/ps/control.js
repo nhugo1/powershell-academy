@@ -202,22 +202,58 @@ export function exceptionChain(err) {
   }
   if (/is not recognized as a name of a cmdlet/.test(m)) return ['System.Management.Automation.CommandNotFoundException', ...RUNTIME];
   if (/^Access to the path/.test(m) || err.category === 'PermissionDenied') return ['System.UnauthorizedAccessException', 'System.SystemException', 'System.Exception'];
+  if (/^Cannot process argument transformation/.test(m)) {
+    return ['System.Management.Automation.ParameterBindingArgumentTransformationException', 'System.Management.Automation.ParameterBindingException', ...RUNTIME];
+  }
   if (err.category === 'InvalidArgument' && /^(Cannot (bind|process)|A parameter|A positional|Missing an argument|Parameter cannot)/.test(m)) {
     return ['System.Management.Automation.ParameterBindingException', ...RUNTIME];
   }
   return RUNTIME;
 }
 
+/**
+ * What PowerShell reports for an error: FullyQualifiedErrorId, category, target.
+ * Checked in pwsh 7.7.1 for the cases below; any other error gets the generic form
+ * (see VERIFY.md, "Scripting in the simulator").
+ */
+function describeError(err, chain) {
+  const m = err.message || '';
+  const short = chain[0].split('.').pop();
+  const path = /^Cannot find path '(.*)' because it does not exist\.$/.exec(m);
+  if (path) {
+    const cmd = (err.command || '').replace('-', '');
+    return { id: `PathNotFound,Microsoft.PowerShell.Commands.${cmd}Command`, category: 'ObjectNotFound', target: path[1], reason: short, activity: err.command || '' };
+  }
+  if (err.reason === 'Exception') return { id: m, category: 'OperationStopped', target: m, reason: short, activity: '' };
+  const cnf = /^The term '(.*)' is not recognized as a name of a cmdlet/.exec(m);
+  if (cnf) return { id: 'CommandNotFoundException', category: 'ObjectNotFound', target: cnf[1], reason: short, activity: '' };
+  if (/^Cannot process argument transformation on parameter/.test(m)) {
+    return { id: `ParameterArgumentTransformationError,${err.command || ''}`, category: 'InvalidData', target: null, reason: short, activity: err.command || '' };
+  }
+  if (/^Cannot convert value ".*" to type "System\.Int32"\. Error: "The input string/.test(m)) {
+    return { id: 'InvalidCastFromStringToInteger', category: 'InvalidArgument', target: null, reason: short, activity: '' };
+  }
+  if (m === 'You cannot call a method on a null-valued expression.') {
+    return { id: 'InvokeMethodOnNull', category: 'InvalidOperation', target: null, reason: short, activity: '' };
+  }
+  return { id: short, category: err.category === 'NotSpecified' ? 'NotSpecified' : (err.category || 'NotSpecified'), target: null, reason: short, activity: err.command || '' };
+}
+
 /** The $_ inside a catch block: an ErrorRecord wrapping the exception. */
 export function errorRecord(err) {
   const chain = exceptionChain(err);
+  const d = describeError(err, chain);
   const exception = psObject([...chain, 'System.Object'], { Message: err.message, Source: null, HResult: -2146233087 },
     { ToString() { return `${chain[0]}: ${err.message}`; } });
+  const target = d.target === null ? '' : d.target;
+  const info = psObject(['System.Management.Automation.ErrorCategoryInfo', 'System.Object'], {
+    Category: d.category, Activity: d.activity, Reason: d.reason, TargetName: target, TargetType: d.target === null ? '' : 'String',
+  }, { ToString() { return `${d.category}: (${target}${d.target === null ? ':' : ':String'}) [${d.activity}], ${d.reason}`; } });
   return psObject(['System.Management.Automation.ErrorRecord', 'System.Object'], {
     Exception: exception,
-    TargetObject: null,
-    CategoryInfo: err.category || 'NotSpecified',
-    FullyQualifiedErrorId: err.reason === 'Exception' ? 'RuntimeException' : (err.category || 'NotSpecified'),
+    TargetObject: d.target,
+    CategoryInfo: info,
+    FullyQualifiedErrorId: d.id,
   }, { ToString() { return err.message; } }, { err });
 }
 

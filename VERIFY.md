@@ -114,15 +114,21 @@ function scope, `try`/`catch [Type]`/`finally`, `-ErrorAction Stop`/`SilentlyCon
 splatting, the `<` and `==` parse errors, Get-Item, Test-Path, Join-Path, Add-Content, Out-File, Import-Csv,
 Export-Csv, ConvertTo-Json (including the depth warning) and ConvertFrom-Json.
 
-Simulator behavior that is **inferred**, not captured, and that you should not treat as the real rule:
-- When an error appears with the `Line |` display. The simulator uses it for an error on line 2 or later of what you
-  typed, and the short one-line form for line 1. That fits all four captured cases (b06-typed-err, b07-try-nonterm,
-  b07-nonterm and the parse errors) but the real rule is about how PowerShell invoked the command.
+Checked in the PowerShell source (`PowerShellCore_format_ps1xml.cs`, `Get-ConciseViewPositionMessage`) and in pwsh 7.7.1:
+- The `Line |` display appears for parse errors, for errors in a script file, and when the failing command is on line 2 or later of
+  what was typed. The simulator uses exactly that rule (line 1 of typed text gives the short one-line form).
+- `ConvertFrom-Json` turns ISO date text without a time zone (`2026-12-19T06:31:00`) into a date, as pwsh 7 does.
+- An error caught in `catch` has `FullyQualifiedErrorId`, `CategoryInfo` (and its text form) and `TargetObject` as pwsh reports them for:
+  a missing path, `throw`, an unknown command, a bad typed parameter, `[int]` conversion and a null method call. Other errors get a generic
+  id (their exception type name), which is not necessarily what real PowerShell shows.
+
+Limits of the simulator (known, not wrong output):
 - Step and call-depth limits (500,000 statements, 100 nested calls) are the simulator's, to stop an endless loop on a phone.
 - A mandatory parameter asks for its value like PowerShell (golden b06-mandatory-prompt), but the real console also
   echoes your keystrokes, which the simulator does not.
-- `$_` in a `catch` block has `Exception.Message` and a type chain for catch matching; it does not have every ErrorRecord property.
-- `ConvertFrom-Json` keeps date-looking strings as text (real PowerShell 7 turns them into dates). `Get-Command` does not list your functions.
+- `ConvertFrom-Json` keeps dates that have a `Z` or an offset as text (real PowerShell makes them dates; the result depends on the time zone).
+  Bad JSON gives a simulator note, not PowerShell's own message.
+- `Get-Command` does not list your own functions.
 - Out-File writes the table text the simulator would print; wide-table wrapping is not modeled.
 
 ## Open items (not run on Windows yet)

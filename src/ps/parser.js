@@ -122,7 +122,7 @@ export class Parser {
     if (c >= '0' && c <= '9') {
       // "5" is an expression, but a word like "7zip" would be a command
       const word = t.slice(p).match(/^[^\s|;(){},]+/)[0];
-      return /^[0-9.]+([eE][+-]?\d+)?(kb|mb|gb|tb|pb)?$/i.test(word) || /^\d+\.\./.test(word) || /^0x/i.test(word);
+      return /^[0-9.]+([eE][+-]?\d+)?(kb|mb|gb|tb|pb)?$/i.test(word) || /^[0-9.]+([eE][+-]?\d+)?(kb|mb|gb|tb|pb)?[\/*%]/i.test(word) || /^\d+\.\./.test(word) || /^0x/i.test(word);
     }
     if (c === '.' && n1 >= '0' && n1 <= '9') return true;
     if (c === '-' && n1 && ((n1 >= '0' && n1 <= '9') || /^-(not|bnot|split|join)\b/i.test(t.slice(p)))) return true;

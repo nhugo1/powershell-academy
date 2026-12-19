@@ -130,3 +130,16 @@ test('files and data: CSV, JSON, Out-File round trip', () => {
 test('empty endless loops are stopped too', () => {
   for (const c of ['for (;;) {}', 'while ($true) { }', 'do { } while ($true)']) assert.match(run(c), /\[Simulator\].*steps/, c);
 });
+
+test('ErrorRecord details match pwsh 7.7.1 (FullyQualifiedErrorId, CategoryInfo, TargetObject)', () => {
+  assert.equal(run("try { Get-Item C:\\nope -ErrorAction Stop } catch { $_.FullyQualifiedErrorId; $_.CategoryInfo.ToString(); $_.TargetObject }"),
+    'PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand\nObjectNotFound: (C:\\nope:String) [Get-Item], ItemNotFoundException\nC:\\nope');
+  assert.equal(run("try { throw 'boom' } catch { $_.FullyQualifiedErrorId; $_.CategoryInfo.ToString() }"), 'boom\nOperationStopped: (boom:String) [], RuntimeException');
+  assert.equal(run('try { nosuchcmd } catch { $_.FullyQualifiedErrorId }'), 'CommandNotFoundException');
+});
+
+test('division and ConvertFrom-Json dates behave like pwsh 7.7.1', () => {
+  assert.equal(run('1/0'), 'RuntimeException: Attempted to divide by zero.');
+  assert.equal(run('6/3'), '2');
+  assert.equal(run("('{\"d\":\"2026-12-19T06:31:00\"}' | ConvertFrom-Json).d.Year"), '2026');
+});
