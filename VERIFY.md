@@ -5,7 +5,7 @@ Everything the app teaches is either checked (a captured PowerShell run, a Micro
 ## Check environment
 
 - PowerShell 7.7.1 on Linux (Ubuntu 24.04) is installed in the build container for golden capture.
-- Windows PowerShell 5.1 and PowerShell on Windows: not available in the build environment. Two scripts are ready for a Windows PC: `tests/golden/capture.ps1` (all golden cases) and `tests/golden/windows-check.ps1` (the last flagged items below). Both only read.
+- Windows PowerShell 5.1 and PowerShell on Windows: not available in the build environment. Two scripts are ready for a Windows PC: `tests/golden/capture.ps1` (all golden cases) and `tests/golden/windows-check.ps1` (the last flagged items below). Both only read. The three lesson items that once needed it were settled from Microsoft Learn text and PowerShell source, so `windows-check.ps1` now just records the Windows table layouts.
 - Documentation: read from Microsoft's documentation source repositories on GitHub (the source of Microsoft Learn), since learn.microsoft.com itself is blocked in the build environment. Used: `MicrosoftDocs/PowerShell-Docs`, `windowsserverdocs`, `SupportArticles-docs` (Microsoft support articles), `entra-docs`, `win32`, `learn` (Learn training modules), `microsoftgraph-docs-powershell` and `microsoftgraph/microsoft-graph-docs-contrib`.
 - The Windows module reference (`MicrosoftDocs/windows-powershell-docs`: Defender, networking, DNS, Active Directory cmdlet pages) and the Exchange reference (`office-docs-powershell`) could not be reached. Facts about those cmdlets come from the other repositories above, where Microsoft's articles use them; three items found nowhere stay marked `verify`.
 
@@ -46,12 +46,7 @@ Simulator limits the app tells the learner about (a `[Simulator]` note appears i
 
 ## Still marked "verify"
 
-Two items are left. Reading Microsoft Learn directly (learn.microsoft.com) would settle them; it is blocked in the build environment. Otherwise run `tests/golden/windows-check.ps1` on Windows.
-
-| Item | Where | Why not verified |
-| --- | --- | --- |
-| `Set-MpPreference -DisableRealtimeMonitoring $true` turns off Defender real-time protection | Section 7, Spot the Danger "Speed up" script | The Defender cmdlet page is in the unreachable repository. Microsoft's docs found only name the registry policy `DisableRealtimeMonitoring` ("Turn off real-time protection"), not the cmdlet parameter. Check 1 in `windows-check.ps1`. |
-| `Unlock-ADAccount -Identity <user>` | Section 8, Spot the Danger "Unlock from the CSV"; Section 12, step "Unlock" and Order the steps "Locked-out user" | Microsoft's docs describe the cmdlet ("Unlocks an Active Directory account") but no reachable page shows its parameters. Check 2 (needs RSAT). |
+Nothing in the lessons. (The Windows table layouts and 5.1 formatting under "Open items" below have no flag in the content: they come from PowerShell's source.)
 
 ## Checked since milestone 6 (flags removed)
 
@@ -85,6 +80,9 @@ Two items are left. Reading Microsoft Learn directly (learn.microsoft.com) would
 | `Set-Mailbox -ForwardingSmtpAddress`, `-DeliverToMailboxAndForward` | Section 12 | Support article: senders not receiving out-of-office notifications |
 
 | Get-Member heading for services is `System.Service.ServiceController#StartupType` (the docs were right; an earlier "correction" to `System.ServiceProcess` was wrong) | Terminal | PowerShell source `Service.cs` (`TypeNames.Insert(0, "System.Service.ServiceController#StartupType")`); Get-Member docs |
+
+| `Set-MpPreference -DisableRealtimeMonitoring` (Boolean, alias `drtm`; `$false` or not given keeps real-time protection on; Microsoft recommends keeping it on) | Section 7 | Microsoft Learn page for Set-MpPreference, pasted by the learner |
+| `Unlock-ADAccount -Identity` (position 0, mandatory, accepts pipeline input; DN, GUID, SID or SAM name) | Sections 8 and 12 | Microsoft Learn page for Unlock-ADAccount, pasted by the learner |
 
 ## Simulator errors checked since milestone 6
 

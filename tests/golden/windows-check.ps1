@@ -1,4 +1,5 @@
-# Checks the last items in VERIFY.md that need a real Windows PC.
+# Records how real Windows shows the tables the terminal simulator copies (VERIFY.md, "Open items").
+# (Checks 1 to 3 below were settled from Microsoft Learn text and are only kept for reference.)
 # It only READS: it changes no setting, service, account or file
 # (except writing its own report next to this script).
 #

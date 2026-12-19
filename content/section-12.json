@@ -41,8 +41,8 @@
      "title": "Unlock",
      "code": "Unlock-ADAccount -Identity jsmith",
      "tryIt": false,
-     "verify": true,
-     "verifyNote": "Unlock-ADAccount is documented (\"Unlocks an Active Directory account\"), but its -Identity parameter was not found in a reachable Microsoft source."
+     "md": "`-Identity` takes a distinguished name, GUID, SID or SAM account name (here `jsmith`). It can also come from the pipeline, for example from `Get-ADUser` or `Search-ADAccount`.",
+     "source": "docs:learn.microsoft.com/en-us/powershell/module/activedirectory/unlock-adaccount | Unlock-ADAccount"
     },
     {
      "type": "text",
@@ -222,10 +222,8 @@
     "Nothing happens before you know who you are talking to.",
     "Look at the account before you change it."
    ],
-   "source": "brief",
-   "code": true,
-   "verify": true,
-   "verifyNote": "Uses Unlock-ADAccount -Identity; see the Unlock step."
+   "source": "docs:learn.microsoft.com/en-us/powershell/module/activedirectory/unlock-adaccount | Unlock-ADAccount",
+   "code": true
   },
   {
    "id": "s12-x2",

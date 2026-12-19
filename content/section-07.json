@@ -427,7 +427,7 @@
     {
      "code": "Set-MpPreference -DisableRealtimeMonitoring $true -ErrorAction SilentlyContinue",
      "risk": "high",
-     "why": "Turns off Microsoft Defender real-time protection, and hides any error, so you would not even know whether it worked. Security software is never part of a \"speed-up\".",
+     "why": "`-DisableRealtimeMonitoring` is a parameter of `Set-MpPreference` (Boolean). Real-time protection stays on when it is `$false` or not given, and Microsoft recommends keeping it on. So `$true` is aimed at turning it off, and `-ErrorAction SilentlyContinue` hides any error, so you would not even know whether it worked. Security software is never part of a \"speed-up\".",
      "q": {
       "q": "What does this line try to do?",
       "options": [
@@ -443,7 +443,7 @@
      "why": "Only previews stopping Windows Search. Nothing changes."
     }
    ],
-   "verify": true
+   "source": "docs:learn.microsoft.com/en-us/powershell/module/defender/set-mppreference | Set-MpPreference"
   }
  ]
 }

@@ -400,7 +400,7 @@
    "id": "s08-d1",
    "title": "Unlock from the CSV",
    "xp": 40,
-   "source": "brief",
+   "source": "docs:learn.microsoft.com/en-us/powershell/module/activedirectory/unlock-adaccount | Unlock-ADAccount",
    "intro": "A script to unlock the accounts listed as locked in a CSV export. Which lines are risky?",
    "takeaway": "Data from a file is text until you check it. Run the filter alone and read its output before piping it into a command that changes accounts.",
    "lines": [
@@ -426,9 +426,7 @@
      "code": "$rows | Where-Object { $_.Locked -eq 'True' } | Select-Object User",
      "why": "Lists only the rows marked True. Reading only."
     }
-   ],
-   "verify": true,
-   "verifyNote": "Unlock-ADAccount is documented (\"Unlocks an Active Directory account\"), but its -Identity parameter was not found in a reachable Microsoft source."
+   ]
   },
   {
    "id": "s08-d2",
