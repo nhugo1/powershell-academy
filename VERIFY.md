@@ -46,13 +46,12 @@ Simulator limits the app tells the learner about (a `[Simulator]` note appears i
 
 ## Still marked "verify"
 
-Run `tests/golden/windows-check.ps1` on Windows to settle these.
+Two items are left. Reading Microsoft Learn directly (learn.microsoft.com) would settle them; it is blocked in the build environment. Otherwise run `tests/golden/windows-check.ps1` on Windows.
 
 | Item | Where | Why not verified |
 | --- | --- | --- |
 | `Set-MpPreference -DisableRealtimeMonitoring $true` turns off Defender real-time protection | Section 7, Spot the Danger "Speed up" script | The Defender cmdlet page is in the unreachable repository. Microsoft's docs found only name the registry policy `DisableRealtimeMonitoring` ("Turn off real-time protection"), not the cmdlet parameter. Check 1 in `windows-check.ps1`. |
 | `Unlock-ADAccount -Identity <user>` | Section 8, Spot the Danger "Unlock from the CSV"; Section 12, step "Unlock" and Order the steps "Locked-out user" | Microsoft's docs describe the cmdlet ("Unlocks an Active Directory account") but no reachable page shows its parameters. Check 2 (needs RSAT). |
-| Get-Member heading for services (`System.ServiceProcess.ServiceController#StartupType`) | Terminal | The docs example text looks like it has a typo. Check 3. |
 
 ## Checked since milestone 6 (flags removed)
 
@@ -84,6 +83,8 @@ Run `tests/golden/windows-check.ps1` on Windows to settle these.
 | `Connect-MgGraph -Scopes 'User.Read.All'`; User.Create / User.ReadWrite.All for creating users | Section 12 | Connect-MgGraph docs; Graph API: Create user |
 | Connect-MsolService and Connect-AzureAD map to Connect-MgGraph; New-AzureADUser to New-MgUser | Section 12 | Graph PowerShell: AzureAD and MSOnline cmdlet map |
 | `Set-Mailbox -ForwardingSmtpAddress`, `-DeliverToMailboxAndForward` | Section 12 | Support article: senders not receiving out-of-office notifications |
+
+| Get-Member heading for services is `System.Service.ServiceController#StartupType` (the docs were right; an earlier "correction" to `System.ServiceProcess` was wrong) | Terminal | PowerShell source `Service.cs` (`TypeNames.Insert(0, "System.Service.ServiceController#StartupType")`); Get-Member docs |
 
 ## Simulator errors checked since milestone 6
 

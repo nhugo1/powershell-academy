@@ -431,10 +431,9 @@
     }
    ]
   },
-  "System.ServiceProcess.ServiceController#StartupType": {
+  "System.Service.ServiceController#StartupType": {
    "source": "docs:PowerShell-Docs reference/7.5 Get-Member.md Example 1",
-   "verify": true,
-   "note": "The docs example heading reads \"System.Service.ServiceController#StartupType\"; the namespace is System.ServiceProcess, so the heading here uses that. Not checked on Windows.",
+   "note": "The heading is exactly as in the docs and in PowerShell's Service.cs (TypeNames.Insert(0, \"System.Service.ServiceController#StartupType\")). The member list is from the docs example.",
    "members": [
     {
      "Name": "Name",

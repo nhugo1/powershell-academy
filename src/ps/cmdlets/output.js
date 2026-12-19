@@ -200,7 +200,7 @@ export default [
 /** The TypeName heading Get-Member shows. Services show the PowerShell 7 extended type name. */
 function memberTypeName(x) {
   const t = typeNamesOf(x)[0];
-  if (t === 'System.ServiceProcess.ServiceController') return 'System.ServiceProcess.ServiceController#StartupType';
+  if (t === 'System.ServiceProcess.ServiceController') return 'System.Service.ServiceController#StartupType'; // as in PowerShell's Service.cs and the Get-Member docs
   return t;
 }
 
