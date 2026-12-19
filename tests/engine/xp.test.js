@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore, memoryStorage } from '../../src/state/store.js';
-import { awardLesson, awardQuiz, awardPbq, XP } from '../../src/engine/xp.js';
+import { awardLesson, awardQuiz, awardPbq, awardDanger, XP } from '../../src/engine/xp.js';
 
 const store = () => createStore(memoryStorage());
 
@@ -35,4 +35,25 @@ test('shuffledOrder is a permutation and actually moves things', () => {
   assert.deepEqual([...o].sort(), [0, 1, 2, 3]);
   const firsts = new Set(Array.from({ length: 50 }, () => shuffledOrder(4)[0]));
   assert.ok(firsts.size > 1);
+});
+
+test('awards count as activity for the streak; Review answers pay and move boxes', async () => {
+  const { awardReview } = await import('../../src/engine/xp.js');
+  const st = store();
+  awardLesson(st, 's01-l1');
+  assert.equal(st.get().streak.current, 1);
+  st.update((s) => { s.review['s01-q1'] = { box: 1, due: 0 }; });
+  const r = awardReview(st, 's01-q1', true);
+  assert.equal(r.outcome, 'promoted');
+  assert.equal(r.got, 2);
+  assert.equal(st.get().review['s01-q1'].box, 2);
+  assert.equal(awardReview(st, 'missing', true).got, 0);
+});
+
+test('Spot the Danger records a perfect run', () => {
+  const st = store();
+  awardDanger(st, 's02-d1', 40, true);
+  assert.equal(st.get().danger['s02-d1'].perfect, true);
+  awardDanger(st, 's02-d1', 10, false);
+  assert.equal(st.get().danger['s02-d1'].perfect, true, 'a later worse run keeps it');
 });

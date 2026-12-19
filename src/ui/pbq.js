@@ -9,6 +9,7 @@ import { awardPbq, noteHint, XP } from '../engine/xp.js';
 import { createTerminal } from './terminal.js';
 import { strings } from '../ps/strings.js';
 import { sourceLine } from './steps.js';
+import { celebrate } from './celebrate.js';
 
 export async function renderPbq(view, ctx, [pbqId]) {
   const sec = await sectionOf(pbqId);
@@ -65,7 +66,7 @@ async function renderChallenge(view, ctx, sec, pbq, kind) {
       list,
       pbq.explain && mdBlock(pbq.explain),
       pbq.solution && h('div', {}, h('p', { class: 'small muted' }, 'One good answer:'), h('div', { class: 'sim-out' }, pbq.solution.join('\n')))));
-    ctx.toast(got ? `Ticket solved · +${got} XP` : 'Ticket solved');
+    celebrate(kind === 'bosses' ? 'Boss beaten' : 'Ticket solved', got ? `+${got} XP` : '');
   }
 
   function drawHints() {

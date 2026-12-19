@@ -2,7 +2,7 @@
 
 A phone-first web app that teaches PowerShell to help desk technicians, from zero to reading and auditing admin scripts. Plain HTML, CSS and JavaScript: no framework, no build step, no backend. Installable and works offline.
 
-Status: milestone 4. Part A (sections 1 to 4) is live: lessons, practice terminal, quizzes, tickets, bosses, pipeline view and Spot the Danger. See `PLAN.md`.
+Status: milestone 5. Part A (sections 1 to 4) is live, with XP, ranks, a day streak (one missed day is forgiven), badges and a Review queue (missed quiz questions return after 1, 3 and 7 days). See `PLAN.md`.
 
 ## Run locally
 

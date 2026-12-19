@@ -8,7 +8,10 @@ import { renderSection } from './ui/section.js';
 import { renderLesson } from './ui/lesson.js';
 import { renderProfile } from './ui/profile.js';
 import { renderFirstRun } from './ui/firstrun.js';
-import { renderReviewPlaceholder } from './ui/placeholder.js';
+import { renderReview } from './ui/review.js';
+import { celebrate } from './ui/celebrate.js';
+import { loadAllSections } from './engine/content.js';
+import { newBadges, BADGES, rankFor, dueReviews } from './engine/gamify.js';
 import { renderTerminal } from './ui/terminal-screen.js';
 import { renderQuiz } from './ui/quiz.js';
 import { renderPbq, renderBoss } from './ui/pbq.js';
@@ -26,6 +29,51 @@ const ctx = {
   navigate: (route) => { location.hash = route; },
 };
 
+// ---- rewards: badges, rank-ups, Review count ----
+// Checked after every save. Sections are needed for the section and part badges.
+let sections = [];
+loadAllSections().then((x) => { sections = x; checkRewards(); }).catch(() => {});
+let checking = false;
+function checkRewards() {
+  if (checking) return;
+  checking = true;
+  queueMicrotask(() => {
+    try {
+      const s = store.get();
+      const ids = newBadges(s, sections);
+      const rank = rankFor(s.xp);
+      const rankUp = rank.index > s.rankSeen;
+      if (ids.length || rankUp) {
+        store.update((st) => {
+          for (const id of ids) st.badges[id] = Date.now();
+          if (rankUp) st.rankSeen = rank.index;
+        });
+      }
+      if (ids.length) {
+        const names = ids.map((id) => { const b = BADGES.find((x) => x.id === id); return `${b.icon} ${b.name}`; });
+        // Let a completion overlay finish first.
+        setTimeout(() => toast(`Badge earned: ${names.join(', ')}`), 1900);
+      }
+      if (rankUp) setTimeout(() => celebrate('Rank up!', rank.name), ids.length ? 2400 : 1900);
+      updateReviewCount();
+    } finally {
+      checking = false;
+    }
+  });
+}
+function updateReviewCount() {
+  const a = document.querySelector('#tabbar a[data-tab="review"]');
+  if (!a) return;
+  const n = dueReviews(store.get(), Date.now()).length;
+  let dot = a.querySelector('.count');
+  if (!n) { dot?.remove(); a.setAttribute('aria-label', 'Review'); return; }
+  if (!dot) { dot = h('span', { class: 'count' }); a.append(dot); }
+  dot.textContent = n > 9 ? '9+' : String(n);
+  a.setAttribute('aria-label', `Review, ${n} due`);
+}
+store.subscribe(checkRewards);
+ctx.refreshBadges = checkRewards;
+
 // ---- routes ----
 // Hash routes so the app works from any subpath (GitHub Pages).
 // Each entry: [pattern, render function, tab to highlight]
@@ -38,7 +86,7 @@ const ROUTES = [
   [/^#\/boss\/([\w-]+)$/, renderBoss, 'learn'],
   [/^#\/danger\/([\w-]+)$/, renderDanger, 'learn'],
   [/^#\/terminal$/, renderTerminal, 'terminal'],
-  [/^#\/review$/, renderReviewPlaceholder, 'review'],
+  [/^#\/review$/, renderReview, 'review'],
   [/^#\/profile(?:\/(\w+))?$/, renderProfile, 'profile'],
 ];
 
@@ -71,6 +119,7 @@ async function route() {
       h('a', { class: 'btn', href: '#/learn' }, 'Back to Learn'));
   }
   if (token === renderToken) window.scrollTo(0, 0);
+  updateReviewCount(); // items become due as time passes
 }
 
 function start() {

@@ -7,6 +7,7 @@ import {
 } from '../state/backup.js';
 import { getPersisted, isStandalone } from '../state/persist.js';
 import { APP_VERSION } from '../version.js';
+import { rankFor, currentStreak, streakAtRisk, BADGES, RANKS } from '../engine/gamify.js';
 
 export async function renderProfile(view, ctx, [sub]) {
   const persisted = await getPersisted();
@@ -117,15 +118,48 @@ export async function renderProfile(view, ctx, [sub]) {
     mount(view,
       banners(ctx),
       h('h1', {}, 'Profile'),
-      h('section', { class: 'card stats' },
-        h('div', { class: 'stat' }, h('span', { class: 'stat-num' }, String(s.xp)), h('span', { class: 'stat-label' }, 'XP')),
-        h('div', { class: 'stat' }, h('span', { class: 'stat-num' }, String(s.streak.current)), h('span', { class: 'stat-label' }, 'Day streak')),
-        h('div', { class: 'stat' }, h('span', { class: 'stat-num' }, String(Object.keys(s.badges).length)), h('span', { class: 'stat-label' }, 'Badges'))),
-      h('p', { class: 'muted small' }, 'Ranks, streaks and badges are switched on in a later update.'),
+      progressCards(s),
       exportCard, importCard, storageCard, resetCard,
       h('p', { class: 'muted small center' }, `PowerShell Academy ${APP_VERSION}`));
 
     if (sub === 'backup') document.getElementById('backup')?.scrollIntoView();
   };
   draw();
+}
+
+/** Rank, streak and badge cards. */
+function progressCards(s) {
+  const now = Date.now();
+  const rank = rankFor(s.xp);
+  const streak = currentStreak(s, now);
+  const earned = BADGES.filter((b) => s.badges[b.id]);
+  return [
+    h('section', { class: 'card rank-card' },
+      h('div', { class: 'rank-head' },
+        h('div', {}, h('div', { class: 'muted small' }, 'Rank'), h('div', { class: 'rank-name' }, rank.name)),
+        h('div', { class: 'rank-xp' }, h('span', { class: 'stat-num' }, String(s.xp)), h('span', { class: 'stat-label' }, ' XP'))),
+      h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(rank.progress * 100) },
+        h('div', { class: 'progress-fill', style: `width:${rank.progress * 100}%` })),
+      h('p', { class: 'small muted' }, rank.next ? `${rank.toNext} XP to ${rank.next.name}` : 'Top rank reached.'),
+      h('details', {}, h('summary', { class: 'small' }, 'All ranks'),
+        h('ol', { class: 'rank-list small' }, RANKS.map((r, i) =>
+          h('li', { class: i <= rank.index ? 'reached' : '' }, `${r.name} · ${r.xp} XP`))))),
+    h('section', { class: 'card stats' },
+      h('div', { class: 'stat' }, h('span', { class: 'stat-num' }, String(streak)), h('span', { class: 'stat-label' }, 'Day streak')),
+      h('div', { class: 'stat' }, h('span', { class: 'stat-num' }, String(s.streak.best)), h('span', { class: 'stat-label' }, 'Best streak')),
+      h('div', { class: 'stat' }, h('span', { class: 'stat-num' }, `${earned.length}/${BADGES.length}`), h('span', { class: 'stat-label' }, 'Badges'))),
+    h('p', { class: 'muted small' }, streakAtRisk(s, now)
+      ? 'You missed yesterday. Do one thing today to keep your streak.'
+      : 'Any lesson, quiz, ticket or review counts for the day. One missed day does not break the streak.'),
+    h('section', { class: 'card' },
+      h('h2', {}, 'Badges'),
+      h('ul', { class: 'badges' }, BADGES.map((b) => {
+        const got = s.badges[b.id];
+        return h('li', { class: `badge ${got ? 'earned' : 'locked'}` },
+          h('span', { class: 'badge-icon', 'aria-hidden': 'true' }, got ? b.icon : '🔒'),
+          h('span', { class: 'badge-text' },
+            h('strong', {}, b.name),
+            h('span', { class: 'small muted' }, got ? `${b.desc} Earned ${new Date(got).toLocaleDateString()}.` : b.desc)));
+      }))),
+  ];
 }

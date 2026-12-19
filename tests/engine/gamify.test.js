@@ -1,0 +1,93 @@
+// Ranks, streak, review boxes and badges.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { defaultState } from '../../src/state/migrate.js';
+import {
+  rankFor, RANKS, markActive, currentStreak, streakAtRisk, dayKey,
+  scheduleMiss, reviewAnswer, dueReviews, nextDue, newBadges, BADGES,
+} from '../../src/engine/gamify.js';
+
+const DAY = 864e5;
+const at = (y, m, d, hh = 12) => new Date(y, m - 1, d, hh).getTime();
+
+test('rank thresholds and progress', () => {
+  assert.equal(rankFor(0).name, 'Tier 1 Tech');
+  assert.equal(rankFor(RANKS[1].xp - 1).index, 0);
+  assert.equal(rankFor(RANKS[1].xp).name, 'Tier 1.5 Tech');
+  assert.equal(rankFor(RANKS[2].xp).name, 'Tier 2 Tech');
+  assert.equal(rankFor(99999).name, 'Sysadmin');
+  assert.equal(rankFor(99999).next, null);
+  const r = rankFor(150);
+  assert.equal(r.toNext, RANKS[1].xp - 150);
+  assert.ok(r.progress > 0 && r.progress < 1);
+  assert.deepEqual(RANKS.map((x) => x.name), ['Tier 1 Tech', 'Tier 1.5 Tech', 'Tier 2 Tech', 'Sysadmin Apprentice', 'Sysadmin']);
+});
+
+test('streak: consecutive days, same day, one missed day tolerated, two reset', () => {
+  const s = defaultState();
+  markActive(s, at(2026, 12, 1)); assert.equal(s.streak.current, 1);
+  markActive(s, at(2026, 12, 1, 20)); assert.equal(s.streak.current, 1, 'same day counts once');
+  markActive(s, at(2026, 12, 2)); assert.equal(s.streak.current, 2);
+  // miss Dec 3
+  assert.ok(streakAtRisk(s, at(2026, 12, 4)));
+  assert.equal(currentStreak(s, at(2026, 12, 4)), 2, 'still alive after one missed day');
+  markActive(s, at(2026, 12, 4)); assert.equal(s.streak.current, 3);
+  // miss Dec 5 and 6
+  assert.equal(currentStreak(s, at(2026, 12, 7)), 0, 'lapsed after two missed days');
+  markActive(s, at(2026, 12, 7)); assert.equal(s.streak.current, 1);
+  assert.equal(s.streak.best, 3);
+});
+
+test('streak crosses month and year boundaries by calendar day', () => {
+  const s = defaultState();
+  markActive(s, at(2026, 12, 31, 23));
+  markActive(s, at(2027, 1, 1, 0));
+  assert.equal(s.streak.current, 2);
+  assert.equal(dayKey(at(2027, 1, 1, 0)), '2027-01-01');
+});
+
+test('review boxes: 1 day, 3 days, 7 days, then graduates; a miss resets', () => {
+  const s = defaultState();
+  const t0 = at(2026, 12, 1);
+  scheduleMiss(s, 's01-q1', t0);
+  assert.deepEqual(dueReviews(s, t0), []);
+  assert.equal(nextDue(s, t0), t0 + DAY);
+  assert.deepEqual(dueReviews(s, t0 + DAY), ['s01-q1']);
+  assert.equal(reviewAnswer(s, 's01-q1', true, t0 + DAY), 'promoted');
+  assert.equal(s.review['s01-q1'].box, 2);
+  assert.equal(s.review['s01-q1'].due, t0 + 4 * DAY);
+  assert.equal(reviewAnswer(s, 's01-q1', true, t0 + 4 * DAY), 'promoted');
+  assert.equal(s.review['s01-q1'].due, t0 + 11 * DAY);
+  assert.equal(reviewAnswer(s, 's01-q1', false, t0 + 11 * DAY), 'reset');
+  assert.equal(s.review['s01-q1'].box, 1);
+  s.review['s01-q1'].box = 3;
+  assert.equal(reviewAnswer(s, 's01-q1', true, t0 + 12 * DAY), 'graduated');
+  assert.equal(s.review['s01-q1'], undefined);
+  assert.equal(s.stats.reviewCorrect, 3);
+});
+
+test('badges are earned from state and not repeated', () => {
+  const sec = { id: 's01', part: 'A', lessons: [{ id: 's01-l1' }], quiz: [{}, {}], pbqs: [{ id: 's01-p1' }], boss: { id: 's01-boss' } };
+  const s = defaultState();
+  assert.deepEqual(newBadges(s, [sec]), []);
+  s.lessons['s01-l1'] = { done: true };
+  s.quizzes['s01-quiz'] = { best: 2, total: 2, doneAt: 1 };
+  s.pbqs['s01-p1'] = { best: 50, doneAt: 1 };
+  s.bosses['s01-boss'] = { best: 50, doneAt: 1, hints: 1 };
+  s.danger['s01-d1'] = { best: 40, doneAt: 1, perfect: true };
+  s.xp = RANKS[2].xp;
+  const got = newBadges(s, [sec]);
+  for (const id of ['first-lesson', 'first-ticket', 'no-hints', 'boss', 'perfect-quiz', 'danger-eye', 'section', 'part-a', 'tier-2']) {
+    assert.ok(got.includes(id), id);
+  }
+  assert.ok(!got.includes('streak-3'));
+  for (const id of got) s.badges[id] = 1;
+  assert.deepEqual(newBadges(s, [sec]), []);
+  assert.equal(new Set(BADGES.map((b) => b.id)).size, BADGES.length, 'unique ids');
+});
+
+test('no-hints badge needs a solve without hints', () => {
+  const s = defaultState();
+  s.pbqs['s01-p1'] = { best: 40, doneAt: 1, hints: 1 };
+  assert.ok(!newBadges(s, []).includes('no-hints'));
+});

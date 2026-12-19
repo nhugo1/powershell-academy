@@ -23,12 +23,16 @@ export function defaultState(nowMs = Date.now()) {
     bosses: {},
     danger: {},
     xp: 0,
-    // streak.days: list of 'YYYY-MM-DD' local dates with activity (trimmed to recent)
+    // streak: active-day count, best ever, and the last active local day 'YYYY-MM-DD'
     streak: { current: 0, best: 0, lastDay: null },
     // badgeId -> timestamp earned
     badges: {},
     // questionId -> { box: 1|2|3, due: timestamp }
     review: {},
+    // counters for badges
+    stats: { reviewCorrect: 0 },
+    // highest rank index already announced (so rank-ups are shown once)
+    rankSeen: 0,
     backup: { lastAt: null, lastMethod: null },
     flags: { firstRunDismissed: false, persistAsked: false },
   };

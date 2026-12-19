@@ -7,6 +7,7 @@ import { scoreFlags, dangerResult, riskyLines } from '../engine/danger.js';
 import { awardDanger } from '../engine/xp.js';
 import { shuffledOrder } from './shuffle.js';
 import { sourceLine } from './steps.js';
+import { celebrate } from './celebrate.js';
 
 const RISK_LABEL = { high: 'High risk', medium: 'Risky' };
 
@@ -90,7 +91,9 @@ export async function renderDanger(view, ctx, [id]) {
 
   function finish(flags, correct) {
     const r = dangerResult(script, flags, correct);
-    const got = awardDanger(ctx.store, script.id, r.xp);
+    const perfect = r.points === r.max;
+    const got = awardDanger(ctx.store, script.id, r.xp, perfect);
+    if (perfect || got) celebrate(perfect ? 'Every danger spotted' : 'Script reviewed', got ? `+${got} XP` : '');
     mount(view, back(),
       h('h1', {}, 'Results'),
       h('p', { class: 'stat-num' }, `${r.points} / ${r.max}`),

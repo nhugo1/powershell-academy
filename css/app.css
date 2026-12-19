@@ -282,3 +282,63 @@ table.diff th, table.diff td { padding: 6px 4px; border-bottom: 1px solid var(--
 .sl-tag { font-weight: 600; margin-top: 4px; }
 .hit .sl-tag, .miss .sl-tag { color: var(--danger); }
 .false-alarm .sl-tag { color: var(--warn); }
+
+/* ---------- M5: rank, streak, badges, review count, celebration ---------- */
+#tabbar a { position: relative; }
+#tabbar .count {
+  position: absolute; top: 6px; left: calc(50% + 6px);
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  background: var(--danger); color: #1a0402; font-size: 0.7rem; font-weight: 700; line-height: 18px; text-align: center;
+}
+.status-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px; }
+.pill {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 18px; background: var(--bg-2);
+  color: var(--text); text-decoration: none; font-size: 0.9rem;
+}
+.pill.accent { border-color: var(--accent); color: var(--accent); }
+.rank-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.rank-name { font-size: 1.3rem; font-weight: 700; }
+.rank-xp { white-space: nowrap; }
+.rank-list { margin: 8px 0 0; padding-left: 1.4em; color: var(--muted); }
+.rank-list li.reached { color: var(--text); }
+.badges { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.badge { display: flex; gap: 12px; align-items: center; padding: 8px; border-radius: var(--radius); background: var(--bg-3); }
+.badge.locked { opacity: 0.6; }
+.badge-icon { font-size: 1.6rem; width: 2rem; text-align: center; flex: none; }
+.badge-text { display: flex; flex-direction: column; min-width: 0; }
+
+.celebrate {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
+  background: rgba(13, 17, 23, 0.6);
+  animation: cel-fade 1.8s ease forwards;
+}
+.celebrate-card {
+  text-align: center; padding: 24px 32px; border-radius: 20px;
+  background: var(--bg-2); border: 1px solid var(--ok); max-width: 80vw;
+}
+.celebrate-mark { position: relative; width: 84px; height: 84px; margin: 0 auto 8px; }
+.celebrate .tick {
+  display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%;
+  background: var(--ok); color: #04150a; font-size: 3rem; font-weight: 800;
+  animation: cel-pop 0.5s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+.celebrate .spark {
+  position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%;
+  background: hsl(calc(var(--d) * 60 + 30) 90% 60%);
+  animation: cel-spark 0.9s ease-out 0.15s both;
+}
+.celebrate-title { font-size: 1.3rem; font-weight: 700; }
+.celebrate-sub { color: var(--ok); font-weight: 700; }
+@keyframes cel-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes cel-pop { from { transform: scale(0.3); } to { transform: scale(1); } }
+@keyframes cel-spark {
+  from { transform: rotate(var(--a)) translateY(0); opacity: 1; }
+  to { transform: rotate(var(--a)) translateY(-70px); opacity: 0; }
+}
+/* Reduced motion: no pop, no sparks, no fade. */
+.celebrate.still, .celebrate.still .tick { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .celebrate, .celebrate .tick, .celebrate .spark { animation: none; }
+  .celebrate .spark { display: none; }
+}

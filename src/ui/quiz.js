@@ -4,10 +4,10 @@ import { h, mount } from './dom.js';
 import { mdBlock } from './markdown.js';
 import { loadSection } from '../engine/content.js';
 import { awardQuiz } from '../engine/xp.js';
+import { scheduleMiss } from '../engine/gamify.js';
 import { sourceLine } from './steps.js';
 import { shuffledOrder } from './shuffle.js';
-
-const DAY = 24 * 60 * 60 * 1000;
+import { celebrate } from './celebrate.js';
 
 export async function renderQuiz(view, ctx, [sectionId]) {
   const sec = await loadSection(sectionId);
@@ -36,7 +36,7 @@ export async function renderQuiz(view, ctx, [sectionId]) {
       buttons.forEach((b, k) => { b.disabled = true; if (order[k] === q.answer) b.classList.add('right'); else if (order[k] === j) b.classList.add('wrong'); });
       fb.replaceChildren(h('div', { class: `feedback ${right ? 'ok' : 'bad'}` }, h('strong', {}, right ? 'Correct.' : 'Not quite.'), q.explain && mdBlock(q.explain)));
       next.classList.remove('hidden');
-      if (!right) ctx.store.update((s) => { s.review[q.id] = { box: 1, due: Date.now() + DAY }; });
+      if (!right) ctx.store.update((s) => { scheduleMiss(s, q.id, Date.now()); });
     }
     mount(view, header(),
       h('p', { class: 'muted small' }, `Question ${i + 1} of ${qs.length}`),
@@ -48,6 +48,7 @@ export async function renderQuiz(view, ctx, [sectionId]) {
 
   function end() {
     const got = awardQuiz(ctx.store, quizId, score, qs.length);
+    if (score === qs.length) celebrate('Perfect quiz', got ? `+${got} XP` : '');
     mount(view,
       h('a', { class: 'back', href: `#/section/${sec.id}` }, `‹ ${sec.title}`),
       h('h1', {}, 'Quiz results'),
@@ -55,7 +56,7 @@ export async function renderQuiz(view, ctx, [sectionId]) {
       got ? h('p', {}, `+${got} XP`) : h('p', { class: 'muted' }, 'No new XP: XP is only given above your best score.'),
       missed.length ? h('div', { class: 'card' },
         h('h2', {}, 'To review'),
-        h('p', { class: 'small muted' }, 'These come back in the Review tab tomorrow.'),
+        h('p', { class: 'small muted' }, 'These come back in the Review tab tomorrow, then after 3 and 7 days if you get them right.'),
         h('ul', {}, missed.map((q) => h('li', {}, mdBlock(q.q, 'md inline'))))) : h('p', {}, 'Perfect score.'),
       h('div', { class: 'btn-row' },
         h('button', { class: 'btn', onclick: () => { i = 0; score = 0; missed.length = 0; question(); } }, 'Try again'),

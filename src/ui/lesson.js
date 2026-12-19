@@ -4,6 +4,7 @@ import { findLesson, sectionCommands } from '../engine/content.js';
 import { newSimShell } from '../engine/sim.js';
 import { applySetup } from '../engine/grader.js';
 import { awardLesson } from '../engine/xp.js';
+import { celebrate } from './celebrate.js';
 import { renderStep } from './steps.js';
 import { createDrawer } from './drawer.js';
 
@@ -56,7 +57,7 @@ export async function renderLesson(view, ctx, [lessonId]) {
     const finish = () => {
       const got = awardLesson(ctx.store, lesson.id);
       ctx.store.update((s) => { s.lessons[lesson.id].step = 0; });
-      ctx.toast(got ? `Lesson complete · +${got} XP` : 'Lesson complete');
+      celebrate('Lesson complete', got ? `+${got} XP` : '');
       ctx.navigate(`#/section/${section.id}`);
     };
 

@@ -3,6 +3,7 @@ import { h, mount } from './dom.js';
 import { loadIndex, loadAllSections } from '../engine/content.js';
 import { sectionStatuses } from '../engine/progress.js';
 import { banners } from './banners.js';
+import { rankFor, currentStreak, dueReviews } from '../engine/gamify.js';
 
 const STATUS_LABEL = { locked: 'Locked', new: 'Start', 'in-progress': 'In progress', done: 'Done' };
 const STATUS_ICON = { locked: '🔒', new: '○', 'in-progress': '◐', done: '●' };
@@ -41,5 +42,16 @@ export async function renderLearn(view, ctx) {
     banners(ctx),
     h('h1', {}, 'Learn'),
     h('p', { class: 'muted' }, 'From zero PowerShell to reading and auditing real admin scripts.'),
+    statusRow(state),
     parts);
+}
+
+/** Rank, streak and due reviews at a glance. */
+function statusRow(state) {
+  const now = Date.now();
+  const due = dueReviews(state, now).length;
+  return h('div', { class: 'status-row' },
+    h('a', { class: 'pill', href: '#/profile' }, `🎖️ ${rankFor(state.xp).name} · ${state.xp} XP`),
+    h('a', { class: 'pill', href: '#/profile' }, `🔥 ${currentStreak(state, now)} day${currentStreak(state, now) === 1 ? '' : 's'}`),
+    due > 0 && h('a', { class: 'pill accent', href: '#/review' }, `🔁 ${due} to review`));
 }
