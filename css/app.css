@@ -349,3 +349,7 @@ table.diff th, table.diff td { padding: 6px 4px; border-bottom: 1px solid var(--
 .order-placed .option { border-color: var(--accent); }
 .order-pool { display: grid; gap: 6px; margin: 8px 0 12px; padding-top: 8px; border-top: 1px dashed var(--line); }
 .step-code { font-family: var(--mono); font-size: 0.9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ---------- "Make it stick" steps ---------- */
+.idea { border-left: 4px solid var(--accent); background: var(--bg-2); border-radius: 0 10px 10px 0; padding: 4px 14px 8px; }
+.idea-label { margin: 8px 0 0; font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); font-weight: 600; }

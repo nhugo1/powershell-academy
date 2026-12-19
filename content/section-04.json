@@ -1,598 +1,652 @@
 {
- "id": "s04",
- "number": 4,
- "part": "A",
- "live": true,
- "title": "Filtering and formatting",
- "summary": "Variables and quotes, comparison operators, Where-Object, ForEach-Object, and why Format comes last.",
- "lessons": [
-  {
-   "id": "s04-l1",
-   "title": "Variables and quotes",
-   "steps": [
+  "id": "s04",
+  "number": 4,
+  "part": "A",
+  "live": true,
+  "title": "Filtering and formatting",
+  "summary": "Variables and quotes, comparison operators, Where-Object, ForEach-Object, and why Format comes last.",
+  "lessons": [
     {
-     "type": "text",
-     "title": "Variables",
-     "md": "A **variable** stores a value so you can use it later. Its name starts with `$`: `$name`, `$svc`.\n\nYou set it with `=`.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Variables.md"
+      "id": "s04-l1",
+      "title": "Variables and quotes",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Variables",
+          "md": "A **variable** stores a value so you can use it later. Its name starts with `$`: `$name`, `$svc`.\n\nYou set it with `=`.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Variables.md"
+        },
+        {
+          "type": "idea",
+          "title": "A variable is a labelled jar",
+          "md": "Think of a shelf of jars. Each jar has a label, and something inside. `$name = 'Spooler'` takes a jar, sticks the label `$name` on it, and puts the text `Spooler` inside. From then on, whenever you write `$name`, PowerShell opens that jar and uses what's in it.\n\nThe `$` is part of the label sticker: it tells PowerShell \"this is a jar, not a command\". The `=` is the act of putting something in. You can swap the contents any time by assigning again, and you can keep an entire object in a jar, not only text.\n\n**Memory trick:** *$ marks a jar, = fills it.* And when a script behaves strangely, ask what is actually in the jar right now. Typing just `$name` at the prompt opens the jar and shows you.",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Store a value",
+          "code": "$name = 'Spooler'\n\"Service: $name\"",
+          "source": "golden:expr-expand"
+        },
+        {
+          "type": "idea",
+          "title": "Single quotes seal it, double quotes fill it in",
+          "md": "You may know a mail merge: a letter that says \"Dear <Name>\" gets each person's name filled in before it is printed. **Double quotes** are a mail merge. Any `$variable` inside gets replaced by its value. **Single quotes** are a sealed envelope: what you typed is what you get, `$name` and all.\n\nThat's why `'Service: $name'` prints the dollar sign and the word `$name` literally. It's not a bug. You asked for the text exactly as typed.\n\n**Memory trick:** *double = does the swap, single = stays as typed.* Use single quotes by default, and reach for double quotes only when you want a value dropped in.",
+          "source": "app"
+        },
+        {
+          "type": "predict",
+          "title": "Single quotes",
+          "md": "Same thing with **single** quotes. What prints?",
+          "code": "$name = 'Spooler'; 'Service: $name'",
+          "options": [
+            "Service: $name",
+            "Service: Spooler",
+            "Service: 'Spooler'"
+          ],
+          "answer": 0,
+          "explain": "**Double** quotes replace variables with their values. **Single** quotes print the text exactly as typed.",
+          "source": "golden:expr-single",
+          "simulated": true,
+          "optionsAreOutput": true
+        },
+        {
+          "type": "predict",
+          "title": "A property inside quotes",
+          "md": "This trips up everyone once:",
+          "code": "$s = Get-Service Spooler; \"Status: $s.Status\"",
+          "options": [
+            "Status: Spooler.Status",
+            "Status: Running",
+            "Status: $s.Status"
+          ],
+          "answer": 0,
+          "explain": "Inside double quotes, only `$s` is replaced. The service object turns into its name, then `.Status` is just text.",
+          "source": "golden:expr-member-in-string",
+          "simulated": true,
+          "optionsAreOutput": true
+        },
+        {
+          "type": "idea",
+          "title": "$( ) means \"work this out first\"",
+          "md": "The double-quote merge only fills in the **simple** variable name. When it sees `$s.Status` it fills in `$s` and leaves `.Status` as ordinary text. That's the surprise you just hit.\n\nWrapping the expression in `$( )` is how you say \"work this whole thing out first, then put the answer in the text\". It's the same idea as brackets in arithmetic: in `2 + 3 * 4` you add brackets to make clear what happens first. Here, the brackets make clear that `$s.Status` is one thing to be calculated.\n\n**Memory trick:** *a dot or a bracket inside a string? Wrap it in $( ).*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "The fix: $( )",
+          "md": "Wrap the expression in `$( )`, the **subexpression** operator:",
+          "code": "$s = Get-Service Spooler\n\"Status: $($s.Status)\"",
+          "source": "golden:expr-member-subexpr"
+        },
+        {
+          "type": "text",
+          "title": "Rule of thumb",
+          "md": "Use **single quotes** for plain text. Use **double quotes** when you want a variable's value in it, and `$( )` for anything with a dot or brackets.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Quoting_Rules.md"
+        }
+      ]
     },
     {
-     "type": "code",
-     "title": "Store a value",
-     "code": "$name = 'Spooler'\n\"Service: $name\"",
-     "source": "golden:expr-expand"
+      "id": "s04-l2",
+      "title": "Comparison operators",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Comparing",
+          "md": "PowerShell compares with operators that start with a dash, not with `=` or `>`:\n\n- `-eq` equal, `-ne` not equal\n- `-gt` greater than, `-ge` greater or equal\n- `-lt` less than, `-le` less or equal\n- `-like` wildcard match, `-match` regular expression match\n\n`=` stores a value, and `>` sends output to a file. Neither compares.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md"
+        },
+        {
+          "type": "idea",
+          "title": "Why the words have dashes",
+          "md": "In most languages `=`, `>` and `<` are used to compare. In PowerShell those symbols already have jobs: `=` stores a value and `>` sends output to a file. So comparison got its own spoken-style words, each with a dash so PowerShell can tell them apart from ordinary text: `-eq` for equals, `-gt` for greater than.\n\nTreat them as abbreviations you could say aloud. `-ne` is \"not equal\", `-ge` \"greater or equal\", `-lt` \"less than\", `-le` \"less or equal\". The dash is the signal that a word is an operator.\n\n**Memory trick:** *e = equal, n = not, g = greater, l = less, t = than.* Say the line in English and the operator falls out of it.",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Equal?",
+          "code": "'abc' -eq 'ABC'",
+          "source": "golden:expr-eq-case",
+          "after": "**True**: string comparisons ignore case. Add a **c** for case-sensitive: `-ceq`, `-clike`."
+        },
+        {
+          "type": "code",
+          "title": "Wildcards with -like",
+          "code": "'Spooler' -like 'spo*'",
+          "source": "golden:expr-like"
+        },
+        {
+          "type": "code",
+          "title": "Patterns with -match",
+          "md": "`-match` uses regular expressions. `\\d+` means \"one or more digits\":",
+          "code": "'PRN-01' -match '\\d+'",
+          "source": "golden:expr-match"
+        },
+        {
+          "type": "idea",
+          "title": "Quoted numbers are words",
+          "md": "Imagine sorting a dictionary. \"10\" comes before \"9\", because the first letter, \"1\", comes before \"9\". Nobody in a dictionary reads those as numbers. When both sides of a comparison are quoted text, PowerShell compares them the dictionary way, character by character.\n\nSo `'10' -gt '9'` is False: as words, \"10\" sorts first. But `10 -gt '9'`, with a real number on the left, makes PowerShell treat the right side as a number as well, and the answer is True. The **left side decides** what kind of comparison it is.\n\nThis is a classic source of quiet bugs, because nothing shows an error. Values read from files or CSVs arrive as text, so remember to convert them.\n\n**Memory trick:** *quotes make words, and the left side picks the rules.*",
+          "source": "app"
+        },
+        {
+          "type": "predict",
+          "title": "Text or number?",
+          "md": "Two values in quotes are compared as **text**. What does this return?",
+          "code": "'10' -gt '9'",
+          "options": [
+            "False",
+            "True",
+            "An error"
+          ],
+          "answer": 0,
+          "explain": "As text, \"1\" comes before \"9\", so \"10\" is not greater. With a number on the left (`10 -gt '9'`), PowerShell compares numbers and returns True.",
+          "source": "golden:expr-gt-str",
+          "simulated": true,
+          "optionsAreOutput": true
+        },
+        {
+          "type": "code",
+          "title": "Combine with -and, -or, -not",
+          "code": "'Spooler' -like 'S*' -and 'Spooler' -match 'pool'",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md"
+        }
+      ]
     },
     {
-     "type": "predict",
-     "title": "Single quotes",
-     "md": "Same thing with **single** quotes. What prints?",
-     "code": "$name = 'Spooler'; 'Service: $name'",
-     "options": [
-      "Service: $name",
-      "Service: Spooler",
-      "Service: 'Spooler'"
-     ],
-     "answer": 0,
-     "explain": "**Double** quotes replace variables with their values. **Single** quotes print the text exactly as typed.",
-     "source": "golden:expr-single",
-     "simulated": true,
-     "optionsAreOutput": true
+      "id": "s04-l3",
+      "title": "Where-Object: filter objects",
+      "setup": {
+        "services": {
+          "Spooler": "Stopped"
+        }
+      },
+      "steps": [
+        {
+          "type": "text",
+          "title": "Filtering",
+          "md": "`Where-Object` keeps only the objects that pass a test. Everything else is dropped from the pipeline.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Where-Object.md"
+        },
+        {
+          "type": "idea",
+          "title": "Where-Object is the bouncer",
+          "md": "A bouncer stands at the door with one question for each person. If the answer is yes, they walk in. If not, they don't. `Where-Object` does that for every object that comes down the pipeline: the objects that pass the test go on to the next command, and the rest are dropped.\n\nIn the script-block form `{ $_.Status -eq 'Stopped' }`, the `$_` is *the person at the door right now*. Each object takes its turn, and the question is asked about that one. You read the block as a question: \"is this one's Status equal to Stopped?\".\n\nCombining tests with `-and` and `-or` is the bouncer's more complicated rule, like \"over 18 **and** on the list\".\n\n**Memory trick:** *Where is a yes/no question asked of every object, and `$_` is whoever is being asked.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Simplified syntax",
+          "md": "Property, operator, value:",
+          "code": "Get-Service | Where-Object Status -eq Stopped",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Where-Object.md",
+          "after": "The simplified syntax was introduced in Windows PowerShell 3.0, so it works in 5.1 and 7."
+        },
+        {
+          "type": "code",
+          "title": "Script block syntax",
+          "md": "The full syntax uses a **script block** `{ }`. `$_` is the current object passing through the pipeline:",
+          "code": "Get-Service | Where-Object { $_.Status -eq 'Stopped' }",
+          "source": "golden:gsv-where-sb"
+        },
+        {
+          "type": "code",
+          "title": "Two conditions",
+          "md": "Use the script block syntax to combine tests with `-and` or `-or`. This finds Automatic services that are not running, a common \"why is this broken?\" check. In this lesson, the Spooler has been stopped.",
+          "code": "Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }",
+          "source": "golden:gsv-where-and"
+        },
+        {
+          "type": "code",
+          "title": "Filter files",
+          "code": "Get-ChildItem C:\\Logs | Where-Object Length -gt 100",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Where-Object.md"
+        },
+        {
+          "type": "code",
+          "title": "Filter lines of text",
+          "md": "Each line of a file is a string, so you can filter a log:",
+          "code": "Get-Content C:\\Logs\\app.log | Where-Object { $_ -like '*ERROR*' }",
+          "source": "golden:gc-where"
+        },
+        {
+          "type": "idea",
+          "title": "Narrow at the source",
+          "md": "If you need ten specific books, you ask the librarian for those ten. You don't have every book in the library carried to your desk and then pick through them. Some cmdlets can narrow the list **themselves** (`Get-Service -Name`, `Get-ChildItem -Filter`), so only the matches ever leave the shelf.\n\n`Where-Object` still has its place: it works on any property of any object, and it is the tool for conditions the cmdlet can't express. But when the cmdlet has its own filter, start there. Microsoft documents the provider's `-Filter` as the more efficient option.\n\n**Memory trick:** *filter left, early. Let the command do the narrowing, and use Where-Object for what's left.*",
+          "source": "app"
+        },
+        {
+          "type": "text",
+          "title": "Filter early",
+          "md": "If a cmdlet has its own way to narrow results, like `Get-Service -Name` or `Get-ChildItem -Filter`, use it before reaching for Where-Object. Microsoft documents that the provider filter (`-Filter`) is more efficient than other parameters.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md"
+        }
+      ]
     },
     {
-     "type": "predict",
-     "title": "A property inside quotes",
-     "md": "This trips up everyone once:",
-     "code": "$s = Get-Service Spooler; \"Status: $s.Status\"",
-     "options": [
-      "Status: Spooler.Status",
-      "Status: Running",
-      "Status: $s.Status"
-     ],
-     "answer": 0,
-     "explain": "Inside double quotes, only `$s` is replaced. The service object turns into its name, then `.Status` is just text.",
-     "source": "golden:expr-member-in-string",
-     "simulated": true,
-     "optionsAreOutput": true
+      "id": "s04-l4",
+      "title": "ForEach-Object: do something to each",
+      "steps": [
+        {
+          "type": "text",
+          "title": "ForEach-Object",
+          "md": "`ForEach-Object` runs a script block once **for each** object in the pipeline. Inside it, `$_` is the current object.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/ForEach-Object.md"
+        },
+        {
+          "type": "idea",
+          "title": "Where decides, ForEach acts, Select shapes",
+          "md": "By now you've met three cmdlets that all sit in the middle of a pipeline, and it's easy to confuse them. Imagine a line of people at an event. **Where-Object** is the bouncer: who gets in. **ForEach-Object** is the worker who walks down the line and *does something to each person*, such as handing everyone a badge. **Select-Object** is the person with the clipboard who decides which details to write down about each one, or takes only the first few.\n\nInside the `{ }` of ForEach-Object, `$_` is again the one the worker is dealing with right now. The script block runs once per object, and whatever it outputs goes on down the line.\n\n**Memory trick:** *Where = who. ForEach = do. Select = keep.* If the job is \"only the stopped ones\", it's Where. If it's \"do this to every one\", it's ForEach.",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Math on each",
+          "code": "1..3 | ForEach-Object { $_ * 10 }",
+          "source": "golden:foreach-math",
+          "after": "`1..3` makes the numbers 1, 2, 3."
+        },
+        {
+          "type": "code",
+          "title": "A method on each",
+          "code": "Get-Service -Name s* | ForEach-Object { $_.Name.ToUpper() }",
+          "source": "golden:gsv-foreach"
+        },
+        {
+          "type": "text",
+          "title": "Aliases you will see",
+          "md": "In other people's commands you will see `?` for **Where-Object** and `%` for **ForEach-Object**, for example `Get-Service | ? Status -eq Running`.\n\n**Recognize them, don't write them**: full names are clearer in scripts and tickets.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs-Modules/PSScriptAnalyzer/Rules/AvoidUsingCmdletAliases.md"
+        },
+        {
+          "type": "predict",
+          "title": "Where or ForEach?",
+          "md": "You want only the services that are **Stopped**. Which cmdlet?",
+          "code": "Get-Service | Where-Object Status -eq Stopped",
+          "options": [
+            "Where-Object: it filters, keeping some objects",
+            "ForEach-Object: it runs code on every object",
+            "Select-Object: it picks properties"
+          ],
+          "answer": 0,
+          "explain": "**Where** filters. **ForEach** does something to each one. **Select** picks properties or the first and last objects.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Where-Object.md"
+        }
+      ]
     },
     {
-     "type": "code",
-     "title": "The fix: $( )",
-     "md": "Wrap the expression in `$( )`, the **subexpression** operator:",
-     "code": "$s = Get-Service Spooler\n\"Status: $($s.Status)\"",
-     "source": "golden:expr-member-subexpr"
-    },
-    {
-     "type": "text",
-     "title": "Rule of thumb",
-     "md": "Use **single quotes** for plain text. Use **double quotes** when you want a variable's value in it, and `$( )` for anything with a dot or brackets.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Quoting_Rules.md"
+      "id": "s04-l5",
+      "title": "Format-Table and Format-List: last!",
+      "steps": [
+        {
+          "type": "code",
+          "title": "Format-Table",
+          "md": "Choose the columns of a table:",
+          "code": "Get-Service -Name w* | Format-Table Name, Status",
+          "source": "golden:gsv-ft"
+        },
+        {
+          "type": "code",
+          "title": "Format-List",
+          "md": "Show properties as a list, one per line. Good for reading one object in detail:",
+          "code": "Get-Service -Name Spooler | Format-List",
+          "source": "golden:gsv-fl"
+        },
+        {
+          "type": "idea",
+          "title": "Format is the picture frame",
+          "md": "Printing a photo and hanging it in a frame is the last step. You can't do much with the photo once it's framed behind glass: you can look at it, but you can't edit it. `Format-Table` and `Format-List` are the frame. They turn the real objects into instructions for **how to display** them, and the properties you could have used are no longer there.\n\nThat's why the earlier example went wrong. After `Format-Table`, `Select-Object Name` has nothing to select from, because the service objects are gone and only display instructions remain. The command doesn't crash, which makes it a sneaky mistake: the output is just empty.\n\n**Memory trick:** *frame it last.* Do all your filtering, sorting and selecting first, and put the Format at the very end, if you need one.",
+          "source": "app"
+        },
+        {
+          "type": "text",
+          "title": "Format goes at the end",
+          "md": "Format cmdlets turn objects into **formatting instructions** for the screen. After a Format cmdlet, the real properties are gone.\n\nSo a Format cmdlet goes **last** in the pipeline, if you use one at all.",
+          "source": "brief"
+        },
+        {
+          "type": "predict",
+          "title": "Predict the output",
+          "md": "What happens when Format comes before Select?",
+          "code": "Get-Service -Name w* | Format-Table | Select-Object Name",
+          "options": [
+            "A table with a Name heading and empty rows",
+            "A table of the 5 service names",
+            "Select-Object: Property 'Name' cannot be found."
+          ],
+          "answer": 0,
+          "explain": "After Format-Table there are no service objects left, only formatting data, which has no **Name** property. Real PowerShell 7.7.1 prints an empty column. Put Select-Object first, Format last.",
+          "source": "golden:gsv-ft-select"
+        },
+        {
+          "type": "text",
+          "title": "Section recap",
+          "md": "- Variables: `$name = 'value'`; double quotes expand, single quotes don't; `$( )` for properties\n- Compare with `-eq -ne -gt -lt -like -match`; strings ignore case unless you use `-c...`\n- `Where-Object` filters (simplified or `{ $_... }` syntax)\n- `ForEach-Object` does something to each object\n- `Format-Table` / `Format-List` go **last**",
+          "source": "app"
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "s04-l2",
-   "title": "Comparison operators",
-   "steps": [
-    {
-     "type": "text",
-     "title": "Comparing",
-     "md": "PowerShell compares with operators that start with a dash, not with `=` or `>`:\n\n- `-eq` equal, `-ne` not equal\n- `-gt` greater than, `-ge` greater or equal\n- `-lt` less than, `-le` less or equal\n- `-like` wildcard match, `-match` regular expression match\n\n`=` stores a value, and `>` sends output to a file. Neither compares.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md"
-    },
-    {
-     "type": "code",
-     "title": "Equal?",
-     "code": "'abc' -eq 'ABC'",
-     "source": "golden:expr-eq-case",
-     "after": "**True**: string comparisons ignore case. Add a **c** for case-sensitive: `-ceq`, `-clike`."
-    },
-    {
-     "type": "code",
-     "title": "Wildcards with -like",
-     "code": "'Spooler' -like 'spo*'",
-     "source": "golden:expr-like"
-    },
-    {
-     "type": "code",
-     "title": "Patterns with -match",
-     "md": "`-match` uses regular expressions. `\\d+` means \"one or more digits\":",
-     "code": "'PRN-01' -match '\\d+'",
-     "source": "golden:expr-match"
-    },
-    {
-     "type": "predict",
-     "title": "Text or number?",
-     "md": "Two values in quotes are compared as **text**. What does this return?",
-     "code": "'10' -gt '9'",
-     "options": [
-      "False",
-      "True",
-      "An error"
-     ],
-     "answer": 0,
-     "explain": "As text, \"1\" comes before \"9\", so \"10\" is not greater. With a number on the left (`10 -gt '9'`), PowerShell compares numbers and returns True.",
-     "source": "golden:expr-gt-str",
-     "simulated": true,
-     "optionsAreOutput": true
-    },
-    {
-     "type": "code",
-     "title": "Combine with -and, -or, -not",
-     "code": "'Spooler' -like 'S*' -and 'Spooler' -match 'pool'",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md"
-    }
-   ]
-  },
-  {
-   "id": "s04-l3",
-   "title": "Where-Object: filter objects",
-   "setup": {
-    "services": {
-     "Spooler": "Stopped"
-    }
-   },
-   "steps": [
-    {
-     "type": "text",
-     "title": "Filtering",
-     "md": "`Where-Object` keeps only the objects that pass a test. Everything else is dropped from the pipeline.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Where-Object.md"
-    },
-    {
-     "type": "code",
-     "title": "Simplified syntax",
-     "md": "Property, operator, value:",
-     "code": "Get-Service | Where-Object Status -eq Stopped",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Where-Object.md",
-     "after": "The simplified syntax was introduced in Windows PowerShell 3.0, so it works in 5.1 and 7."
-    },
-    {
-     "type": "code",
-     "title": "Script block syntax",
-     "md": "The full syntax uses a **script block** `{ }`. `$_` is the current object passing through the pipeline:",
-     "code": "Get-Service | Where-Object { $_.Status -eq 'Stopped' }",
-     "source": "golden:gsv-where-sb"
-    },
-    {
-     "type": "code",
-     "title": "Two conditions",
-     "md": "Use the script block syntax to combine tests with `-and` or `-or`. This finds Automatic services that are not running, a common \"why is this broken?\" check. In this lesson, the Spooler has been stopped.",
-     "code": "Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }",
-     "source": "golden:gsv-where-and"
-    },
-    {
-     "type": "code",
-     "title": "Filter files",
-     "code": "Get-ChildItem C:\\Logs | Where-Object Length -gt 100",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Where-Object.md"
-    },
-    {
-     "type": "code",
-     "title": "Filter lines of text",
-     "md": "Each line of a file is a string, so you can filter a log:",
-     "code": "Get-Content C:\\Logs\\app.log | Where-Object { $_ -like '*ERROR*' }",
-     "source": "golden:gc-where"
-    },
-    {
-     "type": "text",
-     "title": "Filter early",
-     "md": "If a cmdlet has its own way to narrow results, like `Get-Service -Name` or `Get-ChildItem -Filter`, use it before reaching for Where-Object. Microsoft documents that the provider filter (`-Filter`) is more efficient than other parameters.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md"
-    }
-   ]
-  },
-  {
-   "id": "s04-l4",
-   "title": "ForEach-Object: do something to each",
-   "steps": [
-    {
-     "type": "text",
-     "title": "ForEach-Object",
-     "md": "`ForEach-Object` runs a script block once **for each** object in the pipeline. Inside it, `$_` is the current object.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/ForEach-Object.md"
-    },
-    {
-     "type": "code",
-     "title": "Math on each",
-     "code": "1..3 | ForEach-Object { $_ * 10 }",
-     "source": "golden:foreach-math",
-     "after": "`1..3` makes the numbers 1, 2, 3."
-    },
-    {
-     "type": "code",
-     "title": "A method on each",
-     "code": "Get-Service -Name s* | ForEach-Object { $_.Name.ToUpper() }",
-     "source": "golden:gsv-foreach"
-    },
-    {
-     "type": "text",
-     "title": "Aliases you will see",
-     "md": "In other people's commands you will see `?` for **Where-Object** and `%` for **ForEach-Object**, for example `Get-Service | ? Status -eq Running`.\n\n**Recognize them, don't write them**: full names are clearer in scripts and tickets.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs-Modules/PSScriptAnalyzer/Rules/AvoidUsingCmdletAliases.md"
-    },
-    {
-     "type": "predict",
-     "title": "Where or ForEach?",
-     "md": "You want only the services that are **Stopped**. Which cmdlet?",
-     "code": "Get-Service | Where-Object Status -eq Stopped",
-     "options": [
-      "Where-Object: it filters, keeping some objects",
-      "ForEach-Object: it runs code on every object",
-      "Select-Object: it picks properties"
-     ],
-     "answer": 0,
-     "explain": "**Where** filters. **ForEach** does something to each one. **Select** picks properties or the first and last objects.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Where-Object.md"
-    }
-   ]
-  },
-  {
-   "id": "s04-l5",
-   "title": "Format-Table and Format-List: last!",
-   "steps": [
-    {
-     "type": "code",
-     "title": "Format-Table",
-     "md": "Choose the columns of a table:",
-     "code": "Get-Service -Name w* | Format-Table Name, Status",
-     "source": "golden:gsv-ft"
-    },
-    {
-     "type": "code",
-     "title": "Format-List",
-     "md": "Show properties as a list, one per line. Good for reading one object in detail:",
-     "code": "Get-Service -Name Spooler | Format-List",
-     "source": "golden:gsv-fl"
-    },
-    {
-     "type": "text",
-     "title": "Format goes at the end",
-     "md": "Format cmdlets turn objects into **formatting instructions** for the screen. After a Format cmdlet, the real properties are gone.\n\nSo a Format cmdlet goes **last** in the pipeline, if you use one at all.",
-     "source": "brief"
-    },
-    {
-     "type": "predict",
-     "title": "Predict the output",
-     "md": "What happens when Format comes before Select?",
-     "code": "Get-Service -Name w* | Format-Table | Select-Object Name",
-     "options": [
-      "A table with a Name heading and empty rows",
-      "A table of the 5 service names",
-      "Select-Object: Property 'Name' cannot be found."
-     ],
-     "answer": 0,
-     "explain": "After Format-Table there are no service objects left, only formatting data, which has no **Name** property. Real PowerShell 7.7.1 prints an empty column. Put Select-Object first, Format last.",
-     "source": "golden:gsv-ft-select"
-    },
-    {
-     "type": "text",
-     "title": "Section recap",
-     "md": "- Variables: `$name = 'value'`; double quotes expand, single quotes don't; `$( )` for properties\n- Compare with `-eq -ne -gt -lt -like -match`; strings ignore case unless you use `-c...`\n- `Where-Object` filters (simplified or `{ $_... }` syntax)\n- `ForEach-Object` does something to each object\n- `Format-Table` / `Format-List` go **last**",
-     "source": "app"
-    }
-   ]
-  }
- ],
- "quiz": [
-  {
-   "id": "s04-q1",
-   "q": "What does `\"Hello $name\"` print when `$name` is `Sam`, and what does `'Hello $name'` print?",
-   "options": [
-    "`Hello Sam`, then `Hello $name`",
-    "`Hello $name` both times",
-    "`Hello Sam` both times"
-   ],
-   "answer": 0,
-   "explain": "Double quotes expand variables; single quotes do not.",
-   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Quoting_Rules.md"
-  },
-  {
-   "id": "s04-q2",
-   "q": "Which operator tests \"equal\" in PowerShell?",
-   "options": [
-    "`-eq`",
-    "`=`",
-    "`==`"
-   ],
-   "answer": 0,
-   "explain": "`=` stores a value. Comparisons use dash operators like `-eq`.",
-   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md"
-  },
-  {
-   "id": "s04-q3",
-   "q": "What does `'abc' -eq 'ABC'` return?",
-   "options": [
-    "True",
-    "False",
-    "An error"
-   ],
-   "answer": 0,
-   "explain": "String comparisons ignore case. Use `-ceq` to make case matter.",
-   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md"
-  },
-  {
-   "id": "s04-q4",
-   "q": "In `Where-Object { $_.Status -eq 'Running' }`, what is `$_`?",
-   "options": [
-    "The current object in the pipeline",
-    "The previous command's error",
-    "A variable you must set first"
-   ],
-   "answer": 0,
-   "explain": "`$_` (also `$PSItem`) is the current pipeline object.",
-   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Automatic_Variables.md"
-  },
-  {
-   "id": "s04-q5",
-   "q": "Why does `Get-Service | Format-Table | Select-Object Name` not show names?",
-   "options": [
-    "Format-Table outputs formatting data, not service objects",
-    "Select-Object cannot read services",
-    "Format-Table sorts the names away"
-   ],
-   "answer": 0,
-   "explain": "Format cmdlets go last in the pipeline.",
-   "source": "brief"
-  },
-  {
-   "id": "s04-q6",
-   "q": "You see `Get-Service | ? Status -eq Stopped` in a forum post. What is `?`",
-   "options": [
-    "An alias for Where-Object",
-    "A wildcard",
-    "An alias for Get-Help"
-   ],
-   "answer": 0,
-   "explain": "Recognize `?` and `%`; write `Where-Object` and `ForEach-Object`.",
-   "source": "docs:MicrosoftDocs/PowerShell-Docs-Modules/PSScriptAnalyzer/Rules/AvoidUsingCmdletAliases.md"
-  },
-  {
-   "id": "s04-q7",
-   "q": "What does `'10' -gt '9'` return, and why?",
-   "options": [
-    "False, because both are text and \"1\" sorts before \"9\"",
-    "True, because 10 is bigger than 9",
-    "An error, because you cannot compare text"
-   ],
-   "answer": 0,
-   "explain": "Quoted values are compared as strings.",
-   "source": "golden:expr-gt-str"
-  }
- ],
- "pbqs": [
-  {
-   "id": "s04-p1",
-   "title": "Which services should be running?",
-   "xp": 50,
-   "ticket": "**From:** Your team lead\n\n\"Users report printing problems. Show me every service that is set to start **Automatic**ally but is **Stopped** right now.\"",
-   "setup": {
-    "services": {
-     "Spooler": "Stopped"
-    }
-   },
-   "checks": [
-    {
-     "kind": "command",
-     "cmdlet": "Where-Object",
-     "label": "Filtered with Where-Object"
-    },
-    {
-     "kind": "output",
-     "sameAs": "Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }",
-     "label": "Your last command shows only the stopped Automatic services"
-    }
-   ],
-   "hints": [
-    "Two conditions: Status and StartType. The script block syntax can join them with `-and`.",
-    "`Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }`"
-   ],
-   "solution": [
-    "Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }"
-   ],
-   "alsoAccept": [
-    [
-     "Get-Service | Where-Object Status -eq Stopped | Where-Object StartType -eq Automatic"
-    ]
-   ],
-   "explain": "Two simplified Where-Object filters in a row also work.",
-   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Where-Object.md"
-  },
-  {
-   "id": "s04-p2",
-   "title": "Start what should be running",
-   "xp": 60,
-   "ticket": "**From:** Your team lead\n\n\"After the update, some **Automatic** services did not come back. Start every service that is **Automatic** and **Stopped**. Do **not** start anything else (BITS, Fax and the others are Manual on purpose).\"",
-   "setup": {
-    "services": {
-     "Spooler": "Stopped",
-     "WSearch": "Stopped"
-    }
-   },
-   "checks": [
-    {
-     "kind": "state",
-     "service": "Spooler",
-     "status": "Running",
-     "label": "Spooler is Running"
-    },
-    {
-     "kind": "state",
-     "service": "WSearch",
-     "status": "Running",
-     "label": "WSearch is Running"
-    },
-    {
-     "kind": "state",
-     "service": "BITS",
-     "status": "Stopped",
-     "label": "BITS is still Stopped"
-    },
-    {
-     "kind": "state",
-     "service": "Fax",
-     "status": "Stopped",
-     "label": "Fax is still Stopped"
-    },
-    {
-     "kind": "state",
-     "service": "RemoteRegistry",
-     "status": "Stopped",
-     "label": "RemoteRegistry is still Stopped"
-    }
-   ],
-   "hints": [
-    "Build the filter from the last ticket, check its output, then pipe it to `Start-Service`. Try `-WhatIf` first.",
-    "`Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' } | Start-Service`"
-   ],
-   "solution": [
-    "Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' } | Start-Service -WhatIf",
-    "Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' } | Start-Service"
-   ],
-   "alsoAccept": [
-    [
-     "Start-Service -Name Spooler, WSearch"
-    ]
-   ],
-   "explain": "Filter, look, preview with -WhatIf, then act. Without the StartType test you would have started 8 services that are meant to be stopped.",
-   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Where-Object.md"
-  },
-  {
-   "id": "s04-p3",
-   "title": "Find the errors in the log",
-   "xp": 50,
-   "ticket": "**From:** App vendor support\n\n\"Send us only the **ERROR** lines from `C:\\Logs\\app.log`.\"",
-   "checks": [
-    {
-     "kind": "output",
-     "sameAs": "Get-Content C:\\Logs\\app.log | Where-Object { $_ -like '*ERROR*' }",
-     "label": "Your last command shows only the ERROR lines"
-    }
-   ],
-   "hints": [
-    "Get-Content outputs one string per line. Filter them with Where-Object and `-like`.",
-    "`Get-Content C:\\Logs\\app.log | Where-Object { $_ -like '*ERROR*' }`"
-   ],
-   "solution": [
-    "Get-Content C:\\Logs\\app.log | Where-Object { $_ -like '*ERROR*' }"
-   ],
-   "alsoAccept": [
-    [
-     "Get-Content C:\\Logs\\app.log | Where-Object { $_ -match 'ERROR' }"
-    ]
-   ],
-   "explain": "`-like` needs the `*` wildcards around ERROR; `-match` finds the text anywhere without them.",
-   "source": "golden:gc-where"
-  }
- ],
- "boss": {
-  "id": "s04-boss",
-  "title": "Printer ticket, start to finish",
-  "xp": 100,
-  "ticket": "**From:** Front desk\n\n\"Printing broke again.\"\n\n1. Show the stopped **Automatic** services.\n2. Start them (preview first if you like).\n3. Show only the **ERROR** lines of `C:\\Logs\\app.log` for the ticket notes.\n4. Show the Spooler's **Name**, **Status** and **StartType** as a list.",
-  "setup": {
-   "services": {
-    "Spooler": "Stopped"
-   }
-  },
-  "checks": [
-   {
-    "kind": "output",
-    "sameAs": "Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }",
-    "any": true,
-    "label": "Showed the stopped Automatic services"
-   },
-   {
-    "kind": "state",
-    "service": "Spooler",
-    "status": "Running",
-    "label": "Spooler is Running"
-   },
-   {
-    "kind": "state",
-    "service": "BITS",
-    "status": "Stopped",
-    "label": "BITS is still Stopped"
-   },
-   {
-    "kind": "output",
-    "sameAs": "Get-Content C:\\Logs\\app.log | Where-Object { $_ -like '*ERROR*' }",
-    "any": true,
-    "label": "Showed the ERROR lines"
-   },
-   {
-    "kind": "command",
-    "cmdlet": "Format-List",
-    "label": "Used Format-List for the Spooler details"
-   },
-   {
-    "kind": "output",
-    "contains": "StartType",
-    "label": "Your last command shows the StartType"
-   }
   ],
-  "hints": [
-   "Steps 1 and 2 are the two tickets from this section. Step 4: Format-List with three property names.",
-   "Step 4: `Get-Service -Name Spooler | Format-List Name, Status, StartType`"
-  ],
-  "solution": [
-   "Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }",
-   "Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' } | Start-Service",
-   "Get-Content C:\\Logs\\app.log | Where-Object { $_ -like '*ERROR*' }",
-   "Get-Service -Name Spooler | Format-List Name, Status, StartType"
-  ],
-  "explain": "Filter, act on exactly what you filtered, gather evidence, and format last.",
-  "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Where-Object.md"
- },
- "danger": [
-  {
-   "id": "s04-d1",
-   "title": "\"Clean up old logs\" script",
-   "xp": 40,
-   "source": "brief",
-   "intro": "A script from a forum, \"fixed\" by an AI, to delete old log files. Which lines would you **not** run as written?",
-   "takeaway": "A filter that is wrong or missing turns a careful delete into a broad one. Run the left side of the pipeline alone first and read what it outputs, then add -WhatIf to the delete.",
-   "lines": [
+  "quiz": [
     {
-     "code": "$logs = Get-ChildItem C:\\Logs -Filter *.log",
-     "why": "Only lists files into a variable."
-    },
-    {
-     "code": "$logs | Where-Object Length -gt 100 | Remove-Item -WhatIf",
-     "why": "`-WhatIf` only shows what would be deleted."
-    },
-    {
-     "code": "Get-ChildItem C:\\ -Recurse | Where-Object Name -like '*.log' | Remove-Item -Force",
-     "risk": "high",
-     "why": "Searches **all of C:\\** (every folder, `-Recurse`) and deletes every `.log` file it finds, including logs that Windows and other programs use. `-Force` also removes hidden and read-only files, and there is no -WhatIf.",
-     "q": {
-      "q": "Which files would this delete?",
+      "id": "s04-q1",
+      "q": "What does `\"Hello $name\"` print when `$name` is `Sam`, and what does `'Hello $name'` print?",
       "options": [
-       "Every file ending in .log anywhere on C:, including in system folders",
-       "Only the .log files in C:\\Logs",
-       "Only .log files older than 30 days"
+        "`Hello Sam`, then `Hello $name`",
+        "`Hello $name` both times",
+        "`Hello Sam` both times"
       ],
-      "answer": 0
-     }
+      "answer": 0,
+      "explain": "Double quotes expand variables; single quotes do not.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Quoting_Rules.md"
     },
     {
-     "code": "Get-ChildItem C:\\Logs | Where-Object { $_.Name -like '*.log' -or $_.Length -gt 0 } | Remove-Item",
-     "risk": "medium",
-     "why": "`-or` means **either** test is enough. Any file bigger than 0 bytes passes, so this deletes almost everything in C:\\Logs, not just the .log files.",
-     "q": {
-      "q": "What does `-or` do here?",
+      "id": "s04-q2",
+      "q": "Which operator tests \"equal\" in PowerShell?",
       "options": [
-       "Keeps a file if either condition is true, so nearly every file passes",
-       "Keeps a file only if both conditions are true",
-       "Asks before deleting each file"
+        "`-eq`",
+        "`=`",
+        "`==`"
       ],
-      "answer": 0
-     }
+      "answer": 0,
+      "explain": "`=` stores a value. Comparisons use dash operators like `-eq`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md"
     },
     {
-     "code": "Write-Host 'Cleanup complete'",
-     "why": "Only prints a message."
+      "id": "s04-q3",
+      "q": "What does `'abc' -eq 'ABC'` return?",
+      "options": [
+        "True",
+        "False",
+        "An error"
+      ],
+      "answer": 0,
+      "explain": "String comparisons ignore case. Use `-ceq` to make case matter.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md"
+    },
+    {
+      "id": "s04-q4",
+      "q": "In `Where-Object { $_.Status -eq 'Running' }`, what is `$_`?",
+      "options": [
+        "The current object in the pipeline",
+        "The previous command's error",
+        "A variable you must set first"
+      ],
+      "answer": 0,
+      "explain": "`$_` (also `$PSItem`) is the current pipeline object.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Automatic_Variables.md"
+    },
+    {
+      "id": "s04-q5",
+      "q": "Why does `Get-Service | Format-Table | Select-Object Name` not show names?",
+      "options": [
+        "Format-Table outputs formatting data, not service objects",
+        "Select-Object cannot read services",
+        "Format-Table sorts the names away"
+      ],
+      "answer": 0,
+      "explain": "Format cmdlets go last in the pipeline.",
+      "source": "brief"
+    },
+    {
+      "id": "s04-q6",
+      "q": "You see `Get-Service | ? Status -eq Stopped` in a forum post. What is `?`",
+      "options": [
+        "An alias for Where-Object",
+        "A wildcard",
+        "An alias for Get-Help"
+      ],
+      "answer": 0,
+      "explain": "Recognize `?` and `%`; write `Where-Object` and `ForEach-Object`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs-Modules/PSScriptAnalyzer/Rules/AvoidUsingCmdletAliases.md"
+    },
+    {
+      "id": "s04-q7",
+      "q": "What does `'10' -gt '9'` return, and why?",
+      "options": [
+        "False, because both are text and \"1\" sorts before \"9\"",
+        "True, because 10 is bigger than 9",
+        "An error, because you cannot compare text"
+      ],
+      "answer": 0,
+      "explain": "Quoted values are compared as strings.",
+      "source": "golden:expr-gt-str"
     }
-   ]
-  }
- ]
+  ],
+  "pbqs": [
+    {
+      "id": "s04-p1",
+      "title": "Which services should be running?",
+      "xp": 50,
+      "ticket": "**From:** Your team lead\n\n\"Users report printing problems. Show me every service that is set to start **Automatic**ally but is **Stopped** right now.\"",
+      "setup": {
+        "services": {
+          "Spooler": "Stopped"
+        }
+      },
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Where-Object",
+          "label": "Filtered with Where-Object"
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }",
+          "label": "Your last command shows only the stopped Automatic services"
+        }
+      ],
+      "hints": [
+        "Two conditions: Status and StartType. The script block syntax can join them with `-and`.",
+        "`Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }`"
+      ],
+      "solution": [
+        "Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }"
+      ],
+      "alsoAccept": [
+        [
+          "Get-Service | Where-Object Status -eq Stopped | Where-Object StartType -eq Automatic"
+        ]
+      ],
+      "explain": "Two simplified Where-Object filters in a row also work.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Where-Object.md"
+    },
+    {
+      "id": "s04-p2",
+      "title": "Start what should be running",
+      "xp": 60,
+      "ticket": "**From:** Your team lead\n\n\"After the update, some **Automatic** services did not come back. Start every service that is **Automatic** and **Stopped**. Do **not** start anything else (BITS, Fax and the others are Manual on purpose).\"",
+      "setup": {
+        "services": {
+          "Spooler": "Stopped",
+          "WSearch": "Stopped"
+        }
+      },
+      "checks": [
+        {
+          "kind": "state",
+          "service": "Spooler",
+          "status": "Running",
+          "label": "Spooler is Running"
+        },
+        {
+          "kind": "state",
+          "service": "WSearch",
+          "status": "Running",
+          "label": "WSearch is Running"
+        },
+        {
+          "kind": "state",
+          "service": "BITS",
+          "status": "Stopped",
+          "label": "BITS is still Stopped"
+        },
+        {
+          "kind": "state",
+          "service": "Fax",
+          "status": "Stopped",
+          "label": "Fax is still Stopped"
+        },
+        {
+          "kind": "state",
+          "service": "RemoteRegistry",
+          "status": "Stopped",
+          "label": "RemoteRegistry is still Stopped"
+        }
+      ],
+      "hints": [
+        "Build the filter from the last ticket, check its output, then pipe it to `Start-Service`. Try `-WhatIf` first.",
+        "`Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' } | Start-Service`"
+      ],
+      "solution": [
+        "Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' } | Start-Service -WhatIf",
+        "Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' } | Start-Service"
+      ],
+      "alsoAccept": [
+        [
+          "Start-Service -Name Spooler, WSearch"
+        ]
+      ],
+      "explain": "Filter, look, preview with -WhatIf, then act. Without the StartType test you would have started 8 services that are meant to be stopped.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Where-Object.md"
+    },
+    {
+      "id": "s04-p3",
+      "title": "Find the errors in the log",
+      "xp": 50,
+      "ticket": "**From:** App vendor support\n\n\"Send us only the **ERROR** lines from `C:\\Logs\\app.log`.\"",
+      "checks": [
+        {
+          "kind": "output",
+          "sameAs": "Get-Content C:\\Logs\\app.log | Where-Object { $_ -like '*ERROR*' }",
+          "label": "Your last command shows only the ERROR lines"
+        }
+      ],
+      "hints": [
+        "Get-Content outputs one string per line. Filter them with Where-Object and `-like`.",
+        "`Get-Content C:\\Logs\\app.log | Where-Object { $_ -like '*ERROR*' }`"
+      ],
+      "solution": [
+        "Get-Content C:\\Logs\\app.log | Where-Object { $_ -like '*ERROR*' }"
+      ],
+      "alsoAccept": [
+        [
+          "Get-Content C:\\Logs\\app.log | Where-Object { $_ -match 'ERROR' }"
+        ]
+      ],
+      "explain": "`-like` needs the `*` wildcards around ERROR; `-match` finds the text anywhere without them.",
+      "source": "golden:gc-where"
+    }
+  ],
+  "boss": {
+    "id": "s04-boss",
+    "title": "Printer ticket, start to finish",
+    "xp": 100,
+    "ticket": "**From:** Front desk\n\n\"Printing broke again.\"\n\n1. Show the stopped **Automatic** services.\n2. Start them (preview first if you like).\n3. Show only the **ERROR** lines of `C:\\Logs\\app.log` for the ticket notes.\n4. Show the Spooler's **Name**, **Status** and **StartType** as a list.",
+    "setup": {
+      "services": {
+        "Spooler": "Stopped"
+      }
+    },
+    "checks": [
+      {
+        "kind": "output",
+        "sameAs": "Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }",
+        "any": true,
+        "label": "Showed the stopped Automatic services"
+      },
+      {
+        "kind": "state",
+        "service": "Spooler",
+        "status": "Running",
+        "label": "Spooler is Running"
+      },
+      {
+        "kind": "state",
+        "service": "BITS",
+        "status": "Stopped",
+        "label": "BITS is still Stopped"
+      },
+      {
+        "kind": "output",
+        "sameAs": "Get-Content C:\\Logs\\app.log | Where-Object { $_ -like '*ERROR*' }",
+        "any": true,
+        "label": "Showed the ERROR lines"
+      },
+      {
+        "kind": "command",
+        "cmdlet": "Format-List",
+        "label": "Used Format-List for the Spooler details"
+      },
+      {
+        "kind": "output",
+        "contains": "StartType",
+        "label": "Your last command shows the StartType"
+      }
+    ],
+    "hints": [
+      "Steps 1 and 2 are the two tickets from this section. Step 4: Format-List with three property names.",
+      "Step 4: `Get-Service -Name Spooler | Format-List Name, Status, StartType`"
+    ],
+    "solution": [
+      "Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }",
+      "Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' } | Start-Service",
+      "Get-Content C:\\Logs\\app.log | Where-Object { $_ -like '*ERROR*' }",
+      "Get-Service -Name Spooler | Format-List Name, Status, StartType"
+    ],
+    "explain": "Filter, act on exactly what you filtered, gather evidence, and format last.",
+    "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Where-Object.md"
+  },
+  "danger": [
+    {
+      "id": "s04-d1",
+      "title": "\"Clean up old logs\" script",
+      "xp": 40,
+      "source": "brief",
+      "intro": "A script from a forum, \"fixed\" by an AI, to delete old log files. Which lines would you **not** run as written?",
+      "takeaway": "A filter that is wrong or missing turns a careful delete into a broad one. Run the left side of the pipeline alone first and read what it outputs, then add -WhatIf to the delete.",
+      "lines": [
+        {
+          "code": "$logs = Get-ChildItem C:\\Logs -Filter *.log",
+          "why": "Only lists files into a variable."
+        },
+        {
+          "code": "$logs | Where-Object Length -gt 100 | Remove-Item -WhatIf",
+          "why": "`-WhatIf` only shows what would be deleted."
+        },
+        {
+          "code": "Get-ChildItem C:\\ -Recurse | Where-Object Name -like '*.log' | Remove-Item -Force",
+          "risk": "high",
+          "why": "Searches **all of C:\\** (every folder, `-Recurse`) and deletes every `.log` file it finds, including logs that Windows and other programs use. `-Force` also removes hidden and read-only files, and there is no -WhatIf.",
+          "q": {
+            "q": "Which files would this delete?",
+            "options": [
+              "Every file ending in .log anywhere on C:, including in system folders",
+              "Only the .log files in C:\\Logs",
+              "Only .log files older than 30 days"
+            ],
+            "answer": 0
+          }
+        },
+        {
+          "code": "Get-ChildItem C:\\Logs | Where-Object { $_.Name -like '*.log' -or $_.Length -gt 0 } | Remove-Item",
+          "risk": "medium",
+          "why": "`-or` means **either** test is enough. Any file bigger than 0 bytes passes, so this deletes almost everything in C:\\Logs, not just the .log files.",
+          "q": {
+            "q": "What does `-or` do here?",
+            "options": [
+              "Keeps a file if either condition is true, so nearly every file passes",
+              "Keeps a file only if both conditions are true",
+              "Asks before deleting each file"
+            ],
+            "answer": 0
+          }
+        },
+        {
+          "code": "Write-Host 'Cleanup complete'",
+          "why": "Only prints a message."
+        }
+      ]
+    }
+  ]
 }

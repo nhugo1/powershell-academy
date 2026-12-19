@@ -17,6 +17,12 @@
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_If.md"
         },
         {
+          "type": "idea",
+          "title": "if is a fork in the road",
+          "md": "A script usually has to decide something: *is the disk nearly full? is the service running?* An `if` is a fork in the road with a signpost: a yes/no question. If the answer is **yes**, the script takes the path inside the braces. If it's **no**, the path is skipped, and the script goes to the `else` branch if there is one.\n\nWith `elseif` you get a row of signposts, checked from the top. The **first yes wins**, and the rest are never looked at, which is why the order of your questions matters. Put the most specific one first (`-gt 90`) before the more general one (`-gt 70`).\n\n**Memory trick:** *top to bottom, first yes wins.* Read an if/elseif chain like a list of questions you ask until one comes back yes.",
+          "source": "app"
+        },
+        {
           "type": "code",
           "title": "if and else",
           "md": "The condition goes in parentheses, the code in braces `{ }`:",
@@ -41,6 +47,12 @@
           "optionsAreOutput": true
         },
         {
+          "type": "idea",
+          "title": "What counts as true: an empty box is false",
+          "md": "PowerShell doesn't only understand `$true` and `$false`. In a condition, it looks at whatever you gave it and asks, \"is there anything in the box?\" An **empty** box (nothing, `$null`, an empty string, the number 0) counts as false. A box with something in it counts as true.\n\nThe string `'0'` is the surprise. It's a card with the character 0 written on it, so the box isn't empty, and that makes it true. The number `0` is a number with no quantity, which is false. The same goes for the command that found nothing: no results means an empty box, so it's false. That's why `if ($found)` is a natural way to ask \"did it find anything?\".\n\n**Memory trick:** *empty or zero = false, anything with something in it = true.*",
+          "source": "app"
+        },
+        {
           "type": "predict",
           "title": "What counts as true?",
           "md": "Not only `$true` and `$false`: other values count as true or false too.",
@@ -55,6 +67,12 @@
           "explain": "The number `0` is false. The **string** `'0'` is not empty, so it is true. Empty strings, `$null` and 0 are false.",
           "source": "golden:b05-zero-false",
           "optionsAreOutput": true
+        },
+        {
+          "type": "idea",
+          "title": "= puts it in the drawer, -eq asks the question",
+          "md": "The single `=` and the comparison `-eq` look alike and are completely different jobs. `=` is **putting** a note in a drawer: `$status = 'Running'` stores the word. `-eq` is **asking**: \"is what's in the drawer the same as this?\".\n\nIf you write `if ($status = 'Running')`, you've told PowerShell to put the note in the drawer, and then it checks whether the drawer has something in it. It does, because you just filled it, so the answer is always yes, and `$status` has been overwritten as a side effect. Nothing shows an error, which is why this is one of the classic bugs.\n\n**Memory trick:** *one equals puts in, dash-eq asks.* If the condition has a lone `=` in it, stop and check whether it should be `-eq`.",
+          "source": "app"
         },
         {
           "type": "predict",
@@ -101,6 +119,12 @@
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Foreach.md"
         },
         {
+          "type": "idea",
+          "title": "foreach is a to-do list",
+          "md": "Imagine a list of servers on a sheet of paper, and an instruction: \"for each one, run the check\". You'd go down the sheet, pick up the first name, do the job, then the next name, until the sheet is done. That is `foreach`.\n\nIn `foreach ($s in $servers) { ... }`, the variable `$s` is *the name you're holding right now*. Each trip round the loop, it's a different name. The block in braces is the work, and it is written once but runs for each item on the list.\n\nThe nice part is that the list can be any length. The same loop works for three servers or three hundred, and you don't change the code.\n\n**Memory trick:** *foreach = \"for each thing on the list, do this\".* Read the line aloud: for each `$s` in `$servers`.",
+          "source": "app"
+        },
+        {
           "type": "code",
           "title": "foreach",
           "md": "`$s` holds the current item each time round:",
@@ -114,11 +138,23 @@
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Foreach.md"
         },
         {
+          "type": "idea",
+          "title": "for is a counter",
+          "md": "`foreach` walks along a list. `for` counts. It's the one to use when you want \"do this three times\" or you need to know the position. Its parentheses hold three little instructions, separated by semicolons: where to **start**, how long to **keep going**, and what to do after **each round**.\n\n`for ($i = 1; $i -le 3; $i++)` reads: *start with i at 1, keep going while i is 3 or less, and after every round add 1 to i*. It's like numbering the laps in a race: lap one, lap two, lap three, stop.\n\n**Memory trick:** *start; keep going while; step.* If you can say those three parts, you can read any for loop.",
+          "source": "app"
+        },
+        {
           "type": "code",
           "title": "for: counting",
           "md": "The `for` loop has three parts: start, condition, step. `$i++` adds 1.",
           "code": "for ($i = 1; $i -le 3; $i++) {\n  \"Attempt $i\"\n}",
           "source": "golden:b05-for"
+        },
+        {
+          "type": "idea",
+          "title": "break and continue",
+          "md": "Two small words give you control inside a loop. Picture checking a line of people at a door. **`break`** is \"that's it, I'm leaving, the whole check is over\". **`continue`** is \"skip this person, next please\", and the loop carries on with the next item.\n\nThey're useful with an `if` inside the loop: *if this server is the one I wanted, break; if this item is a header row, continue.* The difference is the whole loop (break) versus just this round (continue).\n\n**Memory trick:** *break = out of the room, continue = next in line.*",
+          "source": "app"
         },
         {
           "type": "predict",
@@ -159,6 +195,12 @@
       "title": "while and switch",
       "steps": [
         {
+          "type": "idea",
+          "title": "while repeats until the answer changes",
+          "md": "Think of stirring a pot: *while the sauce is lumpy, keep stirring*. You don't count the stirs, you watch the condition. A `while` loop checks its condition before every round, and as long as it's true, the code inside runs again.\n\nThe danger is built in. If nothing inside the loop can ever make the sauce less lumpy, you're stirring forever. In a script that's an endless loop, so there are always two questions to ask of a `while`: **what changes inside it** and **what's the limit**. A retry loop that tries three times and then gives up is the pattern to copy.\n\n**Memory trick:** *every while needs something inside that moves it toward the exit.*",
+          "source": "app"
+        },
+        {
           "type": "code",
           "title": "while",
           "md": "`while` repeats as long as its condition is true. Something inside must change, or the loop never ends.",
@@ -171,6 +213,12 @@
           "title": "Retry loops",
           "md": "Help desk scripts often use loops to **retry**: try to reach a server, wait, try again, give up after a few tries. Always have a limit.",
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_While.md"
+        },
+        {
+          "type": "idea",
+          "title": "switch is a sorting rack",
+          "md": "Picture the sorting rack in a mail room: pigeonholes with labels, and each letter goes in the hole that matches. `switch` takes one value and looks through its labelled options for a match, then runs the code that belongs to that hole. The `default` is the box marked \"other\" for anything that didn't match.\n\nThat's tidier than a long chain of `if`/`elseif` when you're comparing one value against several possibilities. With `-Wildcard`, the labels can be patterns, so `'PRN-*'` catches `PRN-01`, `PRN-02` and every other printer in one hole.\n\n**Memory trick:** *one value in, labelled holes, `default` for the rest.* Use `if` for yes/no questions and `switch` when it's \"which of these is it?\".",
+          "source": "app"
         },
         {
           "type": "code",
@@ -205,6 +253,12 @@
           "title": "Put $null on the left",
           "md": "To test whether something is `$null`, Microsoft says to put `$null` on the **left**: `$null -eq $x`.\n\nWith `$null` on the right, a list on the left is **filtered** instead of compared.",
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md"
+        },
+        {
+          "type": "idea",
+          "title": "Why $null goes on the left",
+          "md": "Imagine asking a question about a crowd of people. If you ask *\"is anyone here called nobody?\"* you get a list of anyone who matches, which may be empty. That's what happens when you put the list on the left: `-eq` is used as a **filter** on each item, and the answer is a smaller list, not a yes or no.\n\nIf you flip it and ask *\"is the crowd itself missing?\"* you get a proper yes or no. That's `$null -eq $list`. With `$null` on the left, PowerShell can only ask the one question: *is this thing null?*\n\nAn empty result is false in an `if`, so the wrong version quietly gives the wrong answer for lists.\n\n**Memory trick:** *`$null` goes first.* Make it a habit, and you never have to think about it.",
+          "source": "app"
         },
         {
           "type": "predict",

@@ -17,6 +17,12 @@
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions.md"
         },
         {
+          "type": "idea",
+          "title": "A function is a recipe card",
+          "md": "You write a recipe once on a card, and then you can cook the dish any time by following the card. A **function** is a recipe card for code: you write the steps once, give the card a name, and from then on you just call the name. Naming it `Verb-Noun`, like `Get-Greeting`, makes it feel like the built-in cmdlets.\n\nThe `param()` part is the list of ingredients you will be handed each time you cook: a name, a number, a path. The block after it is the method. Calling `Get-Greeting -Name 'Sam'` is saying \"cook this recipe with Sam as the ingredient\".\n\nOne rule follows directly: the card has to be **written before you can cook from it**. A script runs top to bottom, so the function must be defined above the line that calls it.\n\n**Memory trick:** *write the card, then cook.* Define first, call after.",
+          "source": "app"
+        },
+        {
           "type": "code",
           "title": "Define it, then call it",
           "code": "function Get-Greeting {\n  param($Name)\n  \"Hello, $Name\"\n}\nGet-Greeting -Name 'Sam'",
@@ -37,6 +43,12 @@
           "explain": "Real PowerShell matched `Sam` to **$Name** by its position, because $Name is the first parameter in `param( )`. Named parameters are still clearer in scripts.",
           "source": "golden:b06-positional",
           "optionsAreOutput": true
+        },
+        {
+          "type": "idea",
+          "title": "A function is a tap, not a vending machine",
+          "md": "People who know other languages expect a function to hand back **one** thing with `return`, like a vending machine that drops one snack. PowerShell functions work more like a **tap**: every value that isn't stored in a variable or sent somewhere pours out of the spout, as it appears.\n\nSo a function that writes two strings outputs both, even without `return`. And `return 'OK'` doesn't collect the water in a bucket. It just turns the tap off at that point. Anything that already poured out before it is still part of the result, which is why `$r` held both `checking...` and `OK`.\n\nThis is the source of many beginner surprises: a stray line that outputs something (say, a command whose result you forgot to hide) ends up in the function's output.\n\n**Memory trick:** *everything loose flows out. `return` only means \"stop here\".*",
+          "source": "app"
         },
         {
           "type": "predict",
@@ -93,6 +105,12 @@
       "title": "Better parameters",
       "steps": [
         {
+          "type": "idea",
+          "title": "Types are a customs check",
+          "md": "At an airport, customs looks at what you're carrying and either lets it through, or converts it to the right form, or turns it back. A **type** on a parameter is a customs check for the value. `[int]` means \"this must become a whole number\".\n\nIf you pass `10`, it goes straight through. If you pass `'10'` (text that looks like a number), PowerShell can convert it, so it also gets through. If you pass `'lots'`, there's no way to turn that into a number, and it's refused **before the function even starts**, with that long \"Cannot process argument transformation\" message.\n\nThe **default** (`= 20`) is what the function uses when nobody supplied the value. That makes the parameter optional.\n\n**Memory trick:** *a type is a promise about what's coming in, and PowerShell checks it at the door.* Mistakes show up at the start, not halfway through the work.",
+          "source": "app"
+        },
+        {
           "type": "predict",
           "title": "Types and defaults",
           "md": "`[int]` makes the parameter a whole number; `= 20` is the default when you leave it out.",
@@ -121,6 +139,12 @@
           "title": "Mandatory parameters",
           "md": "Mark a parameter **Mandatory** and PowerShell asks for it when it is missing:\n\n```\nparam([Parameter(Mandatory)][string]$Name)\n```\n\nRun without `-Name`, real PowerShell asks:\n\n```\ncmdlet Get-Thing at command pipeline position 1\nSupply values for the following parameters:\nName:\n```",
           "source": "golden:b06-mandatory-prompt"
+        },
+        {
+          "type": "idea",
+          "title": "A function has its own workbench",
+          "md": "When you work in a workshop you have your own bench. Anything you build on the bench stays there, and when you finish for the day the bench is cleared. A function's variables are the same: they are **local**. Set `$count = 5` inside the function, and once it finishes, `$count` is gone, and the outside world never saw it.\n\nYou *can* look out of the window: a function can **read** a variable that exists outside it. But when it **writes** one, it makes a new local copy rather than changing the original. That's why `Set-Count` followed by `$count` printed nothing.\n\nThe lesson for writing functions: pass things in with parameters and send results out as output, rather than relying on shared variables.\n\n**Memory trick:** *read out, write in.* Reads can reach outside. Writes stay on your own bench.",
+          "source": "app"
         },
         {
           "type": "text",
@@ -156,6 +180,12 @@
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scripts.md"
         },
         {
+          "type": "idea",
+          "title": "Execution policy is a wet-floor sign",
+          "md": "A wet-floor sign is a good thing to have. It stops most people slipping by accident. But it isn't a locked door: someone who really wants to cross can still do it. Microsoft describes execution policy in nearly the same terms: it's **defense in depth**, not a security boundary. It helps stop scripts running *by accident*.\n\nThat tells you how to think about it. Don't treat \"policy allows it\" as proof a script is safe, and don't treat the policy as the thing that protects a client's PC from a determined attacker. It's one layer among several, and a useful one.\n\n**Memory trick:** *a sign, not a wall.* It prevents accidents. It does not make a script trustworthy.",
+          "source": "app"
+        },
+        {
           "type": "text",
           "title": "Execution policy",
           "md": "The **execution policy** controls whether PowerShell runs scripts, and whether they must be signed. `Get-ExecutionPolicy` shows it.\n\nMicrosoft says it is **not a security boundary** but defense in depth: it helps stop scripts from running by accident.",
@@ -166,6 +196,12 @@
           "title": "What is the default?",
           "md": "On Windows, Microsoft's docs say:\n\n- **Windows PowerShell 5.1**: **Restricted** on Windows clients, **RemoteSigned** on Windows Server.\n- **PowerShell 7**: the page isn't consistent. Its list of policies says **RemoteSigned** for Windows clients and servers; another part says that with no policy set, a Windows client is **Restricted**.\n\nOn Linux and macOS it is **Unrestricted** and can't be changed. A policy can also come from **Group Policy**. So never assume: check with `Get-ExecutionPolicy -List`.",
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md + MicrosoftDocs/PowerShell-Docs/reference/5.1/Microsoft.PowerShell.Core/About/about_Execution_Policies.md | about_Execution_Policies (5.1)"
+        },
+        {
+          "type": "idea",
+          "title": "Scopes: sticky note, drawer or building rule",
+          "md": "If you must change the policy, **scope** is how wide the change reaches. Think of three places you could leave a note. `Process` is a **sticky note on your monitor**: it lasts until you close this PowerShell window and affects nothing else. `CurrentUser` is a note in **your own drawer**: it stays, but only for you. `LocalMachine` is a **rule on the building notice board**: it applies to everyone who uses the PC.\n\nThe principle is to make the smallest change that does the job. If one task needs it, use `Process`, and when the window closes the old rule is back. Be suspicious of any instruction that goes straight to the widest scope, or to **Bypass**, which allows everything with no warnings.\n\n**Memory trick:** *smallest scope that works: Process, then CurrentUser, and LocalMachine last.*",
+          "source": "app"
         },
         {
           "type": "text",
@@ -191,6 +227,12 @@
       "id": "s06-l4",
       "title": "-WhatIf in your own functions",
       "steps": [
+        {
+          "type": "idea",
+          "title": "ShouldProcess is the guard at the door",
+          "md": "Your function might have a dangerous room inside it: the line that deletes, stops or changes something. **`ShouldProcess`** is a guard you post at that one door. Before the code goes in, it asks the guard, *\"should I?\"*\n\nWhen the person ran the function normally, the guard says yes and the code goes in. When they added `-WhatIf`, the guard describes what would have happened (the action and the target you gave it) and says **no**, so the line never runs. `[CmdletBinding(SupportsShouldProcess)]` is what gives your function the `-WhatIf` and `-Confirm` switches the guard listens to.\n\nThe two strings you hand to the guard are what the preview says: the *target* (`$Path`) and the *action* (`'Delete log'`). Choose them so the preview makes sense to the person reading it.\n\n**Memory trick:** *put the guard at the dangerous line, not around the whole function.* Anything that changes the system should ask first.",
+          "source": "app"
+        },
         {
           "type": "text",
           "title": "Make it safe like a cmdlet",

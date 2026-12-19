@@ -148,3 +148,7 @@ Run `tests/golden/capture.ps1` on Windows in both `powershell.exe` (5.1) and `pw
 | Date/time: .NET puts a narrow no-break space (U+202F) before AM/PM; the simulator shows a normal space | Get-Date, file times | Captured on Linux; Windows depends on regional settings |
 | Practice-machine data (which services exist, their states, file times) | Terminal | Made up for practice. It is realistic, not copied from a real PC. |
 
+
+## "Make it stick" steps (v0.9.2)
+
+Lessons now include `idea` steps: analogies and memory tricks (source `app`). They are teaching aids only. Each one restates facts the lesson already sources and adds no new commands, parameters or behaviour. In sections 9-12 (lab-only) they are conceptual metaphors only. If an analogy ever conflicts with a sourced step, the sourced step wins; please report it.

@@ -2,6 +2,7 @@
 //   text     plain explanation (markdown)
 //   code     a command with Copy and Try it
 //   predict  "Predict the output": pick an answer, then see the real output
+//   idea     "Make it stick": a longer explanation with an analogy or memory trick
 //   warning  a highlighted caution (e.g. "cannot be practiced in the app")
 // Every step shows where its facts come from, and a flag if not yet verified.
 import { h, mount } from './dom.js';
@@ -19,6 +20,7 @@ export function renderStep(step, env) {
       case 'code': return codeStep(step, env);
       case 'predict': return predictStep(step, env);
       case 'warning': return h('div', { class: 'banner warn' }, mdBlock(step.md));
+      case 'idea': return h('div', { class: 'idea' }, h('p', { class: 'idea-label' }, 'Make it stick'), mdBlock(step.md));
       default: return mdBlock(step.md);
     }
   })();

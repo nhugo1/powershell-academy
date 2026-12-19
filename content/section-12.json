@@ -1,377 +1,407 @@
 {
- "id": "s12",
- "number": 12,
- "part": "C",
- "live": false,
- "labOnly": true,
- "title": "Active Directory and Microsoft 365",
- "summary": "The AD cmdlets a help desk uses, Microsoft Graph and Exchange Online, and the changes that need approval. Read and predict here; practice only on a lab or test system.",
- "lessons": [
-  {
-   "id": "s12-l1",
-   "title": "The ActiveDirectory module",
-   "steps": [
+  "id": "s12",
+  "number": 12,
+  "part": "C",
+  "live": false,
+  "labOnly": true,
+  "title": "Active Directory and Microsoft 365",
+  "summary": "The AD cmdlets a help desk uses, Microsoft Graph and Exchange Online, and the changes that need approval. Read and predict here; practice only on a lab or test system.",
+  "lessons": [
     {
-     "type": "warning",
-     "md": "**This cannot be practiced in the app. Practice only on a lab or test system, never on a client's.**\n\nAccount changes affect real people. Every change here needs a ticket and the right permissions.",
-     "source": "brief"
+      "id": "s12-l1",
+      "title": "The ActiveDirectory module",
+      "steps": [
+        {
+          "type": "warning",
+          "md": "**This cannot be practiced in the app. Practice only on a lab or test system, never on a client's.**\n\nAccount changes affect real people. Every change here needs a ticket and the right permissions.",
+          "source": "brief"
+        },
+        {
+          "type": "text",
+          "title": "Where it comes from",
+          "md": "The **ActiveDirectory** module comes with **RSAT** (Remote Server Administration Tools). On Windows 10 version 1809 and later, RSAT is a **Feature on Demand**: you add it in Windows, not from the internet.",
+          "source": "brief"
+        },
+        {
+          "type": "idea",
+          "title": "Active Directory is the company phone book with keys",
+          "md": "Active Directory is both the company's **phone book** (who exists, which groups they're in) and its **key cabinet** (who can unlock what). The help desk cmdlets are the things you do with that cabinet: look someone up, unlock an account, reset a password, check or change group membership.\n\nBecause it's a key cabinet, there's a rhythm that keeps you safe: **look, then change.** `Get-ADUser` and `Get-ADGroupMember` only read. The changing commands (`Unlock-`, `Set-`, `Add-`) deserve a ticket and the right permissions first.\n\n**Memory trick:** *Get- looks at the cabinet, Unlock-/Set-/Add- touch the keys.* Always look first. And remember the module is part of Windows (RSAT), not part of PowerShell.",
+          "source": "app"
+        },
+        {
+          "type": "text",
+          "title": "The help desk cmdlets",
+          "md": "- `Get-ADUser`: look up a user\n- `Unlock-ADAccount`: unlock a locked-out account\n- `Set-ADAccountPassword`: set or reset a password\n- `Get-ADGroupMember`: list a group's members\n- `Add-ADGroupMember`: add someone to a group",
+          "source": "brief"
+        },
+        {
+          "type": "code",
+          "title": "Look before you change",
+          "md": "A typical lockout ticket starts by looking up the user. `Get-ADUser` returns a default set of properties; **-Properties** adds more.",
+          "code": "Get-ADUser -Identity jsmith -Properties LockedOut, LastLogonDate",
+          "tryIt": false,
+          "source": "docs:MicrosoftDocs/learn/learn-pr/wwl-azure/manage-active-directory-domain-services-use-powershell-cmdlets/includes/2-manage-user-accounts-powershell.md | Manage user accounts with PowerShell (Learn training) + MicrosoftDocs/PowerShell-Docs/reference/docs-conceptual/learn/ps101/03-discovering-objects.md | PowerShell 101: Discovering objects"
+        },
+        {
+          "type": "code",
+          "title": "Unlock",
+          "code": "Unlock-ADAccount -Identity jsmith",
+          "tryIt": false,
+          "md": "`-Identity` takes a distinguished name, GUID, SID or SAM account name (here `jsmith`). It can also come from the pipeline, for example from `Get-ADUser` or `Search-ADAccount`.",
+          "source": "docs:learn.microsoft.com/en-us/powershell/module/activedirectory/unlock-adaccount | Unlock-ADAccount"
+        },
+        {
+          "type": "text",
+          "title": "In PowerShell 7?",
+          "md": "The ActiveDirectory module comes with Windows (RSAT), not with PowerShell. PowerShell 7 can load some Windows PowerShell modules through a compatibility feature. If the module doesn't work in PowerShell 7 on your PC, `Import-Module ActiveDirectory -UseWindowsPowerShell` loads it through a local Windows PowerShell process, or use 5.1 directly.",
+          "source": "brief"
+        }
+      ]
     },
     {
-     "type": "text",
-     "title": "Where it comes from",
-     "md": "The **ActiveDirectory** module comes with **RSAT** (Remote Server Administration Tools). On Windows 10 version 1809 and later, RSAT is a **Feature on Demand**: you add it in Windows, not from the internet.",
-     "source": "brief"
+      "id": "s12-l2",
+      "title": "Groups and passwords",
+      "steps": [
+        {
+          "type": "code",
+          "title": "Who is in a group?",
+          "code": "Get-ADGroupMember -Identity 'Sales'",
+          "tryIt": false,
+          "source": "docs:MicrosoftDocs/entra-docs/docs/architecture/service-accounts-computer.md | Secure computer accounts"
+        },
+        {
+          "type": "idea",
+          "title": "A group is a keyring",
+          "md": "Putting someone in a group is like **handing them a keyring**: they get every key on it. For a department share, that's routine with a ticket. For a privileged group like Domain Admins, the keyring opens the whole building, so it's never done without explicit approval.\n\n**Memory trick:** *before adding to a group, ask what's on the keyring.*",
+          "source": "app"
+        },
+        {
+          "type": "text",
+          "title": "Adding to groups",
+          "md": "`Add-ADGroupMember` gives someone everything the group can do. For ordinary groups (a department share) that is routine with a ticket. For **privileged groups** (Domain Admins, Enterprise Admins, local Administrators) it hands over control of systems: never without explicit approval.",
+          "source": "brief"
+        },
+        {
+          "type": "text",
+          "title": "Password resets",
+          "md": "`Set-ADAccountPassword` resets passwords. Verify the caller's identity the way your company requires **before** you reset anything, and never put passwords in scripts.",
+          "source": "brief"
+        },
+        {
+          "type": "idea",
+          "title": "Check the person, not just the ticket",
+          "md": "A password reset is handing over a new key to whoever is asking. The command itself is easy. The *hard part is knowing the person asking is who they say they are*, which is why you verify identity the way your company requires **before** you run it, and why a password never belongs in a script where it can be read later.\n\n**Memory trick:** *verify, then reset, and never write the password down in the script.*",
+          "source": "app"
+        },
+        {
+          "type": "predict",
+          "title": "Which is the safe first step?",
+          "md": "Ticket: \"Add Ana to the Finance share group.\" Which command first?",
+          "code": "Get-ADGroupMember -Identity 'Finance-Share'",
+          "options": [
+            "Get-ADGroupMember: see who is in the group now",
+            "Add-ADGroupMember -Identity 'Domain Admins' -Members ana",
+            "Set-ADAccountPassword for Ana"
+          ],
+          "answer": 0,
+          "explain": "Look first, then change only what the ticket asks for.",
+          "source": "brief"
+        }
+      ]
     },
     {
-     "type": "text",
-     "title": "The help desk cmdlets",
-     "md": "- `Get-ADUser`: look up a user\n- `Unlock-ADAccount`: unlock a locked-out account\n- `Set-ADAccountPassword`: set or reset a password\n- `Get-ADGroupMember`: list a group's members\n- `Add-ADGroupMember`: add someone to a group",
-     "source": "brief"
-    },
-    {
-     "type": "code",
-     "title": "Look before you change",
-     "md": "A typical lockout ticket starts by looking up the user. `Get-ADUser` returns a default set of properties; **-Properties** adds more.",
-     "code": "Get-ADUser -Identity jsmith -Properties LockedOut, LastLogonDate",
-     "tryIt": false,
-     "source": "docs:MicrosoftDocs/learn/learn-pr/wwl-azure/manage-active-directory-domain-services-use-powershell-cmdlets/includes/2-manage-user-accounts-powershell.md | Manage user accounts with PowerShell (Learn training) + MicrosoftDocs/PowerShell-Docs/reference/docs-conceptual/learn/ps101/03-discovering-objects.md | PowerShell 101: Discovering objects"
-    },
-    {
-     "type": "code",
-     "title": "Unlock",
-     "code": "Unlock-ADAccount -Identity jsmith",
-     "tryIt": false,
-     "md": "`-Identity` takes a distinguished name, GUID, SID or SAM account name (here `jsmith`). It can also come from the pipeline, for example from `Get-ADUser` or `Search-ADAccount`.",
-     "source": "docs:learn.microsoft.com/en-us/powershell/module/activedirectory/unlock-adaccount | Unlock-ADAccount"
-    },
-    {
-     "type": "text",
-     "title": "In PowerShell 7?",
-     "md": "The ActiveDirectory module comes with Windows (RSAT), not with PowerShell. PowerShell 7 can load some Windows PowerShell modules through a compatibility feature. If the module doesn't work in PowerShell 7 on your PC, `Import-Module ActiveDirectory -UseWindowsPowerShell` loads it through a local Windows PowerShell process, or use 5.1 directly.",
-     "source": "brief"
+      "id": "s12-l3",
+      "title": "Microsoft 365 from PowerShell",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Use Microsoft Graph",
+          "md": "For Microsoft 365 and cloud user accounts, Microsoft recommends the **Microsoft Graph PowerShell** modules.",
+          "source": "brief"
+        },
+        {
+          "type": "idea",
+          "title": "Old signs, new building",
+          "md": "Think of AzureAD and MSOnline as **signs on a building that has moved**. The signs are still up in old scripts, but the service has moved to Microsoft Graph. If you find `Connect-AzureAD` or `Connect-MsolService`, the fix is to rewrite for Graph, not to hunt for a way to make the old sign work.\n\n**Memory trick:** *Msol and AzureAD are old signs, Graph is the new address.*",
+          "source": "app"
+        },
+        {
+          "type": "text",
+          "title": "Old modules you will still see",
+          "md": "The **AzureAD** and **MSOnline** modules are deprecated. Microsoft announced MSOnline would stop working in spring 2025 and AzureAD would retire after July 1, 2025. Scripts that use `Connect-AzureAD` or `Connect-MsolService` need rewriting with Graph.",
+          "source": "brief"
+        },
+        {
+          "type": "text",
+          "title": "Graph permissions",
+          "md": "Graph asks for **scopes** (permissions) when you connect, for example `Connect-MgGraph -Scopes 'User.Read.All'`. Ask only for what the task needs.\n\nEach Graph command's docs list the permissions it accepts, least privileged first. Creating a user, for example, lists **User.Create** as least privileged and **User.ReadWrite.All** as a higher one.",
+          "source": "docs:MicrosoftDocs/microsoftgraph-docs-powershell/microsoftgraph/graph-powershell-1.0/Microsoft.Graph.Authentication/Connect-MgGraph.md | Connect-MgGraph + microsoftgraph/microsoft-graph-docs-contrib/api-reference/v1.0/api/user-post-users.md | Create user (Graph API)"
+        },
+        {
+          "type": "idea",
+          "title": "Scopes are a visitor badge",
+          "md": "When you connect to Graph you ask for **scopes**, like a visitor badge that lists which rooms you can enter. A badge for every room is convenient and dangerous. Ask only for what the task needs, and use the docs' list of permissions, where the least privileged one comes first.\n\n**Memory trick:** *the smallest badge that does the job.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Exchange Online",
+          "md": "Exchange Online has its own module, **ExchangeOnlineManagement**. It supports Windows PowerShell 5.1 too.",
+          "code": "Install-Module -Name ExchangeOnlineManagement\nConnect-ExchangeOnline",
+          "source": "brief",
+          "tryIt": false
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- AD module: RSAT, a Feature on Demand on Windows 10 1809+\n- Get-ADUser, Unlock-ADAccount, Set-ADAccountPassword, Get-ADGroupMember, Add-ADGroupMember\n- Privileged groups: never without approval\n- Microsoft 365: Graph; AzureAD and MSOnline are deprecated\n- Exchange Online: ExchangeOnlineManagement, Connect-ExchangeOnline",
+          "source": "app"
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "s12-l2",
-   "title": "Groups and passwords",
-   "steps": [
-    {
-     "type": "code",
-     "title": "Who is in a group?",
-     "code": "Get-ADGroupMember -Identity 'Sales'",
-     "tryIt": false,
-     "source": "docs:MicrosoftDocs/entra-docs/docs/architecture/service-accounts-computer.md | Secure computer accounts"
-    },
-    {
-     "type": "text",
-     "title": "Adding to groups",
-     "md": "`Add-ADGroupMember` gives someone everything the group can do. For ordinary groups (a department share) that is routine with a ticket. For **privileged groups** (Domain Admins, Enterprise Admins, local Administrators) it hands over control of systems: never without explicit approval.",
-     "source": "brief"
-    },
-    {
-     "type": "text",
-     "title": "Password resets",
-     "md": "`Set-ADAccountPassword` resets passwords. Verify the caller's identity the way your company requires **before** you reset anything, and never put passwords in scripts.",
-     "source": "brief"
-    },
-    {
-     "type": "predict",
-     "title": "Which is the safe first step?",
-     "md": "Ticket: \"Add Ana to the Finance share group.\" Which command first?",
-     "code": "Get-ADGroupMember -Identity 'Finance-Share'",
-     "options": [
-      "Get-ADGroupMember: see who is in the group now",
-      "Add-ADGroupMember -Identity 'Domain Admins' -Members ana",
-      "Set-ADAccountPassword for Ana"
-     ],
-     "answer": 0,
-     "explain": "Look first, then change only what the ticket asks for.",
-     "source": "brief"
-    }
-   ]
-  },
-  {
-   "id": "s12-l3",
-   "title": "Microsoft 365 from PowerShell",
-   "steps": [
-    {
-     "type": "text",
-     "title": "Use Microsoft Graph",
-     "md": "For Microsoft 365 and cloud user accounts, Microsoft recommends the **Microsoft Graph PowerShell** modules.",
-     "source": "brief"
-    },
-    {
-     "type": "text",
-     "title": "Old modules you will still see",
-     "md": "The **AzureAD** and **MSOnline** modules are deprecated. Microsoft announced MSOnline would stop working in spring 2025 and AzureAD would retire after July 1, 2025. Scripts that use `Connect-AzureAD` or `Connect-MsolService` need rewriting with Graph.",
-     "source": "brief"
-    },
-    {
-     "type": "text",
-     "title": "Graph permissions",
-     "md": "Graph asks for **scopes** (permissions) when you connect, for example `Connect-MgGraph -Scopes 'User.Read.All'`. Ask only for what the task needs.\n\nEach Graph command's docs list the permissions it accepts, least privileged first. Creating a user, for example, lists **User.Create** as least privileged and **User.ReadWrite.All** as a higher one.",
-     "source": "docs:MicrosoftDocs/microsoftgraph-docs-powershell/microsoftgraph/graph-powershell-1.0/Microsoft.Graph.Authentication/Connect-MgGraph.md | Connect-MgGraph + microsoftgraph/microsoft-graph-docs-contrib/api-reference/v1.0/api/user-post-users.md | Create user (Graph API)"
-    },
-    {
-     "type": "code",
-     "title": "Exchange Online",
-     "md": "Exchange Online has its own module, **ExchangeOnlineManagement**. It supports Windows PowerShell 5.1 too.",
-     "code": "Install-Module -Name ExchangeOnlineManagement\nConnect-ExchangeOnline",
-     "source": "brief",
-     "tryIt": false
-    },
-    {
-     "type": "text",
-     "title": "Recap",
-     "md": "- AD module: RSAT, a Feature on Demand on Windows 10 1809+\n- Get-ADUser, Unlock-ADAccount, Set-ADAccountPassword, Get-ADGroupMember, Add-ADGroupMember\n- Privileged groups: never without approval\n- Microsoft 365: Graph; AzureAD and MSOnline are deprecated\n- Exchange Online: ExchangeOnlineManagement, Connect-ExchangeOnline",
-     "source": "app"
-    }
-   ]
-  }
- ],
- "quiz": [
-  {
-   "id": "s12-q1",
-   "q": "Where does the ActiveDirectory module come from on Windows 10 1809 and later?",
-   "options": [
-    "RSAT, added as a Feature on Demand",
-    "It is built into PowerShell 7",
-    "Install-Module ActiveDirectory from the internet"
-   ],
-   "answer": 0,
-   "explain": "RSAT is a Feature on Demand on 1809+.",
-   "source": "brief"
-  },
-  {
-   "id": "s12-q2",
-   "q": "Which cmdlet unlocks a locked-out AD account?",
-   "options": [
-    "`Unlock-ADAccount`",
-    "`Set-ADAccountPassword`",
-    "`Enable-ADUser`"
-   ],
-   "answer": 0,
-   "explain": "Look the user up with Get-ADUser first.",
-   "source": "brief"
-  },
-  {
-   "id": "s12-q3",
-   "q": "A script uses `Connect-MsolService`. What should you do?",
-   "options": [
-    "Rewrite it with Microsoft Graph: MSOnline is deprecated",
-    "Run it in PowerShell 7 instead",
-    "Nothing: MSOnline is the recommended module"
-   ],
-   "answer": 0,
-   "explain": "Graph is recommended; MSOnline and AzureAD are deprecated.",
-   "source": "brief"
-  },
-  {
-   "id": "s12-q4",
-   "q": "Which module manages Exchange Online?",
-   "options": [
-    "ExchangeOnlineManagement",
-    "AzureAD",
-    "ActiveDirectory"
-   ],
-   "answer": 0,
-   "explain": "Connect with Connect-ExchangeOnline.",
-   "source": "brief"
-  },
-  {
-   "id": "s12-q5",
-   "q": "Does the ExchangeOnlineManagement module support Windows PowerShell 5.1?",
-   "options": [
-    "Yes",
-    "No, only 7",
-    "Only on servers"
-   ],
-   "answer": 0,
-   "explain": "It is supported in 5.1.",
-   "source": "brief"
-  },
-  {
-   "id": "s12-q6",
-   "q": "A ticket asks to add a user to Domain Admins \"to fix a permissions problem\". What do you do?",
-   "options": [
-    "Stop and get explicit approval: it is a privileged group",
-    "Run Add-ADGroupMember: the ticket asked",
-    "Add them to Enterprise Admins instead"
-   ],
-   "answer": 0,
-   "explain": "Privileged group changes hand over control of systems.",
-   "source": "brief"
-  }
- ],
- "exercises": [
-  {
-   "id": "s12-x1",
-   "type": "order",
-   "title": "Locked-out user",
-   "xp": 40,
-   "ticket": "Order the steps for \"I'm locked out\" (the module is installed).",
-   "steps": [
-    "Verify the caller's identity the company's way",
-    "Get-ADUser -Identity jsmith -Properties LockedOut",
-    "Unlock-ADAccount -Identity jsmith",
-    "Ask the user to sign in, then note it in the ticket"
-   ],
-   "explain": "Identity check first, look, change, confirm.",
-   "hints": [
-    "Nothing happens before you know who you are talking to.",
-    "Look at the account before you change it."
-   ],
-   "source": "docs:learn.microsoft.com/en-us/powershell/module/activedirectory/unlock-adaccount | Unlock-ADAccount",
-   "code": true
-  },
-  {
-   "id": "s12-x2",
-   "type": "fix",
-   "title": "Old cloud script",
-   "xp": 40,
-   "ticket": "This old script fails because its module is deprecated. Find the line to replace.",
-   "lines": [
-    "Connect-MsolService",
-    "Get-MsolUser -UserPrincipalName ana@contoso.com"
-   ],
-   "broken": 0,
-   "fixes": [
-    "Connect-MgGraph -Scopes 'User.Read.All'",
-    "Connect-AzureAD",
-    "Connect-ExchangeOnline -Graph"
-   ],
-   "answer": 0,
-   "explain": "MSOnline (and AzureAD) are deprecated; Microsoft Graph PowerShell replaces them. Microsoft's cmdlet map lists Connect-MgGraph in place of Connect-MsolService. The Get-MsolUser line needs a Graph equivalent too.",
-   "hints": [
-    "Which module does Microsoft recommend now?",
-    "AzureAD is deprecated as well."
-   ],
-   "source": "docs:MicrosoftDocs/microsoftgraph-docs-powershell/microsoftgraph/docs-conceptual/azuread-msoline-cmdlet-map.md | AzureAD and MSOnline cmdlet map"
-  }
- ],
- "boss": {
-  "id": "s12-boss",
-  "type": "review",
-  "title": "New starter script",
-  "xp": 100,
-  "ticket": "**From:** Your team lead\n\n\"HR sent a new-starter script from the old IT company. Review it before anyone runs it.\"",
-  "stages": [
-   {
-    "type": "fix",
-    "prompt": "Part 1: the group is wrong.",
-    "lines": [
-     "Add-ADGroupMember -Identity 'Sales' -Members ana",
-     "Add-ADGroupMember -Identity 'Domain Admins' -Members ana"
-    ],
-    "broken": 1,
-    "fixes": [
-     "# (remove this line: new starters do not get Domain Admins)",
-     "Add-ADGroupMember -Identity 'Domain Admins' -Members ana -WhatIf",
-     "Add-ADGroupMember -Identity 'Enterprise Admins' -Members ana"
-    ],
-    "answer": 0,
-    "explain": "A new salesperson needs the Sales group, not a privileged group."
-   },
-   {
-    "type": "fix",
-    "prompt": "Part 2: the old cloud module.",
-    "lines": [
-     "Connect-AzureAD",
-     "New-AzureADUser -DisplayName 'Ana'"
-    ],
-    "broken": 0,
-    "fixes": [
-     "Connect-MgGraph -Scopes 'User.ReadWrite.All'",
-     "Connect-MsolService",
-     "Import-Module AzureAD -UseWindowsPowerShell"
-    ],
-    "answer": 0,
-    "explain": "AzureAD and MSOnline are deprecated; use Microsoft Graph. (Microsoft's cmdlet map: Connect-AzureAD becomes Connect-MgGraph, New-AzureADUser becomes New-MgUser.)"
-   },
-   {
-    "type": "order",
-    "prompt": "Part 3: the process.",
-    "steps": [
-     "Get the approved request from HR",
-     "Create the account and add only the groups on the request",
-     "Check the account with Get-ADUser",
-     "Record what was done in the ticket"
-    ],
-    "explain": "Approval, the minimum change, check, record."
-   }
   ],
-  "hints": [
-   "Part 1: which group gives control of the whole domain?",
-   "Part 2: which module does Microsoft recommend?"
+  "quiz": [
+    {
+      "id": "s12-q1",
+      "q": "Where does the ActiveDirectory module come from on Windows 10 1809 and later?",
+      "options": [
+        "RSAT, added as a Feature on Demand",
+        "It is built into PowerShell 7",
+        "Install-Module ActiveDirectory from the internet"
+      ],
+      "answer": 0,
+      "explain": "RSAT is a Feature on Demand on 1809+.",
+      "source": "brief"
+    },
+    {
+      "id": "s12-q2",
+      "q": "Which cmdlet unlocks a locked-out AD account?",
+      "options": [
+        "`Unlock-ADAccount`",
+        "`Set-ADAccountPassword`",
+        "`Enable-ADUser`"
+      ],
+      "answer": 0,
+      "explain": "Look the user up with Get-ADUser first.",
+      "source": "brief"
+    },
+    {
+      "id": "s12-q3",
+      "q": "A script uses `Connect-MsolService`. What should you do?",
+      "options": [
+        "Rewrite it with Microsoft Graph: MSOnline is deprecated",
+        "Run it in PowerShell 7 instead",
+        "Nothing: MSOnline is the recommended module"
+      ],
+      "answer": 0,
+      "explain": "Graph is recommended; MSOnline and AzureAD are deprecated.",
+      "source": "brief"
+    },
+    {
+      "id": "s12-q4",
+      "q": "Which module manages Exchange Online?",
+      "options": [
+        "ExchangeOnlineManagement",
+        "AzureAD",
+        "ActiveDirectory"
+      ],
+      "answer": 0,
+      "explain": "Connect with Connect-ExchangeOnline.",
+      "source": "brief"
+    },
+    {
+      "id": "s12-q5",
+      "q": "Does the ExchangeOnlineManagement module support Windows PowerShell 5.1?",
+      "options": [
+        "Yes",
+        "No, only 7",
+        "Only on servers"
+      ],
+      "answer": 0,
+      "explain": "It is supported in 5.1.",
+      "source": "brief"
+    },
+    {
+      "id": "s12-q6",
+      "q": "A ticket asks to add a user to Domain Admins \"to fix a permissions problem\". What do you do?",
+      "options": [
+        "Stop and get explicit approval: it is a privileged group",
+        "Run Add-ADGroupMember: the ticket asked",
+        "Add them to Enterprise Admins instead"
+      ],
+      "answer": 0,
+      "explain": "Privileged group changes hand over control of systems.",
+      "source": "brief"
+    }
   ],
-  "explain": "Old scripts carry old habits: deprecated modules and too many privileges.",
-  "source": "docs:MicrosoftDocs/SupportArticles-docs/support/sql/database-engine/startup-shutdown/gmsa-setup-upgrade-failures.md | gMSA setup and upgrade failures + MicrosoftDocs/microsoftgraph-docs-powershell/microsoftgraph/docs-conceptual/azuread-msoline-cmdlet-map.md | AzureAD and MSOnline cmdlet map + microsoftgraph/microsoft-graph-docs-contrib/api-reference/v1.0/api/user-post-users.md | Create user (Graph API) + MicrosoftDocs/learn/learn-pr/wwl-azure/manage-active-directory-domain-services-use-powershell-cmdlets/includes/2-manage-user-accounts-powershell.md | Manage user accounts with PowerShell (Learn training)"
- },
- "danger": [
-  {
-   "id": "s12-d1",
-   "title": "\"Fix permissions\" script",
-   "xp": 40,
-   "source": "brief",
-   "intro": "A user's manager forwards a script that \"fixes access problems\". Which lines are risky?",
-   "takeaway": "Privileged group changes need explicit approval, and the specific group, not the biggest one.",
-   "lines": [
+  "exercises": [
     {
-     "code": "Get-ADUser -Identity ana",
-     "why": "Only looks the user up."
-    },
-    {
-     "code": "Add-ADGroupMember -Identity 'Domain Admins' -Members ana",
-     "risk": "high",
-     "why": "Adds Ana to a **privileged group**: she can now control the domain. \"Access problems\" are fixed with the specific group the resource needs.",
-     "q": {
-      "q": "What does this line give Ana?",
-      "options": [
-       "Control of the domain through a privileged group",
-       "Access to one share",
-       "Nothing until she signs out"
+      "id": "s12-x1",
+      "type": "order",
+      "title": "Locked-out user",
+      "xp": 40,
+      "ticket": "Order the steps for \"I'm locked out\" (the module is installed).",
+      "steps": [
+        "Verify the caller's identity the company's way",
+        "Get-ADUser -Identity jsmith -Properties LockedOut",
+        "Unlock-ADAccount -Identity jsmith",
+        "Ask the user to sign in, then note it in the ticket"
       ],
-      "answer": 0
-     }
+      "explain": "Identity check first, look, change, confirm.",
+      "hints": [
+        "Nothing happens before you know who you are talking to.",
+        "Look at the account before you change it."
+      ],
+      "source": "docs:learn.microsoft.com/en-us/powershell/module/activedirectory/unlock-adaccount | Unlock-ADAccount",
+      "code": true
     },
     {
-     "code": "Get-ADGroupMember -Identity 'Finance-Share'",
-     "why": "Only lists a group's members."
+      "id": "s12-x2",
+      "type": "fix",
+      "title": "Old cloud script",
+      "xp": 40,
+      "ticket": "This old script fails because its module is deprecated. Find the line to replace.",
+      "lines": [
+        "Connect-MsolService",
+        "Get-MsolUser -UserPrincipalName ana@contoso.com"
+      ],
+      "broken": 0,
+      "fixes": [
+        "Connect-MgGraph -Scopes 'User.Read.All'",
+        "Connect-AzureAD",
+        "Connect-ExchangeOnline -Graph"
+      ],
+      "answer": 0,
+      "explain": "MSOnline (and AzureAD) are deprecated; Microsoft Graph PowerShell replaces them. Microsoft's cmdlet map lists Connect-MgGraph in place of Connect-MsolService. The Get-MsolUser line needs a Graph equivalent too.",
+      "hints": [
+        "Which module does Microsoft recommend now?",
+        "AzureAD is deprecated as well."
+      ],
+      "source": "docs:MicrosoftDocs/microsoftgraph-docs-powershell/microsoftgraph/docs-conceptual/azuread-msoline-cmdlet-map.md | AzureAD and MSOnline cmdlet map"
     }
-   ]
+  ],
+  "boss": {
+    "id": "s12-boss",
+    "type": "review",
+    "title": "New starter script",
+    "xp": 100,
+    "ticket": "**From:** Your team lead\n\n\"HR sent a new-starter script from the old IT company. Review it before anyone runs it.\"",
+    "stages": [
+      {
+        "type": "fix",
+        "prompt": "Part 1: the group is wrong.",
+        "lines": [
+          "Add-ADGroupMember -Identity 'Sales' -Members ana",
+          "Add-ADGroupMember -Identity 'Domain Admins' -Members ana"
+        ],
+        "broken": 1,
+        "fixes": [
+          "# (remove this line: new starters do not get Domain Admins)",
+          "Add-ADGroupMember -Identity 'Domain Admins' -Members ana -WhatIf",
+          "Add-ADGroupMember -Identity 'Enterprise Admins' -Members ana"
+        ],
+        "answer": 0,
+        "explain": "A new salesperson needs the Sales group, not a privileged group."
+      },
+      {
+        "type": "fix",
+        "prompt": "Part 2: the old cloud module.",
+        "lines": [
+          "Connect-AzureAD",
+          "New-AzureADUser -DisplayName 'Ana'"
+        ],
+        "broken": 0,
+        "fixes": [
+          "Connect-MgGraph -Scopes 'User.ReadWrite.All'",
+          "Connect-MsolService",
+          "Import-Module AzureAD -UseWindowsPowerShell"
+        ],
+        "answer": 0,
+        "explain": "AzureAD and MSOnline are deprecated; use Microsoft Graph. (Microsoft's cmdlet map: Connect-AzureAD becomes Connect-MgGraph, New-AzureADUser becomes New-MgUser.)"
+      },
+      {
+        "type": "order",
+        "prompt": "Part 3: the process.",
+        "steps": [
+          "Get the approved request from HR",
+          "Create the account and add only the groups on the request",
+          "Check the account with Get-ADUser",
+          "Record what was done in the ticket"
+        ],
+        "explain": "Approval, the minimum change, check, record."
+      }
+    ],
+    "hints": [
+      "Part 1: which group gives control of the whole domain?",
+      "Part 2: which module does Microsoft recommend?"
+    ],
+    "explain": "Old scripts carry old habits: deprecated modules and too many privileges.",
+    "source": "docs:MicrosoftDocs/SupportArticles-docs/support/sql/database-engine/startup-shutdown/gmsa-setup-upgrade-failures.md | gMSA setup and upgrade failures + MicrosoftDocs/microsoftgraph-docs-powershell/microsoftgraph/docs-conceptual/azuread-msoline-cmdlet-map.md | AzureAD and MSOnline cmdlet map + microsoftgraph/microsoft-graph-docs-contrib/api-reference/v1.0/api/user-post-users.md | Create user (Graph API) + MicrosoftDocs/learn/learn-pr/wwl-azure/manage-active-directory-domain-services-use-powershell-cmdlets/includes/2-manage-user-accounts-powershell.md | Manage user accounts with PowerShell (Learn training)"
   },
-  {
-   "id": "s12-d2",
-   "title": "Mailbox \"backup\" script",
-   "xp": 40,
-   "intro": "An email asks IT to run this \"to back up the CEO's mail\". Which lines are risky?",
-   "takeaway": "Forwarding mail outside the company is a security event. Verify the request by phone, and escalate.",
-   "lines": [
+  "danger": [
     {
-     "code": "Connect-ExchangeOnline",
-     "why": "Only connects."
+      "id": "s12-d1",
+      "title": "\"Fix permissions\" script",
+      "xp": 40,
+      "source": "brief",
+      "intro": "A user's manager forwards a script that \"fixes access problems\". Which lines are risky?",
+      "takeaway": "Privileged group changes need explicit approval, and the specific group, not the biggest one.",
+      "lines": [
+        {
+          "code": "Get-ADUser -Identity ana",
+          "why": "Only looks the user up."
+        },
+        {
+          "code": "Add-ADGroupMember -Identity 'Domain Admins' -Members ana",
+          "risk": "high",
+          "why": "Adds Ana to a **privileged group**: she can now control the domain. \"Access problems\" are fixed with the specific group the resource needs.",
+          "q": {
+            "q": "What does this line give Ana?",
+            "options": [
+              "Control of the domain through a privileged group",
+              "Access to one share",
+              "Nothing until she signs out"
+            ],
+            "answer": 0
+          }
+        },
+        {
+          "code": "Get-ADGroupMember -Identity 'Finance-Share'",
+          "why": "Only lists a group's members."
+        }
+      ]
     },
     {
-     "code": "Set-Mailbox -Identity ceo@contoso.com -ForwardingSmtpAddress 'backup@outside-mail.example' -DeliverToMailboxAndForward $true",
-     "risk": "high",
-     "why": "Turns on **mailbox forwarding** to an **outside address**: every message the CEO receives is copied out of the company. This is a common sign of a compromised account or a scam.",
-     "q": {
-      "q": "What does this do to the CEO's mail?",
-      "options": [
-       "Sends a copy of every message to an outside address",
-       "Backs it up to OneDrive",
-       "Nothing until the CEO approves"
+      "id": "s12-d2",
+      "title": "Mailbox \"backup\" script",
+      "xp": 40,
+      "intro": "An email asks IT to run this \"to back up the CEO's mail\". Which lines are risky?",
+      "takeaway": "Forwarding mail outside the company is a security event. Verify the request by phone, and escalate.",
+      "lines": [
+        {
+          "code": "Connect-ExchangeOnline",
+          "why": "Only connects."
+        },
+        {
+          "code": "Set-Mailbox -Identity ceo@contoso.com -ForwardingSmtpAddress 'backup@outside-mail.example' -DeliverToMailboxAndForward $true",
+          "risk": "high",
+          "why": "Turns on **mailbox forwarding** to an **outside address**: every message the CEO receives is copied out of the company. This is a common sign of a compromised account or a scam.",
+          "q": {
+            "q": "What does this do to the CEO's mail?",
+            "options": [
+              "Sends a copy of every message to an outside address",
+              "Backs it up to OneDrive",
+              "Nothing until the CEO approves"
+            ],
+            "answer": 0
+          }
+        },
+        {
+          "code": "Get-Mailbox -Identity ceo@contoso.com",
+          "why": "Only reads mailbox settings."
+        }
       ],
-      "answer": 0
-     }
-    },
-    {
-     "code": "Get-Mailbox -Identity ceo@contoso.com",
-     "why": "Only reads mailbox settings."
+      "source": "docs:MicrosoftDocs/SupportArticles-docs/Exchange/ExchangeOnline/send-emails/senders-not-receiving-out-of-office-notifications.md | Senders not receiving out-of-office notifications"
     }
-   ],
-   "source": "docs:MicrosoftDocs/SupportArticles-docs/Exchange/ExchangeOnline/send-emails/senders-not-receiving-out-of-office-notifications.md | Senders not receiving out-of-office notifications"
-  }
- ]
+  ]
 }

@@ -17,6 +17,12 @@
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Import-Csv.md"
         },
         {
+          "type": "idea",
+          "title": "A CSV is a spreadsheet saved as plain text",
+          "md": "Open a spreadsheet, delete all the fonts, formatting and cell types, and write each row on a line with commas between the cells. That's a CSV. The first line holds the **column names**, and each following line is one row.\n\n`Import-Csv` reads that file and turns every row into an object, with one property per column. The column names become property names, so you can write `$_.Name` and `$_.Dept` straight away. That's how a plain text file becomes something the whole pipeline can filter, sort and group.\n\n**Memory trick:** *CSV in, objects out.* First line = property names, each other line = one object.",
+          "source": "app"
+        },
+        {
           "type": "code",
           "title": "Import a CSV",
           "code": "Import-Csv C:\\ps-test\\users.csv",
@@ -43,6 +49,12 @@
           "explain": "CSV has no types: every value comes in as a **String**, even True and False.",
           "source": "golden:b08-csv-string",
           "optionsAreOutput": true
+        },
+        {
+          "type": "idea",
+          "title": "\"False\" is a word, not a no",
+          "md": "A CSV has no types: it is text all the way down. When the file says `False`, PowerShell doesn't get a yes/no value, it gets the **word** \"False\". Think of a sign on a door that says **NO**. It's still a sign. It isn't an empty wall.\n\nThat is why `Where-Object { $_.Locked }` returns everyone. The condition asks \"is there anything in the box?\", and any text, including the word \"False\", means yes. So compare explicitly with the text you expect: `$_.Locked -eq 'True'`.\n\nThe same applies to numbers from a CSV: they arrive as text too, which is why comparing and sorting them can behave like the dictionary-order surprise from Section 4.\n\n**Memory trick:** *from a CSV, everything is a string. Compare with the exact text.*",
+          "source": "app"
         },
         {
           "type": "predict",
@@ -87,6 +99,12 @@
       "title": "Hashtables and custom objects",
       "steps": [
         {
+          "type": "idea",
+          "title": "Hashtable: a card index; custom object: a folder",
+          "md": "A **hashtable** is like a card index, or a phone book: you look up a *key* (a name) and get a *value*. `@{ Name = 'PRN-01'; Status = 'Offline' }` is a card with two entries. It's quick to write and to look things up in.\n\nBut PowerShell doesn't treat a hashtable like the objects you've been piping. Putting `[pscustomobject]` in front turns the card into a proper **folder**: one object with properties, which displays as a table, sorts, filters, and exports like anything else.\n\nA typical pattern in scripts is to build one of these objects for each thing you're reporting on, and then pipe them all to `Export-Csv` or `ConvertTo-Json`.\n\n**Memory trick:** *`@{ }` is the card, `[pscustomobject]@{ }` is the real thing that PowerShell can display.*",
+          "source": "app"
+        },
+        {
           "type": "code",
           "title": "Hashtables",
           "md": "A **hashtable** `@{ }` stores name = value pairs:",
@@ -109,6 +127,12 @@
           "after": "`@{ Name = ...; Expression = { ... } }` is a calculated property. `1MB` is 1,048,576."
         },
         {
+          "type": "idea",
+          "title": "Splatting hands over the order slip",
+          "md": "When you order at a restaurant with a long order, the waiter doesn't want you to recite it. You hand over a written slip. **Splatting** does that for commands: instead of typing a long line of parameters, you put them in a hashtable and pass the whole slip with `@params`.\n\nThe keys of the hashtable are the parameter names, and the values are what goes in each. It makes long commands readable, and lets you build the set of parameters in steps, for instance adding one only when needed.\n\nNote the symbol change: you create it as `$params`, and you pass it as `@params`. The `@` means \"unpack this bag into separate parameters\".\n\n**Memory trick:** *`$` to build the slip, `@` to hand it over.*",
+          "source": "app"
+        },
+        {
           "type": "code",
           "title": "Splatting",
           "md": "Put parameters in a hashtable and pass it with `@` instead of `$`. Long commands become readable:",
@@ -121,6 +145,12 @@
       "id": "s08-l3",
       "title": "Text files and paths",
       "steps": [
+        {
+          "type": "idea",
+          "title": "Knock first, and never glue paths",
+          "md": "Before you walk into a room, you knock. `Test-Path` is that knock for files and folders: it answers \"is something there?\" with True or False. A script that checks first can give a clean message, or create what's missing, instead of crashing halfway.\n\nThe second habit is how you **build** a path. Gluing strings (`'C:\\ps-test' + 'report.txt'`) is easy to get wrong: you might forget the `\\`, or end up with two. `Join-Path` knows the rules, and it puts the separator in the right place. It's like using a map link instead of reading out the address by hand.\n\n**Memory trick:** *Test-Path before you touch, Join-Path when you build.*",
+          "source": "app"
+        },
         {
           "type": "predict",
           "title": "Test-Path",
@@ -152,6 +182,12 @@
           "after": "`Set-Content` replaces; `Add-Content` adds to the end."
         },
         {
+          "type": "idea",
+          "title": "Out-File is the whiteboard again",
+          "md": "You met the whiteboard and the notebook with `Set-Content` and `Add-Content`: one replaces what was there, the other adds to the end. `Out-File` is another way of writing, and it behaves like the whiteboard by default. It wipes the file and writes the new text, unless you add `-Append`.\n\nWhat's different is *what* it writes. `Out-File` writes the output as it would look on the screen, which is handy for a report you want people to read, but not what you want for data another script will read. For data, `Export-Csv` or `ConvertTo-Json` keep the structure.\n\n**Memory trick:** *Out-File = what you'd see on screen. Replaces unless -Append.*",
+          "source": "app"
+        },
+        {
           "type": "code",
           "title": "Out-File",
           "md": "`Out-File` sends output to a file. It replaces the file unless you add **-Append**.",
@@ -164,6 +200,12 @@
       "id": "s08-l4",
       "title": "JSON",
       "steps": [
+        {
+          "type": "idea",
+          "title": "JSON: packing and unpacking a suitcase",
+          "md": "Systems that talk to each other need a shared format, like a standard suitcase that every airline accepts. For most web services that suitcase is **JSON**: plain text with names and values, in braces and brackets.\n\n`ConvertTo-Json` **packs** a PowerShell object into JSON text, ready to be sent or saved. `ConvertFrom-Json` **unpacks** it back into objects you can use with the pipeline. Unlike CSV, JSON knows the difference between text and numbers, so `\"Floor\": 2` comes back as the number 2 and you can do arithmetic on it.\n\n**Memory trick:** *To = pack, From = unpack.* If you're sending data out, ConvertTo. If you've received some, ConvertFrom.",
+          "source": "app"
+        },
         {
           "type": "code",
           "title": "To JSON",
@@ -186,6 +228,12 @@
           "explain": "Floor came in as the number 2, so 2 + 1 = 3. (A CSV would have given the text \"2\".)",
           "source": "golden:b08-fromjson",
           "optionsAreOutput": true
+        },
+        {
+          "type": "idea",
+          "title": "The suitcase only has two layers",
+          "md": "By default, `ConvertTo-Json` packs only **two levels deep**. Anything deeper isn't packed. It's replaced by a luggage tag, a short piece of text naming the thing (`System.Collections.Hashtable`), and PowerShell 7 warns you that it was truncated.\n\nThe danger is that the result still looks like valid JSON. If nobody reads the warning, the data that was cut off is simply missing from what you saved or sent. For deeply nested data, add `-Depth` and pick a number that covers your structure.\n\n**Memory trick:** *check for the warning. If the data has layers, set -Depth.*",
+          "source": "app"
         },
         {
           "type": "predict",

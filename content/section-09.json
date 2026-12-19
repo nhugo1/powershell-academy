@@ -1,384 +1,408 @@
 {
- "id": "s09",
- "number": 9,
- "part": "C",
- "live": false,
- "labOnly": true,
- "title": "Windows diagnostics",
- "summary": "Event logs, CIM and old modules in PowerShell 7. Read and predict here; practice only on a lab or test system.",
- "lessons": [
-  {
-   "id": "s09-l1",
-   "title": "Event logs with Get-WinEvent",
-   "steps": [
+  "id": "s09",
+  "number": 9,
+  "part": "C",
+  "live": false,
+  "labOnly": true,
+  "title": "Windows diagnostics",
+  "summary": "Event logs, CIM and old modules in PowerShell 7. Read and predict here; practice only on a lab or test system.",
+  "lessons": [
     {
-     "type": "warning",
-     "md": "**This cannot be practiced in the app. Practice only on a lab or test system, never on a client's.**\n\nPart C commands need a real Windows PC. In this app you read them, predict what they do, and spot what is risky.",
-     "source": "brief"
+      "id": "s09-l1",
+      "title": "Event logs with Get-WinEvent",
+      "steps": [
+        {
+          "type": "warning",
+          "md": "**This cannot be practiced in the app. Practice only on a lab or test system, never on a client's.**\n\nPart C commands need a real Windows PC. In this app you read them, predict what they do, and spot what is risky.",
+          "source": "brief"
+        },
+        {
+          "type": "text",
+          "title": "Get-WinEvent",
+          "md": "`Get-WinEvent` reads Windows event logs: System, Application, Security and many more. It is the PowerShell way to do what Event Viewer does.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md"
+        },
+        {
+          "type": "idea",
+          "title": "The event log is the PC's diary",
+          "md": "Every Windows PC keeps a diary about itself: *a service failed to start, a driver crashed, someone logged in.* The entries are written whether or not anyone is looking, and the System, Application and Security logs are different chapters. `Get-WinEvent` is how you read the diary from PowerShell, instead of opening Event Viewer.\n\nA busy PC writes thousands of entries a day, so reading the diary means *asking for the right page*. `-MaxEvents 20` is \"just the 20 newest\". `-FilterHashtable` is \"only the entries from yesterday, from the System log, that were errors\", and that filtering is done by the log service while it reads, instead of handing you the whole archive first and making you search through it.\n\n**Memory trick:** *ask the records office for the right folder, don't carry the whole archive home and sort it there.* And remember the levels: **1 Critical, 2 Error, 3 Warning, 4 Information**. The lower the number, the bigger the problem.",
+          "source": "app"
+        },
+        {
+          "type": "text",
+          "title": "Old cmdlets are gone in 7",
+          "md": "The `*-EventLog` cmdlets (like `Get-EventLog`) were **removed in PowerShell 7**. Older scripts and forum posts use them; in PowerShell 7, use `Get-WinEvent`.",
+          "source": "brief",
+          "note51vs7": "`Get-EventLog` still works in Windows PowerShell 5.1. `Get-WinEvent` works in both."
+        },
+        {
+          "type": "code",
+          "title": "The newest events",
+          "md": "`-MaxEvents` limits how many you get, newest first:",
+          "code": "Get-WinEvent -LogName System -MaxEvents 20",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md"
+        },
+        {
+          "type": "code",
+          "title": "Filter with a hashtable",
+          "md": "**-FilterHashtable** filters inside the event log service, which is faster than getting everything and using Where-Object. Keys include **LogName**, **ProviderName**, **ID**, **Level**, **StartTime** and **EndTime**.",
+          "code": "Get-WinEvent -FilterHashtable @{\n  LogName   = 'System'\n  Level     = 2\n  StartTime = (Get-Date).AddDays(-1)\n} -MaxEvents 50",
+          "source": "brief"
+        },
+        {
+          "type": "text",
+          "title": "Level numbers",
+          "md": "Event levels are numbers: **1** Critical, **2** Error, **3** Warning, **4** Information. So `Level = 2` in a filter means errors.",
+          "source": "docs:MicrosoftDocs/win32/desktop-src/WES/eventmanifestschema-leveltype-complextype.md | Windows Event Log LevelType + MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md"
+        },
+        {
+          "type": "predict",
+          "title": "Which is faster?",
+          "md": "Both find yesterday's System errors. Which does Microsoft call more efficient?",
+          "code": "Get-WinEvent -FilterHashtable @{ LogName = 'System'; Level = 2 }",
+          "options": [
+            "FilterHashtable: the filter is applied as events are read",
+            "Get-WinEvent -LogName System | Where-Object Level -eq 2: it is clearer",
+            "They are the same speed"
+          ],
+          "answer": 0,
+          "explain": "\"Where-Object retrieves all of the objects, then applies filters.\" The filter parameters do the work as the events are read.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md"
+        }
+      ]
     },
     {
-     "type": "text",
-     "title": "Get-WinEvent",
-     "md": "`Get-WinEvent` reads Windows event logs: System, Application, Security and many more. It is the PowerShell way to do what Event Viewer does.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md"
+      "id": "s09-l2",
+      "title": "CIM: asking Windows about itself",
+      "steps": [
+        {
+          "type": "text",
+          "title": "CIM and WMI",
+          "md": "Windows exposes hardware and system information through **WMI** classes, like `Win32_OperatingSystem` and `Win32_LogicalDisk`. The **CimCmdlets** read them.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/CimCmdlets/Get-CimInstance.md"
+        },
+        {
+          "type": "idea",
+          "title": "WMI/CIM is the building's control panel",
+          "md": "A big building has a facilities control panel: it reports the temperature, the lifts, the power use. Windows has its own panel of facts about the PC: the operating system, the disks, the processes. The panel is organised into **classes** with names like `Win32_OperatingSystem` and `Win32_LogicalDisk`. That's WMI, and the **CimCmdlets** (`Get-CimInstance`) are how PowerShell reads it.\n\nTwo things to hold on to. First, the old cmdlets for this (`Get-WmiObject` and friends) are gone in PowerShell 7, so a forum answer using them needs translating to `Get-CimInstance`. Second, the `-Filter` on a CIM command is written in **WMI's own query language**, where the wildcard is `%`, not `*`. It's like two countries that have different words for the same thing: you have to speak the local one.\n\n**Memory trick:** *class name in, objects out, and in `-Filter` the wildcard is `%`.*",
+          "source": "app"
+        },
+        {
+          "type": "text",
+          "title": "Get-WmiObject is gone in 7",
+          "md": "The **WMI v1** cmdlets (`Get-WmiObject`, `Invoke-WmiMethod` and others) were **removed in PowerShell 7**. The CimCmdlets (`Get-CimInstance`) replace them.",
+          "source": "brief",
+          "note51vs7": "`Get-WmiObject` still works in 5.1, so you will see it in old scripts. `Get-CimInstance` works in both."
+        },
+        {
+          "type": "code",
+          "title": "A class",
+          "md": "Microsoft's example gets every process through WMI:",
+          "code": "Get-CimInstance -ClassName Win32_Process",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/CimCmdlets/Get-CimInstance.md"
+        },
+        {
+          "type": "code",
+          "title": "With a filter",
+          "md": "**-Filter** uses WMI's own query language (note `like` and `%`, not PowerShell's `-like` and `*`):",
+          "code": "Get-CimInstance -ClassName Win32_Process -Filter \"Name like 'P%'\"",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/CimCmdlets/Get-CimInstance.md"
+        },
+        {
+          "type": "idea",
+          "title": "Bytes are grains of rice",
+          "md": "Windows reports disk space in **bytes**, and a byte is a tiny grain. A drive with 100 GB free reports a number with eleven digits, which no human can read at a glance. Nobody says \"I have 107,374,182,400 grains of rice\", they say \"a sack\".\n\nSo the usual step after `Win32_LogicalDisk` is to divide by `1GB`, which PowerShell understands as a built-in size, and round the answer. A calculated property (from Section 8) is the tool: a new column with a readable number.\n\n**Memory trick:** *CIM sizes are in bytes. Divide by `1GB` before you show them to a person.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Disk space",
+          "md": "A help desk favorite: free space on each drive. In `Win32_LogicalDisk`, **FreeSpace** and **Size** are both in **bytes**.",
+          "code": "Get-CimInstance -ClassName Win32_LogicalDisk | Select-Object DeviceID, FreeSpace, Size",
+          "source": "docs:MicrosoftDocs/win32/desktop-src/CIMWin32Prov/win32-logicaldisk.md | Win32_LogicalDisk class"
+        }
+      ]
     },
     {
-     "type": "text",
-     "title": "Old cmdlets are gone in 7",
-     "md": "The `*-EventLog` cmdlets (like `Get-EventLog`) were **removed in PowerShell 7**. Older scripts and forum posts use them; in PowerShell 7, use `Get-WinEvent`.",
-     "source": "brief",
-     "note51vs7": "`Get-EventLog` still works in Windows PowerShell 5.1. `Get-WinEvent` works in both."
-    },
-    {
-     "type": "code",
-     "title": "The newest events",
-     "md": "`-MaxEvents` limits how many you get, newest first:",
-     "code": "Get-WinEvent -LogName System -MaxEvents 20",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md"
-    },
-    {
-     "type": "code",
-     "title": "Filter with a hashtable",
-     "md": "**-FilterHashtable** filters inside the event log service, which is faster than getting everything and using Where-Object. Keys include **LogName**, **ProviderName**, **ID**, **Level**, **StartTime** and **EndTime**.",
-     "code": "Get-WinEvent -FilterHashtable @{\n  LogName   = 'System'\n  Level     = 2\n  StartTime = (Get-Date).AddDays(-1)\n} -MaxEvents 50",
-     "source": "brief"
-    },
-    {
-     "type": "text",
-     "title": "Level numbers",
-     "md": "Event levels are numbers: **1** Critical, **2** Error, **3** Warning, **4** Information. So `Level = 2` in a filter means errors.",
-     "source": "docs:MicrosoftDocs/win32/desktop-src/WES/eventmanifestschema-leveltype-complextype.md | Windows Event Log LevelType + MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md"
-    },
-    {
-     "type": "predict",
-     "title": "Which is faster?",
-     "md": "Both find yesterday's System errors. Which does Microsoft call more efficient?",
-     "code": "Get-WinEvent -FilterHashtable @{ LogName = 'System'; Level = 2 }",
-     "options": [
-      "FilterHashtable: the filter is applied as events are read",
-      "Get-WinEvent -LogName System | Where-Object Level -eq 2: it is clearer",
-      "They are the same speed"
-     ],
-     "answer": 0,
-     "explain": "\"Where-Object retrieves all of the objects, then applies filters.\" The filter parameters do the work as the events are read.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md"
+      "id": "s09-l3",
+      "title": "Old modules in PowerShell 7",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Two PowerShells, two module sets",
+          "md": "Some Windows modules were written for Windows PowerShell 5.1. PowerShell 7 can still load many of them with **`Import-Module -UseWindowsPowerShell`**: it runs them in a hidden 5.1 process and brings the commands over.",
+          "source": "brief"
+        },
+        {
+          "type": "idea",
+          "title": "An interpreter in the booth",
+          "md": "At a conference, a speaker who only speaks one language can still be understood by the whole room if an interpreter sits in a booth and relays everything. `Import-Module -UseWindowsPowerShell` plays that role for old modules: PowerShell 7 quietly starts a hidden Windows PowerShell 5.1 process, the module runs *there*, and the commands are passed back to you.\n\nIt often works, but it is a relay, not a native speaker. It's one more thing that can break, and sometimes the objects that come back behave slightly differently. And when the old script is built on a lot of old cmdlets, it's simpler to skip the interpreter and just run it in 5.1, which is always installed next to 7.\n\n**Memory trick:** *use the interpreter booth when you need 7 and a 5.1-only module. Otherwise run it in 5.1.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Load through 5.1",
+          "code": "Import-Module -Name SomeOldModule -UseWindowsPowerShell",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Import-Module.md",
+          "tryIt": false
+        },
+        {
+          "type": "text",
+          "title": "Or just use 5.1",
+          "md": "`pwsh.exe` (7) and `powershell.exe` (5.1) are installed side by side. For a script built on old cmdlets, running it in 5.1 is often simpler.",
+          "source": "brief"
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `Get-WinEvent` with `-FilterHashtable` and `-MaxEvents`; `*-EventLog` is gone in 7\n- `Get-CimInstance` replaces `Get-WmiObject`\n- `Import-Module -UseWindowsPowerShell` for 5.1-only modules\n- Practice on a lab PC",
+          "source": "app"
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "s09-l2",
-   "title": "CIM: asking Windows about itself",
-   "steps": [
-    {
-     "type": "text",
-     "title": "CIM and WMI",
-     "md": "Windows exposes hardware and system information through **WMI** classes, like `Win32_OperatingSystem` and `Win32_LogicalDisk`. The **CimCmdlets** read them.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/CimCmdlets/Get-CimInstance.md"
-    },
-    {
-     "type": "text",
-     "title": "Get-WmiObject is gone in 7",
-     "md": "The **WMI v1** cmdlets (`Get-WmiObject`, `Invoke-WmiMethod` and others) were **removed in PowerShell 7**. The CimCmdlets (`Get-CimInstance`) replace them.",
-     "source": "brief",
-     "note51vs7": "`Get-WmiObject` still works in 5.1, so you will see it in old scripts. `Get-CimInstance` works in both."
-    },
-    {
-     "type": "code",
-     "title": "A class",
-     "md": "Microsoft's example gets every process through WMI:",
-     "code": "Get-CimInstance -ClassName Win32_Process",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/CimCmdlets/Get-CimInstance.md"
-    },
-    {
-     "type": "code",
-     "title": "With a filter",
-     "md": "**-Filter** uses WMI's own query language (note `like` and `%`, not PowerShell's `-like` and `*`):",
-     "code": "Get-CimInstance -ClassName Win32_Process -Filter \"Name like 'P%'\"",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/CimCmdlets/Get-CimInstance.md"
-    },
-    {
-     "type": "code",
-     "title": "Disk space",
-     "md": "A help desk favorite: free space on each drive. In `Win32_LogicalDisk`, **FreeSpace** and **Size** are both in **bytes**.",
-     "code": "Get-CimInstance -ClassName Win32_LogicalDisk | Select-Object DeviceID, FreeSpace, Size",
-     "source": "docs:MicrosoftDocs/win32/desktop-src/CIMWin32Prov/win32-logicaldisk.md | Win32_LogicalDisk class"
-    }
-   ]
-  },
-  {
-   "id": "s09-l3",
-   "title": "Old modules in PowerShell 7",
-   "steps": [
-    {
-     "type": "text",
-     "title": "Two PowerShells, two module sets",
-     "md": "Some Windows modules were written for Windows PowerShell 5.1. PowerShell 7 can still load many of them with **`Import-Module -UseWindowsPowerShell`**: it runs them in a hidden 5.1 process and brings the commands over.",
-     "source": "brief"
-    },
-    {
-     "type": "code",
-     "title": "Load through 5.1",
-     "code": "Import-Module -Name SomeOldModule -UseWindowsPowerShell",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Import-Module.md",
-     "tryIt": false
-    },
-    {
-     "type": "text",
-     "title": "Or just use 5.1",
-     "md": "`pwsh.exe` (7) and `powershell.exe` (5.1) are installed side by side. For a script built on old cmdlets, running it in 5.1 is often simpler.",
-     "source": "brief"
-    },
-    {
-     "type": "text",
-     "title": "Recap",
-     "md": "- `Get-WinEvent` with `-FilterHashtable` and `-MaxEvents`; `*-EventLog` is gone in 7\n- `Get-CimInstance` replaces `Get-WmiObject`\n- `Import-Module -UseWindowsPowerShell` for 5.1-only modules\n- Practice on a lab PC",
-     "source": "app"
-    }
-   ]
-  }
- ],
- "quiz": [
-  {
-   "id": "s09-q1",
-   "q": "A forum script uses `Get-EventLog`. What happens in PowerShell 7?",
-   "options": [
-    "It is not found: the *-EventLog cmdlets were removed in 7",
-    "It works the same",
-    "It asks to install itself"
-   ],
-   "answer": 0,
-   "explain": "Use Get-WinEvent in 7.",
-   "source": "brief"
-  },
-  {
-   "id": "s09-q2",
-   "q": "What replaces `Get-WmiObject` in PowerShell 7?",
-   "options": [
-    "`Get-CimInstance`",
-    "`Get-WinEvent`",
-    "`Get-Wmi7Object`"
-   ],
-   "answer": 0,
-   "explain": "The CimCmdlets replace WMI v1.",
-   "source": "brief"
-  },
-  {
-   "id": "s09-q3",
-   "q": "Why is `-FilterHashtable` better than piping Get-WinEvent to Where-Object?",
-   "options": [
-    "It filters as events are read instead of reading everything first",
-    "Where-Object cannot read events",
-    "It also deletes old events"
-   ],
-   "answer": 0,
-   "explain": "Microsoft calls the filter parameters more efficient.",
-   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md"
-  },
-  {
-   "id": "s09-q4",
-   "q": "Which parameter limits Get-WinEvent to the newest 20 events?",
-   "options": [
-    "`-MaxEvents 20`",
-    "`-First 20`",
-    "`-Newest 20`"
-   ],
-   "answer": 0,
-   "explain": "`-Newest` belongs to the old Get-EventLog.",
-   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md"
-  },
-  {
-   "id": "s09-q5",
-   "q": "How can PowerShell 7 use a module that only works in 5.1?",
-   "options": [
-    "`Import-Module -UseWindowsPowerShell`",
-    "`Import-Module -Force51`",
-    "It cannot"
-   ],
-   "answer": 0,
-   "explain": "It runs the module in a Windows PowerShell process.",
-   "source": "brief"
-  },
-  {
-   "id": "s09-q6",
-   "q": "In Microsoft's Get-WinEvent docs, what is Level 4?",
-   "options": [
-    "Information",
-    "Critical",
-    "Error"
-   ],
-   "answer": 0,
-   "explain": "Example 19 suppresses Level 4 (Information).",
-   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md"
-  }
- ],
- "exercises": [
-  {
-   "id": "s09-x1",
-   "type": "order",
-   "title": "Find why the PC rebooted",
-   "xp": 40,
-   "ticket": "Order the steps for \"my PC restarted by itself last night\".",
-   "steps": [
-    "Ask when it happened and what the user saw",
-    "Get-WinEvent -FilterHashtable @{ LogName = 'System'; StartTime = (Get-Date).AddDays(-1) }",
-    "Read the events around that time for errors and shutdown reasons",
-    "Write what you found in the ticket"
-   ],
-   "explain": "Ask first, then narrow the log to the right time, read it, and record it.",
-   "hints": [
-    "You need a time before you can filter the log.",
-    "The ticket note comes last."
-   ],
-   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md",
-   "code": false
-  },
-  {
-   "id": "s09-x2",
-   "type": "fix",
-   "title": "Old script fails in 7",
-   "xp": 40,
-   "ticket": "This disk report works in 5.1 but fails in PowerShell 7. Find the broken line.",
-   "lines": [
-    "$disks = Get-WmiObject -Class Win32_LogicalDisk",
-    "$disks | Select-Object DeviceID, FreeSpace"
-   ],
-   "broken": 0,
-   "fixes": [
-    "$disks = Get-CimInstance -ClassName Win32_LogicalDisk",
-    "$disks = Get-WinEvent -ClassName Win32_LogicalDisk",
-    "$disks = Get-Item Win32_LogicalDisk"
-   ],
-   "answer": 0,
-   "explain": "Get-WmiObject was removed in PowerShell 7. Get-CimInstance reads the same WMI class.",
-   "hints": [
-    "Which family of cmdlets was removed in 7?",
-    "The replacement is in the CimCmdlets module."
-   ],
-   "source": "brief"
-  }
- ],
- "boss": {
-  "id": "s09-boss",
-  "type": "review",
-  "title": "Modernize the health check",
-  "xp": 100,
-  "source": "brief",
-  "ticket": "**From:** Your team lead\n\n\"Our old health-check script breaks in PowerShell 7. Review it.\"",
-  "stages": [
-   {
-    "type": "fix",
-    "prompt": "Part 1: the event check.",
-    "lines": [
-     "$errors = Get-EventLog -LogName System -EntryType Error -Newest 20",
-     "$errors | Format-Table TimeGenerated, Source"
-    ],
-    "broken": 0,
-    "fixes": [
-     "$errors = Get-WinEvent -FilterHashtable @{ LogName = 'System'; Level = 2 } -MaxEvents 20",
-     "$errors = Get-EventLog7 -LogName System",
-     "$errors = Get-WinEvent -LogName System | Where-Object Level -eq 2 | Select-Object -Last 20"
-    ],
-    "answer": 0,
-    "explain": "Get-EventLog was removed in 7. Get-WinEvent with FilterHashtable and MaxEvents replaces it."
-   },
-   {
-    "type": "fix",
-    "prompt": "Part 2: the OS check.",
-    "lines": [
-     "$os = Get-WmiObject Win32_OperatingSystem",
-     "$os.Caption"
-    ],
-    "broken": 0,
-    "fixes": [
-     "$os = Get-CimInstance -ClassName Win32_OperatingSystem",
-     "$os = Get-WmiObject Win32_OperatingSystem -UseWindowsPowerShell",
-     "$os = [Win32_OperatingSystem]"
-    ],
-    "answer": 0,
-    "explain": "Get-CimInstance replaces Get-WmiObject."
-   },
-   {
-    "type": "order",
-    "prompt": "Part 3: how to roll out the fixed script.",
-    "steps": [
-     "Run it on a lab PC in PowerShell 7",
-     "Compare its output with the old script in 5.1",
-     "Run it on one real PC with the user's permission",
-     "Share it with the team"
-    ],
-    "explain": "Lab first, compare, one real PC, then share."
-   }
   ],
-  "hints": [
-   "Parts 1 and 2: two families of cmdlets were removed in PowerShell 7.",
-   "Event logs: Get-WinEvent. WMI: Get-CimInstance."
+  "quiz": [
+    {
+      "id": "s09-q1",
+      "q": "A forum script uses `Get-EventLog`. What happens in PowerShell 7?",
+      "options": [
+        "It is not found: the *-EventLog cmdlets were removed in 7",
+        "It works the same",
+        "It asks to install itself"
+      ],
+      "answer": 0,
+      "explain": "Use Get-WinEvent in 7.",
+      "source": "brief"
+    },
+    {
+      "id": "s09-q2",
+      "q": "What replaces `Get-WmiObject` in PowerShell 7?",
+      "options": [
+        "`Get-CimInstance`",
+        "`Get-WinEvent`",
+        "`Get-Wmi7Object`"
+      ],
+      "answer": 0,
+      "explain": "The CimCmdlets replace WMI v1.",
+      "source": "brief"
+    },
+    {
+      "id": "s09-q3",
+      "q": "Why is `-FilterHashtable` better than piping Get-WinEvent to Where-Object?",
+      "options": [
+        "It filters as events are read instead of reading everything first",
+        "Where-Object cannot read events",
+        "It also deletes old events"
+      ],
+      "answer": 0,
+      "explain": "Microsoft calls the filter parameters more efficient.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md"
+    },
+    {
+      "id": "s09-q4",
+      "q": "Which parameter limits Get-WinEvent to the newest 20 events?",
+      "options": [
+        "`-MaxEvents 20`",
+        "`-First 20`",
+        "`-Newest 20`"
+      ],
+      "answer": 0,
+      "explain": "`-Newest` belongs to the old Get-EventLog.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md"
+    },
+    {
+      "id": "s09-q5",
+      "q": "How can PowerShell 7 use a module that only works in 5.1?",
+      "options": [
+        "`Import-Module -UseWindowsPowerShell`",
+        "`Import-Module -Force51`",
+        "It cannot"
+      ],
+      "answer": 0,
+      "explain": "It runs the module in a Windows PowerShell process.",
+      "source": "brief"
+    },
+    {
+      "id": "s09-q6",
+      "q": "In Microsoft's Get-WinEvent docs, what is Level 4?",
+      "options": [
+        "Information",
+        "Critical",
+        "Error"
+      ],
+      "answer": 0,
+      "explain": "Example 19 suppresses Level 4 (Information).",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md"
+    }
   ],
-  "explain": "Most \"it broke in PowerShell 7\" problems are removed cmdlets with direct replacements."
- },
- "danger": [
-  {
-   "id": "s09-d1",
-   "title": "\"Clear the errors\" script",
-   "xp": 40,
-   "intro": "A user says an AI told them to run this to \"fix the errors in Event Viewer\". Which lines are risky?",
-   "takeaway": "Event logs are evidence. Never delete them to make errors \"go away\"; read them to find the cause.",
-   "lines": [
+  "exercises": [
     {
-     "code": "Get-WinEvent -FilterHashtable @{ LogName = 'System'; Level = 2 } -MaxEvents 20",
-     "why": "Only reads recent errors."
-    },
-    {
-     "code": "Get-WinEvent -ListLog * | ForEach-Object { wevtutil cl $_.LogName }",
-     "risk": "high",
-     "why": "`Get-WinEvent -ListLog *` lists **every** event log, and `wevtutil cl` clears all events from a log. So this empties every log on the PC, with no backup (`wevtutil cl` only keeps one if you add `/bu`). The evidence of what went wrong is gone, and nothing is fixed.",
-     "q": {
-      "q": "What does this line do?",
-      "options": [
-       "Clears every event log on the PC",
-       "Clears only error events",
-       "Nothing: wevtutil only reads logs"
+      "id": "s09-x1",
+      "type": "order",
+      "title": "Find why the PC rebooted",
+      "xp": 40,
+      "ticket": "Order the steps for \"my PC restarted by itself last night\".",
+      "steps": [
+        "Ask when it happened and what the user saw",
+        "Get-WinEvent -FilterHashtable @{ LogName = 'System'; StartTime = (Get-Date).AddDays(-1) }",
+        "Read the events around that time for errors and shutdown reasons",
+        "Write what you found in the ticket"
       ],
-      "answer": 0
-     }
+      "explain": "Ask first, then narrow the log to the right time, read it, and record it.",
+      "hints": [
+        "You need a time before you can filter the log.",
+        "The ticket note comes last."
+      ],
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md",
+      "code": false
     },
     {
-     "code": "Get-CimInstance -ClassName Win32_OperatingSystem",
-     "why": "Only reads OS information."
+      "id": "s09-x2",
+      "type": "fix",
+      "title": "Old script fails in 7",
+      "xp": 40,
+      "ticket": "This disk report works in 5.1 but fails in PowerShell 7. Find the broken line.",
+      "lines": [
+        "$disks = Get-WmiObject -Class Win32_LogicalDisk",
+        "$disks | Select-Object DeviceID, FreeSpace"
+      ],
+      "broken": 0,
+      "fixes": [
+        "$disks = Get-CimInstance -ClassName Win32_LogicalDisk",
+        "$disks = Get-WinEvent -ClassName Win32_LogicalDisk",
+        "$disks = Get-Item Win32_LogicalDisk"
+      ],
+      "answer": 0,
+      "explain": "Get-WmiObject was removed in PowerShell 7. Get-CimInstance reads the same WMI class.",
+      "hints": [
+        "Which family of cmdlets was removed in 7?",
+        "The replacement is in the CimCmdlets module."
+      ],
+      "source": "brief"
     }
-   ],
-   "source": "docs:MicrosoftDocs/windowsserverdocs/WindowsServerDocs/administration/windows-commands/wevtutil.md | wevtutil + MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md"
+  ],
+  "boss": {
+    "id": "s09-boss",
+    "type": "review",
+    "title": "Modernize the health check",
+    "xp": 100,
+    "source": "brief",
+    "ticket": "**From:** Your team lead\n\n\"Our old health-check script breaks in PowerShell 7. Review it.\"",
+    "stages": [
+      {
+        "type": "fix",
+        "prompt": "Part 1: the event check.",
+        "lines": [
+          "$errors = Get-EventLog -LogName System -EntryType Error -Newest 20",
+          "$errors | Format-Table TimeGenerated, Source"
+        ],
+        "broken": 0,
+        "fixes": [
+          "$errors = Get-WinEvent -FilterHashtable @{ LogName = 'System'; Level = 2 } -MaxEvents 20",
+          "$errors = Get-EventLog7 -LogName System",
+          "$errors = Get-WinEvent -LogName System | Where-Object Level -eq 2 | Select-Object -Last 20"
+        ],
+        "answer": 0,
+        "explain": "Get-EventLog was removed in 7. Get-WinEvent with FilterHashtable and MaxEvents replaces it."
+      },
+      {
+        "type": "fix",
+        "prompt": "Part 2: the OS check.",
+        "lines": [
+          "$os = Get-WmiObject Win32_OperatingSystem",
+          "$os.Caption"
+        ],
+        "broken": 0,
+        "fixes": [
+          "$os = Get-CimInstance -ClassName Win32_OperatingSystem",
+          "$os = Get-WmiObject Win32_OperatingSystem -UseWindowsPowerShell",
+          "$os = [Win32_OperatingSystem]"
+        ],
+        "answer": 0,
+        "explain": "Get-CimInstance replaces Get-WmiObject."
+      },
+      {
+        "type": "order",
+        "prompt": "Part 3: how to roll out the fixed script.",
+        "steps": [
+          "Run it on a lab PC in PowerShell 7",
+          "Compare its output with the old script in 5.1",
+          "Run it on one real PC with the user's permission",
+          "Share it with the team"
+        ],
+        "explain": "Lab first, compare, one real PC, then share."
+      }
+    ],
+    "hints": [
+      "Parts 1 and 2: two families of cmdlets were removed in PowerShell 7.",
+      "Event logs: Get-WinEvent. WMI: Get-CimInstance."
+    ],
+    "explain": "Most \"it broke in PowerShell 7\" problems are removed cmdlets with direct replacements."
   },
-  {
-   "id": "s09-d2",
-   "title": "Startup cleanup",
-   "xp": 40,
-   "source": "brief",
-   "intro": "A \"make Windows boot faster\" script from a forum. Which lines are risky?",
-   "takeaway": "A \"speed-up\" that stops services in bulk breaks more than it fixes. Change one service, for a reason, after a -WhatIf.",
-   "lines": [
+  "danger": [
     {
-     "code": "Get-Service | Where-Object StartType -eq Automatic | Select-Object Name, Status",
-     "why": "Only lists automatic services."
-    },
-    {
-     "code": "Get-Service | Where-Object StartType -eq Automatic | Stop-Service -Force",
-     "risk": "high",
-     "why": "Stops **every** automatic service, including ones Windows needs, with no -WhatIf preview.",
-     "q": {
-      "q": "Which services does this stop?",
-      "options": [
-       "Every service set to start automatically",
-       "Only third-party services",
-       "Only services that are already stopped"
+      "id": "s09-d1",
+      "title": "\"Clear the errors\" script",
+      "xp": 40,
+      "intro": "A user says an AI told them to run this to \"fix the errors in Event Viewer\". Which lines are risky?",
+      "takeaway": "Event logs are evidence. Never delete them to make errors \"go away\"; read them to find the cause.",
+      "lines": [
+        {
+          "code": "Get-WinEvent -FilterHashtable @{ LogName = 'System'; Level = 2 } -MaxEvents 20",
+          "why": "Only reads recent errors."
+        },
+        {
+          "code": "Get-WinEvent -ListLog * | ForEach-Object { wevtutil cl $_.LogName }",
+          "risk": "high",
+          "why": "`Get-WinEvent -ListLog *` lists **every** event log, and `wevtutil cl` clears all events from a log. So this empties every log on the PC, with no backup (`wevtutil cl` only keeps one if you add `/bu`). The evidence of what went wrong is gone, and nothing is fixed.",
+          "q": {
+            "q": "What does this line do?",
+            "options": [
+              "Clears every event log on the PC",
+              "Clears only error events",
+              "Nothing: wevtutil only reads logs"
+            ],
+            "answer": 0
+          }
+        },
+        {
+          "code": "Get-CimInstance -ClassName Win32_OperatingSystem",
+          "why": "Only reads OS information."
+        }
       ],
-      "answer": 0
-     }
+      "source": "docs:MicrosoftDocs/windowsserverdocs/WindowsServerDocs/administration/windows-commands/wevtutil.md | wevtutil + MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md"
     },
     {
-     "code": "Get-WinEvent -LogName System -MaxEvents 5",
-     "why": "Only reads the newest events."
+      "id": "s09-d2",
+      "title": "Startup cleanup",
+      "xp": 40,
+      "source": "brief",
+      "intro": "A \"make Windows boot faster\" script from a forum. Which lines are risky?",
+      "takeaway": "A \"speed-up\" that stops services in bulk breaks more than it fixes. Change one service, for a reason, after a -WhatIf.",
+      "lines": [
+        {
+          "code": "Get-Service | Where-Object StartType -eq Automatic | Select-Object Name, Status",
+          "why": "Only lists automatic services."
+        },
+        {
+          "code": "Get-Service | Where-Object StartType -eq Automatic | Stop-Service -Force",
+          "risk": "high",
+          "why": "Stops **every** automatic service, including ones Windows needs, with no -WhatIf preview.",
+          "q": {
+            "q": "Which services does this stop?",
+            "options": [
+              "Every service set to start automatically",
+              "Only third-party services",
+              "Only services that are already stopped"
+            ],
+            "answer": 0
+          }
+        },
+        {
+          "code": "Get-WinEvent -LogName System -MaxEvents 5",
+          "why": "Only reads the newest events."
+        }
+      ]
     }
-   ]
-  }
- ]
+  ]
 }

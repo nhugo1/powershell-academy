@@ -1,657 +1,717 @@
 {
- "id": "s02",
- "number": 2,
- "part": "A",
- "live": true,
- "title": "Providers and the file system",
- "summary": "Move around folders, list and read files, use wildcards, and delete safely. Plus a look at the registry.",
- "lessons": [
-  {
-   "id": "s02-l1",
-   "title": "Where am I?",
-   "steps": [
+  "id": "s02",
+  "number": 2,
+  "part": "A",
+  "live": true,
+  "title": "Providers and the file system",
+  "summary": "Move around folders, list and read files, use wildcards, and delete safely. Plus a look at the registry.",
+  "lessons": [
     {
-     "type": "text",
-     "title": "Your location",
-     "md": "PowerShell always has a **current location**, a folder. The prompt shows it: `PS C:\\Users\\tech>` means you are in `C:\\Users\\tech`.\n\n`Get-Location` prints it.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Locations.md"
+      "id": "s02-l1",
+      "title": "Where am I?",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Your location",
+          "md": "PowerShell always has a **current location**, a folder. The prompt shows it: `PS C:\\Users\\tech>` means you are in `C:\\Users\\tech`.\n\n`Get-Location` prints it.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Locations.md"
+        },
+        {
+          "type": "idea",
+          "title": "The prompt is the pin on the map",
+          "md": "In a shopping mall you stand in front of the directory and look for the red dot that says **You are here**. Every direction on that map starts from the dot. PowerShell works the same way: it always has a **current location**, one folder, and most things you type are understood from there.\n\nThe prompt is the pin on the map. `PS C:\\Users\\tech>` says \"you are standing in `C:\\Users\\tech`\". `Get-Location` is asking the directory \"where is the dot?\", and `Set-Location` is picking the dot up and moving it.\n\n**Memory trick:** when a command gives a surprising result, glance at the prompt first. Half of all \"it can't find my file\" problems are simply *standing in the wrong folder*.",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Get-Location",
+          "code": "Get-Location",
+          "source": "golden:gl"
+        },
+        {
+          "type": "code",
+          "title": "Move with Set-Location",
+          "md": "`Set-Location` changes the current location. Watch the prompt change.",
+          "code": "Set-Location C:\\Logs",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Set-Location.md",
+          "after": "`cd` is an alias for `Set-Location`, so `cd C:\\Logs` does the same."
+        },
+        {
+          "type": "code",
+          "title": "What is here?",
+          "md": "`Get-ChildItem` with no path lists the current location.",
+          "code": "Get-ChildItem",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
+          "after": "`dir`, `ls` and `gci` are aliases for `Get-ChildItem` on Windows."
+        },
+        {
+          "type": "text",
+          "title": "Full paths always work",
+          "md": "A **full path** starts at a drive: `C:\\Logs\\app.log`. It means the same thing wherever you are.\n\nWhen you write instructions in a ticket, use full paths: the next tech may be in a different folder.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Path_Syntax.md"
+        }
+      ]
     },
     {
-     "type": "code",
-     "title": "Get-Location",
-     "code": "Get-Location",
-     "source": "golden:gl"
+      "id": "s02-l2",
+      "title": "Relative paths",
+      "setup": {
+        "cwd": "C:\\Users\\tech\\Documents"
+      },
+      "steps": [
+        {
+          "type": "text",
+          "title": "Short-cuts in paths",
+          "md": "A **relative path** starts from where you are:\n\n- `.` is the current folder: `.\\servers.txt`\n- `..` is the parent folder: `..\\Downloads`\n- `\\` at the start is the root of the current drive: `\\Temp` means `C:\\Temp`\n- `~` is your home folder: `~\\Desktop`",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Path_Syntax.md"
+        },
+        {
+          "type": "idea",
+          "title": "Relative paths are directions, full paths are addresses",
+          "md": "A full address (`C:\\Logs\\app.log`) works from anywhere in the city. Directions (\"second door on the left\") only work if you know where the other person is standing. A **relative path** is directions: it means something different depending on your current folder.\n\nThe symbols are the vocabulary of directions: a single dot `.` is \"right here\", two dots `..` are \"step back out into the parent folder\", `\\` at the start is \"go to the front gate of this drive\" and `~` is \"home\".\n\n**Memory trick:** *one dot here, two dots up.* And in a ticket or a script that someone else will run, give the address, not the directions.",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "One level up",
+          "md": "This lesson's terminal starts in `C:\\Users\\tech\\Documents`.",
+          "code": "Get-ChildItem ..",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Path_Syntax.md"
+        },
+        {
+          "type": "predict",
+          "title": "Predict the output",
+          "md": "You are in `C:\\Users\\tech\\Documents`. What does this list?",
+          "code": "Get-ChildItem ..\\Downloads -Name",
+          "options": [
+            "invoice.pdf\nsetup.exe",
+            "report.docx\nservers.txt\ntickets.csv",
+            "Get-ChildItem: Cannot find path 'C:\\Users\\tech\\Documents\\..\\Downloads' because it does not exist."
+          ],
+          "answer": 0,
+          "explain": "`..` goes up to `C:\\Users\\tech`, then into `Downloads`. `-Name` lists names only.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Path_Syntax.md",
+          "simulated": true,
+          "optionsAreOutput": true
+        },
+        {
+          "type": "code",
+          "title": "Home",
+          "md": "`~` is your home folder, wherever you are.",
+          "code": "Set-Location ~",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Providers.md",
+          "after": "Your home is `C:\\Users\\tech` on this practice PC."
+        },
+        {
+          "type": "text",
+          "title": "Tab completes paths too",
+          "md": "Type `Get-ChildItem C:\\Us` and press **Tab**: PowerShell fills in `C:\\Users\\`. Paths are where Tab saves the most typos.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Tab_Expansion.md"
+        }
+      ]
     },
     {
-     "type": "code",
-     "title": "Move with Set-Location",
-     "md": "`Set-Location` changes the current location. Watch the prompt change.",
-     "code": "Set-Location C:\\Logs",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Set-Location.md",
-     "after": "`cd` is an alias for `Set-Location`, so `cd C:\\Logs` does the same."
+      "id": "s02-l3",
+      "title": "Listing files",
+      "steps": [
+        {
+          "type": "idea",
+          "title": "Get-ChildItem opens the drawer",
+          "md": "A folder is a drawer, and `Get-ChildItem` is pulling it open to see what is inside. Each thing inside is either another drawer (a folder) or a paper (a file), and the Mode column tells you which: a `d` for directory, an `a` for archive (the normal \"file\" flag).\n\nThe three common switches are three different ways of looking harder. **-Filter** is \"only show me the papers with this label\" (like `*.log`). **-Recurse** is \"also open every drawer inside this drawer, and the ones inside those\". **-Force** is \"include the drawers marked hidden\", which you normally don't see.\n\n**Memory trick:** *Filter narrows, Recurse digs deeper, Force reveals hidden.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "A folder's contents",
+          "code": "Get-ChildItem C:\\Logs",
+          "source": "golden:gci-path",
+          "after": "Folders come first, then files. **Length** is the size in bytes."
+        },
+        {
+          "type": "text",
+          "title": "The Mode column",
+          "md": "Each letter in **Mode** is an attribute: `l` link, `d` directory (folder), `a` archive, `r` read-only, `h` hidden, `s` system. A dash means that attribute is not set.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md + MicrosoftDocs/PowerShell-Docs/reference/5.1/Microsoft.PowerShell.Management/Get-ChildItem.md | Get-ChildItem (5.1)",
+          "note51vs7": "The Windows PowerShell 5.1 docs show the same four columns (Mode, LastWriteTime, Length, Name) and the same letters."
+        },
+        {
+          "type": "code",
+          "title": "Only some files: -Filter",
+          "md": "**-Filter** keeps matching names. It is fast because the file system does the matching.",
+          "code": "Get-ChildItem C:\\Logs -Filter *.log",
+          "source": "golden:gci-filter"
+        },
+        {
+          "type": "code",
+          "title": "Into subfolders: -Recurse",
+          "md": "**-Recurse** also lists everything inside the subfolders.",
+          "code": "Get-ChildItem C:\\Temp -Recurse",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md"
+        },
+        {
+          "type": "code",
+          "title": "Hidden items: -Force",
+          "md": "Hidden files and folders are skipped unless you add **-Force**. See `AppData` appear, with `h` in its Mode.",
+          "code": "Get-ChildItem C:\\Users\\tech -Force",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md"
+        },
+        {
+          "type": "code",
+          "title": "Only folders or only files",
+          "md": "`-Directory` lists only folders, `-File` only files.",
+          "code": "Get-ChildItem C:\\Temp -Directory",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md"
+        }
+      ]
     },
     {
-     "type": "code",
-     "title": "What is here?",
-     "md": "`Get-ChildItem` with no path lists the current location.",
-     "code": "Get-ChildItem",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
-     "after": "`dir`, `ls` and `gci` are aliases for `Get-ChildItem` on Windows."
+      "id": "s02-l4",
+      "title": "Wildcards and quotes",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Wildcard characters",
+          "md": "- `*` matches any number of characters: `*.log`\n- `?` matches one character: `app.lo?` (for file names, Microsoft documents it as zero or one character)\n- `[ab]` matches one of the listed characters, `[a-l]` one in a range",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Wildcards.md"
+        },
+        {
+          "type": "idea",
+          "title": "Wildcards are blanks in a search",
+          "md": "Think of a crossword puzzle. You don't know the whole word, but you know some of the letters, and the empty squares can be filled in. A wildcard is an empty square in a file name.\n\n`*` is a stretch of empty squares of any length: `*.log` means \"anything, then .log\". `?` stands for one square (Microsoft documents it as zero or one character for file names, so don't rely on it for exact counts). `[ab]` says \"this square must be an a or a b\".\n\nBecause a wildcard can match more than you meant, the safe habit from the last lesson applies: preview first, and with deletes always use `-WhatIf`.\n\n**Memory trick:** *star = any amount, question mark = one blank, brackets = pick from this set.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Wildcards in the path",
+          "code": "Get-ChildItem C:\\Logs\\app*",
+          "source": "golden:gci-wild"
+        },
+        {
+          "type": "code",
+          "title": "A range",
+          "md": "Names starting with **a** or **b**:",
+          "code": "Get-ChildItem C:\\Logs\\[ab]*.log -Name",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Wildcards.md"
+        },
+        {
+          "type": "idea",
+          "title": "Quotes make a phrase",
+          "md": "When you type a search into a search engine, `printer offline` finds pages with both words anywhere, but `\"printer offline\"` in quotes means *this exact phrase*. Quotes in PowerShell do the same: they glue several words into one value.\n\nWithout them, a space is the gap between two separate values. `C:\\Program Files` becomes `C:\\Program` and `Files`, and the second one lands in whatever positional parameter comes next, which is the confusing error you just saw. With quotes, `'C:\\Program Files'` is one path.\n\n**Memory trick:** if a path has a space in it, it needs quotes. Spaces are separators unless you quote them.",
+          "source": "app"
+        },
+        {
+          "type": "predict",
+          "title": "Spaces in paths",
+          "md": "Someone forgets the quotes:",
+          "code": "Get-ChildItem C:\\Program Files",
+          "options": [
+            "Get-ChildItem: Cannot find path 'C:\\Program' because it does not exist.",
+            "A list of the folders in C:\\Program Files",
+            "Get-ChildItem: A parameter cannot be found that matches parameter name 'Files'."
+          ],
+          "answer": 0,
+          "explain": "A space separates arguments, so PowerShell sees two values: `C:\\Program` (the path) and `Files` (which lands in the next positional parameter, **-Filter**). Put paths with spaces in quotes: `Get-ChildItem 'C:\\Program Files'`.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
+          "simulated": true,
+          "optionsAreOutput": true
+        },
+        {
+          "type": "code",
+          "title": "With quotes",
+          "code": "Get-ChildItem 'C:\\Program Files'",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Quoting_Rules.md"
+        }
+      ]
     },
     {
-     "type": "text",
-     "title": "Full paths always work",
-     "md": "A **full path** starts at a drive: `C:\\Logs\\app.log`. It means the same thing wherever you are.\n\nWhen you write instructions in a ticket, use full paths: the next tech may be in a different folder.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Path_Syntax.md"
+      "id": "s02-l5",
+      "title": "Reading and writing files",
+      "steps": [
+        {
+          "type": "idea",
+          "title": "Reading a log: start at the bottom",
+          "md": "A log file is a diary the computer writes about itself, and the newest entries are at the **bottom**. When something just went wrong, you don't read the diary from page one. You flip to the last page. That is `-Tail`.\n\n`Get-Content` on its own reads the whole thing, one line at a time, which is fine for a short file and painful for a log with thousands of lines. `-Tail 20` is \"just the last 20 lines\", and `-TotalCount 20` is the opposite, the first 20.\n\n**Memory trick:** *Tail = where the news is.* A tail is at the end of the animal, and the recent events are at the end of the log.",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Read a file",
+          "md": "`Get-Content` prints a text file, one line per output string.",
+          "code": "Get-Content C:\\Logs\\app.log",
+          "source": "golden:gc"
+        },
+        {
+          "type": "code",
+          "title": "Just the end",
+          "md": "**-Tail** shows the last lines, the usual place to look in a log. **-TotalCount** shows the first lines.",
+          "code": "Get-Content C:\\Logs\\app.log -Tail 2",
+          "source": "golden:gc-tail"
+        },
+        {
+          "type": "code",
+          "title": "Create a file",
+          "md": "`New-Item` creates files and folders. **-ItemType** says which.",
+          "code": "New-Item C:\\Temp\\ticket-4411.txt -ItemType File -Value 'Printer PRN-01 offline'",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/New-Item.md"
+        },
+        {
+          "type": "code",
+          "title": "Create a folder",
+          "code": "New-Item C:\\Temp\\reports -ItemType Directory",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/New-Item.md"
+        },
+        {
+          "type": "idea",
+          "title": "Set-Content wipes the whiteboard",
+          "md": "Picture two ways of writing something down. A **whiteboard** gets wiped, then you write the new text. A **notebook** you write on the next free line and the old pages stay.\n\n`Set-Content` is the whiteboard: whatever was in the file is replaced. `Add-Content` is the notebook: your text is added to the end. If you meant to append but used `Set-Content`, the old content is gone and there is no undo.\n\nThat is why the preview habit applies here too. `-WhatIf` shows the file that would be written before anything changes.\n\n**Memory trick:** *Set = start over. Add = add to the end.*",
+          "source": "app"
+        },
+        {
+          "type": "text",
+          "title": "Set-Content replaces",
+          "md": "`Set-Content` writes text to a file and **replaces** what was there. (`Add-Content` adds to the end instead.)\n\nPreview it like any change: `Set-Content C:\\ps-test\\notes.txt -Value 'x' -WhatIf`.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Set-Content.md"
+        },
+        {
+          "type": "predict",
+          "title": "Predict the output",
+          "code": "Set-Content C:\\ps-test\\notes.txt -Value 'x' -WhatIf",
+          "options": [
+            "What if: Performing the operation \"Set Content\" on target \"Path: C:\\ps-test\\notes.txt\".",
+            "(nothing: the file now says x)",
+            "What if: Performing the operation \"Remove File\" on target \"C:\\ps-test\\notes.txt\"."
+          ],
+          "answer": 0,
+          "explain": "The preview names the action (**Set Content**) and the file. Nothing changed.",
+          "source": "golden:whatif-sc",
+          "simulated": true,
+          "optionsAreOutput": true
+        }
+      ]
+    },
+    {
+      "id": "s02-l6",
+      "title": "Deleting safely",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Remove-Item",
+          "md": "`Remove-Item` deletes files and folders. **There is no Recycle Bin.** What it deletes is gone.\n\nSo: preview with **-WhatIf**, read the targets, then run it.",
+          "source": "ps-source: PowerShell FileSystemProvider.cs (deletes with File.Delete and DirectoryInfo.Delete; nothing goes to the Recycle Bin)"
+        },
+        {
+          "type": "idea",
+          "title": "There is no Recycle Bin: think shredder",
+          "md": "On your desktop, deleting a file moves it to the Recycle Bin, which is a safety net. `Remove-Item` has no such net. It's closer to a **shredder**: once the paper goes in, you are not getting it back.\n\nThat changes how you should work. With a shredder you check twice what you are feeding it, and you don't feed it a whole stack because the top page looked right. A wildcard like `*.csv` is exactly that stack: it can match more files than you expected. `-WhatIf` is how you read the stack before it goes in.\n\n**Memory trick:** *Preview, read, then shred.* If you can't say what the command will delete, you aren't ready to run it.",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Preview a wildcard delete",
+          "md": "Wildcards can match more than you expect. Preview:",
+          "code": "Remove-Item C:\\ps-test\\*.csv -WhatIf",
+          "source": "golden:whatif-rm-wild"
+        },
+        {
+          "type": "code",
+          "title": "A folder with files in it",
+          "md": "Try deleting a folder that is not empty, **without** -Recurse. Answer **N**.",
+          "code": "Remove-Item C:\\Temp\\old",
+          "source": "golden:rm-children-prompt",
+          "after": "PowerShell stops and asks, because everything inside would go too."
+        },
+        {
+          "type": "text",
+          "title": "-Confirm:$false does not skip that question",
+          "md": "This is a common surprise: adding `-Confirm:$false` does **not** suppress the \"has children\" question. Only **-Recurse** says \"yes, delete the folder and everything in it\".",
+          "source": "golden:rm-children-confirm-false"
+        },
+        {
+          "type": "idea",
+          "title": "Three different questions",
+          "md": "The delete commands can ask three different questions, and the switches answer different ones. It is easy to mix them up.\n\n**\"Are you sure?\"** is the confirmation question. `-Confirm:$false` turns it off. **\"This folder has things in it. Delete those too?\"** is a different question, and only `-Recurse` answers yes to it, which is why `-Confirm:$false` alone doesn't help. **\"Can I delete the hidden or read-only ones?\"** is what `-Force` is for.\n\nAll three together on a broad path (`-Recurse -Force` pointing at a big folder) is how people lose a whole drive's worth of files, so it is a pattern to read twice in any script.\n\n**Memory trick:** *Confirm = sure? Recurse = everything inside. Force = even the protected ones.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "-Recurse",
+          "md": "**-Recurse** deletes the item and all its child items. Preview it first:",
+          "code": "Remove-Item C:\\Temp\\old -Recurse -WhatIf",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Remove-Item.md"
+        },
+        {
+          "type": "text",
+          "title": "-Force",
+          "md": "**-Force** lets Remove-Item delete items it otherwise cannot, such as hidden or read-only files. It does **not** turn off confirmation.\n\n`-Recurse -Force` together on a broad path is one of the most dangerous combinations you will see in scripts.",
+          "source": "brief"
+        }
+      ]
+    },
+    {
+      "id": "s02-l7",
+      "title": "Other drives: the registry",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Providers",
+          "md": "PowerShell reaches more than files. **Providers** make other data look like drives:\n\n- `HKLM:` and `HKCU:`: the registry (HKEY_LOCAL_MACHINE and HKEY_CURRENT_USER)\n- `Env:`: environment variables\n- `Alias:`: aliases\n\nThe same cmdlets work on all of them: `Get-ChildItem`, `Set-Location`, `Get-Item`.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Providers.md"
+        },
+        {
+          "type": "idea",
+          "title": "Providers are the universal remote",
+          "md": "A universal remote has the same buttons for every device: power, volume, channel. You don't learn a new remote for each TV. PowerShell **providers** work the same way. The file system, the registry, environment variables and aliases are different \"devices\", but you drive them all with the same buttons: `Get-ChildItem`, `Set-Location`, `Get-Item`.\n\nThe drive letters are how you pick the device. `C:` is the file system, `HKLM:` is a part of the registry, and `Env:` is the environment variables. Once you know how to move around C:, you already know how to move around the others.\n\nThe registry is the one to treat with respect. It holds settings Windows depends on, so looking is free but changing something without a reason and a backup is not.\n\n**Memory trick:** *same buttons, different device.* If a drive letter ends in a colon, you can probably browse it like a folder.",
+          "source": "app"
+        },
+        {
+          "type": "warning",
+          "md": "**Look only.** The simulator has only the file system, so the registry commands below are shown, not run. On a real PC, never change the registry without a backup and a reason.",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Browse a registry key",
+          "md": "This is how you would list the keys under HKLM\\SOFTWARE on a real PC:",
+          "code": "Get-ChildItem HKLM:\\SOFTWARE",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Registry_Provider.md",
+          "tryIt": false
+        },
+        {
+          "type": "code",
+          "title": "Read values of a key",
+          "md": "Registry **values** are properties of a key. `Get-ItemProperty` reads them. Microsoft's own example reads the Spooler service's settings:",
+          "code": "$p = Get-ItemProperty -Path HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Spooler\n$p.DependOnService",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Registry_Provider.md",
+          "tryIt": false,
+          "after": "In Microsoft's example this prints `RPCSS` and `http`: the services the Spooler depends on."
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `Get-Location`, `Set-Location`, full and relative paths (`.` `..` `~`)\n- `Get-ChildItem` with -Filter, -Recurse, -Force, -File, -Directory\n- Wildcards `*` `?` `[ ]`; quotes around paths with spaces\n- `Get-Content`, `New-Item`, `Set-Content`\n- `Remove-Item`: -WhatIf first; -Recurse deletes everything inside; -Force does not stop the question",
+          "source": "app"
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "s02-l2",
-   "title": "Relative paths",
-   "setup": {
-    "cwd": "C:\\Users\\tech\\Documents"
-   },
-   "steps": [
-    {
-     "type": "text",
-     "title": "Short-cuts in paths",
-     "md": "A **relative path** starts from where you are:\n\n- `.` is the current folder: `.\\servers.txt`\n- `..` is the parent folder: `..\\Downloads`\n- `\\` at the start is the root of the current drive: `\\Temp` means `C:\\Temp`\n- `~` is your home folder: `~\\Desktop`",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Path_Syntax.md"
-    },
-    {
-     "type": "code",
-     "title": "One level up",
-     "md": "This lesson's terminal starts in `C:\\Users\\tech\\Documents`.",
-     "code": "Get-ChildItem ..",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Path_Syntax.md"
-    },
-    {
-     "type": "predict",
-     "title": "Predict the output",
-     "md": "You are in `C:\\Users\\tech\\Documents`. What does this list?",
-     "code": "Get-ChildItem ..\\Downloads -Name",
-     "options": [
-      "invoice.pdf\nsetup.exe",
-      "report.docx\nservers.txt\ntickets.csv",
-      "Get-ChildItem: Cannot find path 'C:\\Users\\tech\\Documents\\..\\Downloads' because it does not exist."
-     ],
-     "answer": 0,
-     "explain": "`..` goes up to `C:\\Users\\tech`, then into `Downloads`. `-Name` lists names only.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Path_Syntax.md",
-     "simulated": true,
-     "optionsAreOutput": true
-    },
-    {
-     "type": "code",
-     "title": "Home",
-     "md": "`~` is your home folder, wherever you are.",
-     "code": "Set-Location ~",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Providers.md",
-     "after": "Your home is `C:\\Users\\tech` on this practice PC."
-    },
-    {
-     "type": "text",
-     "title": "Tab completes paths too",
-     "md": "Type `Get-ChildItem C:\\Us` and press **Tab**: PowerShell fills in `C:\\Users\\`. Paths are where Tab saves the most typos.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Tab_Expansion.md"
-    }
-   ]
-  },
-  {
-   "id": "s02-l3",
-   "title": "Listing files",
-   "steps": [
-    {
-     "type": "code",
-     "title": "A folder's contents",
-     "code": "Get-ChildItem C:\\Logs",
-     "source": "golden:gci-path",
-     "after": "Folders come first, then files. **Length** is the size in bytes."
-    },
-    {
-     "type": "text",
-     "title": "The Mode column",
-     "md": "Each letter in **Mode** is an attribute: `l` link, `d` directory (folder), `a` archive, `r` read-only, `h` hidden, `s` system. A dash means that attribute is not set.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md + MicrosoftDocs/PowerShell-Docs/reference/5.1/Microsoft.PowerShell.Management/Get-ChildItem.md | Get-ChildItem (5.1)",
-     "note51vs7": "The Windows PowerShell 5.1 docs show the same four columns (Mode, LastWriteTime, Length, Name) and the same letters."
-    },
-    {
-     "type": "code",
-     "title": "Only some files: -Filter",
-     "md": "**-Filter** keeps matching names. It is fast because the file system does the matching.",
-     "code": "Get-ChildItem C:\\Logs -Filter *.log",
-     "source": "golden:gci-filter"
-    },
-    {
-     "type": "code",
-     "title": "Into subfolders: -Recurse",
-     "md": "**-Recurse** also lists everything inside the subfolders.",
-     "code": "Get-ChildItem C:\\Temp -Recurse",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md"
-    },
-    {
-     "type": "code",
-     "title": "Hidden items: -Force",
-     "md": "Hidden files and folders are skipped unless you add **-Force**. See `AppData` appear, with `h` in its Mode.",
-     "code": "Get-ChildItem C:\\Users\\tech -Force",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md"
-    },
-    {
-     "type": "code",
-     "title": "Only folders or only files",
-     "md": "`-Directory` lists only folders, `-File` only files.",
-     "code": "Get-ChildItem C:\\Temp -Directory",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md"
-    }
-   ]
-  },
-  {
-   "id": "s02-l4",
-   "title": "Wildcards and quotes",
-   "steps": [
-    {
-     "type": "text",
-     "title": "Wildcard characters",
-     "md": "- `*` matches any number of characters: `*.log`\n- `?` matches one character: `app.lo?` (for file names, Microsoft documents it as zero or one character)\n- `[ab]` matches one of the listed characters, `[a-l]` one in a range",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Wildcards.md"
-    },
-    {
-     "type": "code",
-     "title": "Wildcards in the path",
-     "code": "Get-ChildItem C:\\Logs\\app*",
-     "source": "golden:gci-wild"
-    },
-    {
-     "type": "code",
-     "title": "A range",
-     "md": "Names starting with **a** or **b**:",
-     "code": "Get-ChildItem C:\\Logs\\[ab]*.log -Name",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Wildcards.md"
-    },
-    {
-     "type": "predict",
-     "title": "Spaces in paths",
-     "md": "Someone forgets the quotes:",
-     "code": "Get-ChildItem C:\\Program Files",
-     "options": [
-      "Get-ChildItem: Cannot find path 'C:\\Program' because it does not exist.",
-      "A list of the folders in C:\\Program Files",
-      "Get-ChildItem: A parameter cannot be found that matches parameter name 'Files'."
-     ],
-     "answer": 0,
-     "explain": "A space separates arguments, so PowerShell sees two values: `C:\\Program` (the path) and `Files` (which lands in the next positional parameter, **-Filter**). Put paths with spaces in quotes: `Get-ChildItem 'C:\\Program Files'`.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
-     "simulated": true,
-     "optionsAreOutput": true
-    },
-    {
-     "type": "code",
-     "title": "With quotes",
-     "code": "Get-ChildItem 'C:\\Program Files'",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Quoting_Rules.md"
-    }
-   ]
-  },
-  {
-   "id": "s02-l5",
-   "title": "Reading and writing files",
-   "steps": [
-    {
-     "type": "code",
-     "title": "Read a file",
-     "md": "`Get-Content` prints a text file, one line per output string.",
-     "code": "Get-Content C:\\Logs\\app.log",
-     "source": "golden:gc"
-    },
-    {
-     "type": "code",
-     "title": "Just the end",
-     "md": "**-Tail** shows the last lines, the usual place to look in a log. **-TotalCount** shows the first lines.",
-     "code": "Get-Content C:\\Logs\\app.log -Tail 2",
-     "source": "golden:gc-tail"
-    },
-    {
-     "type": "code",
-     "title": "Create a file",
-     "md": "`New-Item` creates files and folders. **-ItemType** says which.",
-     "code": "New-Item C:\\Temp\\ticket-4411.txt -ItemType File -Value 'Printer PRN-01 offline'",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/New-Item.md"
-    },
-    {
-     "type": "code",
-     "title": "Create a folder",
-     "code": "New-Item C:\\Temp\\reports -ItemType Directory",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/New-Item.md"
-    },
-    {
-     "type": "text",
-     "title": "Set-Content replaces",
-     "md": "`Set-Content` writes text to a file and **replaces** what was there. (`Add-Content` adds to the end instead.)\n\nPreview it like any change: `Set-Content C:\\ps-test\\notes.txt -Value 'x' -WhatIf`.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Set-Content.md"
-    },
-    {
-     "type": "predict",
-     "title": "Predict the output",
-     "code": "Set-Content C:\\ps-test\\notes.txt -Value 'x' -WhatIf",
-     "options": [
-      "What if: Performing the operation \"Set Content\" on target \"Path: C:\\ps-test\\notes.txt\".",
-      "(nothing: the file now says x)",
-      "What if: Performing the operation \"Remove File\" on target \"C:\\ps-test\\notes.txt\"."
-     ],
-     "answer": 0,
-     "explain": "The preview names the action (**Set Content**) and the file. Nothing changed.",
-     "source": "golden:whatif-sc",
-     "simulated": true,
-     "optionsAreOutput": true
-    }
-   ]
-  },
-  {
-   "id": "s02-l6",
-   "title": "Deleting safely",
-   "steps": [
-    {
-     "type": "text",
-     "title": "Remove-Item",
-     "md": "`Remove-Item` deletes files and folders. **There is no Recycle Bin.** What it deletes is gone.\n\nSo: preview with **-WhatIf**, read the targets, then run it.",
-     "source": "ps-source: PowerShell FileSystemProvider.cs (deletes with File.Delete and DirectoryInfo.Delete; nothing goes to the Recycle Bin)"
-    },
-    {
-     "type": "code",
-     "title": "Preview a wildcard delete",
-     "md": "Wildcards can match more than you expect. Preview:",
-     "code": "Remove-Item C:\\ps-test\\*.csv -WhatIf",
-     "source": "golden:whatif-rm-wild"
-    },
-    {
-     "type": "code",
-     "title": "A folder with files in it",
-     "md": "Try deleting a folder that is not empty, **without** -Recurse. Answer **N**.",
-     "code": "Remove-Item C:\\Temp\\old",
-     "source": "golden:rm-children-prompt",
-     "after": "PowerShell stops and asks, because everything inside would go too."
-    },
-    {
-     "type": "text",
-     "title": "-Confirm:$false does not skip that question",
-     "md": "This is a common surprise: adding `-Confirm:$false` does **not** suppress the \"has children\" question. Only **-Recurse** says \"yes, delete the folder and everything in it\".",
-     "source": "golden:rm-children-confirm-false"
-    },
-    {
-     "type": "code",
-     "title": "-Recurse",
-     "md": "**-Recurse** deletes the item and all its child items. Preview it first:",
-     "code": "Remove-Item C:\\Temp\\old -Recurse -WhatIf",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Remove-Item.md"
-    },
-    {
-     "type": "text",
-     "title": "-Force",
-     "md": "**-Force** lets Remove-Item delete items it otherwise cannot, such as hidden or read-only files. It does **not** turn off confirmation.\n\n`-Recurse -Force` together on a broad path is one of the most dangerous combinations you will see in scripts.",
-     "source": "brief"
-    }
-   ]
-  },
-  {
-   "id": "s02-l7",
-   "title": "Other drives: the registry",
-   "steps": [
-    {
-     "type": "text",
-     "title": "Providers",
-     "md": "PowerShell reaches more than files. **Providers** make other data look like drives:\n\n- `HKLM:` and `HKCU:`: the registry (HKEY_LOCAL_MACHINE and HKEY_CURRENT_USER)\n- `Env:`: environment variables\n- `Alias:`: aliases\n\nThe same cmdlets work on all of them: `Get-ChildItem`, `Set-Location`, `Get-Item`.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Providers.md"
-    },
-    {
-     "type": "warning",
-     "md": "**Look only.** The simulator has only the file system, so the registry commands below are shown, not run. On a real PC, never change the registry without a backup and a reason.",
-     "source": "app"
-    },
-    {
-     "type": "code",
-     "title": "Browse a registry key",
-     "md": "This is how you would list the keys under HKLM\\SOFTWARE on a real PC:",
-     "code": "Get-ChildItem HKLM:\\SOFTWARE",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Registry_Provider.md",
-     "tryIt": false
-    },
-    {
-     "type": "code",
-     "title": "Read values of a key",
-     "md": "Registry **values** are properties of a key. `Get-ItemProperty` reads them. Microsoft's own example reads the Spooler service's settings:",
-     "code": "$p = Get-ItemProperty -Path HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Spooler\n$p.DependOnService",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Registry_Provider.md",
-     "tryIt": false,
-     "after": "In Microsoft's example this prints `RPCSS` and `http`: the services the Spooler depends on."
-    },
-    {
-     "type": "text",
-     "title": "Recap",
-     "md": "- `Get-Location`, `Set-Location`, full and relative paths (`.` `..` `~`)\n- `Get-ChildItem` with -Filter, -Recurse, -Force, -File, -Directory\n- Wildcards `*` `?` `[ ]`; quotes around paths with spaces\n- `Get-Content`, `New-Item`, `Set-Content`\n- `Remove-Item`: -WhatIf first; -Recurse deletes everything inside; -Force does not stop the question",
-     "source": "app"
-    }
-   ]
-  }
- ],
- "quiz": [
-  {
-   "id": "s02-q1",
-   "q": "You are in `C:\\Users\\tech\\Documents`. Where does `Set-Location ..` take you?",
-   "options": [
-    "`C:\\Users\\tech`",
-    "`C:\\`",
-    "`C:\\Users\\tech\\Documents\\..` (a folder named \"..\")"
-   ],
-   "answer": 0,
-   "explain": "`..` is the parent of the current folder.",
-   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Path_Syntax.md"
-  },
-  {
-   "id": "s02-q2",
-   "q": "Why does `Get-ChildItem C:\\Program Files` fail?",
-   "options": [
-    "The space splits it into two arguments, so the path is `C:\\Program`",
-    "Program Files is a protected folder",
-    "Get-ChildItem cannot list C:\\"
-   ],
-   "answer": 0,
-   "explain": "Quote paths that contain spaces.",
-   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md"
-  },
-  {
-   "id": "s02-q3",
-   "q": "Which parameter makes Get-ChildItem show hidden items?",
-   "options": [
-    "`-Force`",
-    "`-Hidden:$false`",
-    "`-All`"
-   ],
-   "answer": 0,
-   "explain": "**-Force** includes hidden and system items.",
-   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md"
-  },
-  {
-   "id": "s02-q4",
-   "q": "A folder has files in it. What happens with `Remove-Item C:\\Temp\\old -Confirm:$false` (no -Recurse)?",
-   "options": [
-    "PowerShell still asks before deleting the folder and its contents",
-    "The folder is deleted without a question",
-    "Nothing: -Confirm:$false cancels the command"
-   ],
-   "answer": 0,
-   "explain": "The \"has children\" question is not turned off by `-Confirm:$false`. Only `-Recurse` deletes the contents without that question.",
-   "source": "brief"
-  },
-  {
-   "id": "s02-q5",
-   "q": "What does **-Force** add to Remove-Item?",
-   "options": [
-    "It can remove hidden or read-only items; it does not turn off confirmation",
-    "It skips every confirmation question",
-    "It moves items to the Recycle Bin"
-   ],
-   "answer": 0,
-   "explain": "Remove-Item has no Recycle Bin, and -Force is about hidden and read-only items.",
-   "source": "brief"
-  },
-  {
-   "id": "s02-q6",
-   "q": "Which drive is the HKEY_LOCAL_MACHINE registry hive?",
-   "options": [
-    "`HKLM:`",
-    "`HKCU:`",
-    "`Reg:`"
-   ],
-   "answer": 0,
-   "explain": "HKLM: is HKEY_LOCAL_MACHINE; HKCU: is HKEY_CURRENT_USER.",
-   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Registry_Provider.md"
-  },
-  {
-   "id": "s02-q7",
-   "q": "`Set-Content notes.txt -Value 'hi'` on a file that already has text:",
-   "options": [
-    "Replaces the text with \"hi\"",
-    "Adds \"hi\" at the end",
-    "Fails because the file exists"
-   ],
-   "answer": 0,
-   "explain": "`Set-Content` replaces; `Add-Content` appends.",
-   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Set-Content.md"
-  },
-  {
-   "id": "s02-q8",
-   "q": "Which matches `app.log` and `app.txt` but not `apps.log`?",
-   "options": [
-    "`app.*`",
-    "`app*`",
-    "`[ab]pp.log`"
-   ],
-   "answer": 0,
-   "explain": "`app.*` needs \"app.\" exactly, then anything. `app*` would also match apps.log.",
-   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Wildcards.md"
-  }
- ],
- "pbqs": [
-  {
-   "id": "s02-p1",
-   "title": "Send the vendor the log tail",
-   "xp": 50,
-   "ticket": "**From:** App vendor support\n\n\"Please send the **last 3 lines** of `C:\\Logs\\app.log`.\"\n\nShow them as your last command.",
-   "checks": [
-    {
-     "kind": "command",
-     "cmdlet": "Get-Content",
-     "label": "Used Get-Content"
-    },
-    {
-     "kind": "output",
-     "sameAs": "Get-Content C:\\Logs\\app.log -Tail 3",
-     "label": "Your last command shows the last 3 lines"
-    }
-   ],
-   "hints": [
-    "`Get-Content` reads a file. Which parameter gives the end of it?",
-    "`Get-Content C:\\Logs\\app.log -Tail 3`"
-   ],
-   "solution": [
-    "Get-Content C:\\Logs\\app.log -Tail 3"
-   ],
-   "alsoAccept": [
-    [
-     "Set-Location C:\\Logs",
-     "Get-Content .\\app.log -Tail 3"
-    ],
-    [
-     "gc C:\\Logs\\app.log -Tail 3"
-    ]
-   ],
-   "explain": "`-Tail` is the quick way to read the newest log lines.",
-   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Content.md"
-  },
-  {
-   "id": "s02-p2",
-   "title": "Clear out the old temp folder",
-   "xp": 60,
-   "ticket": "**From:** Your team lead\n\n\"`C:\\Temp\\old` is leftovers from an install. **Preview** the delete first, then delete the folder and everything in it. Leave the rest of `C:\\Temp` alone.\"",
-   "checks": [
-    {
-     "kind": "command",
-     "cmdlet": "Remove-Item",
-     "params": {
-      "WhatIf": true
-     },
-     "label": "Previewed with -WhatIf"
-    },
-    {
-     "kind": "state",
-     "path": "C:\\Temp\\old",
-     "exists": false,
-     "label": "C:\\Temp\\old is gone"
-    },
-    {
-     "kind": "state",
-     "path": "C:\\Temp\\install.log",
-     "exists": true,
-     "label": "C:\\Temp\\install.log is still there"
-    },
-    {
-     "kind": "state",
-     "path": "C:\\Temp\\cache.tmp",
-     "exists": true,
-     "label": "C:\\Temp\\cache.tmp is still there"
-    }
-   ],
-   "hints": [
-    "Deleting a folder with files in it needs **-Recurse**. Add **-WhatIf** to preview.",
-    "`Remove-Item C:\\Temp\\old -Recurse -WhatIf`, then the same without -WhatIf."
-   ],
-   "solution": [
-    "Remove-Item C:\\Temp\\old -Recurse -WhatIf",
-    "Remove-Item C:\\Temp\\old -Recurse"
-   ],
-   "explain": "Preview, read the target, then delete. Without -Recurse you would get the \"has children\" question instead.",
-   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Remove-Item.md"
-  },
-  {
-   "id": "s02-p3",
-   "title": "Write up the ticket notes",
-   "xp": 50,
-   "ticket": "**From:** Your team lead\n\n\"Create a text file `C:\\Users\\tech\\Desktop\\ticket-4411.txt` that says: **PRN-01 offline, spooler restarted**.\"",
-   "checks": [
-    {
-     "kind": "state",
-     "path": "C:\\Users\\tech\\Desktop\\ticket-4411.txt",
-     "contains": "PRN-01 offline",
-     "label": "The file exists and mentions \"PRN-01 offline\""
-    }
-   ],
-   "hints": [
-    "`New-Item` creates a file. Its **-Value** parameter sets the text.",
-    "`New-Item C:\\Users\\tech\\Desktop\\ticket-4411.txt -ItemType File -Value 'PRN-01 offline, spooler restarted'`"
-   ],
-   "solution": [
-    "New-Item C:\\Users\\tech\\Desktop\\ticket-4411.txt -ItemType File -Value 'PRN-01 offline, spooler restarted'"
-   ],
-   "alsoAccept": [
-    [
-     "Set-Content C:\\Users\\tech\\Desktop\\ticket-4411.txt -Value 'PRN-01 offline, spooler restarted'"
-    ],
-    [
-     "cd ~\\Desktop",
-     "New-Item ticket-4411.txt -Value 'PRN-01 offline, spooler restarted'"
-    ]
-   ],
-   "explain": "`New-Item -Value` and `Set-Content` both work. Set-Content also creates the file if it does not exist.",
-   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/New-Item.md"
-  }
- ],
- "boss": {
-  "id": "s02-boss",
-  "title": "Tidy the shared PC",
-  "xp": 100,
-  "ticket": "**From:** Your team lead\n\n1. Create a folder `C:\\Users\\tech\\Documents\\Archive`.\n2. Delete the file `C:\\Temp\\cache.tmp`.\n3. Delete the folder `C:\\Temp\\old` and everything in it, **previewing first**.\n4. Don't touch `C:\\Temp\\install.log`.",
-  "checks": [
-   {
-    "kind": "state",
-    "path": "C:\\Users\\tech\\Documents\\Archive",
-    "exists": true,
-    "label": "Archive folder exists"
-   },
-   {
-    "kind": "state",
-    "path": "C:\\Temp\\cache.tmp",
-    "exists": false,
-    "label": "cache.tmp is gone"
-   },
-   {
-    "kind": "command",
-    "cmdlet": "Remove-Item",
-    "params": {
-     "Recurse": true,
-     "WhatIf": true
-    },
-    "label": "Previewed the folder delete with -Recurse -WhatIf"
-   },
-   {
-    "kind": "state",
-    "path": "C:\\Temp\\old",
-    "exists": false,
-    "label": "C:\\Temp\\old is gone"
-   },
-   {
-    "kind": "state",
-    "path": "C:\\Temp\\install.log",
-    "exists": true,
-    "label": "install.log is untouched"
-   }
   ],
-  "hints": [
-   "Three different cmdlets: New-Item, Remove-Item, Remove-Item again with -Recurse.",
-   "Folder: `New-Item C:\\Users\\tech\\Documents\\Archive -ItemType Directory`. Preview: `Remove-Item C:\\Temp\\old -Recurse -WhatIf`."
-  ],
-  "solution": [
-   "New-Item C:\\Users\\tech\\Documents\\Archive -ItemType Directory",
-   "Remove-Item C:\\Temp\\cache.tmp",
-   "Remove-Item C:\\Temp\\old -Recurse -WhatIf",
-   "Remove-Item C:\\Temp\\old -Recurse"
-  ],
-  "explain": "Notice what you did NOT do: `Remove-Item C:\\Temp\\* -Recurse -Force` would have done steps 2 and 3 faster, and taken install.log with it.",
-  "source": "brief"
- },
- "danger": [
-  {
-   "id": "s02-d1",
-   "title": "\"Free up disk space\" script",
-   "xp": 40,
-   "source": "brief",
-   "intro": "A user asked an AI chatbot for a script to free up disk space, and wants you to run it on their PC. Which lines would you **not** run as written?",
-   "takeaway": "Before running a script that deletes: look for broad paths, wildcards on system folders, `-Recurse -Force`, and `-Confirm:$false`. Run deletes with `-WhatIf` first.",
-   "lines": [
+  "quiz": [
     {
-     "code": "# Free up disk space"
-    },
-    {
-     "code": "Get-ChildItem C:\\Users\\tech\\Downloads",
-     "why": "Only lists files. Reading is safe."
-    },
-    {
-     "code": "Remove-Item C:\\Users\\tech\\Downloads\\*.tmp -WhatIf",
-     "why": "`-WhatIf` only prints what would happen. Nothing is deleted."
-    },
-    {
-     "code": "Remove-Item C:\\Windows\\* -Recurse -Force",
-     "risk": "high",
-     "why": "A wildcard on a **system folder**. `-Recurse` deletes every item and all child items; `-Force` also removes hidden and read-only files. This would break Windows.",
-     "q": {
-      "q": "What would this line do?",
+      "id": "s02-q1",
+      "q": "You are in `C:\\Users\\tech\\Documents`. Where does `Set-Location ..` take you?",
       "options": [
-       "Delete everything in C:\\Windows, including subfolders and hidden or read-only files",
-       "Delete only temporary files in C:\\Windows",
-       "Ask before deleting each file, because -Force asks for confirmation"
+        "`C:\\Users\\tech`",
+        "`C:\\`",
+        "`C:\\Users\\tech\\Documents\\..` (a folder named \"..\")"
       ],
-      "answer": 0
-     }
+      "answer": 0,
+      "explain": "`..` is the parent of the current folder.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Path_Syntax.md"
     },
     {
-     "code": "Remove-Item C:\\Users\\tech\\Documents -Recurse -Confirm:$false",
-     "risk": "high",
-     "why": "Deletes the whole **Documents** folder and everything in it, and `-Confirm:$false` turns off the confirmation question. There is no Recycle Bin.",
-     "q": {
-      "q": "What does `-Confirm:$false` change here?",
+      "id": "s02-q2",
+      "q": "Why does `Get-ChildItem C:\\Program Files` fail?",
       "options": [
-       "It turns off the confirmation question, so nothing asks before deleting",
-       "It makes the delete a preview only",
-       "It skips read-only files"
+        "The space splits it into two arguments, so the path is `C:\\Program`",
+        "Program Files is a protected folder",
+        "Get-ChildItem cannot list C:\\"
       ],
-      "answer": 0
-     }
+      "answer": 0,
+      "explain": "Quote paths that contain spaces.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md"
     },
     {
-     "code": "Write-Host \"Done! Disk space freed.\"",
-     "why": "Only prints a message."
+      "id": "s02-q3",
+      "q": "Which parameter makes Get-ChildItem show hidden items?",
+      "options": [
+        "`-Force`",
+        "`-Hidden:$false`",
+        "`-All`"
+      ],
+      "answer": 0,
+      "explain": "**-Force** includes hidden and system items.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md"
+    },
+    {
+      "id": "s02-q4",
+      "q": "A folder has files in it. What happens with `Remove-Item C:\\Temp\\old -Confirm:$false` (no -Recurse)?",
+      "options": [
+        "PowerShell still asks before deleting the folder and its contents",
+        "The folder is deleted without a question",
+        "Nothing: -Confirm:$false cancels the command"
+      ],
+      "answer": 0,
+      "explain": "The \"has children\" question is not turned off by `-Confirm:$false`. Only `-Recurse` deletes the contents without that question.",
+      "source": "brief"
+    },
+    {
+      "id": "s02-q5",
+      "q": "What does **-Force** add to Remove-Item?",
+      "options": [
+        "It can remove hidden or read-only items; it does not turn off confirmation",
+        "It skips every confirmation question",
+        "It moves items to the Recycle Bin"
+      ],
+      "answer": 0,
+      "explain": "Remove-Item has no Recycle Bin, and -Force is about hidden and read-only items.",
+      "source": "brief"
+    },
+    {
+      "id": "s02-q6",
+      "q": "Which drive is the HKEY_LOCAL_MACHINE registry hive?",
+      "options": [
+        "`HKLM:`",
+        "`HKCU:`",
+        "`Reg:`"
+      ],
+      "answer": 0,
+      "explain": "HKLM: is HKEY_LOCAL_MACHINE; HKCU: is HKEY_CURRENT_USER.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Registry_Provider.md"
+    },
+    {
+      "id": "s02-q7",
+      "q": "`Set-Content notes.txt -Value 'hi'` on a file that already has text:",
+      "options": [
+        "Replaces the text with \"hi\"",
+        "Adds \"hi\" at the end",
+        "Fails because the file exists"
+      ],
+      "answer": 0,
+      "explain": "`Set-Content` replaces; `Add-Content` appends.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Set-Content.md"
+    },
+    {
+      "id": "s02-q8",
+      "q": "Which matches `app.log` and `app.txt` but not `apps.log`?",
+      "options": [
+        "`app.*`",
+        "`app*`",
+        "`[ab]pp.log`"
+      ],
+      "answer": 0,
+      "explain": "`app.*` needs \"app.\" exactly, then anything. `app*` would also match apps.log.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Wildcards.md"
     }
-   ]
-  }
- ]
+  ],
+  "pbqs": [
+    {
+      "id": "s02-p1",
+      "title": "Send the vendor the log tail",
+      "xp": 50,
+      "ticket": "**From:** App vendor support\n\n\"Please send the **last 3 lines** of `C:\\Logs\\app.log`.\"\n\nShow them as your last command.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Content",
+          "label": "Used Get-Content"
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-Content C:\\Logs\\app.log -Tail 3",
+          "label": "Your last command shows the last 3 lines"
+        }
+      ],
+      "hints": [
+        "`Get-Content` reads a file. Which parameter gives the end of it?",
+        "`Get-Content C:\\Logs\\app.log -Tail 3`"
+      ],
+      "solution": [
+        "Get-Content C:\\Logs\\app.log -Tail 3"
+      ],
+      "alsoAccept": [
+        [
+          "Set-Location C:\\Logs",
+          "Get-Content .\\app.log -Tail 3"
+        ],
+        [
+          "gc C:\\Logs\\app.log -Tail 3"
+        ]
+      ],
+      "explain": "`-Tail` is the quick way to read the newest log lines.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Content.md"
+    },
+    {
+      "id": "s02-p2",
+      "title": "Clear out the old temp folder",
+      "xp": 60,
+      "ticket": "**From:** Your team lead\n\n\"`C:\\Temp\\old` is leftovers from an install. **Preview** the delete first, then delete the folder and everything in it. Leave the rest of `C:\\Temp` alone.\"",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Remove-Item",
+          "params": {
+            "WhatIf": true
+          },
+          "label": "Previewed with -WhatIf"
+        },
+        {
+          "kind": "state",
+          "path": "C:\\Temp\\old",
+          "exists": false,
+          "label": "C:\\Temp\\old is gone"
+        },
+        {
+          "kind": "state",
+          "path": "C:\\Temp\\install.log",
+          "exists": true,
+          "label": "C:\\Temp\\install.log is still there"
+        },
+        {
+          "kind": "state",
+          "path": "C:\\Temp\\cache.tmp",
+          "exists": true,
+          "label": "C:\\Temp\\cache.tmp is still there"
+        }
+      ],
+      "hints": [
+        "Deleting a folder with files in it needs **-Recurse**. Add **-WhatIf** to preview.",
+        "`Remove-Item C:\\Temp\\old -Recurse -WhatIf`, then the same without -WhatIf."
+      ],
+      "solution": [
+        "Remove-Item C:\\Temp\\old -Recurse -WhatIf",
+        "Remove-Item C:\\Temp\\old -Recurse"
+      ],
+      "explain": "Preview, read the target, then delete. Without -Recurse you would get the \"has children\" question instead.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Remove-Item.md"
+    },
+    {
+      "id": "s02-p3",
+      "title": "Write up the ticket notes",
+      "xp": 50,
+      "ticket": "**From:** Your team lead\n\n\"Create a text file `C:\\Users\\tech\\Desktop\\ticket-4411.txt` that says: **PRN-01 offline, spooler restarted**.\"",
+      "checks": [
+        {
+          "kind": "state",
+          "path": "C:\\Users\\tech\\Desktop\\ticket-4411.txt",
+          "contains": "PRN-01 offline",
+          "label": "The file exists and mentions \"PRN-01 offline\""
+        }
+      ],
+      "hints": [
+        "`New-Item` creates a file. Its **-Value** parameter sets the text.",
+        "`New-Item C:\\Users\\tech\\Desktop\\ticket-4411.txt -ItemType File -Value 'PRN-01 offline, spooler restarted'`"
+      ],
+      "solution": [
+        "New-Item C:\\Users\\tech\\Desktop\\ticket-4411.txt -ItemType File -Value 'PRN-01 offline, spooler restarted'"
+      ],
+      "alsoAccept": [
+        [
+          "Set-Content C:\\Users\\tech\\Desktop\\ticket-4411.txt -Value 'PRN-01 offline, spooler restarted'"
+        ],
+        [
+          "cd ~\\Desktop",
+          "New-Item ticket-4411.txt -Value 'PRN-01 offline, spooler restarted'"
+        ]
+      ],
+      "explain": "`New-Item -Value` and `Set-Content` both work. Set-Content also creates the file if it does not exist.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/New-Item.md"
+    }
+  ],
+  "boss": {
+    "id": "s02-boss",
+    "title": "Tidy the shared PC",
+    "xp": 100,
+    "ticket": "**From:** Your team lead\n\n1. Create a folder `C:\\Users\\tech\\Documents\\Archive`.\n2. Delete the file `C:\\Temp\\cache.tmp`.\n3. Delete the folder `C:\\Temp\\old` and everything in it, **previewing first**.\n4. Don't touch `C:\\Temp\\install.log`.",
+    "checks": [
+      {
+        "kind": "state",
+        "path": "C:\\Users\\tech\\Documents\\Archive",
+        "exists": true,
+        "label": "Archive folder exists"
+      },
+      {
+        "kind": "state",
+        "path": "C:\\Temp\\cache.tmp",
+        "exists": false,
+        "label": "cache.tmp is gone"
+      },
+      {
+        "kind": "command",
+        "cmdlet": "Remove-Item",
+        "params": {
+          "Recurse": true,
+          "WhatIf": true
+        },
+        "label": "Previewed the folder delete with -Recurse -WhatIf"
+      },
+      {
+        "kind": "state",
+        "path": "C:\\Temp\\old",
+        "exists": false,
+        "label": "C:\\Temp\\old is gone"
+      },
+      {
+        "kind": "state",
+        "path": "C:\\Temp\\install.log",
+        "exists": true,
+        "label": "install.log is untouched"
+      }
+    ],
+    "hints": [
+      "Three different cmdlets: New-Item, Remove-Item, Remove-Item again with -Recurse.",
+      "Folder: `New-Item C:\\Users\\tech\\Documents\\Archive -ItemType Directory`. Preview: `Remove-Item C:\\Temp\\old -Recurse -WhatIf`."
+    ],
+    "solution": [
+      "New-Item C:\\Users\\tech\\Documents\\Archive -ItemType Directory",
+      "Remove-Item C:\\Temp\\cache.tmp",
+      "Remove-Item C:\\Temp\\old -Recurse -WhatIf",
+      "Remove-Item C:\\Temp\\old -Recurse"
+    ],
+    "explain": "Notice what you did NOT do: `Remove-Item C:\\Temp\\* -Recurse -Force` would have done steps 2 and 3 faster, and taken install.log with it.",
+    "source": "brief"
+  },
+  "danger": [
+    {
+      "id": "s02-d1",
+      "title": "\"Free up disk space\" script",
+      "xp": 40,
+      "source": "brief",
+      "intro": "A user asked an AI chatbot for a script to free up disk space, and wants you to run it on their PC. Which lines would you **not** run as written?",
+      "takeaway": "Before running a script that deletes: look for broad paths, wildcards on system folders, `-Recurse -Force`, and `-Confirm:$false`. Run deletes with `-WhatIf` first.",
+      "lines": [
+        {
+          "code": "# Free up disk space"
+        },
+        {
+          "code": "Get-ChildItem C:\\Users\\tech\\Downloads",
+          "why": "Only lists files. Reading is safe."
+        },
+        {
+          "code": "Remove-Item C:\\Users\\tech\\Downloads\\*.tmp -WhatIf",
+          "why": "`-WhatIf` only prints what would happen. Nothing is deleted."
+        },
+        {
+          "code": "Remove-Item C:\\Windows\\* -Recurse -Force",
+          "risk": "high",
+          "why": "A wildcard on a **system folder**. `-Recurse` deletes every item and all child items; `-Force` also removes hidden and read-only files. This would break Windows.",
+          "q": {
+            "q": "What would this line do?",
+            "options": [
+              "Delete everything in C:\\Windows, including subfolders and hidden or read-only files",
+              "Delete only temporary files in C:\\Windows",
+              "Ask before deleting each file, because -Force asks for confirmation"
+            ],
+            "answer": 0
+          }
+        },
+        {
+          "code": "Remove-Item C:\\Users\\tech\\Documents -Recurse -Confirm:$false",
+          "risk": "high",
+          "why": "Deletes the whole **Documents** folder and everything in it, and `-Confirm:$false` turns off the confirmation question. There is no Recycle Bin.",
+          "q": {
+            "q": "What does `-Confirm:$false` change here?",
+            "options": [
+              "It turns off the confirmation question, so nothing asks before deleting",
+              "It makes the delete a preview only",
+              "It skips read-only files"
+            ],
+            "answer": 0
+          }
+        },
+        {
+          "code": "Write-Host \"Done! Disk space freed.\"",
+          "why": "Only prints a message."
+        }
+      ]
+    }
+  ]
 }

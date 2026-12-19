@@ -17,6 +17,12 @@
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Try_Catch_Finally.md"
         },
         {
+          "type": "idea",
+          "title": "A stumble versus a fire alarm",
+          "md": "Imagine a clerk working through a stack of letters. One has a bad address. The clerk makes a note, puts that letter aside, and carries on with the rest. That is a **non-terminating** error: it's reported, and the work continues. Most cmdlet errors are like this, because cmdlets often handle many items and one failure shouldn't stop all the others.\n\nA **terminating** error is the fire alarm: everything stops. The statement, or the whole script, doesn't carry on.\n\n`-ErrorAction Stop` is telling the clerk *\"the next time there's a problem, pull the fire alarm\"*. You're not changing the problem, only how seriously it is treated. That matters in the next lesson, because `try`/`catch` only reacts to alarms.\n\n**Memory trick:** *stumble = note and carry on. Alarm = stop.* And `Stop` is how you turn a stumble into an alarm.",
+          "source": "app"
+        },
+        {
           "type": "predict",
           "title": "Predict the output",
           "md": "A file that does not exist, then another line:",
@@ -49,6 +55,12 @@
           "optionsAreOutput": true
         },
         {
+          "type": "idea",
+          "title": "Error action values are a volume knob",
+          "md": "`-ErrorAction` is a volume knob for how a command reacts to a problem. `Continue` (the default) is normal volume: show the error and keep going. `SilentlyContinue` is **mute**: no message, keep going. `Stop` is the loudest: it stops. `Inquire` pauses and asks you what to do.\n\nThe tricky one is mute. The problem still happened; you just aren't being told. The next lessons show where the muted errors go, because a script that mutes errors on an action that *changes* things can fail without anyone knowing.\n\n**Memory trick:** *Continue = talk, SilentlyContinue = mute, Stop = alarm, Inquire = ask.*",
+          "source": "app"
+        },
+        {
           "type": "text",
           "title": "Error action values",
           "md": "Common **-ErrorAction** values:\n\n- `Continue` (the default): show the error, keep going\n- `SilentlyContinue`: hide the error, keep going\n- `Stop`: show the error and stop\n- `Inquire`: ask what to do",
@@ -74,11 +86,23 @@
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Try_Catch_Finally.md"
         },
         {
+          "type": "idea",
+          "title": "try, catch and finally: net, and cleanup crew",
+          "md": "A trapeze artist works over a safety net. **`try`** is the act, the risky routine. **`catch`** is the net: if the artist falls, they land there instead of on the floor, and the show goes on in a controlled way. **`finally`** is the cleaning crew, who come in whether anyone fell or not, to put the equipment away.\n\nInside `catch`, `$_` is a description of what went wrong, and `$_.Exception.Message` is its text. You can print it, log it, or decide what to do next, such as trying another route, instead of the script collapsing.\n\nUse `finally` for the things that must always happen, like closing a file or removing a temporary folder.\n\n**Memory trick:** *try = the act, catch = the net, finally = always.*",
+          "source": "app"
+        },
+        {
           "type": "code",
           "title": "Catch it",
           "code": "try {\n  Get-Item C:\\ps-test\\nope.txt -ErrorAction Stop\n  'Found it'\n} catch {\n  \"Failed: $($_.Exception.Message)\"\n}",
           "source": "golden:b07-try",
           "after": "\"Found it\" did not print: the error jumped straight to catch. `$_.Exception.Message` is the error text."
+        },
+        {
+          "type": "idea",
+          "title": "The net only catches falls",
+          "md": "Here is the trap, and nearly everyone falls into it once. A safety net catches **falls**. If the artist only stumbles and recovers, the net does nothing. In PowerShell, a *fall* is a terminating error, and a *stumble* is a non-terminating one.\n\nMost cmdlet errors are stumbles. So `try { Get-Item C:\\nope.txt } catch { ... }` never runs the catch: the error is printed, the script moves on, and you wonder why your net is empty. The cure is `-ErrorAction Stop`, which turns the stumble into a fall.\n\nWhen a `catch` seems to be ignored, this is the first thing to check.\n\n**Memory trick:** *no Stop, no catch.* For a cmdlet inside `try`, add `-ErrorAction Stop`.",
+          "source": "app"
         },
         {
           "type": "predict",
@@ -134,6 +158,12 @@
           "optionsAreOutput": true
         },
         {
+          "type": "idea",
+          "title": "$Error is the flight recorder",
+          "md": "Aircraft carry a flight recorder that logs what happened, whether or not the crew noticed. PowerShell's `$Error` is that recorder. Every error is added to it, including ones that were muted with `SilentlyContinue`. The newest is at position 0: `$Error[0]`.\n\nSo \"hidden\" never means \"gone\". If a script seems to have done nothing and shows no errors, `$Error` is the first place to look, and it can tell you what the script was silently stepping around.\n\n**Memory trick:** *muted isn't deleted. Check `$Error[0]` first when something went quiet.*",
+          "source": "app"
+        },
+        {
           "type": "text",
           "title": "$Error",
           "md": "`$Error` holds the most recent errors; `$Error[0]` is the newest. It is the first place to look after a script hides errors.",
@@ -145,6 +175,12 @@
           "md": "`-ErrorVariable` stores this command's errors in a variable you name (without the `$`):",
           "code": "Get-Item C:\\ps-test\\nope.txt -ErrorAction SilentlyContinue -ErrorVariable problems\n$problems.Count",
           "source": "golden:b07-errvar"
+        },
+        {
+          "type": "idea",
+          "title": "When muting is fine, and when it isn't",
+          "md": "Turning off a smoke alarm while you cook toast can be fine: the alarm is reporting something you already know and don't care about. Turning it off while you knock down a wall is not, because you've removed the only warning there is.\n\n`SilentlyContinue` is the same. Checking whether a process is running with a command that errors when it isn't is a good use: \"not found\" is a normal answer, not a failure. But on commands that **change** things (delete, stop, reset), muting means that if something fails, nobody, including the script, ever finds out.\n\nWhen you do want quiet but still want to know, collect the errors with `-ErrorVariable` and check them afterwards.\n\n**Memory trick:** *quiet is fine for questions, dangerous for changes.*",
+          "source": "app"
         },
         {
           "type": "text",
