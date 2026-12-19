@@ -55,6 +55,29 @@ Simulator limits the app tells the learner about (a `[Simulator]` note appears i
 | `Set-MpPreference -DisableRealtimeMonitoring` turns off Defender real-time protection | Section 7, Spot the Danger "Speed up script" | Defender module docs are in a repository this build could not reach |
 | `Set-ADAccountPassword -Reset -NewPassword` parameters | Section 8, Spot the Danger "Reset everyone at once" | AD module docs not reachable; the brief verifies only the cmdlet name |
 | Meaning of the Mode letters (d a r h s) and that 5.1 shows the same four columns | Section 2, lesson "Listing files" | Windows view not captured (Linux shows Unix modes) |
+| Event log level numbers (1 Critical, 2 Error, 3 Warning, 4 Information) | Section 9, lesson "Event logs with Get-WinEvent", step "Level numbers" | Windows event docs not reachable from this build |
+| `Get-CimInstance Win32_LogicalDisk` free-space example | Section 9, lesson "CIM: asking Windows about itself", step "Disk space" | Win32 class docs not reachable; not runnable on Linux |
+| Explanation of the "Clear the errors" script (deleting files in `C:\Windows\System32\winevt\Logs`) | Section 9, Spot the Danger | Windows-only; not captured |
+| Which platforms have `Test-NetConnection` | Section 10, lesson "Test-NetConnection", step "Where it runs" | NetTCPIP module docs not reachable |
+| How 5.1 `Test-Connection` output differs from 7 | Section 10, lesson "Test-Connection", step "5.1 is different" | 5.1 not captured |
+| `Resolve-DnsName` and `Clear-DnsClientCache` | Section 10, lesson "Old tools inside PowerShell", step "DNS lookups" | DnsClient docs not reachable |
+| Order the steps "Printer not printing", Fix the script "Port check that never checks the port", boss "The internet is down" | Section 10 exercises and boss | Use `Test-NetConnection` / DNS cmdlets above |
+| Explanation of the "Reset the network" script (`Disable-NetAdapter`, `Set-DnsClientServerAddress`) | Section 10, Spot the Danger | NetAdapter and DNS docs not reachable |
+| What `Enable-PSRemoting` changes by default | Section 11, lesson "PowerShell remoting", step "Turning it on" | The lesson tells the learner to read its help; cmdlet page not checked |
+| How RMM tools run scripts (often SYSTEM, which PowerShell, no prompts, output) | Section 11, lesson "RMM tools", steps "RMM" and "How RMM scripts differ" | Vendor-specific; no Microsoft source. The lesson says to check the tool's own docs |
+| Explanation of the RMM "maintenance" script | Section 11, Spot the Danger | Uses RMM facts above |
+| ActiveDirectory parameters (`Get-ADUser -Identity -Properties`, `Unlock-ADAccount`, `Get-ADGroupMember`) | Section 12, lessons "The ActiveDirectory module" and "Groups and passwords" | AD module docs not reachable; the brief verifies only cmdlet names |
+| Running the AD module from PowerShell 7 (`Import-Module -UseWindowsPowerShell`) | Section 12, step "In PowerShell 7?" | Not captured |
+| Microsoft Graph permission scope names | Section 12, lesson "Microsoft 365 from PowerShell", step "Graph permissions" | Graph docs not reachable |
+| Order the steps "Locked-out user", Fix the script "Old cloud script", boss "New starter script" | Section 12 exercises and boss | Use the AD/Graph facts above |
+| Explanation of the mailbox "backup" script (`Set-Mailbox -ForwardingSmtpAddress`) | Section 12, Spot the Danger | Exchange Online docs not reachable |
+| Explanation of the "Offboarding script" | Section 13, Spot the Danger | Uses AD and Exchange facts above |
+
+## Found while capturing Part C
+
+- Output from a native program (for example `hostname`) comes back as strings, one per line, not objects (golden case `b10-native`).
+- pwsh 7 sets the terminal title with an escape sequence at start-up; `capture.ps1` now strips these so golden files hold only real output.
+- Sections 9 to 12 cannot be practiced in the app. Their code steps have Try it turned off, and each section starts with the lab-only warning.
 
 ## Open items (not run on Windows yet)
 

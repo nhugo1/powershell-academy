@@ -2,7 +2,7 @@
 
 A phone-first web app that teaches PowerShell to help desk technicians, from zero to reading and auditing admin scripts. Plain HTML, CSS and JavaScript: no framework, no build step, no backend. Installable and works offline.
 
-Status: milestone 6 in progress. Part A (sections 1 to 4) is live; Part B (sections 5 to 8) has lessons, quizzes, Order the steps / Fix the script exercises, script-review bosses and Spot the Danger; with XP, ranks, a day streak (one missed day is forgiven), badges and a Review queue (missed quiz questions return after 1, 3 and 7 days). See `PLAN.md`.
+Status: milestones 1 to 6 are done. Part A (sections 1 to 4) is practiced in the simulated terminal; Part B (sections 5 to 8) adds Order the steps / Fix the script exercises and script-review bosses; Part C (sections 9 to 13: diagnostics, networking, remoting and RMM, Active Directory and Microsoft 365, capstone review) is read-and-review only, with lab-only warnings. XP, ranks, a day streak (one missed day is forgiven), badges and a Review queue (missed quiz questions return after 1, 3 and 7 days). Items not checked in real PowerShell are flagged in the app and listed in `VERIFY.md`. See `PLAN.md`.
 
 ## Run locally
 

@@ -1,0 +1,396 @@
+{
+ "id": "s11",
+ "number": 11,
+ "part": "C",
+ "live": false,
+ "labOnly": true,
+ "title": "Remoting and RMM",
+ "summary": "Run commands on other computers with PowerShell remoting, and write scripts that are safe to run through an RMM. Read and predict here; practice only on a lab or test system.",
+ "lessons": [
+  {
+   "id": "s11-l1",
+   "title": "PowerShell remoting",
+   "steps": [
+    {
+     "type": "warning",
+     "md": "**This cannot be practiced in the app. Practice only on a lab or test system, never on a client's.**",
+     "source": "brief"
+    },
+    {
+     "type": "text",
+     "title": "Run commands on another PC",
+     "md": "**PowerShell remoting** runs commands on remote computers over **WS-Management** (WinRM). By default it listens on port **5985** (HTTP) and **5986** (HTTPS), and only members of the **Administrators** group can connect.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/docs-conceptual/security/remoting/WinRM-Security.md"
+    },
+    {
+     "type": "text",
+     "title": "Encrypted either way",
+     "md": "Microsoft: \"Regardless of the transport protocol used (HTTP or HTTPS), WinRM always encrypts all PowerShell remoting communication after initial authentication.\"",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/docs-conceptual/security/remoting/WinRM-Security.md"
+    },
+    {
+     "type": "text",
+     "title": "Turning it on",
+     "md": "`Enable-PSRemoting` configures a computer to receive remote commands. What it changes by default (listeners, firewall rules, network profiles) depends on the Windows version; read its help on your lab PC before running it.",
+     "verify": true
+    },
+    {
+     "type": "text",
+     "title": "-ComputerName is not always remoting",
+     "md": "Some cmdlets have their own **-ComputerName** parameter that uses RPC, not PowerShell remoting. They need different firewall rules.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/docs-conceptual/security/remoting/WinRM-Security.md"
+    }
+   ]
+  },
+  {
+   "id": "s11-l2",
+   "title": "Invoke-Command, Enter-PSSession, New-PSSession",
+   "steps": [
+    {
+     "type": "code",
+     "title": "One command, one or many PCs",
+     "md": "`Invoke-Command` runs a script block on remote computers and brings the results back:",
+     "code": "Invoke-Command -ComputerName PC-0142 -ScriptBlock { Get-Service -Name Spooler }",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Invoke-Command.md",
+     "tryIt": false
+    },
+    {
+     "type": "text",
+     "title": "Many at once",
+     "md": "Give several names and it runs on all of them, up to **32** at a time by default (**-ThrottleLimit**). That is powerful, and it means a mistake runs on every PC at once.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Invoke-Command.md"
+    },
+    {
+     "type": "code",
+     "title": "Interactive",
+     "md": "`Enter-PSSession` opens an interactive session with **one** remote computer: the prompt shows its name. `Exit-PSSession` ends it.",
+     "code": "Enter-PSSession -ComputerName PC-0142",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Enter-PSSession.md",
+     "tryIt": false
+    },
+    {
+     "type": "code",
+     "title": "Keep a connection",
+     "md": "`New-PSSession` creates a **persistent** connection you can reuse for several commands:",
+     "code": "$s = New-PSSession -ComputerName PC-0142\nInvoke-Command -Session $s -ScriptBlock { Get-Process }\nRemove-PSSession $s",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/New-PSSession.md",
+     "tryIt": false
+    },
+    {
+     "type": "text",
+     "title": "Local variables: $Using:",
+     "md": "A script block runs on the **remote** PC, where your local variables do not exist. Mark them with `$Using:`:\n\n```\n$svc = 'Spooler'\nInvoke-Command -ComputerName PC-0142 -ScriptBlock { Get-Service -Name $Using:svc }\n```",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Remote_Variables.md"
+    },
+    {
+     "type": "predict",
+     "title": "What comes back?",
+     "md": "You run `Invoke-Command -ComputerName PC-0142 -ScriptBlock { Get-Service -Name Spooler }` and save the result. Can you call `.Stop()` on it locally?",
+     "code": "$svc = Invoke-Command -ComputerName PC-0142 -ScriptBlock { Get-Service -Name Spooler }",
+     "options": [
+      "No: remote output is a deserialized snapshot with properties but no methods",
+      "Yes: it is the live service object",
+      "Yes, but only on the remote PC"
+     ],
+     "answer": 0,
+     "explain": "\"The deserialized object includes properties but no methods.\" Do the change inside the script block instead.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Remote_Output.md"
+    }
+   ]
+  },
+  {
+   "id": "s11-l3",
+   "title": "RMM tools",
+   "steps": [
+    {
+     "type": "text",
+     "title": "RMM",
+     "md": "Most help desks run scripts through an **RMM** (remote monitoring and management) tool instead of typing remoting commands. The RMM agent on each PC runs the script for you.",
+     "verify": true
+    },
+    {
+     "type": "text",
+     "title": "How RMM scripts differ",
+     "md": "Things to check in your RMM's documentation, because they differ between tools:\n\n- **Which account** runs the script (often SYSTEM, not the logged-on user)\n- **Which PowerShell** (5.1 or 7)\n- Whether anyone can answer a **prompt** (usually no: Read-Host or a -Confirm prompt may hang or fail)\n- How **output and errors** come back to you",
+     "verify": true
+    },
+    {
+     "type": "text",
+     "title": "Write scripts for unattended runs",
+     "md": "Scripts for an RMM should not need a person: give every value as a parameter, avoid prompts, use `-ErrorAction Stop` with try/catch, and write clear output that says what was done.",
+     "source": "app"
+    },
+    {
+     "type": "text",
+     "title": "Recap",
+     "md": "- Remoting uses WS-Management, ports 5985/5986; Administrators by default\n- `Invoke-Command` (one or many, 32 at a time), `Enter-PSSession` (interactive), `New-PSSession` (persistent)\n- `$Using:` for local variables; remote output has no methods\n- RMM: check the account, the PowerShell version and prompts",
+     "source": "app"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "id": "s11-q1",
+   "q": "Which ports does PowerShell remoting with WinRM listen on by default?",
+   "options": [
+    "5985 (HTTP) and 5986 (HTTPS)",
+    "80 and 443",
+    "3389"
+   ],
+   "answer": 0,
+   "explain": "3389 is Remote Desktop.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/docs-conceptual/security/remoting/WinRM-Security.md"
+  },
+  {
+   "id": "s11-q2",
+   "q": "Which opens an interactive session with one remote computer?",
+   "options": [
+    "`Enter-PSSession`",
+    "`Invoke-Command`",
+    "`New-PSSession`"
+   ],
+   "answer": 0,
+   "explain": "Exit-PSSession ends it.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Enter-PSSession.md"
+  },
+  {
+   "id": "s11-q3",
+   "q": "How do you use the local variable `$svc` inside an Invoke-Command script block?",
+   "options": [
+    "`$Using:svc`",
+    "`$Remote:svc`",
+    "Just `$svc`"
+   ],
+   "answer": 0,
+   "explain": "The script block runs remotely, where $svc does not exist.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Remote_Variables.md"
+  },
+  {
+   "id": "s11-q4",
+   "q": "Output from Invoke-Command comes back as...",
+   "options": [
+    "A deserialized snapshot: properties, no methods",
+    "Live objects you can change",
+    "Plain text only"
+   ],
+   "answer": 0,
+   "explain": "Do changes inside the script block.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Remote_Output.md"
+  },
+  {
+   "id": "s11-q5",
+   "q": "By default, how many computers does Invoke-Command work on at the same time?",
+   "options": [
+    "32",
+    "1",
+    "All of them"
+   ],
+   "answer": 0,
+   "explain": "-ThrottleLimit changes it.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Invoke-Command.md"
+  },
+  {
+   "id": "s11-q6",
+   "q": "Is PowerShell remoting over HTTP (5985) sent in clear text?",
+   "options": [
+    "No: WinRM encrypts it after initial authentication",
+    "Yes, always",
+    "Only passwords are encrypted"
+   ],
+   "answer": 0,
+   "explain": "Microsoft says WinRM always encrypts remoting communication after authentication.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/docs-conceptual/security/remoting/WinRM-Security.md"
+  }
+ ],
+ "exercises": [
+  {
+   "id": "s11-x1",
+   "type": "order",
+   "title": "Restart the spooler remotely",
+   "xp": 40,
+   "ticket": "Order the steps to restart the print spooler on PC-0142 using a persistent session.",
+   "steps": [
+    "$s = New-PSSession -ComputerName PC-0142",
+    "Invoke-Command -Session $s -ScriptBlock { Restart-Service -Name Spooler -WhatIf }",
+    "Invoke-Command -Session $s -ScriptBlock { Restart-Service -Name Spooler }",
+    "Remove-PSSession $s"
+   ],
+   "explain": "Open, preview, act, then close the session.",
+   "hints": [
+    "The session must exist before you use it.",
+    "Close the session last."
+   ],
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/New-PSSession.md",
+   "code": true
+  },
+  {
+   "id": "s11-x2",
+   "type": "fix",
+   "title": "The service name is empty",
+   "xp": 40,
+   "ticket": "This runs on the remote PC but finds no service. Find the broken line.",
+   "lines": [
+    "$svc = 'Spooler'",
+    "Invoke-Command -ComputerName PC-0142 -ScriptBlock { Get-Service -Name $svc }"
+   ],
+   "broken": 1,
+   "fixes": [
+    "Invoke-Command -ComputerName PC-0142 -ScriptBlock { Get-Service -Name $Using:svc }",
+    "Invoke-Command -ComputerName PC-0142 -ScriptBlock { Get-Service -Name svc }",
+    "Invoke-Command -ComputerName $svc -ScriptBlock { Get-Service }"
+   ],
+   "answer": 0,
+   "explain": "$svc exists only on your PC. Inside the remote script block, refer to it as $Using:svc.",
+   "hints": [
+    "Where does the script block run?",
+    "There is a scope modifier for local variables in remote commands."
+   ],
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Remote_Variables.md"
+  }
+ ],
+ "boss": {
+  "id": "s11-boss",
+  "type": "review",
+  "title": "Fleet script review",
+  "xp": 100,
+  "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Invoke-Command.md",
+  "ticket": "**From:** Your team lead\n\n\"Someone wants to push this to all 200 PCs. Review it first.\"",
+  "stages": [
+   {
+    "type": "fix",
+    "prompt": "Part 1: it targets everything at once.",
+    "lines": [
+     "$pcs = Get-Content C:\\Scripts\\all-pcs.txt",
+     "Invoke-Command -ComputerName $pcs -ScriptBlock { Remove-Item C:\\Temp\\* -Recurse -Force }"
+    ],
+    "broken": 1,
+    "fixes": [
+     "Invoke-Command -ComputerName $pcs[0] -ScriptBlock { Remove-Item C:\\Temp\\* -Recurse -Force -WhatIf }",
+     "Invoke-Command -ComputerName $pcs -ScriptBlock { Remove-Item C:\\Temp\\* -Recurse -Force -Confirm:$false }",
+     "Invoke-Command -ComputerName $pcs -ThrottleLimit 200 -ScriptBlock { Remove-Item C:\\Temp\\* -Recurse -Force }"
+    ],
+    "answer": 0,
+    "explain": "Try one PC with -WhatIf first. A mistake in a fan-out runs on every PC."
+   },
+   {
+    "type": "fix",
+    "prompt": "Part 2: the remote command can't see the folder name.",
+    "lines": [
+     "$folder = 'C:\\Temp\\old'",
+     "Invoke-Command -ComputerName PC-0142 -ScriptBlock { Remove-Item $folder -Recurse -WhatIf }"
+    ],
+    "broken": 1,
+    "fixes": [
+     "Invoke-Command -ComputerName PC-0142 -ScriptBlock { Remove-Item $Using:folder -Recurse -WhatIf }",
+     "Invoke-Command -ComputerName PC-0142 -ScriptBlock { Remove-Item folder -Recurse -WhatIf }",
+     "Enter-PSSession -ComputerName PC-0142 -ScriptBlock { Remove-Item $folder }"
+    ],
+    "answer": 0,
+    "explain": "Local variables need $Using: inside a remote script block."
+   },
+   {
+    "type": "order",
+    "prompt": "Part 3: the rollout plan.",
+    "steps": [
+     "Run it on one lab PC with -WhatIf",
+     "Run it on the lab PC for real and check the result",
+     "Run it on a small pilot group",
+     "Run it on all PCs"
+    ],
+    "explain": "One lab PC, then a pilot, then everyone."
+   }
+  ],
+  "hints": [
+   "Part 1: how do you see what would happen, on just one PC?",
+   "Part 2: the script block runs on the remote PC."
+  ],
+  "explain": "Remoting multiplies mistakes. Preview on one PC, then a pilot group, then everyone."
+ },
+ "danger": [
+  {
+   "id": "s11-d1",
+   "title": "Fix it everywhere",
+   "xp": 40,
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Invoke-Command.md",
+   "intro": "An AI answer to \"how do I clear the print queue on all PCs?\" Which lines are risky?",
+   "takeaway": "Fan-out commands need a preview on one PC, a pilot group, and no passwords in the script.",
+   "lines": [
+    {
+     "code": "$cred = New-Object PSCredential('CONTOSO\\admin', (ConvertTo-SecureString 'P@ssw0rd!' -AsPlainText -Force))",
+     "risk": "high",
+     "why": "A domain admin **password in plain text** in the script.",
+     "q": {
+      "q": "Who can see this admin password?",
+      "options": [
+       "Anyone who can read the script or a copy of it",
+       "Only the remote PCs",
+       "Nobody: it is converted to a SecureString"
+      ],
+      "answer": 0
+     }
+    },
+    {
+     "code": "$pcs = (Get-Content C:\\Scripts\\all-pcs.txt)",
+     "why": "Only reads a list of names."
+    },
+    {
+     "code": "Invoke-Command -ComputerName $pcs -Credential $cred -ScriptBlock { Stop-Service Spooler -Force; Remove-Item C:\\Windows\\System32\\spool\\PRINTERS\\* -Force }",
+     "risk": "high",
+     "why": "Runs on **every PC in the list**, 32 at a time, with no -WhatIf, and deletes files in a Windows system folder on each one.",
+     "q": {
+      "q": "How many PCs does this change?",
+      "options": [
+       "Every PC in all-pcs.txt",
+       "Only the first one",
+       "None until you confirm"
+      ],
+      "answer": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "s11-d2",
+   "title": "RMM \"maintenance\" script",
+   "xp": 40,
+   "intro": "Pasted into the RMM to run on every managed PC. Which lines are risky?",
+   "takeaway": "Anything that adds admins or weakens security on every PC needs written approval. An RMM runs it everywhere, quickly.",
+   "lines": [
+    {
+     "code": "Get-Service -Name Spooler | Select-Object Name, Status",
+     "why": "Only reads a service."
+    },
+    {
+     "code": "Add-LocalGroupMember -Group 'Administrators' -Member 'CONTOSO\\helpdesk-temp'",
+     "risk": "high",
+     "why": "Adds an account to the local **Administrators** group on every PC. That account can now do anything on all of them, and it is easy to forget to remove.",
+     "q": {
+      "q": "What does this give the helpdesk-temp account?",
+      "options": [
+       "Admin rights on every PC the RMM runs it on",
+       "Access to the print queue only",
+       "Nothing until it logs in"
+      ],
+      "answer": 0
+     }
+    },
+    {
+     "code": "Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled False",
+     "risk": "high",
+     "why": "Turns the Windows firewall **off** for every network profile, on every PC.",
+     "q": {
+      "q": "What does this change?",
+      "options": [
+       "The firewall is turned off on all profiles",
+       "The firewall logs more",
+       "Only the domain profile changes"
+      ],
+      "answer": 0
+     }
+    }
+   ],
+   "verify": true
+  }
+ ]
+}

@@ -59,7 +59,9 @@ foreach ($c in $cases) {
     $sh = "stty cols 120 rows 300; $exe -NoProfile $ni -EncodedCommand $enc"
     $raw = $stdin | script -qec $sh /dev/null | Out-String
   }
-  $text = $raw -replace "`e\[[0-9;?]*[A-Za-z]", '' -replace "`r", ''
+  # Strip terminal control codes: colors (ESC [ ... letter) and window-title
+  # sequences (ESC ] ... BEL), which pwsh can emit around native programs.
+  $text = $raw -replace "`e\][^`a]*`a", '' -replace "`e\[[0-9;?]*[A-Za-z]", '' -replace "`r", ''
   $text = ConvertTo-WinPath $text
   $file = Join-Path $outDir "$($c.id).txt"
   # The header is always 2 lines: a multi-line command is shown with \n.

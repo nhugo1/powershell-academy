@@ -914,5 +914,10 @@
   "sim": false,
   "real": true,
   "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'"
+ },
+ {
+  "id": "b10-native",
+  "cmd": "$out = hostname\n$out.GetType().Name",
+  "sim": false
  }
 ]
