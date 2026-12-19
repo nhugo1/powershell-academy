@@ -22,7 +22,7 @@ export class ReturnSignal {}
 export const isSignal = (e) => e instanceof BreakSignal || e instanceof ContinueSignal || e instanceof ReturnSignal;
 
 /** Safety nets so an endless loop cannot freeze the phone. */
-export const MAX_STEPS = 200000;
+export const MAX_STEPS = 500000;
 
 export function execStatements(ev, statements, out) {
   for (const st of statements) execStatement(ev, st, out);
@@ -38,10 +38,15 @@ function condValue(ev, st) {
   return collapse(items);
 }
 
-export function execStatement(ev, st, out) {
+/** Count one step; stop a script that has run too long (an endless loop, usually). */
+function tick(ev) {
   if (++ev.steps > MAX_STEPS) {
     throw new PSError(`This script ran more than ${MAX_STEPS.toLocaleString('en-US')} steps, so the simulator stopped it. It may contain a loop that never ends. (Real PowerShell would keep running until you press Ctrl+C.)`, { sim: true });
   }
+}
+
+export function execStatement(ev, st, out) {
+  tick(ev);
   switch (st.type) {
     case 'Assignment': case 'Pipeline': case 'Throw': case 'IncDec':
       try { return execSimple(ev, st, out); } catch (e) {
@@ -99,6 +104,7 @@ function execOther(ev, st, out) {
 
 /** Run a loop body. Returns 'break' when the loop should stop. */
 function loopBody(ev, body, out) {
+  tick(ev); // counts even when the body is empty:  for (;;) {}
   try {
     execBlock(ev, body, out);
   } catch (e) {

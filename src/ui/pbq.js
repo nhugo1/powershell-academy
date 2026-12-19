@@ -41,7 +41,7 @@ async function renderChallenge(view, ctx, sec, pbq, kind) {
     sh = await newSimShell();
     applySetup(sh, pbq.setup);
     log = createLog();
-    term = createTerminal({ sh, commands: sectionCommands(sec), onResult: (r) => recordRun(log, r) });
+    term = createTerminal({ sh, commands: sectionCommands(sec), onResult: (r, line) => recordRun(log, r, line) });
     mount(termBox, term.el);
     mount(results);
   }

@@ -2,7 +2,7 @@
 
 A phone-first web app that teaches PowerShell to help desk technicians, from zero to reading and auditing admin scripts. Plain HTML, CSS and JavaScript: no framework, no build step, no backend. Installable and works offline.
 
-Status: milestones 1 to 6 are done. Part A (sections 1 to 4) is practiced in the simulated terminal; Part B (sections 5 to 8) adds Order the steps / Fix the script exercises and script-review bosses; Part C (sections 9 to 13: diagnostics, networking, remoting and RMM, Active Directory and Microsoft 365, capstone review) is read-and-review only, with lab-only warnings. XP, ranks, a day streak (one missed day is forgiven), badges and a Review queue (missed quiz questions return after 1, 3 and 7 days). Items not checked in real PowerShell are flagged in the app and listed in `VERIFY.md`. See `PLAN.md`.
+Status: milestones 1 to 7 are done. Part A (sections 1 to 4) is practiced in the simulated terminal; Part B (sections 5 to 8) adds scripting: the simulator runs `if`, loops, `switch`, functions and `try`/`catch`, so you can type multi-line scripts and "Write the script" tickets are graded by running them, plus Order the steps / Fix the script exercises and script-review bosses; Part C (sections 9 to 13: diagnostics, networking, remoting and RMM, Active Directory and Microsoft 365, capstone review) is read-and-review only, with lab-only warnings. XP, ranks, a day streak (one missed day is forgiven), badges and a Review queue (missed quiz questions return after 1, 3 and 7 days). Items not checked in real PowerShell are flagged in the app and listed in `VERIFY.md`. See `PLAN.md`.
 
 ## Run locally
 
@@ -45,7 +45,10 @@ What a section file can hold (see `content/section-01.json` and `PLAN.md`):
 - `quiz` (5 to 8 questions), `pbqs` (help desk tickets) and `boss`. Tickets are graded by `checks`:
   machine state (service status, path exists, file contains text, current folder), commands used (or forbidden),
   or output ("last output equals this command's output", `"any": true` for any output during the attempt,
-  or "last output contains this text"). A lesson or ticket `setup` can set service states and the starting folder.
+  or "last output contains this text" / `"equals"` it). Script tickets (sections 5 to 8) add `syntax` (the script uses If, Foreach, Try...),
+  `defined` (a function exists), `call` (run an expression after the learner's script and compare) and `variant`
+  (set a variable, re-run the learner's last script, compare: checks it works for other values). See `src/engine/grader.js`.
+  A lesson or ticket `setup` can set service states, the starting folder and run set-up commands.
 - `danger`: Spot the Danger scripts. Each line has `code` and `risk` (`"high"`, `"medium"` or `null`);
   risky lines need `why` and a question `q` (`q`, `options`, `answer`). Explanations use verified facts only.
 - `exercises` (Part B and C): `"type": "order"` (`steps` in the right order, optional `alsoAccept` orders,

@@ -14,9 +14,20 @@
 //       -> the learner's last error-free output equals what this command shows
 //   { kind: "output", sameAs: "...", any: true }   -> ANY output during the attempt (multi-step bosses)
 //   { kind: "output", contains: "26" }             -> the last output contains this text
+//   { kind: "output", equals: "Failed\nDone" }     -> the last output is exactly this
+// Script checks (sections 5 to 8, "Write the script"):
+//   { kind: "syntax", has: ["If", "Foreach"] }     -> the script you ran uses these statements
+//                                                     (If Foreach For While Switch Function Try Throw Return)
+//   { kind: "defined", function: "Get-Greeting" }  -> you defined this function
+//   { kind: "call", run: "Get-Greeting Sam", equals: "Hello, Sam" }
+//       -> run this AFTER your script, on your shell (your functions and variables), and compare the output
+//   { kind: "variant", cases: [{ set: "$freeGB = 40", equals: "Disk OK" }, ...] }
+//       -> set a variable, then run your last script again and compare. Checks that your
+//          script works for other values too, not just the example in the ticket.
 // Every check may have "label" (shown to the learner) and "optional".
 
-import { getNode, fullPath } from '../ps/machine.js';
+import { getNode, fullPath, cloneMachine } from '../ps/machine.js';
+import { parse } from '../ps/parser.js';
 import { toStr } from '../ps/values.js';
 import { normalizeOutput } from '../ps/format.js';
 
@@ -36,13 +47,47 @@ export function applySetup(sh, setup = {}) {
 
 /** A log of one PBQ attempt: every command, its parsed structure, and outputs. */
 export function createLog() {
-  return { commands: [], lastOutput: null, outputs: [] };
+  return { commands: [], lastOutput: null, outputs: [], scripts: [] };
 }
 
-export function recordRun(log, result) {
+/** Statement types used in a script: a deep walk of the syntax tree. */
+export function statementTypes(line) {
+  const found = new Set();
+  const walk = (n) => {
+    if (Array.isArray(n)) n.forEach(walk);
+    else if (n && typeof n === 'object') {
+      if (typeof n.type === 'string') found.add(n.type);
+      Object.values(n).forEach(walk);
+    }
+  };
+  try { walk(parse(line)); } catch { /* a line with a syntax error is not recorded as a script */ }
+  return found;
+}
+
+const CONTROL = ['If', 'Foreach', 'For', 'While', 'Switch', 'Function', 'Try'];
+
+export function recordRun(log, result, line = '') {
   for (const c of result.commands) log.commands.push(c);
   if (!result.hadError && !result.prompt) { log.lastOutput = result.text; log.outputs.push(result.text); }
+  // Keep every line that ran without a syntax error, for the script checks.
+  if (line && !result.parseError && !result.prompt) {
+    log.scripts.push({ line, types: statementTypes(line), ok: !result.hadError });
+  }
 }
+
+/** Run fn, then put the machine, variables and functions back as they were. */
+function withSnapshot(sh, fn) {
+  const m = cloneMachine(sh.machine);
+  const vars = new Map(sh.evaluator.global.vars);
+  const fns = new Map(sh.shell.functions);
+  try { return fn(); } finally {
+    sh.machine = m;
+    sh.evaluator.global.vars = vars;
+    sh.shell.functions = fns;
+  }
+}
+
+const same = (a, b) => normalizeOutput(a).trim() === normalizeOutput(b).trim();
 
 const sameValue = (actual, expected) => {
   if (expected === true) return actual === true;
@@ -85,6 +130,22 @@ export function grade(pbq, sh, log, reference) {
       const runs = wantsWhatIf ? log.commands : log.commands.filter((c) => !c.params.WhatIf);
       const used = runs.some((c) => commandMatches(c, ch));
       ok = ch.forbid ? !used : used;
+    } else if (ch.kind === 'syntax') {
+      const seen = new Set(log.scripts.flatMap((x) => [...x.types]));
+      ok = ch.has.every((t) => seen.has(t));
+    } else if (ch.kind === 'defined') {
+      ok = sh.shell.functions.has(ch.function.toLowerCase());
+    } else if (ch.kind === 'call') {
+      ok = withSnapshot(sh, () => same(sh.run(ch.run).text, ch.equals));
+    } else if (ch.kind === 'variant') {
+      // The last script you ran that used if / loops / switch / try / a function definition.
+      const last = [...log.scripts].reverse().find((x) => x.ok && CONTROL.some((t) => x.types.has(t)));
+      ok = !!last && ch.cases.every((c) => withSnapshot(sh, () => {
+        if (c.set) sh.run(c.set);
+        return same(sh.run(last.line).text, c.equals);
+      }));
+    } else if (ch.kind === 'output' && ch.equals !== undefined) {
+      ok = log.lastOutput !== null && same(log.lastOutput, ch.equals);
     } else if (ch.kind === 'output' && ch.contains !== undefined) {
       ok = log.lastOutput !== null && log.lastOutput.toLowerCase().includes(ch.contains.toLowerCase());
     } else if (ch.kind === 'output') {
@@ -107,6 +168,10 @@ function describe(ch) {
     const p = Object.entries(ch.params || {}).map(([k, v]) => (v === true ? `-${k}` : `-${k} ${v}`)).join(' ');
     return ch.forbid ? `Did not run ${ch.cmdlet} ${p}`.trim() : `Used ${ch.cmdlet} ${p}`.trim();
   }
+  if (ch.kind === 'syntax') return `Your script uses ${ch.has.join(' and ')}`;
+  if (ch.kind === 'defined') return `You defined ${ch.function}`;
+  if (ch.kind === 'call') return `${ch.run} gives the right result`;
+  if (ch.kind === 'variant') return 'Your script also works for other values';
   if (ch.kind === 'output') return 'Your last command showed the right result';
   return 'Check';
 }

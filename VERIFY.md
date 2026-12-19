@@ -105,6 +105,26 @@ Still marked `verify` in the simulator code (Windows-only): service start errors
 - pwsh 7 sets the terminal title with an escape sequence at start-up; `capture.ps1` now strips these so golden files hold only real output.
 - Sections 9 to 12 cannot be practiced in the app. Their code steps have Try it turned off, and each section starts with the lab-only warning.
 
+## Scripting in the simulator (milestone 7)
+
+Checked against real PowerShell 7.7.1 (golden cases `b05-*` to `b08-*`, all compared in `tests/ps/golden.test.js`):
+`if`/`elseif`/`else`, `foreach`, `for`, `while`, `switch` (including `-Wildcard`), `break`/`continue`, functions
+(parameters, defaults, typed parameters, positional binding, `[CmdletBinding(SupportsShouldProcess)]` with `-WhatIf`),
+function scope, `try`/`catch [Type]`/`finally`, `-ErrorAction Stop`/`SilentlyContinue`, `-ErrorVariable`, `$Error`,
+splatting, the `<` and `==` parse errors, Get-Item, Test-Path, Join-Path, Add-Content, Out-File, Import-Csv,
+Export-Csv, ConvertTo-Json (including the depth warning) and ConvertFrom-Json.
+
+Simulator behavior that is **inferred**, not captured, and that you should not treat as the real rule:
+- When an error appears with the `Line |` display. The simulator uses it for an error on line 2 or later of what you
+  typed, and the short one-line form for line 1. That fits all four captured cases (b06-typed-err, b07-try-nonterm,
+  b07-nonterm and the parse errors) but the real rule is about how PowerShell invoked the command.
+- Step and call-depth limits (500,000 statements, 100 nested calls) are the simulator's, to stop an endless loop on a phone.
+- A mandatory parameter asks for its value like PowerShell (golden b06-mandatory-prompt), but the real console also
+  echoes your keystrokes, which the simulator does not.
+- `$_` in a `catch` block has `Exception.Message` and a type chain for catch matching; it does not have every ErrorRecord property.
+- `ConvertFrom-Json` keeps date-looking strings as text (real PowerShell 7 turns them into dates). `Get-Command` does not list your functions.
+- Out-File writes the table text the simulator would print; wide-table wrapping is not modeled.
+
 ## Open items (not run on Windows yet)
 
 Run `tests/golden/capture.ps1` on Windows in both `powershell.exe` (5.1) and `pwsh` (7) to check these. Output goes to its own folder, so nothing is overwritten.

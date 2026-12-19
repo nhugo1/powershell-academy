@@ -15,7 +15,7 @@ import { renderError } from '../ps/errors.js';
 import { strings } from '../ps/strings.js';
 import { renderPipeline } from './pipeviz.js';
 
-const CHIPS = ['Tab', '↑', '↓', '|', '-', '$', '$_', '{', '}', "'", '"', '\\', '*', '(', ')', '.', ',', '='];
+const CHIPS = ['Tab', '↑', '↓', '⏎', '|', '-', '$', '$_', '{', '}', "'", '"', '\\', '*', '(', ')', '.', ',', '='];
 const MAX_HISTORY = 200;
 const MAX_LINES = 5000; // output lines shown for one command
 const MAX_BLOCKS = 400; // output blocks kept on screen
@@ -29,15 +29,18 @@ export function createTerminal({ sh, history = [], onSave = () => {}, onResult =
 
   const out = h('div', { class: 'term-out' + (wrap ? '' : ' nowrap'), role: 'log', 'aria-live': 'polite' });
   const promptLabel = h('span', { class: 'term-ps' });
-  const input = h('input', {
-    class: 'term-input', type: 'text', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off',
+  // A textarea so a script can span several lines. Enter runs the command when
+  // it is complete; while a { or quote is still open it adds a new line. Shift+Enter
+  // always adds a line (and the ⏎ chip does too, for phone keyboards).
+  const input = h('textarea', {
+    class: 'term-input', rows: '1', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off',
     spellcheck: 'false', enterkeyhint: 'go', 'aria-label': 'PowerShell command',
   });
   const runBtn = h('button', { class: 'btn small primary', type: 'submit' }, 'Run');
   const form = h('form', { class: 'term-input-row', onsubmit: (e) => { e.preventDefault(); submit(); } }, promptLabel, input, runBtn);
   const choiceBox = h('div', { class: 'term-choices hidden' });
   const chips = h('div', { class: 'chips', role: 'toolbar', 'aria-label': 'Keys' },
-    [...CHIPS.slice(0, 3), ...commands, ...CHIPS.slice(3)].map((c) => h('button', {
+    [...CHIPS.slice(0, 4), ...commands, ...CHIPS.slice(4)].map((c) => h('button', {
       type: 'button', class: commands.includes(c) ? 'chip cmd' : 'chip', onpointerdown: (e) => e.preventDefault(), // keep the keyboard open
       onclick: () => (commands.includes(c) ? insert(c + ' ') : chip(c)),
     }, c)));
@@ -46,11 +49,23 @@ export function createTerminal({ sh, history = [], onSave = () => {}, onResult =
 
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Tab') { e.preventDefault(); tab(e.shiftKey ? -1 : 1); return; }
-    if (e.key === 'ArrowUp') { e.preventDefault(); historyMove(-1); return; }
-    if (e.key === 'ArrowDown') { e.preventDefault(); historyMove(1); return; }
-    if (e.key === 'Escape') { input.value = ''; tabState = null; return; }
+    // In a multi-line script the arrow keys move the cursor; history takes over on the first/last line.
+    if (e.key === 'ArrowUp' && !input.value.slice(0, input.selectionStart).includes('\n')) { e.preventDefault(); historyMove(-1); return; }
+    if (e.key === 'ArrowDown' && !input.value.slice(input.selectionEnd).includes('\n')) { e.preventDefault(); historyMove(1); return; }
+    if (e.key === 'Escape') { input.value = ''; tabState = null; grow(); return; }
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      if (sh.isIncomplete(input.value)) return; // let the browser add the new line
+      e.preventDefault();
+      submit();
+    }
   });
-  input.addEventListener('input', () => { tabState = null; });
+  input.addEventListener('input', () => { tabState = null; grow(); });
+
+  /** Make the box as tall as its text (up to a limit, then it scrolls). */
+  function grow() {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight + 2, window.innerHeight * 0.4) + 'px';
+  }
 
   updatePrompt();
 
@@ -74,6 +89,7 @@ export function createTerminal({ sh, history = [], onSave = () => {}, onResult =
     if (c === 'Tab') return tab(1);
     if (c === '↑') return historyMove(-1);
     if (c === '↓') return historyMove(1);
+    if (c === '⏎') return insert('\n');
     insert(c);
   }
 
@@ -83,6 +99,7 @@ export function createTerminal({ sh, history = [], onSave = () => {}, onResult =
     input.value = input.value.slice(0, s) + text + input.value.slice(e);
     input.setSelectionRange(s + text.length, s + text.length);
     tabState = null;
+    grow();
     input.focus();
   }
 
@@ -92,6 +109,7 @@ export function createTerminal({ sh, history = [], onSave = () => {}, onResult =
     histPos = Math.max(0, Math.min(hist.length, histPos + dir));
     input.value = histPos === hist.length ? draft : hist[histPos];
     input.setSelectionRange(input.value.length, input.value.length);
+    grow();
   }
 
   function tab(dir) {
@@ -116,12 +134,14 @@ export function createTerminal({ sh, history = [], onSave = () => {}, onResult =
     input.value = '';
     draft = '';
     tabState = null;
+    grow();
     run(line);
   }
 
   /** Run a command as if typed (used by "Try it" buttons too). */
   function run(line) {
-    print(`PS ${sh.cwd}> ${line}`, 'echo');
+    // Later lines of a script are shown with PowerShell's ">> " continuation prompt.
+    print(`PS ${sh.cwd}> ${line.split('\n').join('\n>> ')}`, 'echo');
     if (line.trim()) {
       if (hist[hist.length - 1] !== line) hist.push(line);
       hist = hist.slice(-MAX_HISTORY);
@@ -219,7 +239,7 @@ export function createTerminal({ sh, history = [], onSave = () => {}, onResult =
   return {
     el, wrapBtn, run, clear, print,
     focus: () => input.focus(),
-    setInput: (text) => { input.value = text; input.focus(); },
+    setInput: (text) => { input.value = text; grow(); input.focus(); },
     refreshPrompt: updatePrompt,
     get history() { return hist; },
     banner: strings.banner,

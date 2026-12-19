@@ -78,11 +78,11 @@ for (const sec of sections) {
     });
   }
 
-  for (const p of [...(sec.pbqs || []), ...(sec.boss ? [sec.boss] : [])]) {
+  for (const p of [...(sec.pbqs || []), ...(sec.boss ? [sec.boss] : [])].filter((x) => x.type !== 'review')) { // review bosses are order/fix chains, not terminal tickets
     const attempt = (cmds) => {
       const sh = shellWith(p.setup);
       const log = createLog();
-      for (const c of cmds) recordRun(log, sh.run(c));
+      for (const c of cmds) recordRun(log, sh.run(c), c);
       const ref = shellWith(p.setup);
       return grade(p, sh, log, (cmd) => ref.run(cmd).text);
     };

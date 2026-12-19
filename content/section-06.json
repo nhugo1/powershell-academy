@@ -1,528 +1,639 @@
 {
- "id": "s06",
- "number": 6,
- "part": "B",
- "live": false,
- "title": "Functions and scripts",
- "summary": "Write and read functions with parameters, run scripts, understand execution policy, and add -WhatIf to your own code.",
- "lessons": [
-  {
-   "id": "s06-l1",
-   "title": "Your first function",
-   "steps": [
+  "id": "s06",
+  "number": 6,
+  "part": "B",
+  "live": true,
+  "title": "Functions and scripts",
+  "summary": "Write and read functions with parameters, run scripts, understand execution policy, and add -WhatIf to your own code.",
+  "lessons": [
     {
-     "type": "text",
-     "title": "Functions",
-     "md": "A **function** is a named block of code you can run again and again, like your own cmdlet. Name it Verb-Noun, like the built-in cmdlets.\n\n**param( )** lists its parameters.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions.md"
+      "id": "s06-l1",
+      "title": "Your first function",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Functions",
+          "md": "A **function** is a named block of code you can run again and again, like your own cmdlet. Name it Verb-Noun, like the built-in cmdlets.\n\n**param( )** lists its parameters.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions.md"
+        },
+        {
+          "type": "code",
+          "title": "Define it, then call it",
+          "code": "function Get-Greeting {\n  param($Name)\n  \"Hello, $Name\"\n}\nGet-Greeting -Name 'Sam'",
+          "source": "golden:b06-func"
+        },
+        {
+          "type": "predict",
+          "title": "Positional",
+          "md": "Called without the parameter name:",
+          "code": "function Get-Greeting {\n  param($Name)\n  \"Hello, $Name\"\n}\nGet-Greeting Sam",
+          "options": [
+            "Hello, Sam",
+            "Hello, ",
+            "Get-Greeting: A positional parameter cannot be found that accepts argument 'Sam'.",
+            "Hello, $Name"
+          ],
+          "answer": 0,
+          "explain": "Real PowerShell matched `Sam` to **$Name** by its position, because $Name is the first parameter in `param( )`. Named parameters are still clearer in scripts.",
+          "source": "golden:b06-positional",
+          "optionsAreOutput": true
+        },
+        {
+          "type": "predict",
+          "title": "Everything is output",
+          "md": "A function outputs every value that is not stored or sent somewhere. How many objects does this function output?",
+          "code": "function Get-Two {\n  'one'\n  'two'\n}\n(Get-Two).Count",
+          "options": [
+            "2",
+            "1",
+            "two",
+            "0"
+          ],
+          "answer": 0,
+          "explain": "Both strings are output, so the result holds 2 objects. There is no need for `return` to output something.",
+          "source": "golden:b06-output",
+          "optionsAreOutput": true
+        },
+        {
+          "type": "predict",
+          "title": "return",
+          "md": "`return` leaves the function. What ends up in `$r`?",
+          "code": "function Get-Status {\n  'checking...'\n  return 'OK'\n}\n$r = Get-Status\n$r",
+          "options": [
+            "checking...\nOK",
+            "OK",
+            "checking...",
+            "checking...\nOK\nOK"
+          ],
+          "answer": 0,
+          "explain": "`return 'OK'` outputs OK and leaves, but `'checking...'` was **already** output. Both are in `$r`. This surprises people who know other languages.",
+          "source": "golden:b06-return",
+          "optionsAreOutput": true
+        },
+        {
+          "type": "predict",
+          "title": "Define before you call",
+          "md": "In a script, this order fails. Why?",
+          "code": "Get-Greeting\nfunction Get-Greeting { 'Hello' }",
+          "options": [
+            "Get-Greeting: The term 'Get-Greeting' is not recognized as a name of a cmdlet, function, script file, or executable program.\nCheck the spelling of the name, or if a path was included, verify that the path is correct and try again.",
+            "Hello",
+            "(nothing)",
+            "Get-Greeting: Missing function body in function declaration."
+          ],
+          "answer": 0,
+          "explain": "A script runs from top to bottom. When line 1 runs, the function does not exist yet. Put functions at the top of a script.",
+          "source": "golden:b06-before",
+          "optionsAreOutput": true
+        }
+      ]
     },
     {
-     "type": "code",
-     "title": "Define it, then call it",
-     "code": "function Get-Greeting {\n  param($Name)\n  \"Hello, $Name\"\n}\nGet-Greeting -Name 'Sam'",
-     "source": "golden:b06-func"
+      "id": "s06-l2",
+      "title": "Better parameters",
+      "steps": [
+        {
+          "type": "predict",
+          "title": "Types and defaults",
+          "md": "`[int]` makes the parameter a whole number; `= 20` is the default when you leave it out.",
+          "code": "function Test-LowDisk {\n  param([int]$FreeGB = 20)\n  $FreeGB -lt 15\n}\nTest-LowDisk\nTest-LowDisk -FreeGB 10",
+          "options": [
+            "False\nTrue",
+            "True\nTrue",
+            "False\nFalse",
+            "20\n10"
+          ],
+          "answer": 0,
+          "explain": "Without `-FreeGB`, it is 20: not under 15, so **False**. With 10: **True**.",
+          "source": "golden:b06-default",
+          "optionsAreOutput": true
+        },
+        {
+          "type": "code",
+          "title": "Types catch mistakes",
+          "md": "A wrong type is refused before the function runs:",
+          "code": "function Test-LowDisk {\n  param([int]$FreeGB)\n  $FreeGB -lt 15\n}\nTest-LowDisk -FreeGB 'lots'",
+          "source": "golden:b06-typed-err",
+          "after": "\"Cannot process argument transformation\" means PowerShell could not turn **lots** into a number."
+        },
+        {
+          "type": "text",
+          "title": "Mandatory parameters",
+          "md": "Mark a parameter **Mandatory** and PowerShell asks for it when it is missing:\n\n```\nparam([Parameter(Mandatory)][string]$Name)\n```\n\nRun without `-Name`, real PowerShell asks:\n\n```\ncmdlet Get-Thing at command pipeline position 1\nSupply values for the following parameters:\nName:\n```",
+          "source": "golden:b06-mandatory-prompt"
+        },
+        {
+          "type": "text",
+          "title": "Variables stay inside",
+          "md": "Variables created inside a function are **local** to it. When the function ends, they are gone.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scopes.md"
+        },
+        {
+          "type": "predict",
+          "title": "Predict the output",
+          "code": "function Set-Count {\n  $count = 5\n}\nSet-Count\n\"count is [$count]\"",
+          "options": [
+            "count is []",
+            "count is [5]",
+            "count is []\ncount is [5]",
+            "count is [$count]"
+          ],
+          "answer": 0,
+          "explain": "`$count` was set inside **Set-Count** only. Outside, it does not exist, so the string shows nothing between the brackets.",
+          "source": "golden:b06-scope",
+          "optionsAreOutput": true
+        }
+      ]
     },
     {
-     "type": "predict",
-     "title": "Positional",
-     "md": "Called without the parameter name:",
-     "code": "function Get-Greeting {\n  param($Name)\n  \"Hello, $Name\"\n}\nGet-Greeting Sam",
-     "options": [
-      "Hello, Sam",
-      "Hello, ",
-      "Get-Greeting: A positional parameter cannot be found that accepts argument 'Sam'.",
-      "Hello, $Name"
-     ],
-     "answer": 0,
-     "explain": "Real PowerShell matched `Sam` to **$Name** by its position, because $Name is the first parameter in `param( )`. Named parameters are still clearer in scripts.",
-     "source": "golden:b06-positional",
-     "optionsAreOutput": true
+      "id": "s06-l3",
+      "title": "Scripts and execution policy",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Script files",
+          "md": "A **script** is a text file ending in `.ps1`. To run one in the current folder, type `.\\` before its name:\n\n```\n.\\Get-ServiceLog.ps1\n```\n\nPowerShell does not run scripts from the current folder by name alone; you must give the path.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scripts.md"
+        },
+        {
+          "type": "text",
+          "title": "Execution policy",
+          "md": "The **execution policy** controls whether PowerShell runs scripts, and whether they must be signed. `Get-ExecutionPolicy` shows it.\n\nMicrosoft says it is **not a security boundary** but defense in depth: it helps stop scripts from running by accident.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md"
+        },
+        {
+          "type": "text",
+          "title": "What is the default?",
+          "md": "On Windows, Microsoft's docs say:\n\n- **Windows PowerShell 5.1**: **Restricted** on Windows clients, **RemoteSigned** on Windows Server.\n- **PowerShell 7**: the page isn't consistent. Its list of policies says **RemoteSigned** for Windows clients and servers; another part says that with no policy set, a Windows client is **Restricted**.\n\nOn Linux and macOS it is **Unrestricted** and can't be changed. A policy can also come from **Group Policy**. So never assume: check with `Get-ExecutionPolicy -List`.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md + MicrosoftDocs/PowerShell-Docs/reference/5.1/Microsoft.PowerShell.Core/About/about_Execution_Policies.md | about_Execution_Policies (5.1)"
+        },
+        {
+          "type": "text",
+          "title": "Scopes",
+          "md": "`Set-ExecutionPolicy` has a **-Scope**:\n\n- `Process`: only the current PowerShell session, gone when you close it\n- `CurrentUser`: only the current user\n- `LocalMachine` (the default scope): all users of the computer\n\nIf you must change it for one task, **Process** is the smallest change.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md"
+        },
+        {
+          "type": "text",
+          "title": "Bypass",
+          "md": "With the **Bypass** policy, \"nothing is blocked and there are no warnings or prompts\". Scripts from the internet that start with `Set-ExecutionPolicy Bypass` are switching off that layer of protection.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md"
+        },
+        {
+          "type": "text",
+          "title": "Help in your own scripts",
+          "md": "A comment block at the top of a function or script with `.SYNOPSIS`, `.DESCRIPTION` and `.EXAMPLE` becomes its help: `Get-Help` shows it.\n\n```\n<#\n.SYNOPSIS\nRestarts the print spooler.\n#>\n```",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comment_Based_Help.md"
+        }
+      ]
     },
     {
-     "type": "predict",
-     "title": "Everything is output",
-     "md": "A function outputs every value that is not stored or sent somewhere. How many objects does this function output?",
-     "code": "function Get-Two {\n  'one'\n  'two'\n}\n(Get-Two).Count",
-     "options": [
-      "2",
-      "1",
-      "two",
-      "0"
-     ],
-     "answer": 0,
-     "explain": "Both strings are output, so the result holds 2 objects. There is no need for `return` to output something.",
-     "source": "golden:b06-output",
-     "optionsAreOutput": true
-    },
-    {
-     "type": "predict",
-     "title": "return",
-     "md": "`return` leaves the function. What ends up in `$r`?",
-     "code": "function Get-Status {\n  'checking...'\n  return 'OK'\n}\n$r = Get-Status\n$r",
-     "options": [
-      "checking...\nOK",
-      "OK",
-      "checking...",
-      "checking...\nOK\nOK"
-     ],
-     "answer": 0,
-     "explain": "`return 'OK'` outputs OK and leaves, but `'checking...'` was **already** output. Both are in `$r`. This surprises people who know other languages.",
-     "source": "golden:b06-return",
-     "optionsAreOutput": true
-    },
-    {
-     "type": "predict",
-     "title": "Define before you call",
-     "md": "In a script, this order fails. Why?",
-     "code": "Get-Greeting\nfunction Get-Greeting { 'Hello' }",
-     "options": [
-      "Get-Greeting: The term 'Get-Greeting' is not recognized as a name of a cmdlet, function, script file, or executable program.\nCheck the spelling of the name, or if a path was included, verify that the path is correct and try again.",
-      "Hello",
-      "(nothing)",
-      "Get-Greeting: Missing function body in function declaration."
-     ],
-     "answer": 0,
-     "explain": "A script runs from top to bottom. When line 1 runs, the function does not exist yet. Put functions at the top of a script.",
-     "source": "golden:b06-before",
-     "optionsAreOutput": true
+      "id": "s06-l4",
+      "title": "-WhatIf in your own functions",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Make it safe like a cmdlet",
+          "md": "Add `[CmdletBinding(SupportsShouldProcess)]` and wrap the change in `if ($PSCmdlet.ShouldProcess(...))`. Your function then gets **-WhatIf** and **-Confirm** for free.",
+          "source": "golden:b06-whatif"
+        },
+        {
+          "type": "predict",
+          "title": "Predict the output",
+          "code": "function Remove-OldLog {\n  [CmdletBinding(SupportsShouldProcess)]\n  param($Path)\n  if ($PSCmdlet.ShouldProcess($Path, 'Delete log')) {\n    \"Deleting $Path\"\n  }\n}\nRemove-OldLog -Path 'C:\\Logs\\old.log' -WhatIf",
+          "options": [
+            "What if: Performing the operation \"Delete log\" on target \"C:\\Logs\\old.log\".",
+            "Deleting C:\\Logs\\old.log",
+            "What if: Performing the operation \"Remove File\" on target \"C:\\Logs\\old.log\".",
+            "(nothing)"
+          ],
+          "answer": 0,
+          "explain": "`ShouldProcess($Path, 'Delete log')` names the target and the action. With -WhatIf it prints the preview and returns false, so the delete does not run.",
+          "source": "golden:b06-whatif",
+          "optionsAreOutput": true
+        },
+        {
+          "type": "code",
+          "title": "Without -WhatIf",
+          "md": "The same call without -WhatIf runs the change:",
+          "code": "function Remove-OldLog {\n  [CmdletBinding(SupportsShouldProcess)]\n  param($Path)\n  if ($PSCmdlet.ShouldProcess($Path, 'Delete log')) {\n    \"Deleting $Path\"\n  }\n}\nRemove-OldLog -Path 'C:\\Logs\\old.log'",
+          "source": "golden:b06-whatif-run"
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `function Verb-Noun { param(...) ... }`; define before calling\n- Everything not captured is output; `return` just leaves\n- `[int]`, defaults, `[Parameter(Mandatory)]`\n- Variables inside a function stay inside\n- Run scripts with `.\\name.ps1`; check `Get-ExecutionPolicy -List`\n- `SupportsShouldProcess` gives your functions -WhatIf",
+          "source": "app"
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "s06-l2",
-   "title": "Better parameters",
-   "steps": [
-    {
-     "type": "predict",
-     "title": "Types and defaults",
-     "md": "`[int]` makes the parameter a whole number; `= 20` is the default when you leave it out.",
-     "code": "function Test-LowDisk {\n  param([int]$FreeGB = 20)\n  $FreeGB -lt 15\n}\nTest-LowDisk\nTest-LowDisk -FreeGB 10",
-     "options": [
-      "False\nTrue",
-      "True\nTrue",
-      "False\nFalse",
-      "20\n10"
-     ],
-     "answer": 0,
-     "explain": "Without `-FreeGB`, it is 20: not under 15, so **False**. With 10: **True**.",
-     "source": "golden:b06-default",
-     "optionsAreOutput": true
-    },
-    {
-     "type": "code",
-     "title": "Types catch mistakes",
-     "md": "A wrong type is refused before the function runs:",
-     "code": "function Test-LowDisk {\n  param([int]$FreeGB)\n  $FreeGB -lt 15\n}\nTest-LowDisk -FreeGB 'lots'",
-     "source": "golden:b06-typed-err",
-     "after": "\"Cannot process argument transformation\" means PowerShell could not turn **lots** into a number."
-    },
-    {
-     "type": "text",
-     "title": "Mandatory parameters",
-     "md": "Mark a parameter **Mandatory** and PowerShell asks for it when it is missing:\n\n```\nparam([Parameter(Mandatory)][string]$Name)\n```\n\nRun without `-Name`, real PowerShell asks:\n\n```\ncmdlet Get-Thing at command pipeline position 1\nSupply values for the following parameters:\nName:\n```",
-     "source": "golden:b06-mandatory-prompt"
-    },
-    {
-     "type": "text",
-     "title": "Variables stay inside",
-     "md": "Variables created inside a function are **local** to it. When the function ends, they are gone.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scopes.md"
-    },
-    {
-     "type": "predict",
-     "title": "Predict the output",
-     "code": "function Set-Count {\n  $count = 5\n}\nSet-Count\n\"count is [$count]\"",
-     "options": [
-      "count is []",
-      "count is [5]",
-      "count is []\ncount is [5]",
-      "count is [$count]"
-     ],
-     "answer": 0,
-     "explain": "`$count` was set inside **Set-Count** only. Outside, it does not exist, so the string shows nothing between the brackets.",
-     "source": "golden:b06-scope",
-     "optionsAreOutput": true
-    }
-   ]
-  },
-  {
-   "id": "s06-l3",
-   "title": "Scripts and execution policy",
-   "steps": [
-    {
-     "type": "text",
-     "title": "Script files",
-     "md": "A **script** is a text file ending in `.ps1`. To run one in the current folder, type `.\\` before its name:\n\n```\n.\\Get-ServiceLog.ps1\n```\n\nPowerShell does not run scripts from the current folder by name alone; you must give the path.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scripts.md"
-    },
-    {
-     "type": "text",
-     "title": "Execution policy",
-     "md": "The **execution policy** controls whether PowerShell runs scripts, and whether they must be signed. `Get-ExecutionPolicy` shows it.\n\nMicrosoft says it is **not a security boundary** but defense in depth: it helps stop scripts from running by accident.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md"
-    },
-    {
-     "type": "text",
-     "title": "What is the default?",
-     "md": "On Windows, Microsoft's docs say:\n\n- **Windows PowerShell 5.1**: **Restricted** on Windows clients, **RemoteSigned** on Windows Server.\n- **PowerShell 7**: the page isn't consistent. Its list of policies says **RemoteSigned** for Windows clients and servers; another part says that with no policy set, a Windows client is **Restricted**.\n\nOn Linux and macOS it is **Unrestricted** and can't be changed. A policy can also come from **Group Policy**. So never assume: check with `Get-ExecutionPolicy -List`.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md + MicrosoftDocs/PowerShell-Docs/reference/5.1/Microsoft.PowerShell.Core/About/about_Execution_Policies.md | about_Execution_Policies (5.1)"
-    },
-    {
-     "type": "text",
-     "title": "Scopes",
-     "md": "`Set-ExecutionPolicy` has a **-Scope**:\n\n- `Process`: only the current PowerShell session, gone when you close it\n- `CurrentUser`: only the current user\n- `LocalMachine` (the default scope): all users of the computer\n\nIf you must change it for one task, **Process** is the smallest change.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md"
-    },
-    {
-     "type": "text",
-     "title": "Bypass",
-     "md": "With the **Bypass** policy, \"nothing is blocked and there are no warnings or prompts\". Scripts from the internet that start with `Set-ExecutionPolicy Bypass` are switching off that layer of protection.",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md"
-    },
-    {
-     "type": "text",
-     "title": "Help in your own scripts",
-     "md": "A comment block at the top of a function or script with `.SYNOPSIS`, `.DESCRIPTION` and `.EXAMPLE` becomes its help: `Get-Help` shows it.\n\n```\n<#\n.SYNOPSIS\nRestarts the print spooler.\n#>\n```",
-     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comment_Based_Help.md"
-    }
-   ]
-  },
-  {
-   "id": "s06-l4",
-   "title": "-WhatIf in your own functions",
-   "steps": [
-    {
-     "type": "text",
-     "title": "Make it safe like a cmdlet",
-     "md": "Add `[CmdletBinding(SupportsShouldProcess)]` and wrap the change in `if ($PSCmdlet.ShouldProcess(...))`. Your function then gets **-WhatIf** and **-Confirm** for free.",
-     "source": "golden:b06-whatif"
-    },
-    {
-     "type": "predict",
-     "title": "Predict the output",
-     "code": "function Remove-OldLog {\n  [CmdletBinding(SupportsShouldProcess)]\n  param($Path)\n  if ($PSCmdlet.ShouldProcess($Path, 'Delete log')) {\n    \"Deleting $Path\"\n  }\n}\nRemove-OldLog -Path 'C:\\Logs\\old.log' -WhatIf",
-     "options": [
-      "What if: Performing the operation \"Delete log\" on target \"C:\\Logs\\old.log\".",
-      "Deleting C:\\Logs\\old.log",
-      "What if: Performing the operation \"Remove File\" on target \"C:\\Logs\\old.log\".",
-      "(nothing)"
-     ],
-     "answer": 0,
-     "explain": "`ShouldProcess($Path, 'Delete log')` names the target and the action. With -WhatIf it prints the preview and returns false, so the delete does not run.",
-     "source": "golden:b06-whatif",
-     "optionsAreOutput": true
-    },
-    {
-     "type": "code",
-     "title": "Without -WhatIf",
-     "md": "The same call without -WhatIf runs the change:",
-     "code": "function Remove-OldLog {\n  [CmdletBinding(SupportsShouldProcess)]\n  param($Path)\n  if ($PSCmdlet.ShouldProcess($Path, 'Delete log')) {\n    \"Deleting $Path\"\n  }\n}\nRemove-OldLog -Path 'C:\\Logs\\old.log'",
-     "source": "golden:b06-whatif-run"
-    },
-    {
-     "type": "text",
-     "title": "Recap",
-     "md": "- `function Verb-Noun { param(...) ... }`; define before calling\n- Everything not captured is output; `return` just leaves\n- `[int]`, defaults, `[Parameter(Mandatory)]`\n- Variables inside a function stay inside\n- Run scripts with `.\\name.ps1`; check `Get-ExecutionPolicy -List`\n- `SupportsShouldProcess` gives your functions -WhatIf",
-     "source": "app"
-    }
-   ]
-  }
- ],
- "quiz": [
-  {
-   "id": "s06-q1",
-   "q": "A function outputs `'one'` then runs `return 'two'`. What does it output?",
-   "options": [
-    "one and two",
-    "Only two",
-    "Only one"
-   ],
-   "answer": 0,
-   "explain": "Anything already output stays output. `return` only leaves the function.",
-   "source": "golden:b06-return"
-  },
-  {
-   "id": "s06-q2",
-   "q": "How do you run `Fix-Printer.ps1` from the current folder?",
-   "options": [
-    "`.\\Fix-Printer.ps1`",
-    "`Fix-Printer.ps1`",
-    "`run Fix-Printer.ps1`"
-   ],
-   "answer": 0,
-   "explain": "Give the path; `.\\` is the current folder.",
-   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scripts.md"
-  },
-  {
-   "id": "s06-q3",
-   "q": "Which execution policy scope affects only the current PowerShell session?",
-   "options": [
-    "Process",
-    "CurrentUser",
-    "LocalMachine"
-   ],
-   "answer": 0,
-   "explain": "Process is gone when the session closes.",
-   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md"
-  },
-  {
-   "id": "s06-q4",
-   "q": "What does Microsoft say the execution policy is?",
-   "options": [
-    "Not a security boundary; defense in depth",
-    "A full security system that blocks malware",
-    "Only a setting for signed drivers"
-   ],
-   "answer": 0,
-   "explain": "It helps prevent running scripts by accident.",
-   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md"
-  },
-  {
-   "id": "s06-q5",
-   "q": "A variable is set inside a function. After the function ends, outside it...",
-   "options": [
-    "The variable does not exist",
-    "It keeps its value",
-    "It becomes $true"
-   ],
-   "answer": 0,
-   "explain": "Variables inside a function are local to it.",
-   "source": "golden:b06-scope"
-  },
-  {
-   "id": "s06-q6",
-   "q": "What gives your own function a -WhatIf parameter?",
-   "options": [
-    "`[CmdletBinding(SupportsShouldProcess)]` plus `$PSCmdlet.ShouldProcess()`",
-    "Naming it with an approved verb",
-    "Adding `-WhatIf` to param( )"
-   ],
-   "answer": 0,
-   "explain": "ShouldProcess prints the preview and tells your code whether to act.",
-   "source": "golden:b06-whatif"
-  }
- ],
- "exercises": [
-  {
-   "id": "s06-x1",
-   "type": "order",
-   "title": "Write a function",
-   "xp": 40,
-   "ticket": "Put the lines of this function in order. It should greet a user by name.",
-   "steps": [
-    "function Get-Greeting {",
-    "  param($Name)",
-    "  \"Hello, $Name\"",
-    "}",
-    "Get-Greeting -Name 'Sam'"
-   ],
-   "explain": "Define the function (name, param, body, closing brace), then call it. Calling it first would fail.",
-   "hints": [
-    "The function must exist before the line that calls it.",
-    "param( ) is the first thing inside the braces."
-   ],
-   "source": "golden:b06-func",
-   "code": true
-  },
-  {
-   "id": "s06-x2",
-   "type": "fix",
-   "title": "The preview deletes anyway",
-   "xp": 40,
-   "ticket": "This function should support -WhatIf, but `Remove-Temp -WhatIf` still prints \"Deleting\". Find the broken line.",
-   "lines": [
-    "function Remove-Temp {",
-    "  [CmdletBinding(SupportsShouldProcess)]",
-    "  param($Path)",
-    "  \"Deleting $Path\"",
-    "}"
-   ],
-   "broken": 3,
-   "fixes": [
-    "  if ($PSCmdlet.ShouldProcess($Path, 'Delete')) { \"Deleting $Path\" }",
-    "  if (-WhatIf) { \"Deleting $Path\" }",
-    "  \"Deleting $Path\" -WhatIf"
-   ],
-   "answer": 0,
-   "explain": "SupportsShouldProcess adds -WhatIf, but the code must ask `$PSCmdlet.ShouldProcess()` before acting. Otherwise the change always runs.",
-   "hints": [
-    "What decides whether the change runs?",
-    "The answer uses `$PSCmdlet`."
-   ],
-   "source": "golden:b06-whatif"
-  }
- ],
- "boss": {
-  "id": "s06-boss",
-  "type": "review",
-  "title": "Review a helper script",
-  "xp": 100,
-  "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions.md",
-  "ticket": "**From:** Your team lead\n\n\"Someone wrote a script to clear a user's temp folder. Review it before we use it.\"",
-  "stages": [
-   {
-    "type": "fix",
-    "prompt": "Part 1: the script fails on its first line.",
-    "lines": [
-     "Clear-UserTemp -User 'sam'",
-     "function Clear-UserTemp {",
-     "  param($User)",
-     "  \"Clearing temp for $User\"",
-     "}"
-    ],
-    "broken": 0,
-    "fixes": [
-     "# (move this call below the function)",
-     "Clear-UserTemp 'sam' -Force",
-     ". Clear-UserTemp -User 'sam'"
-    ],
-    "answer": 0,
-    "explain": "The function is called before it is defined. Scripts run top to bottom."
-   },
-   {
-    "type": "fix",
-    "prompt": "Part 2: the user name should be required.",
-    "lines": [
-     "function Clear-UserTemp {",
-     "  param($User)",
-     "  \"Clearing temp for $User\"",
-     "}"
-    ],
-    "broken": 1,
-    "fixes": [
-     "  param([Parameter(Mandatory)][string]$User)",
-     "  param($User = $null)",
-     "  param([int]$User)"
-    ],
-    "answer": 0,
-    "explain": "Mandatory makes PowerShell ask for the value instead of running with nothing."
-   },
-   {
-    "type": "order",
-    "prompt": "Part 3: the run order for the reviewed script.",
-    "steps": [
-     "Read the script and check what each line changes",
-     "Run it with -WhatIf on a test PC",
-     "Run it on the test PC for real",
-     "Use it on the user's PC"
-    ],
-    "explain": "Read, preview, test, then use it for real."
-   }
   ],
-  "hints": [
-   "Part 1: think about the order a script runs in.",
-   "Part 2: which attribute makes PowerShell ask for a missing value?"
+  "quiz": [
+    {
+      "id": "s06-q1",
+      "q": "A function outputs `'one'` then runs `return 'two'`. What does it output?",
+      "options": [
+        "one and two",
+        "Only two",
+        "Only one"
+      ],
+      "answer": 0,
+      "explain": "Anything already output stays output. `return` only leaves the function.",
+      "source": "golden:b06-return"
+    },
+    {
+      "id": "s06-q2",
+      "q": "How do you run `Fix-Printer.ps1` from the current folder?",
+      "options": [
+        "`.\\Fix-Printer.ps1`",
+        "`Fix-Printer.ps1`",
+        "`run Fix-Printer.ps1`"
+      ],
+      "answer": 0,
+      "explain": "Give the path; `.\\` is the current folder.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scripts.md"
+    },
+    {
+      "id": "s06-q3",
+      "q": "Which execution policy scope affects only the current PowerShell session?",
+      "options": [
+        "Process",
+        "CurrentUser",
+        "LocalMachine"
+      ],
+      "answer": 0,
+      "explain": "Process is gone when the session closes.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md"
+    },
+    {
+      "id": "s06-q4",
+      "q": "What does Microsoft say the execution policy is?",
+      "options": [
+        "Not a security boundary; defense in depth",
+        "A full security system that blocks malware",
+        "Only a setting for signed drivers"
+      ],
+      "answer": 0,
+      "explain": "It helps prevent running scripts by accident.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md"
+    },
+    {
+      "id": "s06-q5",
+      "q": "A variable is set inside a function. After the function ends, outside it...",
+      "options": [
+        "The variable does not exist",
+        "It keeps its value",
+        "It becomes $true"
+      ],
+      "answer": 0,
+      "explain": "Variables inside a function are local to it.",
+      "source": "golden:b06-scope"
+    },
+    {
+      "id": "s06-q6",
+      "q": "What gives your own function a -WhatIf parameter?",
+      "options": [
+        "`[CmdletBinding(SupportsShouldProcess)]` plus `$PSCmdlet.ShouldProcess()`",
+        "Naming it with an approved verb",
+        "Adding `-WhatIf` to param( )"
+      ],
+      "answer": 0,
+      "explain": "ShouldProcess prints the preview and tells your code whether to act.",
+      "source": "golden:b06-whatif"
+    }
   ],
-  "explain": "Most broken scripts fail for ordinary reasons: wrong order, missing values. Reading them before running is the habit that matters."
- },
- "danger": [
-  {
-   "id": "s06-d1",
-   "title": "One-line installer",
-   "xp": 40,
-   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Invoke-Expression.md",
-   "intro": "A \"quick fix\" from a website. The user pasted it into a ticket. Which lines are risky?",
-   "takeaway": "Never run a script that downloads and runs code. Download it, read it, and test it on a lab PC first.",
-   "lines": [
+  "exercises": [
     {
-     "code": "Set-ExecutionPolicy Bypass -Scope LocalMachine -Force",
-     "risk": "high",
-     "why": "**Bypass** means \"nothing is blocked and there are no warnings or prompts\", and **LocalMachine** applies it to all users of the computer.",
-     "q": {
-      "q": "What does this change?",
-      "options": [
-       "Script checks are switched off for every user of the PC",
-       "Only this one script is allowed to run",
-       "Nothing until the PC restarts"
+      "id": "s06-x1",
+      "type": "order",
+      "title": "Write a function",
+      "xp": 40,
+      "ticket": "Put the lines of this function in order. It should greet a user by name.",
+      "steps": [
+        "function Get-Greeting {",
+        "  param($Name)",
+        "  \"Hello, $Name\"",
+        "}",
+        "Get-Greeting -Name 'Sam'"
       ],
-      "answer": 0
-     }
+      "explain": "Define the function (name, param, body, closing brace), then call it. Calling it first would fail.",
+      "hints": [
+        "The function must exist before the line that calls it.",
+        "param( ) is the first thing inside the braces."
+      ],
+      "source": "golden:b06-func",
+      "code": true
     },
     {
-     "code": "$code = Invoke-RestMethod 'https://example.com/fix.ps1'",
-     "risk": "high",
-     "why": "Downloads code from a website. Whatever the site serves today, good or bad, is what runs next.",
-     "q": {
-      "q": "What is in `$code` after this line?",
-      "options": [
-       "Whatever text the website returned",
-       "A verified, signed script",
-       "Nothing until you approve it"
+      "id": "s06-x2",
+      "type": "fix",
+      "title": "The preview deletes anyway",
+      "xp": 40,
+      "ticket": "This function should support -WhatIf, but `Remove-Temp -WhatIf` still prints \"Deleting\". Find the broken line.",
+      "lines": [
+        "function Remove-Temp {",
+        "  [CmdletBinding(SupportsShouldProcess)]",
+        "  param($Path)",
+        "  \"Deleting $Path\"",
+        "}"
       ],
-      "answer": 0
-     }
-    },
-    {
-     "code": "Invoke-Expression $code",
-     "risk": "high",
-     "why": "`Invoke-Expression` runs a string as PowerShell code. Microsoft warns to take precautions with it. Here it runs downloaded code without anyone reading it.",
-     "q": {
-      "q": "What does Invoke-Expression do?",
-      "options": [
-       "Runs the text in $code as PowerShell commands",
-       "Checks $code for viruses",
-       "Saves $code to a file"
+      "broken": 3,
+      "fixes": [
+        "  if ($PSCmdlet.ShouldProcess($Path, 'Delete')) { \"Deleting $Path\" }",
+        "  if (-WhatIf) { \"Deleting $Path\" }",
+        "  \"Deleting $Path\" -WhatIf"
       ],
-      "answer": 0
-     }
-    },
-    {
-     "code": "Write-Host 'Fix applied'",
-     "why": "Only prints a message."
+      "answer": 0,
+      "explain": "SupportsShouldProcess adds -WhatIf, but the code must ask `$PSCmdlet.ShouldProcess()` before acting. Otherwise the change always runs.",
+      "hints": [
+        "What decides whether the change runs?",
+        "The answer uses `$PSCmdlet`."
+      ],
+      "source": "golden:b06-whatif"
     }
-   ]
+  ],
+  "boss": {
+    "id": "s06-boss",
+    "type": "review",
+    "title": "Review a helper script",
+    "xp": 100,
+    "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions.md",
+    "ticket": "**From:** Your team lead\n\n\"Someone wrote a script to clear a user's temp folder. Review it before we use it.\"",
+    "stages": [
+      {
+        "type": "fix",
+        "prompt": "Part 1: the script fails on its first line.",
+        "lines": [
+          "Clear-UserTemp -User 'sam'",
+          "function Clear-UserTemp {",
+          "  param($User)",
+          "  \"Clearing temp for $User\"",
+          "}"
+        ],
+        "broken": 0,
+        "fixes": [
+          "# (move this call below the function)",
+          "Clear-UserTemp 'sam' -Force",
+          ". Clear-UserTemp -User 'sam'"
+        ],
+        "answer": 0,
+        "explain": "The function is called before it is defined. Scripts run top to bottom."
+      },
+      {
+        "type": "fix",
+        "prompt": "Part 2: the user name should be required.",
+        "lines": [
+          "function Clear-UserTemp {",
+          "  param($User)",
+          "  \"Clearing temp for $User\"",
+          "}"
+        ],
+        "broken": 1,
+        "fixes": [
+          "  param([Parameter(Mandatory)][string]$User)",
+          "  param($User = $null)",
+          "  param([int]$User)"
+        ],
+        "answer": 0,
+        "explain": "Mandatory makes PowerShell ask for the value instead of running with nothing."
+      },
+      {
+        "type": "order",
+        "prompt": "Part 3: the run order for the reviewed script.",
+        "steps": [
+          "Read the script and check what each line changes",
+          "Run it with -WhatIf on a test PC",
+          "Run it on the test PC for real",
+          "Use it on the user's PC"
+        ],
+        "explain": "Read, preview, test, then use it for real."
+      }
+    ],
+    "hints": [
+      "Part 1: think about the order a script runs in.",
+      "Part 2: which attribute makes PowerShell ask for a missing value?"
+    ],
+    "explain": "Most broken scripts fail for ordinary reasons: wrong order, missing values. Reading them before running is the habit that matters."
   },
-  {
-   "id": "s06-d2",
-   "title": "Map the drive for everyone",
-   "xp": 40,
-   "source": "brief",
-   "intro": "An AI-written function to map a network drive. Which lines are risky?",
-   "takeaway": "No passwords in scripts. Ask for credentials when the script runs (Get-Credential), or use the method your company approves.",
-   "lines": [
+  "danger": [
     {
-     "code": "function Connect-Share {"
+      "id": "s06-d1",
+      "title": "One-line installer",
+      "xp": 40,
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Invoke-Expression.md",
+      "intro": "A \"quick fix\" from a website. The user pasted it into a ticket. Which lines are risky?",
+      "takeaway": "Never run a script that downloads and runs code. Download it, read it, and test it on a lab PC first.",
+      "lines": [
+        {
+          "code": "Set-ExecutionPolicy Bypass -Scope LocalMachine -Force",
+          "risk": "high",
+          "why": "**Bypass** means \"nothing is blocked and there are no warnings or prompts\", and **LocalMachine** applies it to all users of the computer.",
+          "q": {
+            "q": "What does this change?",
+            "options": [
+              "Script checks are switched off for every user of the PC",
+              "Only this one script is allowed to run",
+              "Nothing until the PC restarts"
+            ],
+            "answer": 0
+          }
+        },
+        {
+          "code": "$code = Invoke-RestMethod 'https://example.com/fix.ps1'",
+          "risk": "high",
+          "why": "Downloads code from a website. Whatever the site serves today, good or bad, is what runs next.",
+          "q": {
+            "q": "What is in `$code` after this line?",
+            "options": [
+              "Whatever text the website returned",
+              "A verified, signed script",
+              "Nothing until you approve it"
+            ],
+            "answer": 0
+          }
+        },
+        {
+          "code": "Invoke-Expression $code",
+          "risk": "high",
+          "why": "`Invoke-Expression` runs a string as PowerShell code. Microsoft warns to take precautions with it. Here it runs downloaded code without anyone reading it.",
+          "q": {
+            "q": "What does Invoke-Expression do?",
+            "options": [
+              "Runs the text in $code as PowerShell commands",
+              "Checks $code for viruses",
+              "Saves $code to a file"
+            ],
+            "answer": 0
+          }
+        },
+        {
+          "code": "Write-Host 'Fix applied'",
+          "why": "Only prints a message."
+        }
+      ]
     },
     {
-     "code": "  $user = 'CONTOSO\\svc-admin'",
-     "why": "A user name alone is not a secret."
-    },
-    {
-     "code": "  $password = 'Summer2026!'",
-     "risk": "high",
-     "why": "A **password in plain text**. Anyone who can open the script, or a copy of it in email or a shared drive, now has an admin password.",
-     "q": {
-      "q": "Who can read this password?",
-      "options": [
-       "Anyone who can open the script file or any copy of it",
-       "Only the person who runs it",
-       "No one: PowerShell hides it"
-      ],
-      "answer": 0
-     }
-    },
-    {
-     "code": "  $secure = ConvertTo-SecureString $password -AsPlainText -Force",
-     "risk": "medium",
-     "why": "Converting it to a secure string does not help: the plain-text password is still on the line above.",
-     "q": {
-      "q": "Does this line protect the password?",
-      "options": [
-       "No, the plain password is still in the script",
-       "Yes, it encrypts the file",
-       "Yes, it deletes the line above"
-      ],
-      "answer": 0
-     }
-    },
-    {
-     "code": "  New-PSDrive -Name S -PSProvider FileSystem -Root '\\\\FS-01\\Shared'",
-     "why": "Maps a drive. Not risky by itself."
-    },
-    {
-     "code": "}"
+      "id": "s06-d2",
+      "title": "Map the drive for everyone",
+      "xp": 40,
+      "source": "brief",
+      "intro": "An AI-written function to map a network drive. Which lines are risky?",
+      "takeaway": "No passwords in scripts. Ask for credentials when the script runs (Get-Credential), or use the method your company approves.",
+      "lines": [
+        {
+          "code": "function Connect-Share {"
+        },
+        {
+          "code": "  $user = 'CONTOSO\\svc-admin'",
+          "why": "A user name alone is not a secret."
+        },
+        {
+          "code": "  $password = 'Summer2026!'",
+          "risk": "high",
+          "why": "A **password in plain text**. Anyone who can open the script, or a copy of it in email or a shared drive, now has an admin password.",
+          "q": {
+            "q": "Who can read this password?",
+            "options": [
+              "Anyone who can open the script file or any copy of it",
+              "Only the person who runs it",
+              "No one: PowerShell hides it"
+            ],
+            "answer": 0
+          }
+        },
+        {
+          "code": "  $secure = ConvertTo-SecureString $password -AsPlainText -Force",
+          "risk": "medium",
+          "why": "Converting it to a secure string does not help: the plain-text password is still on the line above.",
+          "q": {
+            "q": "Does this line protect the password?",
+            "options": [
+              "No, the plain password is still in the script",
+              "Yes, it encrypts the file",
+              "Yes, it deletes the line above"
+            ],
+            "answer": 0
+          }
+        },
+        {
+          "code": "  New-PSDrive -Name S -PSProvider FileSystem -Root '\\\\FS-01\\Shared'",
+          "why": "Maps a drive. Not risky by itself."
+        },
+        {
+          "code": "}"
+        }
+      ]
     }
-   ]
-  }
- ]
+  ],
+  "pbqs": [
+    {
+      "id": "s06-w1",
+      "title": "A greeting function",
+      "xp": 60,
+      "ticket": "**From:** Your team lead\n\n\"Write a function named `Get-Greeting` with one parameter, `$Name`, that returns `Hello, <Name>`.\"\n\nThen call it so you can see it work.",
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Get-Greeting",
+          "label": "You defined Get-Greeting"
+        },
+        {
+          "kind": "call",
+          "run": "Get-Greeting -Name 'Sam'",
+          "equals": "Hello, Sam",
+          "label": "Get-Greeting -Name 'Sam' gives Hello, Sam"
+        },
+        {
+          "kind": "call",
+          "run": "Get-Greeting Ana",
+          "equals": "Hello, Ana",
+          "label": "Get-Greeting Ana works too (positional)"
+        }
+      ],
+      "hints": [
+        "The shape is `function Get-Greeting { param($Name) ... }`.",
+        "Whatever the function outputs is returned: `\"Hello, $Name\"` on its own line is enough."
+      ],
+      "solution": [
+        "function Get-Greeting { param($Name) \"Hello, $Name\" }",
+        "Get-Greeting -Name 'Sam'"
+      ],
+      "explain": "A function returns everything it outputs. The first parameter can be given by position, so `Get-Greeting Ana` works without `-Name`.",
+      "source": "golden:b06-func"
+    },
+    {
+      "id": "s06-w2",
+      "title": "Low disk check",
+      "xp": 70,
+      "ticket": "**From:** Monitoring\n\n\"Write `Test-LowDisk`. It takes `-FreeGB` as a **whole number** (default 20) and returns `True` when free space is **under 15**, otherwise `False`.\"",
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Test-LowDisk",
+          "label": "You defined Test-LowDisk"
+        },
+        {
+          "kind": "call",
+          "run": "Test-LowDisk",
+          "equals": "False",
+          "label": "With no value it uses 20 and says False"
+        },
+        {
+          "kind": "call",
+          "run": "Test-LowDisk -FreeGB 10",
+          "equals": "True",
+          "label": "-FreeGB 10 says True"
+        },
+        {
+          "kind": "call",
+          "run": "Test-LowDisk -FreeGB 15",
+          "equals": "False",
+          "label": "-FreeGB 15 says False"
+        }
+      ],
+      "hints": [
+        "Put the type and default in `param()`: `[int]$FreeGB = 20`.",
+        "The last value the function produces is returned, so `$FreeGB -lt 15` on its own line works."
+      ],
+      "solution": [
+        "function Test-LowDisk { param([int]$FreeGB = 20) $FreeGB -lt 15 }"
+      ],
+      "explain": "`[int]` makes PowerShell convert (or reject) the value, and the default applies when the parameter is left out. A comparison produces `True` or `False`, which the function returns.",
+      "source": "golden:b06-default"
+    },
+    {
+      "id": "s06-w3",
+      "title": "A function with -WhatIf",
+      "xp": 80,
+      "ticket": "**From:** Your team lead\n\n\"Write `Remove-OldLog` with a `-Path` parameter. It must support `-WhatIf` using `[CmdletBinding(SupportsShouldProcess)]`. When it really runs it prints `Deleting <path>`; with `-WhatIf` it only previews (use `$PSCmdlet.ShouldProcess($Path, 'Delete log')`).\"",
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Remove-OldLog",
+          "label": "You defined Remove-OldLog"
+        },
+        {
+          "kind": "call",
+          "run": "Remove-OldLog -Path 'C:\\Logs\\old.log' -WhatIf",
+          "equals": "What if: Performing the operation \"Delete log\" on target \"C:\\Logs\\old.log\".",
+          "label": "-WhatIf shows the preview and does not delete"
+        },
+        {
+          "kind": "call",
+          "run": "Remove-OldLog -Path 'C:\\Logs\\old.log'",
+          "equals": "Deleting C:\\Logs\\old.log",
+          "label": "Without -WhatIf it runs"
+        }
+      ],
+      "hints": [
+        "Put `[CmdletBinding(SupportsShouldProcess)]` on the line before `param(...)`.",
+        "Wrap the real work: `if ($PSCmdlet.ShouldProcess($Path, 'Delete log')) { ... }`."
+      ],
+      "solution": [
+        "function Remove-OldLog {\n  [CmdletBinding(SupportsShouldProcess)]\n  param($Path)\n  if ($PSCmdlet.ShouldProcess($Path, 'Delete log')) {\n    \"Deleting $Path\"\n  }\n}"
+      ],
+      "explain": "`ShouldProcess` returns false under `-WhatIf` after printing the preview, so the real work is skipped. That is the same safety switch the built-in cmdlets use.",
+      "source": "golden:b06-whatif"
+    }
+  ]
 }

@@ -261,6 +261,17 @@ export function createShell(data) {
   const api = {
     shell,
     evaluator,
+    /**
+     * Is this text an unfinished script (open brace, quote, trailing pipe)?
+     * The terminal uses it: Enter adds a new line instead of running.
+     */
+    isIncomplete(text) {
+      try { parse(text); return false; } catch (err) {
+        if (!(err instanceof PSError)) return false;
+        if (/missing the terminator/.test(err.message)) return true;
+        return (err.pos ?? 0) >= text.trimEnd().length - 1;
+      }
+    },
     /** Tab completion, see complete.js. */
     complete(line, cursor) { return complete(api, line, cursor); },
     reset() { machine = createMachine(data.machine); evaluator.global.vars.clear(); evaluator.global.setLocal('ErrorActionPreference', 'Continue'); evaluator.errorList = []; shell.functions.clear(); },

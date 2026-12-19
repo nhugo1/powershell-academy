@@ -126,3 +126,7 @@ test('files and data: CSV, JSON, Out-File round trip', () => {
   assert.equal(run("(('{\"a\":[1,2,3]}' | ConvertFrom-Json).a | Measure-Object -Sum).Sum", sh), '6');
   assert.equal(run("Join-Path 'C:\\ps-test\\' '\\x.txt'", sh), 'C:\\ps-test\\x.txt');
 });
+
+test('empty endless loops are stopped too', () => {
+  for (const c of ['for (;;) {}', 'while ($true) { }', 'do { } while ($true)']) assert.match(run(c), /\[Simulator\].*steps/, c);
+});

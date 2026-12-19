@@ -213,10 +213,12 @@ export class Evaluator {
         err.command ||= impl.name;
         err.span ||= { start: node.start, end: node.end };
         err.terminating = false;
-        ctx.hadError = true;
         if (ea !== 'ignore') { this.recordError(err); collected.push(errorRecord(err)); }
-        if (ea === 'silentlycontinue' || ea === 'ignore') return;
+        // -ErrorAction Stop throws: the statement only counts as failed if nothing catches it
+        // (the shell marks it then), so a handled error does not make the run look failed.
         if (ea === 'stop') { err.terminating = true; err.scriptTerminating = true; throw err; }
+        ctx.hadError = true;
+        if (ea === 'silentlycontinue' || ea === 'ignore') return;
         if (captureErr) extraOut.push(err.message);
         else ctx.events.push({ type: 'error', err });
       },
