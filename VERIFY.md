@@ -7,6 +7,7 @@ Everything the app teaches is either checked (a captured PowerShell run, a Micro
 - PowerShell 7.7.1 on Linux (Ubuntu 24.04) is installed in the build container for golden capture.
 - Windows PowerShell 5.1 and PowerShell on Windows: not available yet. A capture script will be provided (`tests/golden/capture.ps1`).
 - Documentation: read from Microsoft's documentation source repositories on GitHub (the source of Microsoft Learn), since learn.microsoft.com itself is blocked in the build environment.
+- The Windows module docs (Defender, networking, DNS, Active Directory; repository `MicrosoftDocs/windows-powershell-docs`) could not be reached. Content that depends on them is marked `verify`, or uses only the brief's verified facts.
 
 ## How the simulator was checked
 
@@ -29,6 +30,14 @@ Facts found while checking (now built in):
 - A method name without parentheses does not run the method (`'abc'.ToUpper` lists its definitions; checked in pwsh 7.7.1).
 - `Sort-Object -Stable` was added in PowerShell 6.2, so Windows PowerShell 5.1 does not have it (Sort-Object docs).
 
+Part B (sections 5 to 8) is not run in the simulator. Instead, every example whose output a lesson shows is a golden case (`b05-*` to `b08-*` in `cases.json`, marked `"sim": false`), captured in real PowerShell 7.7.1. `tests/content/partbc.test.js` checks that each such lesson step shows exactly the code that was run, and that each "Predict the output" answer is the captured output. Facts found this way:
+
+- `SupportsShouldProcess` (on the brief's not-verified list) works as taught: with `[CmdletBinding(SupportsShouldProcess)]` and `$PSCmdlet.ShouldProcess($Path, 'Delete log')`, `-WhatIf` prints `What if: Performing the operation "Delete log" on target "C:\Logs\old.log".` and the change does not run (cases `b06-whatif`, `b06-whatif-run`).
+- `<` in a condition is a parse error ("The '<' operator is reserved for future use."), and so is `==` (cases `b05-lt`, `b05-eqeq`).
+- `-ErrorAction Stop` stops the script: the next line does not run (case `b07-stop`). try/catch does not catch a non-terminating error (case `b07-try-nonterm`).
+- `Import-Csv` values are strings, so `Where-Object { $_.Locked }` keeps rows whose value is the text "False" (case `b08-false-string`).
+- `Export-Csv` in 7.7.1 writes no `#TYPE` line (case `b08-export`); the docs say 5.1 does unless `-NoTypeInformation` is used.
+
 Simulator limits the app tells the learner about (a `[Simulator]` note appears in the terminal):
 
 - `Get-Member` on objects whose full member list is not stored (for example processes) shows only the members the simulator knows.
@@ -42,6 +51,9 @@ Simulator limits the app tells the learner about (a `[Simulator]` note appears i
 | Windows 10 and 11 come with Windows PowerShell 5.1; PowerShell 7 is a separate install | Section 1, lesson "What PowerShell is" | On the brief's not-verified list |
 | Starting/stopping services usually needs "Run as administrator" | Section 1, lesson "Verb-Noun cmdlets" | Not captured (no Windows) |
 | 5.1 shows longer multi-line errors | Section 1, lesson "Reading errors" (blue 5.1 box) | 5.1 not captured |
+| The default execution policy (depends on Windows edition and Group Policy) | Section 6, lesson "Scripts and execution policy" | On the brief's not-verified list |
+| `Set-MpPreference -DisableRealtimeMonitoring` turns off Defender real-time protection | Section 7, Spot the Danger "Speed up script" | Defender module docs are in a repository this build could not reach |
+| `Set-ADAccountPassword -Reset -NewPassword` parameters | Section 8, Spot the Danger "Reset everyone at once" | AD module docs not reachable; the brief verifies only the cmdlet name |
 | Meaning of the Mode letters (d a r h s) and that 5.1 shows the same four columns | Section 2, lesson "Listing files" | Windows view not captured (Linux shows Unix modes) |
 
 ## Open items (not run on Windows yet)

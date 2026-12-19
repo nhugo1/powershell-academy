@@ -1,0 +1,9 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b07-try-nonterm
+# cmd: try {\n  Get-Item C:\ps-test\nope.txt\n} catch {\n  'Caught it'\n}\n'After try'
+
+Get-Item: 
+Line |
+   2 |    Get-Item C:\ps-test\nope.txt
+     |    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot find path 'C:\ps-test\nope.txt' because it does not exist.
+After try

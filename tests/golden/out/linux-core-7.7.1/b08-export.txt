@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b08-export
+# cmd: [pscustomobject]@{ Name = 'PRN-01'; Status = 'Offline' } | Export-Csv C:\ps-test\printers.csv\nGet-Content C:\ps-test\printers.csv
+
+"Name","Status"
+"PRN-01","Offline"

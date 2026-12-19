@@ -10,6 +10,7 @@ import { createTerminal } from './terminal.js';
 import { strings } from '../ps/strings.js';
 import { sourceLine } from './steps.js';
 import { celebrate } from './celebrate.js';
+import { renderReviewBoss } from './exercise.js';
 
 export async function renderPbq(view, ctx, [pbqId]) {
   const sec = await sectionOf(pbqId);
@@ -21,6 +22,8 @@ export async function renderPbq(view, ctx, [pbqId]) {
 export async function renderBoss(view, ctx, [sectionId]) {
   const sec = await loadSection(sectionId);
   if (!sec.boss) { mount(view, h('p', {}, 'No boss challenge in this section yet.')); return; }
+  // Part B and C bosses are script reviews (no terminal).
+  if (sec.boss.type === 'review') return renderReviewBoss(view, ctx, [sectionId]);
   return renderChallenge(view, ctx, sec, sec.boss, 'bosses');
 }
 
@@ -39,8 +42,8 @@ async function renderChallenge(view, ctx, sec, pbq, kind) {
     applySetup(sh, pbq.setup);
     log = createLog();
     term = createTerminal({ sh, commands: sectionCommands(sec), onResult: (r) => recordRun(log, r) });
-    termBox.replaceChildren(term.el);
-    results.replaceChildren();
+    mount(termBox, term.el);
+    mount(results);
   }
 
   // "output" checks compare with this command run on the starting machine.
@@ -57,11 +60,11 @@ async function renderChallenge(view, ctx, sec, pbq, kind) {
     const list = h('ul', { class: 'check-list' }, res.map((r) =>
       h('li', { class: r.ok ? 'ok' : 'bad' }, `${r.ok ? '✓' : '✗'} ${r.label}${r.optional && !r.ok ? ' (optional)' : ''}`)));
     if (!ok) {
-      results.replaceChildren(h('div', { class: 'feedback bad' }, h('strong', {}, 'Not solved yet.'), list));
+      mount(results, h('div', { class: 'feedback bad' }, h('strong', {}, 'Not solved yet.'), list));
       return;
     }
     const got = awardPbq(ctx.store, kind, pbq.id, pbq.xp, hintsShown);
-    results.replaceChildren(h('div', { class: 'feedback ok' },
+    mount(results, h('div', { class: 'feedback ok' },
       h('strong', {}, got ? `Solved · +${got} XP` : 'Solved'),
       list,
       pbq.explain && mdBlock(pbq.explain),
@@ -71,7 +74,7 @@ async function renderChallenge(view, ctx, sec, pbq, kind) {
 
   function drawHints() {
     const hints = pbq.hints || [];
-    hintBox.replaceChildren(
+    mount(hintBox, 
       ...hints.slice(0, hintsShown).map((t, n) => h('div', { class: 'note' }, h('strong', {}, `Hint ${n + 1}: `), mdBlock(t, 'md inline'))),
       hintsShown < hints.length
         ? h('button', { type: 'button', class: 'btn small ghost', onclick: () => { hintsShown++; noteHint(ctx.store, kind, pbq.id, hintsShown); drawHints(); } },

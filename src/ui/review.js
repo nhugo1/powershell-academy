@@ -52,7 +52,7 @@ export async function renderReview(view, ctx) {
       buttons.forEach((b, n) => { b.disabled = true; if (order[n] === q.answer) b.classList.add('right'); else if (order[n] === j) b.classList.add('wrong'); });
       const when = r.outcome === 'graduated' ? 'Learned: it leaves the Review queue.'
         : r.outcome === 'promoted' ? `Comes back in ${BOX_DAYS[box + 1]} days.` : 'Comes back tomorrow.';
-      fb.replaceChildren(h('div', { class: `feedback ${ok ? 'ok' : 'bad'}` },
+      mount(fb, h('div', { class: `feedback ${ok ? 'ok' : 'bad'}` },
         h('strong', {}, ok ? 'Correct. ' : 'Not quite. '), h('span', { class: 'small' }, when), q.explain && mdBlock(q.explain)));
       next.classList.remove('hidden');
     } }, mdBlock(q.options[j], 'md inline')));

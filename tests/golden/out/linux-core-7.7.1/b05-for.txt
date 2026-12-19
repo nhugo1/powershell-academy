@@ -1,0 +1,6 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b05-for
+# cmd: for ($i = 1; $i -le 3; $i++) {\n  "Attempt $i"\n}
+
+Attempt 1
+Attempt 2
+Attempt 3

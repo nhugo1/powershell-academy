@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b05-switch-wild
+# cmd: $name = 'PRN-01'\nswitch -Wildcard ($name) {\n  'PRN-*' { 'Printer' }\n  'DC-*' { 'Domain controller' }\n  default { 'Unknown' }\n}
+
+Printer

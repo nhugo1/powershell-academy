@@ -1,0 +1,6 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b05-foreach
+# cmd: $servers = 'FS-01', 'PRN-01', 'DC-01'\nforeach ($s in $servers) {\n  "Checking $s"\n}
+
+Checking FS-01
+Checking PRN-01
+Checking DC-01

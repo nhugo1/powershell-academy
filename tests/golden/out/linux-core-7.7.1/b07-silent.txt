@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b07-silent
+# cmd: Get-Item C:\ps-test\nope.txt -ErrorAction SilentlyContinue\n'No error shown'\n$Error.Count -gt 0
+
+No error shown
+True

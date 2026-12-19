@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b08-outfile
+# cmd: 'line one' | Out-File C:\ps-test\report.txt\nGet-Content C:\ps-test\report.txt
+
+line one

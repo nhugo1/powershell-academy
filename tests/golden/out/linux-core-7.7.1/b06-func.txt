@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b06-func
+# cmd: function Get-Greeting {\n  param($Name)\n  "Hello, $Name"\n}\nGet-Greeting -Name 'Sam'
+
+Hello, Sam

@@ -1,0 +1,9 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b05-lt
+# cmd: if (40 < 15) { 'low' }
+
+ParserError: 
+Line |
+   1 |  … ps1' -MachinePath '/home/user/content/machine.json'; if (40 < 15) { ' …
+     |                                                                ~
+     | The '<' operator is reserved for future use.
+

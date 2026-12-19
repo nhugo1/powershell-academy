@@ -1,0 +1,534 @@
+{
+ "id": "s05",
+ "number": 5,
+ "part": "B",
+ "live": false,
+ "title": "Logic and loops",
+ "summary": "Read and predict scripts that make decisions (if, switch) and repeat work (foreach, for, while).",
+ "lessons": [
+  {
+   "id": "s05-l1",
+   "title": "if, elseif, else",
+   "steps": [
+    {
+     "type": "text",
+     "title": "Scripts make decisions",
+     "md": "From here on you read and predict scripts instead of typing commands. Part B examples are not run in the app. Each output shown was captured by running the code in real PowerShell 7.7.1.\n\nThe `if` statement runs a block of code only when a condition is true.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_If.md"
+    },
+    {
+     "type": "code",
+     "title": "if and else",
+     "md": "The condition goes in parentheses, the code in braces `{ }`:",
+     "code": "$freeGB = 12\nif ($freeGB -lt 15) {\n  'Low disk space'\n} else {\n  'Disk OK'\n}",
+     "source": "golden:b05-if",
+     "after": "12 is less than 15, so the first block runs. The `else` block runs when the condition is false."
+    },
+    {
+     "type": "predict",
+     "title": "Predict the output",
+     "md": "Conditions are checked from the top. The first true one wins.",
+     "code": "$cpu = 75\nif ($cpu -gt 90) {\n  'Critical'\n} elseif ($cpu -gt 70) {\n  'Warning'\n} else {\n  'OK'\n}",
+     "options": [
+      "Warning",
+      "Critical",
+      "OK",
+      "Warning\nOK"
+     ],
+     "answer": 0,
+     "explain": "75 is not greater than 90, so the first block is skipped. 75 is greater than 70, so **Warning** prints, and the rest is skipped.",
+     "source": "golden:b05-elseif",
+     "optionsAreOutput": true
+    },
+    {
+     "type": "predict",
+     "title": "What counts as true?",
+     "md": "Not only `$true` and `$false`: other values count as true or false too.",
+     "code": "if (0) { 'true' } else { 'false' }\nif ('0') { 'true' } else { 'false' }",
+     "options": [
+      "false\ntrue",
+      "false\nfalse",
+      "true\ntrue",
+      "true\nfalse"
+     ],
+     "answer": 0,
+     "explain": "The number `0` is false. The **string** `'0'` is not empty, so it is true. Empty strings, `$null` and 0 are false.",
+     "source": "golden:b05-zero-false",
+     "optionsAreOutput": true
+    },
+    {
+     "type": "predict",
+     "title": "A classic bug",
+     "md": "Read carefully. What prints?",
+     "code": "$status = 'Stopped'\nif ($status = 'Running') { \"Status is $status\" }",
+     "options": [
+      "Status is Running",
+      "(nothing)",
+      "Status is Stopped",
+      "An error"
+     ],
+     "answer": 0,
+     "explain": "`=` **stores** a value; it does not compare. The condition sets `$status` to Running, and a non-empty string is true. Use `-eq` to compare.",
+     "source": "golden:b05-assign-bug",
+     "optionsAreOutput": true
+    },
+    {
+     "type": "predict",
+     "title": "Testing for \"nothing found\"",
+     "md": "A common check: did the command find anything?",
+     "code": "$found = Get-Process -Name nosuchprocess -ErrorAction SilentlyContinue\nif ($found) { 'Running' } else { 'Not running' }",
+     "options": [
+      "Not running",
+      "Running",
+      "An error: no process found",
+      "False"
+     ],
+     "answer": 0,
+     "explain": "No process matched, and `-ErrorAction SilentlyContinue` hid the error, so `$found` is empty, which is false. (Errors are Section 7.)",
+     "source": "golden:b05-empty-if",
+     "optionsAreOutput": true
+    }
+   ]
+  },
+  {
+   "id": "s05-l2",
+   "title": "foreach and for loops",
+   "steps": [
+    {
+     "type": "text",
+     "title": "Loops repeat work",
+     "md": "A **loop** runs the same code several times. The `foreach` statement runs once for each item in a list.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Foreach.md"
+    },
+    {
+     "type": "code",
+     "title": "foreach",
+     "md": "`$s` holds the current item each time round:",
+     "code": "$servers = 'FS-01', 'PRN-01', 'DC-01'\nforeach ($s in $servers) {\n  \"Checking $s\"\n}",
+     "source": "golden:b05-foreach"
+    },
+    {
+     "type": "text",
+     "title": "foreach vs ForEach-Object",
+     "md": "`foreach ($s in $servers) { }` is a **statement**: it works on a list you already have.\n\n`ForEach-Object` (Section 4) is a **cmdlet** that works on objects coming down the pipeline, using `$_`.\n\nThey do the same kind of job. Scripts use both.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Foreach.md"
+    },
+    {
+     "type": "code",
+     "title": "for: counting",
+     "md": "The `for` loop has three parts: start, condition, step. `$i++` adds 1.",
+     "code": "for ($i = 1; $i -le 3; $i++) {\n  \"Attempt $i\"\n}",
+     "source": "golden:b05-for"
+    },
+    {
+     "type": "predict",
+     "title": "Predict the output",
+     "md": "`break` leaves the loop at once.",
+     "code": "foreach ($n in 1..10) {\n  if ($n -eq 4) { break }\n  $n\n}",
+     "options": [
+      "1\n2\n3",
+      "1\n2\n3\n4",
+      "4",
+      "1\n2\n3\n5\n6\n7\n8\n9\n10"
+     ],
+     "answer": 0,
+     "explain": "At 4, `break` stops the loop before 4 is output.",
+     "source": "golden:b05-break",
+     "optionsAreOutput": true
+    },
+    {
+     "type": "predict",
+     "title": "continue",
+     "md": "`continue` skips the rest of this round and moves on to the next item.",
+     "code": "foreach ($n in 1..5) {\n  if ($n -eq 3) { continue }\n  $n\n}",
+     "options": [
+      "1\n2\n4\n5",
+      "1\n2",
+      "1\n2\n3\n4\n5",
+      "3"
+     ],
+     "answer": 0,
+     "explain": "3 is skipped; the loop carries on with 4 and 5.",
+     "source": "golden:b05-continue",
+     "optionsAreOutput": true
+    }
+   ]
+  },
+  {
+   "id": "s05-l3",
+   "title": "while and switch",
+   "steps": [
+    {
+     "type": "code",
+     "title": "while",
+     "md": "`while` repeats as long as its condition is true. Something inside must change, or the loop never ends.",
+     "code": "$tries = 0\nwhile ($tries -lt 3) {\n  $tries++\n}\n\"Tried $tries times\"",
+     "source": "golden:b05-while",
+     "after": "If the code inside never changed `$tries`, this would run forever. A stuck loop is stopped with **Ctrl+C**."
+    },
+    {
+     "type": "text",
+     "title": "Retry loops",
+     "md": "Help desk scripts often use loops to **retry**: try to reach a server, wait, try again, give up after a few tries. Always have a limit.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_While.md"
+    },
+    {
+     "type": "code",
+     "title": "switch",
+     "md": "`switch` compares one value with several options. `default` runs when nothing matches.",
+     "code": "$code = 5\nswitch ($code) {\n  0 { 'Success' }\n  5 { 'Access denied' }\n  default { 'Other error' }\n}",
+     "source": "golden:b05-switch"
+    },
+    {
+     "type": "predict",
+     "title": "switch with wildcards",
+     "code": "$name = 'PRN-01'\nswitch -Wildcard ($name) {\n  'PRN-*' { 'Printer' }\n  'DC-*' { 'Domain controller' }\n  default { 'Unknown' }\n}",
+     "options": [
+      "Printer",
+      "PRN-*",
+      "Unknown",
+      "Printer\nUnknown"
+     ],
+     "answer": 0,
+     "explain": "`-Wildcard` lets the options use `*`. PRN-01 matches `PRN-*`. `default` only runs when nothing matched.",
+     "source": "golden:b05-switch-wild",
+     "optionsAreOutput": true
+    }
+   ]
+  },
+  {
+   "id": "s05-l4",
+   "title": "Comparing with $null",
+   "steps": [
+    {
+     "type": "text",
+     "title": "Put $null on the left",
+     "md": "To test whether something is `$null`, Microsoft says to put `$null` on the **left**: `$null -eq $x`.\n\nWith `$null` on the right, a list on the left is **filtered** instead of compared.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md"
+    },
+    {
+     "type": "predict",
+     "title": "See the difference",
+     "code": "$list = 'a', 'b'\n$list -eq $null\n'---'\n$null -eq $list",
+     "options": [
+      "---\nFalse",
+      "False\n---\nFalse",
+      "---\nTrue",
+      "a\nb\n---\nFalse"
+     ],
+     "answer": 0,
+     "explain": "`$list -eq $null` filters the list for null items and finds none, so it outputs nothing. `$null -eq $list` asks the real question: is the list null? **False**.",
+     "source": "golden:b05-null-left",
+     "optionsAreOutput": true
+    },
+    {
+     "type": "text",
+     "title": "Recap",
+     "md": "- `if` / `elseif` / `else`; compare with `-eq`, never `=`\n- 0, empty strings, `$null` and empty results are false\n- `foreach` over a list; `for` to count; `while` to repeat with a limit\n- `break` leaves a loop; `continue` skips to the next round\n- `switch` for several options; `default` when nothing matches\n- `$null -eq $x`, with `$null` on the left",
+     "source": "app"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "id": "s05-q1",
+   "q": "What does `if ($status = 'Running')` do?",
+   "options": [
+    "Stores Running in $status, and the condition is true",
+    "Compares $status with Running",
+    "Causes a syntax error"
+   ],
+   "answer": 0,
+   "explain": "`=` assigns. Compare with `-eq`.",
+   "source": "golden:b05-assign-bug"
+  },
+  {
+   "id": "s05-q2",
+   "q": "Which values count as false in an `if`?",
+   "options": [
+    "0, an empty string, and $null",
+    "Only $false",
+    "0, '0' and 'false'"
+   ],
+   "answer": 0,
+   "explain": "The string '0' is not empty, so it counts as true.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Booleans.md"
+  },
+  {
+   "id": "s05-q3",
+   "q": "What does `break` do inside a loop?",
+   "options": [
+    "Leaves the loop immediately",
+    "Skips to the next item",
+    "Stops the whole PC"
+   ],
+   "answer": 0,
+   "explain": "`continue` is the one that skips to the next item.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Break.md"
+  },
+  {
+   "id": "s05-q4",
+   "q": "Which is the safe way to check if `$x` is null?",
+   "options": [
+    "`$null -eq $x`",
+    "`$x -eq $null`",
+    "`$x = $null`"
+   ],
+   "answer": 0,
+   "explain": "With a list on the left, `-eq $null` filters instead of comparing.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md"
+  },
+  {
+   "id": "s05-q5",
+   "q": "In a `switch`, when does `default` run?",
+   "options": [
+    "When no other option matched",
+    "Always, at the end",
+    "Only when the value is $null"
+   ],
+   "answer": 0,
+   "explain": "`default` is for \"none of the above\".",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Switch.md"
+  },
+  {
+   "id": "s05-q6",
+   "q": "A `while` loop retries a connection. What must it have?",
+   "options": [
+    "A way to end: a counter limit or a condition that becomes false",
+    "A break on every line",
+    "Nothing: while loops stop on their own after 10 tries"
+   ],
+   "answer": 0,
+   "explain": "Without something that ends it, a while loop runs forever.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_While.md"
+  }
+ ],
+ "exercises": [
+  {
+   "id": "s05-x1",
+   "type": "order",
+   "title": "Write a retry loop",
+   "xp": 40,
+   "ticket": "Put the lines of this retry script in order. It should try up to 3 times and stop early when it succeeds.",
+   "steps": [
+    "$tries = 0",
+    "$ok = $false",
+    "while (-not $ok -and $tries -lt 3) {",
+    "  $tries++",
+    "  $ok = Test-Something",
+    "}"
+   ],
+   "explain": "Set the counter and flag first (either order), then the loop. Inside, count the try and make it. `-not $ok -and $tries -lt 3` stops on success or after 3 tries.",
+   "hints": [
+    "Variables are set before the loop that uses them.",
+    "The closing `}` is last; the two lines inside the loop can go in either order."
+   ],
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_While.md",
+   "code": true,
+   "alsoAccept": [
+    [
+     1,
+     0,
+     2,
+     3,
+     4,
+     5
+    ],
+    [
+     0,
+     1,
+     2,
+     4,
+     3,
+     5
+    ],
+    [
+     1,
+     0,
+     2,
+     4,
+     3,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "s05-x2",
+   "type": "fix",
+   "title": "Disk check always says low",
+   "xp": 40,
+   "ticket": "This script should warn only when free space is under 15 GB. It warns every time. Find the broken line.",
+   "lines": [
+    "$freeGB = 40",
+    "if ($freeGB = 15) {",
+    "  'Low disk space'",
+    "}"
+   ],
+   "broken": 1,
+   "fixes": [
+    "if ($freeGB -lt 15) {",
+    "if ($freeGB == 15) {",
+    "if ($freeGB < 15) {"
+   ],
+   "answer": 0,
+   "explain": "`=` assigns 15, which is true, so the warning always prints. PowerShell compares with `-lt`. In real PowerShell 7.7.1, `<` gives \"The '<' operator is reserved for future use.\" and `==` is a parse error too.",
+   "hints": [
+    "Which character stores a value instead of comparing?",
+    "PowerShell comparison operators start with a dash: `-lt` means less than."
+   ],
+   "source": "golden:b05-lt"
+  }
+ ],
+ "boss": {
+  "id": "s05-boss",
+  "type": "review",
+  "title": "Review a coworker's loop",
+  "xp": 100,
+  "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Foreach.md",
+  "ticket": "**From:** Your team lead\n\n\"Review this script before it goes on the shared drive: it checks a list of servers.\"",
+  "stages": [
+   {
+    "type": "fix",
+    "prompt": "Part 1: this loop never moves on. Find the bug.",
+    "lines": [
+     "$i = 0",
+     "while ($i -lt 3) {",
+     "  'Checking...'",
+     "}"
+    ],
+    "broken": 1,
+    "fixes": [
+     "while ($i++ -lt 3) {",
+     "while ($i -lt 3) { break",
+     "for ($i -lt 3) {"
+    ],
+    "answer": 0,
+    "explain": "Nothing changed `$i`, so the condition stayed true forever. `$i++ -lt 3` adds 1 each round, so the loop ends."
+   },
+   {
+    "type": "fix",
+    "prompt": "Part 2: the null test is wrong.",
+    "lines": [
+     "$servers = 'FS-01', 'DC-01'",
+     "if ($servers -eq $null) {",
+     "  'No servers listed'",
+     "}"
+    ],
+    "broken": 1,
+    "fixes": [
+     "if ($null -eq $servers) {",
+     "if ($servers = $null) {",
+     "if ($servers -eq \"\") {"
+    ],
+    "answer": 0,
+    "explain": "Put `$null` on the left. With a list on the left, `-eq` filters the list."
+   },
+   {
+    "type": "order",
+    "prompt": "Part 3: put the steps of the server check in order.",
+    "steps": [
+     "$servers = 'FS-01', 'PRN-01', 'DC-01'",
+     "foreach ($s in $servers) {",
+     "  \"Checking $s\"",
+     "}"
+    ],
+    "code": true,
+    "explain": "List first, then the loop, the work inside, and the closing brace."
+   }
+  ],
+  "hints": [
+   "Part 1: what changes `$i`?",
+   "Part 2: Microsoft says where `$null` goes in a comparison."
+  ],
+  "explain": "Infinite loops and backwards null checks are two of the most common bugs in scripts found online."
+ },
+ "danger": [
+  {
+   "id": "s05-d1",
+   "title": "Clean every user's Downloads",
+   "xp": 40,
+   "source": "brief",
+   "intro": "A forum script to \"free space on shared PCs\". Which lines would you **not** run as written?",
+   "takeaway": "In a loop, one bad line runs once **per item**. Check what each variable holds, and run the loop with -WhatIf first.",
+   "lines": [
+    {
+     "code": "$profiles = Get-ChildItem C:\\Users -Directory",
+     "why": "Only lists the profile folders."
+    },
+    {
+     "code": "foreach ($p in $profiles) {"
+    },
+    {
+     "code": "  Remove-Item \"$($p.FullName)\\*\" -Recurse -Force",
+     "risk": "high",
+     "why": "`$p.FullName` is the **whole profile folder**, not Downloads. With `\\*`, `-Recurse` and `-Force`, this deletes every file in every user profile, hidden and read-only ones included.",
+     "q": {
+      "q": "What does this line delete?",
+      "options": [
+       "Everything inside each user profile folder, including hidden files",
+       "Only the Downloads folders",
+       "Nothing, because -Force asks first"
+      ],
+      "answer": 0
+     }
+    },
+    {
+     "code": "  Get-ChildItem \"$($p.FullName)\\Downloads\" -File | Remove-Item -WhatIf",
+     "why": "Previews deleting only the files in Downloads. `-WhatIf` changes nothing."
+    },
+    {
+     "code": "}"
+    }
+   ]
+  },
+  {
+   "id": "s05-d2",
+   "title": "Restart until it works",
+   "xp": 40,
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Restart-Computer.md",
+   "intro": "An AI wrote this to \"fix\" a server that will not respond. Which lines are risky?",
+   "takeaway": "Fix one thing at a time, on the machine the ticket is about. Loops multiply mistakes.",
+   "lines": [
+    {
+     "code": "$servers = Get-Content C:\\Scripts\\servers.txt",
+     "why": "Reads a list of server names."
+    },
+    {
+     "code": "foreach ($s in $servers) {"
+    },
+    {
+     "code": "  Restart-Computer -ComputerName $s -Force",
+     "risk": "high",
+     "why": "Restarts **every server in the file**, not just the broken one, and `-Force` forces an immediate restart. Users on those servers lose unsaved work.",
+     "q": {
+      "q": "What does `-Force` do on Restart-Computer?",
+      "options": [
+       "Forces an immediate restart",
+       "Asks each user first",
+       "Only restarts servers that are not responding"
+      ],
+      "answer": 0
+     }
+    },
+    {
+     "code": "}"
+    },
+    {
+     "code": "while ($true) { Restart-Computer -ComputerName 'FS-01' }",
+     "risk": "high",
+     "why": "`while ($true)` never ends: this would restart FS-01 again and again.",
+     "q": {
+      "q": "When does `while ($true)` stop?",
+      "options": [
+       "Never, unless something inside it breaks out",
+       "After 3 tries",
+       "When the server responds"
+      ],
+      "answer": 0
+     }
+    }
+   ]
+  }
+ ]
+}

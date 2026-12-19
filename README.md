@@ -2,7 +2,7 @@
 
 A phone-first web app that teaches PowerShell to help desk technicians, from zero to reading and auditing admin scripts. Plain HTML, CSS and JavaScript: no framework, no build step, no backend. Installable and works offline.
 
-Status: milestone 5. Part A (sections 1 to 4) is live, with XP, ranks, a day streak (one missed day is forgiven), badges and a Review queue (missed quiz questions return after 1, 3 and 7 days). See `PLAN.md`.
+Status: milestone 6 in progress. Part A (sections 1 to 4) is live; Part B (sections 5 to 8) has lessons, quizzes, Order the steps / Fix the script exercises, script-review bosses and Spot the Danger; with XP, ranks, a day streak (one missed day is forgiven), badges and a Review queue (missed quiz questions return after 1, 3 and 7 days). See `PLAN.md`.
 
 ## Run locally
 
@@ -48,6 +48,12 @@ What a section file can hold (see `content/section-01.json` and `PLAN.md`):
   or "last output contains this text"). A lesson or ticket `setup` can set service states and the starting folder.
 - `danger`: Spot the Danger scripts. Each line has `code` and `risk` (`"high"`, `"medium"` or `null`);
   risky lines need `why` and a question `q` (`q`, `options`, `answer`). Explanations use verified facts only.
+- `exercises` (Part B and C): `"type": "order"` (`steps` in the right order, optional `alsoAccept` orders,
+  `"code": true` to show steps as script lines) or `"type": "fix"` (`lines`, `broken` line index, `fixes`, `answer`).
+  A Part B/C `boss` has `"type": "review"` and 3 to 4 `stages`, each an order or fix exercise.
+- In a section that is not live, a step whose source is `golden:<case>` must show exactly that case's `cmd`,
+  and a predict answer must equal its captured output (`tests/content/partbc.test.js`).
+- `"labOnly": true` sections (9 to 12) start with a warning step carrying the brief's lab-only sentence.
 - A `code` step with `"tryIt": false` is shown but not run (for example the registry, which the simulator does not have).
 - `"live": true` turns on Try it and the terminal for that section.
 

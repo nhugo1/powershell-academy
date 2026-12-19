@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b05-assign-bug
+# cmd: $status = 'Stopped'\nif ($status = 'Running') { "Status is $status" }
+
+Status is Running

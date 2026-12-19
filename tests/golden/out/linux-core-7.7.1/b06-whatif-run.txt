@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b06-whatif-run
+# cmd: function Remove-OldLog {\n  [CmdletBinding(SupportsShouldProcess)]\n  param($Path)\n  if ($PSCmdlet.ShouldProcess($Path, 'Delete log')) {\n    "Deleting $Path"\n  }\n}\nRemove-OldLog -Path 'C:\Logs\old.log'
+
+Deleting C:\Logs\old.log

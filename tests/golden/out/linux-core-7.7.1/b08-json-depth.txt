@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b08-json-depth
+# cmd: @{ a = @{ b = @{ c = @{ d = 1 } } } } | ConvertTo-Json -Compress
+
+WARNING: Resulting JSON is truncated as serialization has exceeded the set depth of 2.
+{"a":{"b":{"c":"System.Collections.Hashtable"}}}

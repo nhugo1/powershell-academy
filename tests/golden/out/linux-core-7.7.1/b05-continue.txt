@@ -1,0 +1,7 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b05-continue
+# cmd: foreach ($n in 1..5) {\n  if ($n -eq 3) { continue }\n  $n\n}
+
+1
+2
+4
+5

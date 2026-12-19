@@ -1,0 +1,449 @@
+{
+ "id": "s07",
+ "number": 7,
+ "part": "B",
+ "live": false,
+ "title": "Errors",
+ "summary": "Read errors, tell terminating from non-terminating, handle them with try/catch/finally, and spot scripts that hide failures.",
+ "lessons": [
+  {
+   "id": "s07-l1",
+   "title": "Two kinds of errors",
+   "steps": [
+    {
+     "type": "text",
+     "title": "Non-terminating errors",
+     "md": "Most cmdlet errors are **non-terminating**: PowerShell shows the error and **keeps going** with the next item and the next line.\n\n**Terminating** errors stop the statement or the whole script.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Try_Catch_Finally.md"
+    },
+    {
+     "type": "predict",
+     "title": "Predict the output",
+     "md": "A file that does not exist, then another line:",
+     "code": "Get-Item C:\\ps-test\\nope.txt\n'Still running'",
+     "options": [
+      "Get-Item: Cannot find path 'C:\\ps-test\\nope.txt' because it does not exist.\nStill running",
+      "Get-Item: Cannot find path 'C:\\ps-test\\nope.txt' because it does not exist.",
+      "Still running",
+      "Exception: Cannot find path 'C:\\ps-test\\nope.txt'"
+     ],
+     "answer": 0,
+     "explain": "The error is shown, then the script carries on: **Still running** prints. That is \"non-terminating\".",
+     "source": "golden:b07-nonterm",
+     "optionsAreOutput": true
+    },
+    {
+     "type": "predict",
+     "title": "-ErrorAction Stop",
+     "md": "`-ErrorAction Stop` turns that error into a terminating one.",
+     "code": "Get-Item C:\\ps-test\\nope.txt -ErrorAction Stop\n'Still running'",
+     "options": [
+      "Get-Item: Cannot find path 'C:\\ps-test\\nope.txt' because it does not exist.",
+      "Get-Item: Cannot find path 'C:\\ps-test\\nope.txt' because it does not exist.\nStill running",
+      "Still running",
+      "(nothing)"
+     ],
+     "answer": 0,
+     "explain": "`Stop` \"escalates the non-terminating error to a terminating error\". The script stops, so **Still running** never prints.",
+     "source": "golden:b07-stop",
+     "optionsAreOutput": true
+    },
+    {
+     "type": "text",
+     "title": "Error action values",
+     "md": "Common **-ErrorAction** values:\n\n- `Continue` (the default): show the error, keep going\n- `SilentlyContinue`: hide the error, keep going\n- `Stop`: show the error and stop\n- `Inquire`: ask what to do",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_CommonParameters.md"
+    },
+    {
+     "type": "code",
+     "title": "The default",
+     "md": "`$ErrorActionPreference` holds the default for the session:",
+     "code": "$ErrorActionPreference",
+     "source": "golden:b07-pref"
+    }
+   ]
+  },
+  {
+   "id": "s07-l2",
+   "title": "try, catch, finally",
+   "steps": [
+    {
+     "type": "text",
+     "title": "Handling errors",
+     "md": "Put risky code in `try { }`. If a **terminating** error happens, PowerShell jumps to `catch { }`. Inside catch, `$_` is the error.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Try_Catch_Finally.md"
+    },
+    {
+     "type": "code",
+     "title": "Catch it",
+     "code": "try {\n  Get-Item C:\\ps-test\\nope.txt -ErrorAction Stop\n  'Found it'\n} catch {\n  \"Failed: $($_.Exception.Message)\"\n}",
+     "source": "golden:b07-try",
+     "after": "\"Found it\" did not print: the error jumped straight to catch. `$_.Exception.Message` is the error text."
+    },
+    {
+     "type": "predict",
+     "title": "The trap",
+     "md": "No `-ErrorAction Stop` this time. Does catch run?",
+     "code": "try {\n  Get-Item C:\\ps-test\\nope.txt\n} catch {\n  'Caught it'\n}\n'After try'",
+     "options": [
+      "Get-Item: \nLine |\n   2 |    Get-Item C:\\ps-test\\nope.txt\n     |    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n     | Cannot find path 'C:\\ps-test\\nope.txt' because it does not exist.\nAfter try",
+      "Caught it\nAfter try",
+      "Get-Item: Cannot find path 'C:\\ps-test\\nope.txt' because it does not exist.\nCaught it\nAfter try",
+      "After try"
+     ],
+     "answer": 0,
+     "explain": "The error was **non-terminating**, so catch never ran: the error printed and the script went on. try/catch needs a terminating error: add `-ErrorAction Stop`.",
+     "source": "golden:b07-try-nonterm",
+     "optionsAreOutput": true
+    },
+    {
+     "type": "code",
+     "title": "finally",
+     "md": "`finally` runs every time, error or not. Use it for cleanup.",
+     "code": "try {\n  throw 'Disk full'\n} catch {\n  \"Error: $_\"\n} finally {\n  'Cleanup runs'\n}",
+     "source": "golden:b07-finally",
+     "after": "`throw` creates a terminating error with your own message."
+    },
+    {
+     "type": "code",
+     "title": "Catch one kind of error",
+     "md": "A catch can name an error type. The first matching catch runs.",
+     "code": "try {\n  Get-Item C:\\ps-test\\nope.txt -ErrorAction Stop\n} catch [System.Management.Automation.ItemNotFoundException] {\n  'Not found'\n} catch {\n  'Some other error'\n}",
+     "source": "golden:b07-catch-type"
+    }
+   ]
+  },
+  {
+   "id": "s07-l3",
+   "title": "Hiding and collecting errors",
+   "steps": [
+    {
+     "type": "predict",
+     "title": "SilentlyContinue",
+     "md": "The error is hidden. Is it gone?",
+     "code": "Get-Item C:\\ps-test\\nope.txt -ErrorAction SilentlyContinue\n'No error shown'\n$Error.Count -gt 0",
+     "options": [
+      "No error shown\nTrue",
+      "No error shown\nFalse",
+      "Get-Item: Cannot find path 'C:\\ps-test\\nope.txt' because it does not exist.\nNo error shown\nTrue",
+      "True"
+     ],
+     "answer": 0,
+     "explain": "Hidden is not gone: it is still recorded in `$Error`. The newest error is `$Error[0]`.",
+     "source": "golden:b07-silent",
+     "optionsAreOutput": true
+    },
+    {
+     "type": "text",
+     "title": "$Error",
+     "md": "`$Error` holds the most recent errors; `$Error[0]` is the newest. It is the first place to look after a script hides errors.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Automatic_Variables.md"
+    },
+    {
+     "type": "code",
+     "title": "-ErrorVariable",
+     "md": "`-ErrorVariable` stores this command's errors in a variable you name (without the `$`):",
+     "code": "Get-Item C:\\ps-test\\nope.txt -ErrorAction SilentlyContinue -ErrorVariable problems\n$problems.Count",
+     "source": "golden:b07-errvar"
+    },
+    {
+     "type": "text",
+     "title": "Use SilentlyContinue carefully",
+     "md": "`SilentlyContinue` is fine when \"not found\" is a normal answer, like checking whether a process is running.\n\nOn commands that **change** things (delete, stop, reset), hiding errors means nobody knows what failed.",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_CommonParameters.md"
+    },
+    {
+     "type": "text",
+     "title": "Recap",
+     "md": "- Non-terminating errors show and continue; terminating errors stop\n- `-ErrorAction Stop` makes an error terminating\n- try/catch only catches terminating errors; `$_` is the error\n- `finally` always runs\n- Hidden errors are still in `$Error`",
+     "source": "app"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "id": "s07-q1",
+   "q": "Get-Item fails on a missing file (no -ErrorAction). What happens to the next line of the script?",
+   "options": [
+    "It runs: the error is non-terminating",
+    "It does not run",
+    "PowerShell asks what to do"
+   ],
+   "answer": 0,
+   "explain": "Most cmdlet errors are non-terminating.",
+   "source": "golden:b07-nonterm"
+  },
+  {
+   "id": "s07-q2",
+   "q": "Why does a `catch` block not run for `Get-Item C:\\missing.txt` inside `try`?",
+   "options": [
+    "The error is non-terminating; add -ErrorAction Stop",
+    "catch only works in functions",
+    "Get-Item never errors"
+   ],
+   "answer": 0,
+   "explain": "try/catch handles terminating errors.",
+   "source": "golden:b07-try-nonterm"
+  },
+  {
+   "id": "s07-q3",
+   "q": "When does `finally` run?",
+   "options": [
+    "Every time, error or not",
+    "Only after an error",
+    "Only when there is no error"
+   ],
+   "answer": 0,
+   "explain": "Use it for cleanup.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Try_Catch_Finally.md"
+  },
+  {
+   "id": "s07-q4",
+   "q": "Inside `catch`, what is `$_`?",
+   "options": [
+    "The error that was caught",
+    "The last line of the try block",
+    "Always $null"
+   ],
+   "answer": 0,
+   "explain": "`$_.Exception.Message` is the error text.",
+   "source": "golden:b07-try"
+  },
+  {
+   "id": "s07-q5",
+   "q": "An error was hidden with SilentlyContinue. Where can you still find it?",
+   "options": [
+    "`$Error[0]`",
+    "Nowhere",
+    "In the Recycle Bin"
+   ],
+   "answer": 0,
+   "explain": "Hidden errors are still recorded in $Error.",
+   "source": "golden:b07-silent"
+  },
+  {
+   "id": "s07-q6",
+   "q": "What is the default value of `$ErrorActionPreference`?",
+   "options": [
+    "Continue",
+    "Stop",
+    "SilentlyContinue"
+   ],
+   "answer": 0,
+   "explain": "Show the error and keep going.",
+   "source": "golden:b07-pref"
+  }
+ ],
+ "exercises": [
+  {
+   "id": "s07-x1",
+   "type": "order",
+   "title": "Safe delete with error handling",
+   "xp": 40,
+   "ticket": "Order the lines: try to delete a log; if it fails, report why; always write \"Done\".",
+   "steps": [
+    "try {",
+    "  Remove-Item C:\\Logs\\old.log -ErrorAction Stop",
+    "} catch {",
+    "  \"Could not delete: $($_.Exception.Message)\"",
+    "} finally {",
+    "  'Done'",
+    "}"
+   ],
+   "explain": "try holds the risky command with -ErrorAction Stop; catch reports; finally runs every time.",
+   "hints": [
+    "try comes first, finally comes last.",
+    "The error message is inside catch, where $_ is the error."
+   ],
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Try_Catch_Finally.md",
+   "code": true
+  },
+  {
+   "id": "s07-x2",
+   "type": "fix",
+   "title": "The catch never runs",
+   "xp": 40,
+   "ticket": "This script should report a missing file, but the catch block never runs. Find the broken line.",
+   "lines": [
+    "try {",
+    "  Get-Content C:\\Logs\\missing.log",
+    "} catch {",
+    "  'Log is missing'",
+    "}"
+   ],
+   "broken": 1,
+   "fixes": [
+    "  Get-Content C:\\Logs\\missing.log -ErrorAction Stop",
+    "  Get-Content C:\\Logs\\missing.log -ErrorAction SilentlyContinue",
+    "  try Get-Content C:\\Logs\\missing.log"
+   ],
+   "answer": 0,
+   "explain": "The error is non-terminating, so catch is skipped. `-ErrorAction Stop` makes it terminating, and catch runs.",
+   "hints": [
+    "What kind of error does try/catch handle?",
+    "Which -ErrorAction value escalates an error?"
+   ],
+   "source": "golden:b07-try-nonterm"
+  }
+ ],
+ "boss": {
+  "id": "s07-boss",
+  "type": "review",
+  "title": "Silent failures",
+  "xp": 100,
+  "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_CommonParameters.md",
+  "ticket": "**From:** Your team lead\n\n\"This cleanup script says it worked, but files are still there. Review it.\"",
+  "stages": [
+   {
+    "type": "fix",
+    "prompt": "Part 1: errors are being thrown away.",
+    "lines": [
+     "Remove-Item C:\\Temp\\old -Recurse -ErrorAction SilentlyContinue",
+     "'Cleanup worked'"
+    ],
+    "broken": 0,
+    "fixes": [
+     "Remove-Item C:\\Temp\\old -Recurse -ErrorAction Stop",
+     "Remove-Item C:\\Temp\\old -Recurse -Force -ErrorAction SilentlyContinue",
+     "Remove-Item C:\\Temp\\old -ErrorAction Ignore"
+    ],
+    "answer": 0,
+    "explain": "SilentlyContinue hid the failure, so the script claimed success. Stop makes the failure visible (and catchable)."
+   },
+   {
+    "type": "fix",
+    "prompt": "Part 2: the report is wrong.",
+    "lines": [
+     "try {",
+     "  Remove-Item C:\\Temp\\old -Recurse -ErrorAction Stop",
+     "} catch {",
+     "  'Cleanup worked'",
+     "}"
+    ],
+    "broken": 3,
+    "fixes": [
+     "  \"Cleanup failed: $($_.Exception.Message)\"",
+     "  'Cleanup worked, probably'",
+     "  $null"
+    ],
+    "answer": 0,
+    "explain": "catch runs when something failed: report the failure and its message."
+   },
+   {
+    "type": "order",
+    "prompt": "Part 3: what to do when a script hides its errors.",
+    "steps": [
+     "Look at $Error[0] to see the newest error",
+     "Remove SilentlyContinue from commands that change things",
+     "Add -ErrorAction Stop and try/catch around them",
+     "Run it again on a test PC"
+    ],
+    "explain": "Find what failed, stop hiding it and handle it (in either order), then test.",
+    "alsoAccept": [
+     [
+      0,
+      2,
+      1,
+      3
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "Part 1: which -ErrorAction value hides errors?",
+   "Part 2: catch runs when the command failed."
+  ],
+  "explain": "A script that hides errors on commands that change things is worse than one that fails loudly."
+ },
+ "danger": [
+  {
+   "id": "s07-d1",
+   "title": "Quiet cleanup",
+   "xp": 40,
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_CommonParameters.md",
+   "intro": "A script someone found to clean up old user files. Which lines are risky?",
+   "takeaway": "Scripts that change things should fail loudly. Be suspicious of SilentlyContinue and empty catch blocks.",
+   "lines": [
+    {
+     "code": "$ErrorActionPreference = 'SilentlyContinue'",
+     "risk": "medium",
+     "why": "Hides **every** non-terminating error for the rest of the session. If the deletes below fail or hit the wrong files, nothing is shown.",
+     "q": {
+      "q": "What does this line change?",
+      "options": [
+       "Errors are hidden for every command after it",
+       "Only the next command hides errors",
+       "Errors are written to a log file"
+      ],
+      "answer": 0
+     }
+    },
+    {
+     "code": "Get-ChildItem C:\\Users -Directory | ForEach-Object { Remove-Item \"$($_.FullName)\\AppData\\Local\\Temp\\*\" -Recurse -Force }",
+     "risk": "high",
+     "why": "Deletes everything in **every user's** temp folder, hidden and read-only files included, with no -WhatIf. Programs that are running may lose files they need.",
+     "q": {
+      "q": "Whose files does this delete?",
+      "options": [
+       "Every user profile's temp files",
+       "Only the current user's temp files",
+       "Only files older than 30 days"
+      ],
+      "answer": 0
+     }
+    },
+    {
+     "code": "try { Remove-Item C:\\Temp\\old -Recurse -ErrorAction Stop } catch { }",
+     "risk": "medium",
+     "why": "An **empty catch** throws the error away: the failure is caught and nobody is told.",
+     "q": {
+      "q": "What happens when the delete fails?",
+      "options": [
+       "Nothing is shown; the error is caught and ignored",
+       "The script stops with an error",
+       "PowerShell retries it"
+      ],
+      "answer": 0
+     }
+    },
+    {
+     "code": "Write-Host 'Cleanup complete'",
+     "why": "Only prints a message, though it may not be true."
+    }
+   ]
+  },
+  {
+   "id": "s07-d2",
+   "title": "\"Speed up\" script",
+   "xp": 40,
+   "intro": "A \"PC speed-up\" script from a video. Which lines are risky?",
+   "takeaway": "Turning off antivirus is never a fix for a slow PC. Escalate any script that touches security settings.",
+   "lines": [
+    {
+     "code": "Get-Process | Sort-Object CPU -Descending | Select-Object -First 5",
+     "why": "Only lists the busiest processes."
+    },
+    {
+     "code": "Set-MpPreference -DisableRealtimeMonitoring $true -ErrorAction SilentlyContinue",
+     "risk": "high",
+     "why": "Turns off Microsoft Defender real-time protection, and hides any error, so you would not even know whether it worked. Security software is never part of a \"speed-up\".",
+     "q": {
+      "q": "What does this line try to do?",
+      "options": [
+       "Turn off Defender real-time protection, silently",
+       "Make Defender scan faster",
+       "Update Defender"
+      ],
+      "answer": 0
+     }
+    },
+    {
+     "code": "Stop-Service -Name WSearch -WhatIf",
+     "why": "Only previews stopping Windows Search. Nothing changes."
+    }
+   ],
+   "verify": true
+  }
+ ]
+}

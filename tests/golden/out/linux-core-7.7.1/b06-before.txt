@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b06-before
+# cmd: Get-Greeting\nfunction Get-Greeting { 'Hello' }
+
+Get-Greeting: The term 'Get-Greeting' is not recognized as a name of a cmdlet, function, script file, or executable program.
+Check the spelling of the name, or if a path was included, verify that the path is correct and try again.

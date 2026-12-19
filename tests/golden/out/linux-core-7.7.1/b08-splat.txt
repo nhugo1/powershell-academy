@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b08-splat
+# cmd: $params = @{ Name = 'PRN-01'; Status = 'Offline' }\nfunction Show-Printer { param($Name, $Status) "$Name is $Status" }\nShow-Printer @params
+
+PRN-01 is Offline

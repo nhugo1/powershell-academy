@@ -1,0 +1,8 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b06-typed-err
+# cmd: function Test-LowDisk {\n  param([int]$FreeGB)\n  $FreeGB -lt 15\n}\nTest-LowDisk -FreeGB 'lots'
+
+Test-LowDisk: 
+Line |
+   5 |  Test-LowDisk -FreeGB 'lots'
+     |                       ~~~~~~
+     | Cannot process argument transformation on parameter 'FreeGB'. Cannot convert value "lots" to type "System.Int32". Error: "The input string 'lots' was not in a correct format."

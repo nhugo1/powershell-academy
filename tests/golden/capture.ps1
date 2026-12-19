@@ -39,6 +39,9 @@ if ($Only) { $Only = $Only -split "," | ForEach-Object Trim; $cases = $cases | W
 foreach ($c in $cases) {
   Reset-Scratch
   $cmd = $c.cmd
+  # `pre`: setup commands run first (for example, creating a CSV file to import).
+  # They are not part of the command shown in a lesson.
+  if ($c.pre) { $cmd = $c.pre + '; ' + $cmd }
   if ($c.real) { $cmd = $cmd.Replace('C:\ps-test', (Join-Path $scratch 'ps-test')) }
   # Everything on ONE line: PowerShell 7's ConciseView shows a "Line |" block
   # only for errors from scripts or from line 2+, so line 1 matches what a
@@ -59,7 +62,8 @@ foreach ($c in $cases) {
   $text = $raw -replace "`e\[[0-9;?]*[A-Za-z]", '' -replace "`r", ''
   $text = ConvertTo-WinPath $text
   $file = Join-Path $outDir "$($c.id).txt"
-  $header = "# psacademy-golden v1 | $tag | id=$($c.id)`n# cmd: $($c.cmd)`n"
+  # The header is always 2 lines: a multi-line command is shown with \n.
+  $header = "# psacademy-golden v1 | $tag | id=$($c.id)`n# cmd: $($c.cmd -replace "`r?`n", '\n')`n"
   [System.IO.File]::WriteAllText($file, $header + $text)
   Write-Host "captured $($c.id)"
 }

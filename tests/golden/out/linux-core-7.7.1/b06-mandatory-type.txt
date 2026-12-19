@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b06-mandatory-type
+# cmd: function Get-Thing {\n  param([Parameter(Mandatory)][string]$Name)\n  $Name\n}\n(Get-Command Get-Thing).Parameters['Name'].Attributes.Mandatory
+
+True

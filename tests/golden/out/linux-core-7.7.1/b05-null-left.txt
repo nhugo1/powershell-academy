@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b05-null-left
+# cmd: $list = 'a', 'b'\n$list -eq $null\n'---'\n$null -eq $list
+
+---
+False

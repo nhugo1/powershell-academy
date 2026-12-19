@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b05-empty-if
+# cmd: $found = Get-Process -Name nosuchprocess -ErrorAction SilentlyContinue\nif ($found) { 'Running' } else { 'Not running' }
+
+Not running

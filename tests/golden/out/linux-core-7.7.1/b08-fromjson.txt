@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b08-fromjson
+# cmd: $j = '{"Name":"PRN-01","Floor":2}' | ConvertFrom-Json\n$j.Floor + 1
+
+3

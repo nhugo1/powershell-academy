@@ -1,0 +1,8 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b08-calc
+# cmd: [pscustomobject]@{ Name = 'setup.exe'; Length = 73400320 } | Select-Object Name, @{ Name = 'SizeMB'; Expression = { $_.Length / 1MB } }
+
+
+Name      SizeMB
+----      ------
+setup.exe     70
+

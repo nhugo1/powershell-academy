@@ -77,7 +77,7 @@ export async function renderDanger(view, ctx, [id]) {
         const right = j === l.q.answer;
         if (right) correct++;
         buttons.forEach((b, n) => { b.disabled = true; if (order[n] === l.q.answer) b.classList.add('right'); else if (order[n] === j) b.classList.add('wrong'); });
-        fb.replaceChildren(h('div', { class: `feedback ${right ? 'ok' : 'bad'}` }, h('strong', {}, right ? 'Correct.' : 'Not quite.'), l.why && mdBlock(l.why)));
+        mount(fb, h('div', { class: `feedback ${right ? 'ok' : 'bad'}` }, h('strong', {}, right ? 'Correct.' : 'Not quite.'), l.why && mdBlock(l.why)));
         next.classList.remove('hidden');
       } }, mdBlock(l.q.options[j], 'md inline')));
       mount(view, back(),

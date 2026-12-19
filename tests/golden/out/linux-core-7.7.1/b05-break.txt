@@ -1,0 +1,6 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b05-break
+# cmd: foreach ($n in 1..10) {\n  if ($n -eq 4) { break }\n  $n\n}
+
+1
+2
+3

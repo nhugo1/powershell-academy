@@ -10,7 +10,7 @@
 //     commands  extra chips: cmdlet names used in the current lesson
 //   t.el is the element to mount; t.run(line) runs a command as if typed.
 
-import { h } from './dom.js';
+import { h, mount } from './dom.js';
 import { renderError } from '../ps/errors.js';
 import { strings } from '../ps/strings.js';
 import { renderPipeline } from './pipeviz.js';
@@ -152,7 +152,7 @@ export function createTerminal({ sh, history = [], onSave = () => {}, onResult =
       print(`You answered: ${a}`, 'muted');
       execute(pending.line, [...pending.answers, a]);
     };
-    choiceBox.replaceChildren(
+    mount(choiceBox, 
       h('div', { class: 'small muted' }, 'PowerShell is asking. Choose an answer:'),
       h('div', { class: 'btn-row' },
         h('button', { type: 'button', class: 'btn small', onclick: () => answer('Y') }, '[Y] Yes'),
@@ -168,7 +168,7 @@ export function createTerminal({ sh, history = [], onSave = () => {}, onResult =
     // Prompts answered during this run were already shown; skip them here.
     let first = true;
     for (const e of r.events) {
-      if (e.type === 'clear') { out.replaceChildren(); continue; }
+      if (e.type === 'clear') { mount(out); continue; }
       if (e.type === 'prompt') continue;
       if (e.type === 'output') {
         // Trim the blank lines PowerShell puts around tables at the very start.
@@ -188,7 +188,7 @@ export function createTerminal({ sh, history = [], onSave = () => {}, onResult =
     }
   }
 
-  function clear() { out.replaceChildren(); }
+  function clear() { mount(out); }
 
   return {
     el, wrapBtn, run, clear, print,

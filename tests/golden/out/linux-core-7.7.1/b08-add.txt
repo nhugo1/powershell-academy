@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b08-add
+# cmd: Add-Content C:\ps-test\notes.txt -Value 'Second line'\nGet-Content C:\ps-test\notes.txt
+
+Practice
+Second line

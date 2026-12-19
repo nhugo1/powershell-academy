@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b07-catch-type
+# cmd: try {\n  Get-Item C:\ps-test\nope.txt -ErrorAction Stop\n} catch [System.Management.Automation.ItemNotFoundException] {\n  'Not found'\n} catch {\n  'Some other error'\n}
+
+Not found

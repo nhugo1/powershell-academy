@@ -1,0 +1,8 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b08-pscustom
+# cmd: [pscustomobject]@{ Name = 'PRN-01'; Status = 'Offline'; Floor = 2 }
+
+
+Name   Status  Floor
+----   ------  -----
+PRN-01 Offline     2
+

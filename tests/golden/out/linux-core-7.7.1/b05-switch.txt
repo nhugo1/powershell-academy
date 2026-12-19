@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b05-switch
+# cmd: $code = 5\nswitch ($code) {\n  0 { 'Success' }\n  5 { 'Access denied' }\n  default { 'Other error' }\n}
+
+Access denied

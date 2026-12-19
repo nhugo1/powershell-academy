@@ -342,3 +342,9 @@ table.diff th, table.diff td { padding: 6px 4px; border-bottom: 1px solid var(--
   .celebrate, .celebrate .tick, .celebrate .spark { animation: none; }
   .celebrate .spark { display: none; }
 }
+
+/* ---------- Order the steps ---------- */
+.order-placed { padding-left: 1.6em; margin: 8px 0; display: grid; gap: 6px; min-height: 8px; }
+.order-placed .option { border-color: var(--accent); }
+.order-pool { display: grid; gap: 6px; margin: 8px 0 12px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.step-code { font-family: var(--mono); font-size: 0.9rem; white-space: pre-wrap; overflow-wrap: anywhere; }

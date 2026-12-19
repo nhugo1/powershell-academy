@@ -109,7 +109,7 @@ const done = (rec) => !!rec?.doneAt;
 const lessonsDone = (s, sec) => sec.lessons.length > 0 && sec.lessons.every((l) => s.lessons[l.id]?.done);
 const sectionComplete = (s, sec) => lessonsDone(s, sec)
   && (!sec.quiz?.length || done(s.quizzes[`${sec.id}-quiz`]))
-  && (sec.pbqs || []).every((p) => done(s.pbqs[p.id]))
+  && (sec.pbqs || []).concat(sec.exercises || []).every((p) => done(s.pbqs[p.id]))
   && (!sec.boss || done(s.bosses[sec.boss.id]));
 
 export const BADGES = [
@@ -125,7 +125,7 @@ export const BADGES = [
     test: (s) => Object.values(s.quizzes).some((q) => q.total && q.best >= q.total) },
   { id: 'danger-eye', icon: '🛑', name: 'Eagle eye', desc: 'Spot every risky line with no false alarms.',
     test: (s) => Object.values(s.danger).some((d) => d.perfect) },
-  { id: 'section', icon: '✅', name: 'Section complete', desc: 'Finish every lesson, the quiz, all tickets and the boss of one section.',
+  { id: 'section', icon: '✅', name: 'Section complete', desc: 'Finish every lesson, the quiz, all tickets and exercises, and the boss of one section.',
     test: (s, secs) => secs.some((sec) => sectionComplete(s, sec)) },
   { id: 'part-a', icon: '🅰️', name: 'Part A done', desc: 'Finish every lesson in Part A.',
     test: (s, secs) => { const a = secs.filter((x) => x.part === 'A'); return a.length > 0 && a.every((sec) => lessonsDone(s, sec)); } },

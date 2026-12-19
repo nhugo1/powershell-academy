@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b06-output
+# cmd: function Get-Two {\n  'one'\n  'two'\n}\n(Get-Two).Count
+
+2

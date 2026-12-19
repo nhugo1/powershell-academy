@@ -1,0 +1,9 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b06-mandatory-prompt
+# cmd: function Get-Thing {\n  param([Parameter(Mandatory)][string]$Name)\n  "Got $Name"\n}\nGet-Thing
+PRN-01
+
+
+cmdlet Get-Thing at command pipeline position 1
+Supply values for the following parameters:
+Name: PPRPRNPRN-PRN-0PRN-01
+Got PRN-01

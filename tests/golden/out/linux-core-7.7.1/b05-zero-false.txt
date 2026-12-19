@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b05-zero-false
+# cmd: if (0) { 'true' } else { 'false' }\nif ('0') { 'true' } else { 'false' }
+
+false
+true

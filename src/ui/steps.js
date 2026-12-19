@@ -4,7 +4,7 @@
 //   predict  "Predict the output": pick an answer, then see the real output
 //   warning  a highlighted caution (e.g. "cannot be practiced in the app")
 // Every step shows where its facts come from, and a flag if not yet verified.
-import { h } from './dom.js';
+import { h, mount } from './dom.js';
 import { mdBlock } from './markdown.js';
 import { copyText } from '../state/backup.js';
 import { shuffledOrder } from './shuffle.js';
@@ -55,7 +55,7 @@ function predictStep(step, env) {
       if (order[k] === step.answer) b.classList.add('right');
       else if (order[k] === i) b.classList.add('wrong');
     });
-    fb.replaceChildren(h('div', { class: `feedback ${right ? 'ok' : 'bad'}` },
+    mount(fb, h('div', { class: `feedback ${right ? 'ok' : 'bad'}` },
       h('strong', {}, right ? 'Correct.' : 'Not quite.'),
       step.explain && mdBlock(step.explain)));
     if (step.simulated && env.live) {

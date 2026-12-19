@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b08-true-compare
+# cmd: Import-Csv C:\ps-test\users.csv | Where-Object { $_.Locked -eq 'True' } | Select-Object -ExpandProperty Name
+
+Ana
+Lee

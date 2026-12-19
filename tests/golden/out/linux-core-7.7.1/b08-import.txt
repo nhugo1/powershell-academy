@@ -1,0 +1,10 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b08-import
+# cmd: Import-Csv C:\ps-test\users.csv
+
+
+Name Dept Locked
+---- ---- ------
+Sam  IT   False
+Ana  HR   True
+Lee  IT   True
+

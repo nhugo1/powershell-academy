@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b07-finally
+# cmd: try {\n  throw 'Disk full'\n} catch {\n  "Error: $_"\n} finally {\n  'Cleanup runs'\n}
+
+Error: Disk full
+Cleanup runs

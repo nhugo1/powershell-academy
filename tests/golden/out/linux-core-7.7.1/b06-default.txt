@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b06-default
+# cmd: function Test-LowDisk {\n  param([int]$FreeGB = 20)\n  $FreeGB -lt 15\n}\nTest-LowDisk\nTest-LowDisk -FreeGB 10
+
+False
+True

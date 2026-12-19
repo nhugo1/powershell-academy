@@ -1,0 +1,6 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b08-false-string
+# cmd: Import-Csv C:\ps-test\users.csv | Where-Object { $_.Locked } | Select-Object -ExpandProperty Name
+
+Sam
+Ana
+Lee

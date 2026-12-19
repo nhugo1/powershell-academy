@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b08-csv-string
+# cmd: $u = Import-Csv C:\ps-test\users.csv\n$u[0].Locked.GetType().Name
+
+String

@@ -34,7 +34,7 @@ export async function renderQuiz(view, ctx, [sectionId]) {
       if (right) score++;
       else missed.push(q);
       buttons.forEach((b, k) => { b.disabled = true; if (order[k] === q.answer) b.classList.add('right'); else if (order[k] === j) b.classList.add('wrong'); });
-      fb.replaceChildren(h('div', { class: `feedback ${right ? 'ok' : 'bad'}` }, h('strong', {}, right ? 'Correct.' : 'Not quite.'), q.explain && mdBlock(q.explain)));
+      mount(fb, h('div', { class: `feedback ${right ? 'ok' : 'bad'}` }, h('strong', {}, right ? 'Correct.' : 'Not quite.'), q.explain && mdBlock(q.explain)));
       next.classList.remove('hidden');
       if (!right) ctx.store.update((s) => { scheduleMiss(s, q.id, Date.now()); });
     }

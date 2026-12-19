@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b08-testpath
+# cmd: Test-Path C:\ps-test\notes.txt\nTest-Path C:\ps-test\nope.txt
+
+True
+False

@@ -8,6 +8,7 @@ export const XP = {
   quizCorrect: 5,    // per correct answer, only above your previous best
   hintCost: 10,      // each PBQ hint used lowers that PBQ's reward
   review: 2,         // per correct Review answer
+  retryCost: 5,      // each wrong check on an Order/Fix exercise
 };
 
 /** Lesson finished. */
@@ -35,14 +36,15 @@ export function awardQuiz(store, quizId, score, total) {
   return got;
 }
 
-/** PBQ (or boss) solved. kind: 'pbqs' | 'bosses'. Only the first solve pays. */
-export function awardPbq(store, kind, id, baseXp, hintsUsed) {
+/** PBQ, exercise or boss solved. kind: 'pbqs' | 'bosses'. Pays only above the best
+ *  result. Hints and wrong checks (retries) lower the reward, never below half. */
+export function awardPbq(store, kind, id, baseXp, hintsUsed, retries = 0) {
   let got = 0;
   store.update((s) => {
     markActive(s, Date.now());
     const r = s[kind][id] ||= { best: 0, attempts: 0, doneAt: null };
     r.attempts++;
-    const earned = Math.max(Math.round(baseXp / 2), baseXp - hintsUsed * XP.hintCost);
+    const earned = Math.max(Math.round(baseXp / 2), baseXp - hintsUsed * XP.hintCost - retries * XP.retryCost);
     if (earned > r.best) { got = earned - r.best; r.best = earned; s.xp += got; }
     if (!r.doneAt) r.doneAt = Date.now();
   });

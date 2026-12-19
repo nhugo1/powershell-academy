@@ -1,0 +1,474 @@
+{
+ "id": "s08",
+ "number": 8,
+ "part": "B",
+ "live": false,
+ "title": "Files and data",
+ "summary": "Read and write CSV, JSON and text files, build objects and paths, and avoid the classic data mistakes.",
+ "lessons": [
+  {
+   "id": "s08-l1",
+   "title": "CSV files",
+   "steps": [
+    {
+     "type": "text",
+     "title": "CSV in, objects out",
+     "md": "`Import-Csv` reads a CSV file and turns **each row into an object**, with one property per column. Then the pipeline works as usual.\n\nIn these examples, `users.csv` contains:\n\n```\nName,Dept,Locked\nSam,IT,False\nAna,HR,True\nLee,IT,True\n```",
+     "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Import-Csv.md"
+    },
+    {
+     "type": "code",
+     "title": "Import a CSV",
+     "code": "Import-Csv C:\\ps-test\\users.csv",
+     "source": "golden:b08-import"
+    },
+    {
+     "type": "code",
+     "title": "Filter rows",
+     "code": "Import-Csv C:\\ps-test\\users.csv | Where-Object Locked -eq 'True'",
+     "source": "golden:b08-import-where"
+    },
+    {
+     "type": "predict",
+     "title": "Everything is text",
+     "md": "What type is the **Locked** value?",
+     "code": "$u = Import-Csv C:\\ps-test\\users.csv\n$u[0].Locked.GetType().Name",
+     "options": [
+      "String",
+      "Boolean",
+      "Int32",
+      "Object"
+     ],
+     "answer": 0,
+     "explain": "CSV has no types: every value comes in as a **String**, even True and False.",
+     "source": "golden:b08-csv-string",
+     "optionsAreOutput": true
+    },
+    {
+     "type": "predict",
+     "title": "The string \"False\" is true",
+     "md": "So what does this output?",
+     "code": "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Locked } | Select-Object -ExpandProperty Name",
+     "options": [
+      "Sam\nAna\nLee",
+      "Ana\nLee",
+      "Sam",
+      "(nothing)"
+     ],
+     "answer": 0,
+     "explain": "Any non-empty string counts as true, including the text \"False\". Compare explicitly: `$_.Locked -eq 'True'`.",
+     "source": "golden:b08-false-string",
+     "optionsAreOutput": true
+    },
+    {
+     "type": "code",
+     "title": "The fix",
+     "code": "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Locked -eq 'True' } | Select-Object -ExpandProperty Name",
+     "source": "golden:b08-true-compare"
+    },
+    {
+     "type": "code",
+     "title": "Export-Csv",
+     "md": "`Export-Csv` writes objects to a CSV file:",
+     "code": "[pscustomobject]@{ Name = 'PRN-01'; Status = 'Offline' } | Export-Csv C:\\ps-test\\printers.csv\nGet-Content C:\\ps-test\\printers.csv",
+     "source": "golden:b08-export",
+     "note51vs7": "Windows PowerShell 5.1 adds a `#TYPE` line at the top unless you use **-NoTypeInformation**. PowerShell 6 and later do not.",
+     "after": "Microsoft's docs: -NoTypeInformation \"is not required in PowerShell 6\"."
+    }
+   ]
+  },
+  {
+   "id": "s08-l2",
+   "title": "Hashtables and custom objects",
+   "steps": [
+    {
+     "type": "code",
+     "title": "Hashtables",
+     "md": "A **hashtable** `@{ }` stores name = value pairs:",
+     "code": "$printer = @{ Name = 'PRN-01'; Status = 'Offline' }\n$printer.Status",
+     "source": "golden:b08-hash"
+    },
+    {
+     "type": "code",
+     "title": "Custom objects",
+     "md": "Put `[pscustomobject]` in front and you get an object that displays and pipes like any other:",
+     "code": "[pscustomobject]@{ Name = 'PRN-01'; Status = 'Offline'; Floor = 2 }",
+     "source": "golden:b08-pscustom"
+    },
+    {
+     "type": "code",
+     "title": "Calculated properties",
+     "md": "Select-Object can make a new property from a script block. Size in MB:",
+     "code": "[pscustomobject]@{ Name = 'setup.exe'; Length = 73400320 } | Select-Object Name, @{ Name = 'SizeMB'; Expression = { $_.Length / 1MB } }",
+     "source": "golden:b08-calc",
+     "after": "`@{ Name = ...; Expression = { ... } }` is a calculated property. `1MB` is 1,048,576."
+    },
+    {
+     "type": "code",
+     "title": "Splatting",
+     "md": "Put parameters in a hashtable and pass it with `@` instead of `$`. Long commands become readable:",
+     "code": "$params = @{ Name = 'PRN-01'; Status = 'Offline' }\nfunction Show-Printer { param($Name, $Status) \"$Name is $Status\" }\nShow-Printer @params",
+     "source": "golden:b08-splat"
+    }
+   ]
+  },
+  {
+   "id": "s08-l3",
+   "title": "Text files and paths",
+   "steps": [
+    {
+     "type": "predict",
+     "title": "Test-Path",
+     "md": "`Test-Path` answers: does this exist?",
+     "code": "Test-Path C:\\ps-test\\notes.txt\nTest-Path C:\\ps-test\\nope.txt",
+     "options": [
+      "True\nFalse",
+      "True\nTrue",
+      "False\nTrue",
+      "C:\\ps-test\\notes.txt"
+     ],
+     "answer": 0,
+     "explain": "notes.txt exists; nope.txt does not. Use Test-Path before reading or changing a file.",
+     "source": "golden:b08-testpath",
+     "optionsAreOutput": true
+    },
+    {
+     "type": "code",
+     "title": "Join-Path",
+     "md": "Build paths with `Join-Path` instead of gluing strings, so you never miss or double a `\\`:",
+     "code": "Join-Path -Path C:\\ps-test -ChildPath report.txt",
+     "source": "golden:b08-join"
+    },
+    {
+     "type": "code",
+     "title": "Add-Content appends",
+     "code": "Add-Content C:\\ps-test\\notes.txt -Value 'Second line'\nGet-Content C:\\ps-test\\notes.txt",
+     "source": "golden:b08-add",
+     "after": "`Set-Content` replaces; `Add-Content` adds to the end."
+    },
+    {
+     "type": "code",
+     "title": "Out-File",
+     "md": "`Out-File` sends output to a file. It replaces the file unless you add **-Append**.",
+     "code": "'line one' | Out-File C:\\ps-test\\report.txt\nGet-Content C:\\ps-test\\report.txt",
+     "source": "golden:b08-outfile"
+    }
+   ]
+  },
+  {
+   "id": "s08-l4",
+   "title": "JSON",
+   "steps": [
+    {
+     "type": "code",
+     "title": "To JSON",
+     "md": "JSON is the format of most web APIs and many config files:",
+     "code": "[pscustomobject]@{ Name = 'PRN-01'; Status = 'Offline' } | ConvertTo-Json",
+     "source": "golden:b08-json"
+    },
+    {
+     "type": "predict",
+     "title": "From JSON",
+     "md": "Numbers in JSON stay numbers. What prints?",
+     "code": "$j = '{\"Name\":\"PRN-01\",\"Floor\":2}' | ConvertFrom-Json\n$j.Floor + 1",
+     "options": [
+      "3",
+      "21",
+      "2",
+      "Floor1"
+     ],
+     "answer": 0,
+     "explain": "Floor came in as the number 2, so 2 + 1 = 3. (A CSV would have given the text \"2\".)",
+     "source": "golden:b08-fromjson",
+     "optionsAreOutput": true
+    },
+    {
+     "type": "predict",
+     "title": "Depth",
+     "md": "`ConvertTo-Json` only goes 2 levels deep by default. What happens with a deeper object?",
+     "code": "@{ a = @{ b = @{ c = @{ d = 1 } } } } | ConvertTo-Json -Compress",
+     "options": [
+      "WARNING: Resulting JSON is truncated as serialization has exceeded the set depth of 2.\n{\"a\":{\"b\":{\"c\":\"System.Collections.Hashtable\"}}}",
+      "{\"a\":{\"b\":{\"c\":{\"d\":1}}}}",
+      "ConvertTo-Json: The object is too deep.",
+      "{\"a\":{\"b\":\"System.Collections.Hashtable\"}}"
+     ],
+     "answer": 0,
+     "explain": "Below the depth limit, the inner object becomes the text **System.Collections.Hashtable**, and PowerShell 7 warns. Use `-Depth` to go deeper.",
+     "source": "golden:b08-json-depth",
+     "optionsAreOutput": true,
+     "note51vs7": "Microsoft's docs say the warning was added in PowerShell 7.1, so Windows PowerShell 5.1 cuts the data off without warning."
+    },
+    {
+     "type": "text",
+     "title": "Recap",
+     "md": "- `Import-Csv` makes objects; every value is a string\n- Compare CSV values explicitly: `-eq 'True'`\n- `Export-Csv`: 5.1 needs -NoTypeInformation\n- `@{ }` hashtables, `[pscustomobject]`, calculated properties, splatting\n- `Test-Path`, `Join-Path`, `Add-Content`, `Out-File`\n- `ConvertTo-Json` default depth is 2",
+     "source": "app"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "id": "s08-q1",
+   "q": "After `Import-Csv`, what type is every value?",
+   "options": [
+    "String",
+    "Whatever the column looks like (number, true/false)",
+    "Object"
+   ],
+   "answer": 0,
+   "explain": "CSV has no types.",
+   "source": "golden:b08-csv-string"
+  },
+  {
+   "id": "s08-q2",
+   "q": "Which filter keeps only locked users from a CSV with a Locked column of True/False?",
+   "options": [
+    "`Where-Object { $_.Locked -eq 'True' }`",
+    "`Where-Object { $_.Locked }`",
+    "`Where-Object Locked`"
+   ],
+   "answer": 0,
+   "explain": "The text \"False\" is non-empty, so it counts as true.",
+   "source": "golden:b08-false-string"
+  },
+  {
+   "id": "s08-q3",
+   "q": "In Windows PowerShell 5.1, what does `-NoTypeInformation` on Export-Csv remove?",
+   "options": [
+    "The #TYPE line at the top of the file",
+    "The column headers",
+    "The quotes"
+   ],
+   "answer": 0,
+   "explain": "PowerShell 6+ leaves it out by default.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Export-Csv.md"
+  },
+  {
+   "id": "s08-q4",
+   "q": "What is the default -Depth of ConvertTo-Json?",
+   "options": [
+    "2",
+    "10",
+    "Unlimited"
+   ],
+   "answer": 0,
+   "explain": "Deeper data turns into type names; PowerShell 7.1+ warns.",
+   "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/ConvertTo-Json.md"
+  },
+  {
+   "id": "s08-q5",
+   "q": "Which writes to the end of a file instead of replacing it?",
+   "options": [
+    "`Add-Content`",
+    "`Set-Content`",
+    "`Out-File` without parameters"
+   ],
+   "answer": 0,
+   "explain": "Out-File needs -Append to add to the end.",
+   "source": "golden:b08-add"
+  },
+  {
+   "id": "s08-q6",
+   "q": "What does `Show-Printer @params` do, where `$params` is a hashtable?",
+   "options": [
+    "Passes each key as a parameter name with its value (splatting)",
+    "Passes the hashtable as one value",
+    "Emails the parameters"
+   ],
+   "answer": 0,
+   "explain": "Splatting uses @ instead of $.",
+   "source": "golden:b08-splat"
+  }
+ ],
+ "exercises": [
+  {
+   "id": "s08-x1",
+   "type": "order",
+   "title": "Report locked users",
+   "xp": 40,
+   "ticket": "Order the lines: read users.csv, keep only locked users, show their names, save the report.",
+   "steps": [
+    "$users = Import-Csv C:\\Reports\\users.csv",
+    "$locked = $users | Where-Object { $_.Locked -eq 'True' }",
+    "$locked | Select-Object Name, Dept",
+    "$locked | Export-Csv C:\\Reports\\locked.csv"
+   ],
+   "explain": "Read, then filter (comparing the text explicitly). Showing and saving the filtered list can happen in either order.",
+   "hints": [
+    "You cannot filter before you have read the file.",
+    "Saving comes last, from the filtered list."
+   ],
+   "source": "golden:b08-true-compare",
+   "code": true,
+   "alsoAccept": [
+    [
+     0,
+     1,
+     3,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "s08-x2",
+   "type": "fix",
+   "title": "Everyone shows as locked",
+   "xp": 40,
+   "ticket": "This report lists every user as locked, even Sam (Locked = False). Find the broken line.",
+   "lines": [
+    "$users = Import-Csv C:\\Reports\\users.csv",
+    "$users | Where-Object { $_.Locked } | Select-Object Name"
+   ],
+   "broken": 1,
+   "fixes": [
+    "$users | Where-Object { $_.Locked -eq 'True' } | Select-Object Name",
+    "$users | Where-Object { $_.Locked -eq $true } | Select-Object -First 1 Name",
+    "$users | Where-Object { -not $_.Locked } | Select-Object Name"
+   ],
+   "answer": 0,
+   "explain": "CSV values are strings, and \"False\" is a non-empty string, so it counts as true. Compare with the text 'True'.",
+   "hints": [
+    "What type are CSV values?",
+    "A non-empty string is always true in a condition."
+   ],
+   "source": "golden:b08-false-string"
+  }
+ ],
+ "boss": {
+  "id": "s08-boss",
+  "type": "review",
+  "title": "Inventory report",
+  "xp": 100,
+  "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Import-Csv.md",
+  "ticket": "**From:** Your team lead\n\n\"Review the script that builds our printer inventory report.\"",
+  "stages": [
+   {
+    "type": "fix",
+    "prompt": "Part 1: the path is glued together by hand and comes out wrong.",
+    "lines": [
+     "$folder = 'C:\\Reports'",
+     "$file = $folder + 'printers.csv'",
+     "Import-Csv $file"
+    ],
+    "broken": 1,
+    "fixes": [
+     "$file = Join-Path -Path $folder -ChildPath 'printers.csv'",
+     "$file = $folder - 'printers.csv'",
+     "$file = '$folder\\printers.csv'"
+    ],
+    "answer": 0,
+    "explain": "String gluing gave C:\\Reportsprinters.csv. Join-Path adds the separator. (The single-quoted option would not expand $folder.)"
+   },
+   {
+    "type": "fix",
+    "prompt": "Part 2: the report overwrites last week's history.",
+    "lines": [
+     "$line = \"$(Get-Date) 12 printers\"",
+     "$line | Out-File C:\\Reports\\history.txt"
+    ],
+    "broken": 1,
+    "fixes": [
+     "$line | Out-File C:\\Reports\\history.txt -Append",
+     "$line | Set-Content C:\\Reports\\history.txt",
+     "$line | Out-File C:\\Reports\\history.txt -Force"
+    ],
+    "answer": 0,
+    "explain": "Out-File replaces the file unless you add -Append."
+   },
+   {
+    "type": "order",
+    "prompt": "Part 3: order the report steps.",
+    "steps": [
+     "Check the input file exists with Test-Path",
+     "Import-Csv the file",
+     "Filter and select what the report needs",
+     "Export-Csv the result"
+    ],
+    "explain": "Check, read, shape, save."
+   }
+  ],
+  "hints": [
+   "Part 1: which cmdlet builds paths safely?",
+   "Part 2: Out-File has a parameter to add to the end."
+  ],
+  "explain": "Most data scripts go wrong on paths, overwrites and types. Test-Path, Join-Path, -Append and explicit comparisons prevent all three."
+ },
+ "danger": [
+  {
+   "id": "s08-d1",
+   "title": "Unlock from the CSV",
+   "xp": 40,
+   "source": "brief",
+   "intro": "A script to unlock the accounts listed as locked in a CSV export. Which lines are risky?",
+   "takeaway": "Data from a file is text until you check it. Run the filter alone and read its output before piping it into a command that changes accounts.",
+   "lines": [
+    {
+     "code": "$rows = Import-Csv C:\\Reports\\lockouts.csv",
+     "why": "Only reads the file."
+    },
+    {
+     "code": "$rows | Where-Object { $_.Locked } | ForEach-Object { Unlock-ADAccount -Identity $_.User }",
+     "risk": "high",
+     "why": "CSV values are strings, and the text **\"False\"** is non-empty, so it counts as true. Every row passes, and every account in the file is unlocked, not just the locked ones.",
+     "q": {
+      "q": "Which rows pass `Where-Object { $_.Locked }`?",
+      "options": [
+       "Every row with any text in Locked, including \"False\"",
+       "Only rows where Locked is True",
+       "No rows"
+      ],
+      "answer": 0
+     }
+    },
+    {
+     "code": "$rows | Where-Object { $_.Locked -eq 'True' } | Select-Object User",
+     "why": "Lists only the rows marked True. Reading only."
+    }
+   ]
+  },
+  {
+   "id": "s08-d2",
+   "title": "Reset everyone at once",
+   "xp": 40,
+   "intro": "An AI wrote this after \"the new hires can't log in\". Which lines are risky?",
+   "takeaway": "Bulk changes to accounts need a ticket, a checked list, a preview and a log. Never put passwords in scripts.",
+   "lines": [
+    {
+     "code": "$users = Import-Csv C:\\HR\\newhires.csv",
+     "why": "Only reads the file."
+    },
+    {
+     "code": "$pw = ConvertTo-SecureString 'Welcome2026!' -AsPlainText -Force",
+     "risk": "high",
+     "why": "A plain-text password in the script, and the **same** password for everyone. Anyone who reads the script knows every new hire's password.",
+     "q": {
+      "q": "What is the problem with this line?",
+      "options": [
+       "The password is in plain text and shared by every account",
+       "ConvertTo-SecureString deletes the password",
+       "Nothing: SecureString makes it safe"
+      ],
+      "answer": 0
+     }
+    },
+    {
+     "code": "$users | ForEach-Object { Set-ADAccountPassword -Identity $_.User -Reset -NewPassword $pw }",
+     "risk": "high",
+     "why": "A **bulk password reset**: every account in the file, with no -WhatIf, no check that the file is right, and no record of who was changed.",
+     "q": {
+      "q": "How many accounts does this change?",
+      "options": [
+       "Every account listed in the CSV",
+       "Only accounts that are locked",
+       "One account, then it stops"
+      ],
+      "answer": 0
+     }
+    }
+   ],
+   "verify": true
+  }
+ ]
+}

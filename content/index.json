@@ -32,6 +32,22 @@
     {
       "id": "s04",
       "file": "section-04.json"
+    },
+    {
+      "id": "s05",
+      "file": "section-05.json"
+    },
+    {
+      "id": "s06",
+      "file": "section-06.json"
+    },
+    {
+      "id": "s07",
+      "file": "section-07.json"
+    },
+    {
+      "id": "s08",
+      "file": "section-08.json"
     }
   ]
 }

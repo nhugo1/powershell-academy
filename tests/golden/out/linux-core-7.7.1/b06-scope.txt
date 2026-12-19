@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b06-scope
+# cmd: function Set-Count {\n  $count = 5\n}\nSet-Count\n"count is [$count]"
+
+count is []

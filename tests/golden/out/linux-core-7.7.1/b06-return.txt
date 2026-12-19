@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b06-return
+# cmd: function Get-Status {\n  'checking...'\n  return 'OK'\n}\n$r = Get-Status\n$r
+
+checking...
+OK

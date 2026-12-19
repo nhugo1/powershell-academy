@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b07-stop
+# cmd: Get-Item C:\ps-test\nope.txt -ErrorAction Stop\n'Still running'
+
+Get-Item: Cannot find path 'C:\ps-test\nope.txt' because it does not exist.

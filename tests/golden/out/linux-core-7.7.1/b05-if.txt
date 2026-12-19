@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b05-if
+# cmd: $freeGB = 12\nif ($freeGB -lt 15) {\n  'Low disk space'\n} else {\n  'Disk OK'\n}
+
+Low disk space

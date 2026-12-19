@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b07-try
+# cmd: try {\n  Get-Item C:\ps-test\nope.txt -ErrorAction Stop\n  'Found it'\n} catch {\n  "Failed: $($_.Exception.Message)"\n}
+
+Failed: Cannot find path 'C:\ps-test\nope.txt' because it does not exist.

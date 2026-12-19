@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b07-throw
+# cmd: throw 'Printer PRN-01 is offline'
+
+Exception: Printer PRN-01 is offline

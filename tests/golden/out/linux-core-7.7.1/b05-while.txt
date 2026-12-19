@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=b05-while
+# cmd: $tries = 0\nwhile ($tries -lt 3) {\n  $tries++\n}\n"Tried $tries times"
+
+Tried 3 times
