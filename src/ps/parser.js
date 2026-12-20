@@ -376,7 +376,7 @@ export class Parser {
             }
           }
           this.expect('RParen', 'expr', "Missing closing ')' in method call.");
-          node = { type: 'MethodCall', target: node, name, args };
+          node = { type: 'MethodCall', target: node, name, args, start: node.start, end: this.lx.pos };
         } else {
           node = { type: 'Member', target: node, name };
         }

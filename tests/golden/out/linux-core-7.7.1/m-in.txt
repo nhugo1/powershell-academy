@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=m-in
+# cmd: 'png' -in 'png','jpg'
+
+True

@@ -994,5 +994,266 @@
  {
   "id": "vf-regex-star",
   "cmd": "'a' -match '*a'"
+ },
+ {
+  "id": "fo-copy",
+  "cmd": "Copy-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\\nGet-ChildItem C:\\ps-test\\archive -Name",
+  "real": true
+ },
+ {
+  "id": "fo-move-rename",
+  "cmd": "Move-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\notes-1.txt\nGet-ChildItem C:\\ps-test\\archive -Name",
+  "real": true
+ },
+ {
+  "id": "fo-move-exists",
+  "cmd": "Move-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\old-report.csv",
+  "pre": "Set-Content C:\\ps-test\\archive\\old-report.csv -Value 'x'",
+  "real": true
+ },
+ {
+  "id": "fo-move-whatif",
+  "cmd": "Move-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\ -WhatIf",
+  "real": true
+ },
+ {
+  "id": "fo-rename-whatif",
+  "cmd": "Rename-Item C:\\ps-test\\notes.txt -NewName notes-old.txt -WhatIf",
+  "real": true
+ },
+ {
+  "id": "fo-move-missing",
+  "cmd": "Move-Item C:\\ps-test\\nope.txt C:\\ps-test\\archive\\",
+  "real": true
+ },
+ {
+  "id": "fo-copy-whatif",
+  "cmd": "Copy-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\ -WhatIf",
+  "real": true
+ },
+ {
+  "id": "m-lower",
+  "cmd": "'PRN-01'.ToLower()"
+ },
+ {
+  "id": "m-trim",
+  "cmd": "'  12345 '.Trim()"
+ },
+ {
+  "id": "m-replace-method",
+  "cmd": "'old-report.csv'.Replace('old','new')"
+ },
+ {
+  "id": "m-replace-case",
+  "cmd": "'Old-report.csv'.Replace('old','new')"
+ },
+ {
+  "id": "m-replace-op",
+  "cmd": "'old-report.csv' -replace 'old','new'"
+ },
+ {
+  "id": "m-substring",
+  "cmd": "'12-18-26_4'.Substring(0,8)"
+ },
+ {
+  "id": "m-startswith",
+  "cmd": "'12-18-26_4'.StartsWith('12-18')"
+ },
+ {
+  "id": "m-split-op",
+  "cmd": "'12-18-26_4' -split '_'"
+ },
+ {
+  "id": "m-split-last",
+  "cmd": "('12-18-26_4' -split '_')[-1]"
+ },
+ {
+  "id": "m-join",
+  "cmd": "'a','b','c' -join ';'"
+ },
+ {
+  "id": "m-contains",
+  "cmd": "'png','jpg' -contains 'png'"
+ },
+ {
+  "id": "m-contains-sub",
+  "cmd": "'png','jpg' -contains 'pn'"
+ },
+ {
+  "id": "m-in",
+  "cmd": "'png' -in 'png','jpg'"
+ },
+ {
+  "id": "m-contains-text",
+  "cmd": "'screenshot.png'.Contains('shot')"
+ },
+ {
+  "id": "m-null-method",
+  "cmd": "$x = $null\n$x.ToLower()",
+  "compare": "message"
+ },
+ {
+  "id": "m-ext-lower",
+  "cmd": "$ext = '.PNG'\n@('.png','.jpg') -contains $ext.ToLower()"
+ },
+ {
+  "id": "d-fmt",
+  "cmd": "$d = [datetime]'2026-12-18 10:03:07'\n$d.ToString('MM-dd-yy')"
+ },
+ {
+  "id": "d-fmt-minutes",
+  "cmd": "$d = [datetime]'2026-12-18 10:03:07'\n$d.ToString('mm-dd-yy')"
+ },
+ {
+  "id": "d-fmt-time",
+  "cmd": "$d = [datetime]'2026-12-18 14:03:07'\n$d.ToString('HH:mm:ss')"
+ },
+ {
+  "id": "d-addsec",
+  "cmd": "$d = [datetime]'2026-12-18 10:03:07'\n$d.AddSeconds(-10).ToString('HH:mm:ss')"
+ },
+ {
+  "id": "d-compare",
+  "cmd": "$a = [datetime]'2026-12-18 10:00:00'\n$b = [datetime]'2026-12-18 10:00:05'\n$a -lt $b"
+ },
+ {
+  "id": "d-prop",
+  "cmd": "$d = [datetime]'2026-12-18 10:03:07'\n$d.Year\n$d.Month\n$d.DayOfWeek"
+ },
+ {
+  "id": "r-digits-no",
+  "cmd": "'12-18-26_notes' -match '^\\d+$'"
+ },
+ {
+  "id": "r-digits-yes",
+  "cmd": "'4' -match '^\\d+$'"
+ },
+ {
+  "id": "r-capture",
+  "cmd": "'12-18-26_4' -match '_(\\d+)$'\n$Matches[1]"
+ },
+ {
+  "id": "c-sort-text",
+  "cmd": "'10','9','2' | Sort-Object"
+ },
+ {
+  "id": "c-sort-int",
+  "cmd": "'10','9','2' | Sort-Object { [int]$_ }"
+ },
+ {
+  "id": "c-max-text",
+  "cmd": "$hi = 0\nforeach ($n in '10','9','2') { if ([int]$n -gt $hi) { $hi = [int]$n } }\n$hi"
+ },
+ {
+  "id": "s-sleep",
+  "cmd": "Start-Sleep -Milliseconds 200\n'done'"
+ },
+ {
+  "id": "s-poll",
+  "cmd": "$n = 0\nwhile ($n -lt 3) {\n  $n++\n  Start-Sleep -Milliseconds 100\n}\n\"checked $n times\""
+ },
+ {
+  "id": "s-sleep-bad",
+  "cmd": "Start-Sleep -Seconds 'soon'"
+ },
+ {
+  "id": "o-pollute",
+  "cmd": "function Add-Folder {\n  New-Item C:\\ps-test\\made -ItemType Directory\n  'ok'\n}\n(Add-Folder).Count",
+  "real": true
+ },
+ {
+  "id": "o-null",
+  "cmd": "function Add-Folder {\n  New-Item C:\\ps-test\\made -ItemType Directory | Out-Null\n  'ok'\n}\n(Add-Folder).Count",
+  "real": true
+ },
+ {
+  "id": "o-assign-null",
+  "cmd": "function Add-Folder {\n  $null = New-Item C:\\ps-test\\made -ItemType Directory\n  'ok'\n}\n(Add-Folder).Count",
+  "real": true
+ },
+ {
+  "id": "o-host",
+  "cmd": "function Show-Two {\n  Write-Host 'hello'\n  5\n}\n$r = Show-Two\n$r"
+ },
+ {
+  "id": "o-return-list",
+  "cmd": "function Get-Three {\n  1\n  2\n  3\n}\n$r = Get-Three\n$r.GetType().Name"
+ },
+ {
+  "id": "fo-move-dir",
+  "cmd": "Move-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\\n(Get-ChildItem C:\\ps-test\\archive -Name) -join ', '\nTest-Path C:\\ps-test\\notes.txt",
+  "real": true
+ },
+ {
+  "id": "fo-rename",
+  "cmd": "Rename-Item C:\\ps-test\\notes.txt -NewName notes-old.txt\nTest-Path C:\\ps-test\\notes.txt\nTest-Path C:\\ps-test\\notes-old.txt",
+  "real": true
+ },
+ {
+  "id": "fo-rename-exists",
+  "cmd": "Rename-Item C:\\ps-test\\notes.txt -NewName date.csv",
+  "real": true
+ },
+ {
+  "id": "fo-move-nodest",
+  "cmd": "Move-Item C:\\ps-test\\notes.txt C:\\ps-test\\nodir\\notes.txt",
+  "real": true
+ },
+ {
+  "id": "fo-move-wild",
+  "cmd": "Move-Item C:\\ps-test\\*.csv C:\\ps-test\\archive\\ -Force\n(Get-ChildItem C:\\ps-test\\archive -Name) -join ', '",
+  "real": true
+ },
+ {
+  "id": "fo-move-pipe",
+  "cmd": "Get-ChildItem C:\\ps-test\\*.csv | Move-Item -Destination C:\\ps-test\\archive\\\n(Get-ChildItem C:\\ps-test\\archive -Name) -join ', '",
+  "real": true
+ },
+ {
+  "id": "fo-copy-over",
+  "cmd": "Copy-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\old-report.csv\nGet-Content C:\\ps-test\\archive\\old-report.csv",
+  "pre": "Set-Content C:\\ps-test\\notes.txt -Value 'new text'; Set-Content C:\\ps-test\\archive\\old-report.csv -Value 'old text'",
+  "real": true
+ },
+ {
+  "id": "fo-move-force",
+  "cmd": "Move-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\old-report.csv -Force\nGet-Content C:\\ps-test\\archive\\old-report.csv",
+  "pre": "Set-Content C:\\ps-test\\notes.txt -Value 'new text'; Set-Content C:\\ps-test\\archive\\old-report.csv -Value 'old text'",
+  "real": true
+ },
+ {
+  "id": "m-string-count",
+  "cmd": "'ok'.Count"
+ },
+ {
+  "id": "m-endswith",
+  "cmd": "'screenshot.png'.EndsWith('.png')"
+ },
+ {
+  "id": "m-immutable",
+  "cmd": "$name = 'PRN-01'\n$name.ToLower()\n$name"
+ },
+ {
+  "id": "m-replace-op-case",
+  "cmd": "'Old-report.csv' -replace 'old','new'"
+ },
+ {
+  "id": "d-adddays",
+  "cmd": "$d = [datetime]'2026-12-18 10:03:07'\n$d.AddDays(-30).ToString('MM-dd-yy')"
+ },
+ {
+  "id": "r-whole-no",
+  "cmd": "'12-18-26_4' -match '^\\d+$'"
+ },
+ {
+  "id": "o-null-error",
+  "cmd": "Get-Item C:\\ps-test\\nope.txt | Out-Null\n'next line runs'",
+  "real": true
+ },
+ {
+  "id": "key-loop",
+  "cmd": "Write-Host 'Press q to quit.'\nwhile ($true) {\n  if ([Console]::KeyAvailable) {\n    $key = [Console]::ReadKey($true)\n    if ($key.KeyChar -eq 'q') { break }\n    Write-Host \"You pressed: $($key.KeyChar)\"\n  }\n  Start-Sleep -Milliseconds 200\n}\n'stopped'",
+  "stdin": "abq",
+  "sim": false
  }
 ]

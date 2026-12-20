@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=m-split-op
+# cmd: '12-18-26_4' -split '_'
+
+12-18-26
+4

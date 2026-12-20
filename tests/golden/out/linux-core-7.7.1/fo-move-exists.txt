@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=fo-move-exists
+# cmd: Move-Item C:\ps-test\notes.txt C:\ps-test\archive\old-report.csv
+
+Move-Item: The file 'C:\ps-test\archive\old-report.csv' already exists.

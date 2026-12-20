@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=fo-rename-whatif
+# cmd: Rename-Item C:\ps-test\notes.txt -NewName notes-old.txt -WhatIf
+
+What if: Performing the operation "Rename File" on target "Item: C:\ps-test\notes.txt Destination: C:\ps-test\notes-old.txt".

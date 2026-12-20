@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=fo-copy
+# cmd: Copy-Item C:\ps-test\notes.txt C:\ps-test\archive\\nGet-ChildItem C:\ps-test\archive -Name
+
+notes.txt
+old-report.csv

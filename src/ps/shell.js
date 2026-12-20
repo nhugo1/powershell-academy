@@ -40,7 +40,7 @@ const KNOWN_NOT_SIMULATED = [
   'Get-MgUser', 'Connect-ExchangeOnline', 'Get-Mailbox', 'ConvertFrom-Json',
   'Select-String', 'Get-ScheduledTask', 'Get-LocalUser', 'Get-LocalGroupMember', 'Get-Volume', 'Get-Disk',
   'Set-ExecutionPolicy', 'Get-ExecutionPolicy', 'Invoke-WebRequest', 'Invoke-RestMethod', 'Invoke-Expression',
-  'Copy-Item', 'Move-Item', 'Rename-Item', 'Stop-Process', 'Start-Process', 'Get-History',
+  'Stop-Process', 'Start-Process', 'Get-History',
   'Get-Alias', 'Out-GridView', 'Get-Variable', 'Clear-Host', 'Get-PSDrive', 'Get-ItemProperty', 'Get-Hotfix', 'Restart-Computer',
   'Stop-Computer', 'Get-Credential', 'Install-Module', 'Import-Module', 'Get-Module', 'Update-Help', 'Out-String', 'Tee-Object',
 ];

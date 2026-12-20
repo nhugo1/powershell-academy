@@ -4,7 +4,7 @@
   "part": "B",
   "live": true,
   "title": "Functions and scripts",
-  "summary": "Write and read functions with parameters, run scripts, understand execution policy, and add -WhatIf to your own code.",
+  "summary": "Write and read functions with parameters, run scripts, understand execution policy, and add -WhatIf to your own code, understand what a function returns, and see how scripts read keys and run on a schedule.",
   "lessons": [
     {
       "id": "s06-l1",
@@ -170,6 +170,93 @@
       ]
     },
     {
+      "id": "s06-l5",
+      "title": "What a function returns",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Everything a function outputs comes back",
+          "md": "In many languages a function returns only what you put after `return`. PowerShell is different: **the results of every statement are returned as output**, even without the `return` keyword. `return` just ends the function (and adds one more value, if you give it one).\n\nThat's powerful, and it has a classic trap: a command inside your function that quietly produces output **adds that output to what you return**.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Return.md"
+        },
+        {
+          "type": "idea",
+          "title": "The outbox at the end of the hall",
+          "md": "Imagine a function as a small office with an **outbox** by the door. Anything you put in the outbox leaves with the courier when the function ends. A line of output? Out it goes. A result from a command in the middle? Into the outbox, unless you say otherwise.\n\nThe trap is the **sticky notes** nobody meant to send. `New-Item` creates a folder and, as a courtesy, hands you back an object describing it. If you called it on its own line, that object lands in the outbox, and the caller receives a folder object *plus* your real answer.\n\nThe fix is a **shredder** next to the desk: `Out-Null` or `$null = ...` throws away what you don't want to send.\n\n**Memory trick:** *whatever isn't caught goes out the door.* Count your outputs: `(MyFunction).Count`.",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "More than one value",
+          "md": "Three lines each output a number, so the caller gets **three values** (a list):",
+          "code": "function Get-Three {\n  1\n  2\n  3\n}\n$r = Get-Three\n$r.GetType().Name",
+          "source": "golden:o-return-list",
+          "after": "**Object[]**: a list. Even without `return`, all three came out."
+        },
+        {
+          "type": "code",
+          "title": "Write-Host is not output",
+          "md": "`Write-Host` shows text on the screen only. It does **not** go into the outbox:",
+          "code": "function Show-Two {\n  Write-Host 'hello'\n  5\n}\n$r = Show-Two\n$r",
+          "source": "golden:o-host",
+          "after": "**hello** is displayed by Write-Host while the function runs, and `$r` holds only **5**."
+        },
+        {
+          "type": "code",
+          "title": "The surprise: a command leaks its result",
+          "md": "This function creates a folder and then outputs `'ok'`. How many values does the caller get?",
+          "code": "function Add-Folder {\n  New-Item C:\\ps-test\\made -ItemType Directory\n  'ok'\n}\n(Add-Folder).Count",
+          "source": "golden:o-pollute",
+          "after": "**2**: the folder object from `New-Item` *and* `'ok'`. A caller expecting one answer now gets a list of two."
+        },
+        {
+          "type": "code",
+          "title": "Fix 1: send it to Out-Null",
+          "md": "`Out-Null` throws away everything piped into it:",
+          "code": "function Add-Folder {\n  New-Item C:\\ps-test\\made -ItemType Directory | Out-Null\n  'ok'\n}\n(Add-Folder).Count",
+          "source": "golden:o-null",
+          "after": "**1**: only `'ok'` comes out."
+        },
+        {
+          "type": "code",
+          "title": "Fix 2: assign it to $null",
+          "md": "Assigning the result to `$null` discards it as well, and reads left to right:",
+          "code": "function Add-Folder {\n  $null = New-Item C:\\ps-test\\made -ItemType Directory\n  'ok'\n}\n(Add-Folder).Count",
+          "source": "golden:o-assign-null",
+          "after": "**1** again. Pick whichever reads better to you and use it consistently."
+        },
+        {
+          "type": "code",
+          "title": "Out-Null hides output, not errors",
+          "md": "`Out-Null` only discards normal output. Errors travel on a different path and still show:",
+          "code": "Get-Item C:\\ps-test\\nope.txt | Out-Null\n'next line runs'",
+          "source": "golden:o-null-error",
+          "after": "The error still appears, and the next line still runs. If you want to *handle* errors, that is the job of `try/catch` from section 7."
+        },
+        {
+          "type": "predict",
+          "title": "What is in $r?",
+          "md": "A function prints a status line, then returns a value. What does the caller get?",
+          "code": "function Get-Status {\n  'checking...'\n  return 'OK'\n}\n$r = Get-Status\n$r",
+          "options": [
+            "OK",
+            "checking...\nOK",
+            "checking..."
+          ],
+          "answer": 1,
+          "explain": "Both lines are output, so `$r` holds two values: the status line **and** `OK`. `return` did not discard the first one. To show a status without returning it, use `Write-Host`.",
+          "source": "golden:b06-return",
+          "optionsAreOutput": true
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- Every output of every statement in a function is returned, not only what follows `return`\n- `Write-Host` shows text but returns nothing\n- Commands like `New-Item` leak an object: discard it with `| Out-Null` or `$null = ...`\n- `Out-Null` hides output only, never errors\n- Test a function with `(MyFunction).Count`",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Return.md + docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Out-Null.md"
+        }
+      ]
+    },
+    {
       "id": "s06-l3",
       "title": "Scripts and execution policy",
       "steps": [
@@ -266,6 +353,90 @@
           "title": "Recap",
           "md": "- `function Verb-Noun { param(...) ... }`; define before calling\n- Everything not captured is output; `return` just leaves\n- `[int]`, defaults, `[Parameter(Mandatory)]`\n- Variables inside a function stay inside\n- Run scripts with `.\\name.ps1`; check `Get-ExecutionPolicy -List`\n- `SupportsShouldProcess` gives your functions -WhatIf",
           "source": "app"
+        }
+      ]
+    },
+    {
+      "id": "s06-l6",
+      "title": "Reading keys without waiting (look only)",
+      "steps": [
+        {
+          "type": "warning",
+          "title": "Look only",
+          "md": "**This cannot be run in the practice terminal.** It needs a real console window and a keyboard. Try it only in a normal PowerShell window on your own PC, never on a client's machine.",
+          "source": "app"
+        },
+        {
+          "type": "text",
+          "title": "Read-Host stops everything",
+          "md": "`Read-Host` waits for you to type and press Enter, and **nothing else happens** until you do. A script that must keep working *and* listen for typing (for example: keep filing screenshots while you type the next ticket number) needs a different approach: check whether a key was pressed, **without waiting**.\n\nIn .NET's `Console` class:\n\n- `[Console]::KeyAvailable` is `$true` if a key press is waiting. It returns **immediately**.\n- `[Console]::ReadKey($true)` reads **one** key press. The `$true` means *don't print it on screen*. It waits until a key is pressed, which is safe after `KeyAvailable` said there is one.\n\nMicrosoft says to use `KeyAvailable` together with `ReadKey` only, not with `Read` or `ReadLine`. If standard input is **redirected** instead of the keyboard, `KeyAvailable` throws an error: that is why this only works in a real console.",
+          "source": "docs:dotnet/dotnet-api-docs/xml/System/Console.xml | System.Console (.NET API reference)"
+        },
+        {
+          "type": "idea",
+          "title": "The doorbell and the person at the door",
+          "md": "`Read-Host` is **standing at the front door and staring through the peephole** until someone knocks. You can't do anything else, because you're waiting.\n\n`KeyAvailable` is a **doorbell light** in the kitchen. You carry on cooking, and every so often you glance at the light. Lit? Go to the door and open it (`ReadKey`). Not lit? Back to the pot.\n\nThat glance-and-carry-on rhythm is the whole trick: the loop does its other work, then looks at the doorbell, then sleeps for a moment, and goes round again.\n\n**Memory trick:** *KeyAvailable asks \"did anyone knock?\" ReadKey opens the door.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "A loop that listens",
+          "md": "Run this in a real PowerShell window. It prints each key you press, and stops when you press **q**. (`break` leaves the loop.)",
+          "code": "Write-Host 'Press q to quit.'\nwhile ($true) {\n  if ([Console]::KeyAvailable) {\n    $key = [Console]::ReadKey($true)\n    if ($key.KeyChar -eq 'q') { break }\n    Write-Host \"You pressed: $($key.KeyChar)\"\n  }\n  Start-Sleep -Milliseconds 200\n}\n'stopped'",
+          "source": "golden:key-loop",
+          "after": "Pressing `a`, `b`, `q` printed **You pressed: a**, **You pressed: b**, then **stopped**. Checked in real PowerShell 7.7.1 in a terminal.",
+          "tryIt": false
+        },
+        {
+          "type": "text",
+          "title": "What a key press contains",
+          "md": "`ReadKey` returns a **ConsoleKeyInfo** object. Its **KeyChar** property is the character (`'a'`, `'5'`), and its **Key** property names the key itself, such as `Enter` or `Backspace`. Compare `$key.Key -eq 'Enter'` to react to those, since they have no printable character.\n\nBecause `ReadKey($true)` doesn't print anything, a script that builds up a typed line must **print each character itself** and keep the line in a variable.",
+          "source": "docs:dotnet/dotnet-api-docs/xml/System/ConsoleKeyInfo.xml | System.ConsoleKeyInfo (.NET API reference)"
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `Read-Host` blocks; `[Console]::KeyAvailable` returns at once\n- `ReadKey($true)` reads one key without showing it\n- The loop pattern: if a key is available, read it; do the other work; `Start-Sleep`; repeat\n- Needs a real console: it fails when input is redirected\n- `$key.KeyChar` is the character, `$key.Key` is the key",
+          "source": "docs:dotnet/dotnet-api-docs/xml/System/Console.xml | System.Console (.NET API reference)"
+        }
+      ]
+    },
+    {
+      "id": "s06-l7",
+      "title": "Running a script on a schedule (look only)",
+      "steps": [
+        {
+          "type": "warning",
+          "title": "Look only",
+          "md": "**This cannot be run in the practice terminal.** Scheduling changes your PC. Try it only on a PC you own, and never on a client's machine, and remove any test task when you finish.",
+          "source": "app"
+        },
+        {
+          "type": "text",
+          "title": "Task Scheduler runs things for you",
+          "md": "Windows has a built-in **Task Scheduler** that starts a program at a time, or when something happens, without you being there. PowerShell talks to it with the **ScheduledTasks** module: `New-ScheduledTaskAction` says *what to run*, `New-ScheduledTaskTrigger` says *when*, and `Register-ScheduledTask` saves them together as a named task.\n\nTo run a script, the action starts PowerShell (`powershell.exe` for 5.1 or `pwsh.exe` for 7) with `-File` and your script's path.",
+          "verify": true
+        },
+        {
+          "type": "idea",
+          "title": "An alarm clock for your script",
+          "md": "A script you run by hand is a **chore you do when you remember**. Scheduling turns it into an **alarm clock**: you set it once, and it goes off by itself.\n\nTwo things follow. First, the script has to be fit to run **with nobody there**: no prompts, no \"press any key\", everything it needs given as parameters or settings, and a **log** so you can see later what happened. Second, it runs as whichever account you register it under, with that account's permissions, so test it as that account.\n\n**Memory trick:** *build it for the night shift: no questions, a log, and the right account.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Sketch of a daily task",
+          "md": "This is only a sketch of the shape: *what*, *when*, *save it*. Check each cmdlet's own help before you use it.",
+          "code": "$action  = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-File C:\\Scripts\\Watch-Screenshots.ps1'\n$trigger = New-ScheduledTaskTrigger -Daily -At 9am\nRegister-ScheduledTask -TaskName 'Screenshot filer' -Action $action -Trigger $trigger",
+          "tryIt": false,
+          "verify": true
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- Task Scheduler starts programs at a time or event, with nobody present\n- ScheduledTasks module: action (what), trigger (when), Register-ScheduledTask (save)\n- Write scripts for unattended runs: no prompts, a log, the right account\n- Test as the account the task will use; remove test tasks afterwards",
+          "source": "app",
+          "verify": true
         }
       ]
     }

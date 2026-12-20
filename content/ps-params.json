@@ -3643,6 +3643,456 @@
    ],
    "pipelineByName": []
   },
+  "Copy-Item": {
+   "source": "golden:pwsh-7.7.1-Linux",
+   "module": "Microsoft.PowerShell.Management",
+   "version": "7.0.0.0",
+   "params": [
+    {
+     "name": "Path",
+     "aliases": [],
+     "type": "String[]",
+     "switch": false
+    },
+    {
+     "name": "LiteralPath",
+     "aliases": [
+      "PSPath",
+      "LP"
+     ],
+     "type": "String[]",
+     "switch": false
+    },
+    {
+     "name": "Destination",
+     "aliases": [],
+     "type": "String",
+     "switch": false
+    },
+    {
+     "name": "Container",
+     "aliases": [],
+     "type": "SwitchParameter",
+     "switch": true
+    },
+    {
+     "name": "Force",
+     "aliases": [],
+     "type": "SwitchParameter",
+     "switch": true
+    },
+    {
+     "name": "Filter",
+     "aliases": [],
+     "type": "String",
+     "switch": false
+    },
+    {
+     "name": "Include",
+     "aliases": [],
+     "type": "String[]",
+     "switch": false
+    },
+    {
+     "name": "Exclude",
+     "aliases": [],
+     "type": "String[]",
+     "switch": false
+    },
+    {
+     "name": "Recurse",
+     "aliases": [],
+     "type": "SwitchParameter",
+     "switch": true
+    },
+    {
+     "name": "PassThru",
+     "aliases": [],
+     "type": "SwitchParameter",
+     "switch": true
+    },
+    {
+     "name": "Credential",
+     "aliases": [],
+     "type": "PSCredential",
+     "switch": false
+    },
+    {
+     "name": "FromSession",
+     "aliases": [],
+     "type": "PSSession",
+     "switch": false,
+     "dynamic": true
+    },
+    {
+     "name": "ToSession",
+     "aliases": [],
+     "type": "PSSession",
+     "switch": false,
+     "dynamic": true
+    }
+   ],
+   "positional": [
+    [
+     {
+      "name": "Path",
+      "type": "String[]"
+     }
+    ],
+    [
+     {
+      "name": "Destination",
+      "type": "String"
+     }
+    ]
+   ],
+   "order": [
+    "Path",
+    "LiteralPath",
+    "Destination",
+    "Container",
+    "Force",
+    "Filter",
+    "Include",
+    "Exclude",
+    "Recurse",
+    "PassThru",
+    "Credential",
+    "Verbose",
+    "Debug",
+    "ErrorAction",
+    "WarningAction",
+    "InformationAction",
+    "ProgressAction",
+    "ErrorVariable",
+    "WarningVariable",
+    "InformationVariable",
+    "OutVariable",
+    "OutBuffer",
+    "PipelineVariable",
+    "WhatIf",
+    "Confirm",
+    "FromSession",
+    "ToSession"
+   ],
+   "shouldProcess": true,
+   "pipelineByValue": [
+    "Path"
+   ],
+   "pipelineByName": [
+    "Path",
+    "LiteralPath",
+    "Destination",
+    "Credential"
+   ]
+  },
+  "Move-Item": {
+   "source": "golden:pwsh-7.7.1-Linux",
+   "module": "Microsoft.PowerShell.Management",
+   "version": "7.0.0.0",
+   "params": [
+    {
+     "name": "Path",
+     "aliases": [],
+     "type": "String[]",
+     "switch": false
+    },
+    {
+     "name": "LiteralPath",
+     "aliases": [
+      "PSPath",
+      "LP"
+     ],
+     "type": "String[]",
+     "switch": false
+    },
+    {
+     "name": "Destination",
+     "aliases": [],
+     "type": "String",
+     "switch": false
+    },
+    {
+     "name": "Force",
+     "aliases": [],
+     "type": "SwitchParameter",
+     "switch": true
+    },
+    {
+     "name": "Filter",
+     "aliases": [],
+     "type": "String",
+     "switch": false
+    },
+    {
+     "name": "Include",
+     "aliases": [],
+     "type": "String[]",
+     "switch": false
+    },
+    {
+     "name": "Exclude",
+     "aliases": [],
+     "type": "String[]",
+     "switch": false
+    },
+    {
+     "name": "PassThru",
+     "aliases": [],
+     "type": "SwitchParameter",
+     "switch": true
+    },
+    {
+     "name": "Credential",
+     "aliases": [],
+     "type": "PSCredential",
+     "switch": false
+    }
+   ],
+   "positional": [
+    [
+     {
+      "name": "Path",
+      "type": "String[]"
+     }
+    ],
+    [
+     {
+      "name": "Destination",
+      "type": "String"
+     }
+    ]
+   ],
+   "order": [
+    "Path",
+    "LiteralPath",
+    "Destination",
+    "Force",
+    "Filter",
+    "Include",
+    "Exclude",
+    "PassThru",
+    "Credential",
+    "Verbose",
+    "Debug",
+    "ErrorAction",
+    "WarningAction",
+    "InformationAction",
+    "ProgressAction",
+    "ErrorVariable",
+    "WarningVariable",
+    "InformationVariable",
+    "OutVariable",
+    "OutBuffer",
+    "PipelineVariable",
+    "WhatIf",
+    "Confirm"
+   ],
+   "shouldProcess": true,
+   "pipelineByValue": [
+    "Path"
+   ],
+   "pipelineByName": [
+    "Path",
+    "LiteralPath",
+    "Destination",
+    "Credential"
+   ]
+  },
+  "Rename-Item": {
+   "source": "golden:pwsh-7.7.1-Linux",
+   "module": "Microsoft.PowerShell.Management",
+   "version": "7.0.0.0",
+   "params": [
+    {
+     "name": "Path",
+     "aliases": [],
+     "type": "String",
+     "switch": false
+    },
+    {
+     "name": "LiteralPath",
+     "aliases": [
+      "PSPath",
+      "LP"
+     ],
+     "type": "String",
+     "switch": false
+    },
+    {
+     "name": "NewName",
+     "aliases": [],
+     "type": "String",
+     "switch": false
+    },
+    {
+     "name": "Force",
+     "aliases": [],
+     "type": "SwitchParameter",
+     "switch": true
+    },
+    {
+     "name": "PassThru",
+     "aliases": [],
+     "type": "SwitchParameter",
+     "switch": true
+    },
+    {
+     "name": "Credential",
+     "aliases": [],
+     "type": "PSCredential",
+     "switch": false
+    }
+   ],
+   "positional": [
+    [
+     {
+      "name": "Path",
+      "type": "String"
+     }
+    ],
+    [
+     {
+      "name": "NewName",
+      "type": "String"
+     }
+    ]
+   ],
+   "order": [
+    "Path",
+    "LiteralPath",
+    "NewName",
+    "Force",
+    "PassThru",
+    "Credential",
+    "Verbose",
+    "Debug",
+    "ErrorAction",
+    "WarningAction",
+    "InformationAction",
+    "ProgressAction",
+    "ErrorVariable",
+    "WarningVariable",
+    "InformationVariable",
+    "OutVariable",
+    "OutBuffer",
+    "PipelineVariable",
+    "WhatIf",
+    "Confirm"
+   ],
+   "shouldProcess": true,
+   "pipelineByValue": [
+    "Path"
+   ],
+   "pipelineByName": [
+    "Path",
+    "LiteralPath",
+    "NewName",
+    "Credential"
+   ]
+  },
+  "Start-Sleep": {
+   "source": "golden:pwsh-7.7.1-Linux",
+   "module": "Microsoft.PowerShell.Utility",
+   "version": "7.0.0.0",
+   "params": [
+    {
+     "name": "Seconds",
+     "aliases": [],
+     "type": "Double",
+     "switch": false
+    },
+    {
+     "name": "Milliseconds",
+     "aliases": [
+      "ms"
+     ],
+     "type": "Int32",
+     "switch": false
+    },
+    {
+     "name": "Duration",
+     "aliases": [
+      "ts"
+     ],
+     "type": "TimeSpan",
+     "switch": false
+    }
+   ],
+   "positional": [
+    [
+     {
+      "name": "Seconds",
+      "type": "Double"
+     },
+     {
+      "name": "Duration",
+      "type": "TimeSpan"
+     }
+    ]
+   ],
+   "order": [
+    "Seconds",
+    "Milliseconds",
+    "Duration",
+    "Verbose",
+    "Debug",
+    "ErrorAction",
+    "WarningAction",
+    "InformationAction",
+    "ProgressAction",
+    "ErrorVariable",
+    "WarningVariable",
+    "InformationVariable",
+    "OutVariable",
+    "OutBuffer",
+    "PipelineVariable"
+   ],
+   "shouldProcess": false,
+   "pipelineByValue": [
+    "Seconds",
+    "Duration"
+   ],
+   "pipelineByName": [
+    "Seconds",
+    "Milliseconds",
+    "Duration"
+   ]
+  },
+  "Out-Null": {
+   "source": "golden:pwsh-7.7.1-Linux",
+   "module": "Microsoft.PowerShell.Core",
+   "version": "7.7.0.500",
+   "params": [
+    {
+     "name": "InputObject",
+     "aliases": [],
+     "type": "PSObject",
+     "switch": false
+    }
+   ],
+   "positional": [],
+   "order": [
+    "InputObject",
+    "Verbose",
+    "Debug",
+    "ErrorAction",
+    "WarningAction",
+    "InformationAction",
+    "ProgressAction",
+    "ErrorVariable",
+    "WarningVariable",
+    "InformationVariable",
+    "OutVariable",
+    "OutBuffer",
+    "PipelineVariable"
+   ],
+   "shouldProcess": false,
+   "pipelineByValue": [
+    "InputObject"
+   ],
+   "pipelineByName": []
+  },
   "Get-Service": {
    "source": "docs:MicrosoftDocs/PowerShell-Docs main, reference/7.5/Microsoft.PowerShell.Management",
    "orderVerify": true,

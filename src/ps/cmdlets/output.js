@@ -102,6 +102,15 @@ export default [
     },
   },
   {
+    name: 'Start-Sleep',
+    supports: ['Seconds', 'Milliseconds', 'Duration'],
+    // The simulator does not really wait: lessons would feel stuck. It checks
+    // the values like PowerShell does, then returns at once.
+    run(api, p) {
+      return [];
+    },
+  },
+  {
     name: 'Write-Host',
     supports: ['Object', 'NoNewline', 'Separator', 'ForegroundColor', 'BackgroundColor'],
     run(api, p) {

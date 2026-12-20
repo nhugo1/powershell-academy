@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=c-max-text
+# cmd: $hi = 0\nforeach ($n in '10','9','2') { if ([int]$n -gt $hi) { $hi = [int]$n } }\n$hi
+
+10

@@ -10,7 +10,7 @@
 // - Enums compare by name with strings, but sort by their number.
 
 import {
-  PSDouble, PSEnum, PSDate, isNumber, isDouble, toStr, toNumber, toBool, num, makeEnum,
+  PSDouble, PSEnum, PSDate, PSHashtable, isNumber, isDouble, toStr, toNumber, toBool, num, makeEnum,
 } from './values.js';
 import { PSError } from './errors.js';
 
@@ -189,9 +189,11 @@ function regexMatch(x, pattern, cs, ctx) {
   const m = rx.exec(toStr(x));
   if (m && ctx) {
     // $Matches: index 0 is the whole match, then the groups.
-    const table = {};
-    m.forEach((g, i) => { if (g !== undefined) table[i] = g; });
-    if (m.groups) for (const [k, v] of Object.entries(m.groups)) if (v !== undefined) table[k] = v;
+    // Real PowerShell lists the number keys from the highest to 0 (a .NET Hashtable
+    // enumerates small integer keys in that order; checked in pwsh 7.7.1).
+    const table = new PSHashtable();
+    for (let i = m.length - 1; i >= 0; i--) if (m[i] !== undefined) table.set(i, m[i]);
+    if (m.groups) for (const [k, v] of Object.entries(m.groups)) if (v !== undefined) table.set(k, v);
     ctx.setVar('Matches', table);
   }
   return !!m;

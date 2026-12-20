@@ -1,0 +1,8 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=key-loop
+# cmd: Write-Host 'Press q to quit.'\nwhile ($true) {\n  if ([Console]::KeyAvailable) {\n    $key = [Console]::ReadKey($true)\n    if ($key.KeyChar -eq 'q') { break }\n    Write-Host "You pressed: $($key.KeyChar)"\n  }\n  Start-Sleep -Milliseconds 200\n}\n'stopped'
+abq
+
+Press q to quit.
+You pressed: a
+You pressed: b
+stopped

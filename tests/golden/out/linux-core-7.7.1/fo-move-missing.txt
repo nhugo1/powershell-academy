@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=fo-move-missing
+# cmd: Move-Item C:\ps-test\nope.txt C:\ps-test\archive\
+
+Move-Item: Cannot find path 'C:\ps-test\nope.txt' because it does not exist.

@@ -4,7 +4,7 @@
   "part": "A",
   "live": true,
   "title": "Providers and the file system",
-  "summary": "Move around folders, list and read files, use wildcards, and delete safely. Plus a look at the registry.",
+  "summary": "Move around folders, list and read files, use wildcards, copy, move and rename, and delete safely. Plus a look at the registry.",
   "lessons": [
     {
       "id": "s02-l1",
@@ -286,6 +286,126 @@
           "source": "golden:whatif-sc",
           "simulated": true,
           "optionsAreOutput": true
+        }
+      ]
+    },
+    {
+      "id": "s02-l8",
+      "title": "Copy, move and rename",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Three jobs, three commands",
+          "md": "- `Copy-Item` makes a **copy**. The original stays where it is.\n- `Move-Item` **moves**: the item is added at the new location and deleted from the old one.\n- `Rename-Item` changes only the **name**. It can't move an item, and it can't replace one that already exists.\n\nBoth `Copy-Item` and `Move-Item` take the thing you want first, and the **destination** second.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Move-Item.md + docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Rename-Item.md + docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Copy-Item.md"
+        },
+        {
+          "type": "idea",
+          "title": "Photocopier, moving box, label maker",
+          "md": "Picture an office. **Copy-Item** is the photocopier: you walk away with a second sheet, and the original is still in the filing cabinet. **Move-Item** is carrying the whole folder to a different cabinet: it's in the new place, and gone from the old one. **Rename-Item** is the label maker: same folder, same papers, a new label on the front.\n\nMost mistakes here come from picking the wrong tool. If the ticket says \"keep a backup\", you wanted the photocopier. If it says \"file it under the ticket\", you wanted the carrying. Before you type, ask yourself: *does the original have to stay?*\n\n**Memory trick:** *copy = two, move = one (somewhere new), rename = one (same place).*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Copy a file",
+          "md": "Copy `notes.txt` into the `archive` folder. The second line lists the folder, because `Copy-Item` itself prints nothing when it works.",
+          "code": "Copy-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\\nGet-ChildItem C:\\ps-test\\archive -Name",
+          "source": "golden:fo-copy",
+          "after": "**notes.txt** is now in `archive`, and still in `C:\\ps-test`. A copy leaves the original alone."
+        },
+        {
+          "type": "code",
+          "title": "Move a file into a folder",
+          "md": "`Move-Item` with a destination that is an existing **folder** puts the item *inside* it, keeping its name. The last line asks whether the file is still in the old place.",
+          "code": "Move-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\\n(Get-ChildItem C:\\ps-test\\archive -Name) -join ', '\nTest-Path C:\\ps-test\\notes.txt",
+          "source": "golden:fo-move-dir",
+          "after": "**False**: it is no longer in `C:\\ps-test`. When the destination is an existing folder, the item goes into it."
+        },
+        {
+          "type": "code",
+          "title": "Move and rename in one step",
+          "md": "If the destination is not an existing folder, it is used as the **new full path**, so the file can get a new name on the way:",
+          "code": "Move-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\notes-1.txt\nGet-ChildItem C:\\ps-test\\archive -Name",
+          "source": "golden:fo-move-rename",
+          "after": "`notes.txt` arrived as `notes-1.txt`. That is how a script can file *and* number a screenshot in one command."
+        },
+        {
+          "type": "code",
+          "title": "Rename in place",
+          "md": "`Rename-Item` takes the current name and a `-NewName`. The new name is just a name, not a path.",
+          "code": "Rename-Item C:\\ps-test\\notes.txt -NewName notes-old.txt\nTest-Path C:\\ps-test\\notes.txt\nTest-Path C:\\ps-test\\notes-old.txt",
+          "source": "golden:fo-rename",
+          "after": "First **False** (the old name is gone), then **True** (the new name is there). To rename *and* move, use `Move-Item` as in the step before."
+        },
+        {
+          "type": "predict",
+          "title": "Copy or move?",
+          "md": "Your ticket says: \"Put a copy of the report in the archive folder, and leave the original where it is.\" You run:",
+          "code": "Move-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\",
+          "options": [
+            "The original is still in `C:\\ps-test`, because Move-Item copies",
+            "The original is gone from `C:\\ps-test`: it was moved into `archive`",
+            "Nothing happens unless you add -Force"
+          ],
+          "answer": 1,
+          "explain": "`Move-Item` moves: the item is added at the new location and deleted from the old one. For a copy that leaves the original alone you wanted `Copy-Item`.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Move-Item.md"
+        },
+        {
+          "type": "text",
+          "title": "What if the name is already taken?",
+          "md": "When the destination already has a file with that name, the commands behave differently:\n\n- `Move-Item` raises an **error**. To replace the existing file, add **-Force**.\n- `Rename-Item` can't replace an existing item at all. To replace one, use `Move-Item` with **-Force**.\n- `Copy-Item` replaces the file with the same name (the next step shows it).\n\nThe exact wording of the error depends on the system, so read what it says instead of expecting a fixed message.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Move-Item.md + docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Rename-Item.md"
+        },
+        {
+          "type": "code",
+          "title": "Copy replaces, quietly",
+          "md": "Say `archive\\old-report.csv` holds the words *old text* and `notes.txt` holds *new text* (this practice PC has them ready). Copy over it, then read the result:",
+          "code": "Copy-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\old-report.csv\nGet-Content C:\\ps-test\\archive\\old-report.csv",
+          "source": "golden:fo-copy-over",
+          "after": "**new text**. No error and no warning: the old words are gone. If overwriting would hurt, preview with `-WhatIf` first.",
+          "setup": {
+            "commands": [
+              "Set-Content C:\\ps-test\\notes.txt -Value 'new text'",
+              "Set-Content C:\\ps-test\\archive\\old-report.csv -Value 'old text'"
+            ]
+          }
+        },
+        {
+          "type": "code",
+          "title": "Move over a file on purpose: -Force",
+          "md": "Same two files. `Move-Item` refuses to replace an existing file unless you say so with **-Force**:",
+          "code": "Move-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\old-report.csv -Force\nGet-Content C:\\ps-test\\archive\\old-report.csv",
+          "source": "golden:fo-move-force",
+          "after": "Again **new text**: the destination was replaced, and `notes.txt` has left its old place. **-Force** here means \"yes, replace it\", so use it only when that is what you want.",
+          "setup": {
+            "commands": [
+              "Set-Content C:\\ps-test\\notes.txt -Value 'new text'",
+              "Set-Content C:\\ps-test\\archive\\old-report.csv -Value 'old text'"
+            ]
+          }
+        },
+        {
+          "type": "code",
+          "title": "Preview a move: -WhatIf",
+          "md": "Like every command that changes things, these support `-WhatIf`:",
+          "code": "Move-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\ -WhatIf",
+          "source": "golden:fo-move-whatif",
+          "after": "The preview names the action (**Move File**), the item and the **full destination**. Nothing moved. Use it before a move or rename that touches many files."
+        },
+        {
+          "type": "code",
+          "title": "Move many files: the pipeline",
+          "md": "Pipe files into `Move-Item` and give `-Destination`. Every file that arrives is moved:",
+          "code": "Get-ChildItem C:\\ps-test\\*.csv | Move-Item -Destination C:\\ps-test\\archive\\\n(Get-ChildItem C:\\ps-test\\archive -Name) -join ', '",
+          "source": "golden:fo-move-pipe",
+          "after": "The `.csv` files left `C:\\ps-test` and are now in `archive`. A script does the same in a loop when each file needs its own new name."
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `Copy-Item` copies, `Move-Item` moves, `Rename-Item` only renames\n- A destination that is an existing **folder** receives the item; otherwise it is the **new full path**\n- `Move-Item` won't replace a file unless you add **-Force**; `Copy-Item` replaces quietly\n- `Rename-Item` can't move or replace\n- Preview with **-WhatIf** first",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Move-Item.md + docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Rename-Item.md + docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Copy-Item.md"
         }
       ]
     },

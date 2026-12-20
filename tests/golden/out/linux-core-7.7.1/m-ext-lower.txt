@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=m-ext-lower
+# cmd: $ext = '.PNG'\n@('.png','.jpg') -contains $ext.ToLower()
+
+True

@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=fo-rename-exists
+# cmd: Rename-Item C:\ps-test\notes.txt -NewName date.csv
+
+Rename-Item: The file 'C:\ps-test\date.csv' already exists.

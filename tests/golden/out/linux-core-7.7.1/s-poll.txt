@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=s-poll
+# cmd: $n = 0\nwhile ($n -lt 3) {\n  $n++\n  Start-Sleep -Milliseconds 100\n}\n"checked $n times"
+
+checked 3 times

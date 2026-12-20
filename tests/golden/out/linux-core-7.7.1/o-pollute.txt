@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=o-pollute
+# cmd: function Add-Folder {\n  New-Item C:\ps-test\made -ItemType Directory\n  'ok'\n}\n(Add-Folder).Count
+
+2

@@ -224,6 +224,47 @@ export default [
       return [];
     },
   },
+
+  {
+    name: 'Move-Item',
+    supports: ['Path', 'LiteralPath', 'Destination', 'Force', 'PassThru', 'Filter', 'Include', 'Exclude'],
+    run(api, p) { return moveOrCopy(api, p, 'Move'); },
+  },
+  {
+    name: 'Copy-Item',
+    supports: ['Path', 'LiteralPath', 'Destination', 'Force', 'PassThru', 'Filter', 'Include', 'Exclude', 'Recurse'],
+    run(api, p) { return moveOrCopy(api, p, 'Copy'); },
+  },
+  {
+    name: 'Rename-Item',
+    supports: ['Path', 'LiteralPath', 'NewName', 'Force', 'PassThru'],
+    run(api, p) {
+      const m = api.machine;
+      const out = [];
+      if (p.NewName === undefined) throw new PSError('Rename-Item needs -NewName.', { sim: true });
+      // -Path is a single string for Rename-Item, so wrap it for inputPaths.
+      const sources = inputPaths(api, { Path: p.Path === undefined ? undefined : [].concat(p.Path), LiteralPath: p.LiteralPath === undefined ? undefined : [].concat(p.LiteralPath) });
+      for (const r of sources) {
+        for (const it of resolveOrError(api, r)) {
+          // -NewName is a name, not a path. A script block (for example { 'old-' + $_.Name })
+          // is not supported by the simulator yet.
+          if (typeof p.NewName !== 'string') throw new PSError('The simulator only accepts plain text for -NewName.', { sim: true });
+          const dest = childPath(parentPath(it.path), p.NewName);
+          const op = it.node.type === 'dir' ? 'Rename Directory' : 'Rename File';
+          if (!api.shouldProcess(`Item: ${it.path} Destination: ${dest}`, op)) continue;
+          const clash = getNode(m, dest);
+          if (clash && clash.name.toLowerCase() !== it.node.name.toLowerCase()) {
+            // Wording captured on Linux (pwsh 7.7.1); Windows may word it differently.
+            api.writeError(new PSError(`The file '${dest}' already exists.`, { category: 'WriteError', verify: true }));
+            continue;
+          }
+          it.node.name = p.NewName;
+          if (p.PassThru) out.push(fsObject(it.node, dest));
+        }
+      }
+      return out;
+    },
+  },
 ];
 
 function hasProtected(node) {
@@ -231,3 +272,65 @@ function hasProtected(node) {
 }
 
 export { psObject };
+
+/**
+ * Move-Item and Copy-Item share one rule for the -Destination:
+ * - an existing FOLDER means "put it inside, keep the name";
+ * - otherwise the destination is the new full path (so it can rename);
+ * - an existing FILE there is an error for Move-Item unless -Force; Copy-Item
+ *   replaces it (both checked in pwsh 7.7.1 on Linux; the "already exists"
+ *   wording may differ on Windows, so it is flagged verify).
+ */
+function moveOrCopy(api, p, verb) {
+  const m = api.machine;
+  const out = [];
+  if (p.Destination === undefined) {
+    throw new PSError(`${verb}-Item needs -Destination in the simulator.`, { sim: true });
+  }
+  const destFull = fullPath(m, p.Destination);
+  const destNode = getNode(m, destFull);
+  let sources = [];
+  for (const r of inputPaths(api, p)) {
+    let items = resolveOrError(api, r);
+    if (p.Filter) items = items.filter((it) => wildcardMatch(it.node.name, p.Filter));
+    if (p.Include) items = items.filter((it) => p.Include.some((i) => wildcardMatch(it.node.name, i)));
+    if (p.Exclude) items = items.filter((it) => !p.Exclude.some((e) => wildcardMatch(it.node.name, e)));
+    sources = sources.concat(items);
+  }
+  for (const it of sources) {
+    if (!getNode(m, it.path)) continue;
+    const isDir = it.node.type === 'dir';
+    if (verb === 'Copy' && isDir) {
+      throw new PSError('The simulator copies files only, not folders.', { sim: true });
+    }
+    const intoFolder = destNode && destNode.type === 'dir';
+    const target = intoFolder ? childPath(canonicalPath(m, destFull), it.node.name) : canonicalPath(m, destFull);
+    const op = `${verb} ${isDir ? 'Directory' : 'File'}`;
+    if (!api.shouldProcess(`Item: ${it.path} Destination: ${target}`, op)) continue;
+    const parent = getNode(m, parentPath(target));
+    if (!parent || parent.type !== 'dir') {
+      api.writeError(new PSError(`Could not find a part of the path '${target}'.`, { category: 'WriteError' }));
+      continue;
+    }
+    const clash = getNode(m, target);
+    if (clash && clash.type === 'file' && verb === 'Move' && !p.Force && clash !== it.node) {
+      api.writeError(new PSError(`The file '${target}' already exists.`, { category: 'WriteError', verify: true }));
+      continue;
+    }
+    if (clash && clash !== it.node) removeNode(m, target);
+    if (verb === 'Move') {
+      removeNode(m, it.path);
+      it.node.name = leafName(target);
+      parent.children.push(it.node);
+      if (isDir && (m.cwd.toLowerCase() + '\\').startsWith(it.path.toLowerCase() + '\\')) m.cwd = parentPath(it.path);
+      if (p.PassThru) out.push(fsObject(it.node, target));
+    } else {
+      const copy = JSON.parse(JSON.stringify(it.node));
+      copy.name = leafName(target);
+      copy.lastWrite = nowIso();
+      parent.children.push(copy);
+      if (p.PassThru) out.push(fsObject(copy, target));
+    }
+  }
+  return out;
+}

@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=s-sleep
+# cmd: Start-Sleep -Milliseconds 200\n'done'
+
+done

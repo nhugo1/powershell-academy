@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=s-sleep-bad
+# cmd: Start-Sleep -Seconds 'soon'
+
+Start-Sleep: Cannot bind parameter 'Seconds'. Cannot convert value "soon" to type "System.Double". Error: "The input string 'soon' was not in a correct format."

@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=d-adddays
+# cmd: $d = [datetime]'2026-12-18 10:03:07'\n$d.AddDays(-30).ToString('MM-dd-yy')
+
+11-18-26

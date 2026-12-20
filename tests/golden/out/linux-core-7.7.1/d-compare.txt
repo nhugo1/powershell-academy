@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=d-compare
+# cmd: $a = [datetime]'2026-12-18 10:00:00'\n$b = [datetime]'2026-12-18 10:00:05'\n$a -lt $b
+
+True

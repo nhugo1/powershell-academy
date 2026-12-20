@@ -152,3 +152,19 @@ Run `tests/golden/capture.ps1` on Windows in both `powershell.exe` (5.1) and `pw
 ## "Make it stick" steps (v0.9.2)
 
 Lessons now include `idea` steps: analogies and memory tricks (source `app`). They are teaching aids only. Each one restates facts the lesson already sources and adds no new commands, parameters or behaviour. In sections 9-12 (lab-only) they are conceptual metaphors only. If an analogy ever conflicts with a sourced step, the sourced step wins; please report it.
+
+## Gap lessons for real scripts (v0.10.0)
+
+New lessons: s02-l8 (copy, move, rename), s04-l6 to s04-l9 (methods, split/join/replace, patterns, dates) plus `-contains`/`-in` steps in s04-l2, s05-l5 (Start-Sleep and polling), s06-l5 (what a function returns, Out-Null), s06-l6 (reading keys, look only), s06-l7 (scheduling, look only).
+
+**Checked in real PowerShell 7.7.1 (Linux), golden cases `fo-*`, `m-*`, `d-*`, `r-*`, `c-*`, `s-*`, `o-*`, `key-loop`:** every code step that cites a `golden:` case. The key loop was run in a pseudo-terminal with the keys `a`, `b`, `q` typed.
+
+**Checked against the docs (PowerShell-Docs 7.5 and the .NET API docs):** Move-Item (existing folder receives the item; an existing file is an error unless -Force), Rename-Item (cannot move or replace), Start-Sleep (-Seconds fractions from 6.2; 5.1 whole seconds), `$Matches`, Console.KeyAvailable (returns at once; throws if input is redirected) and Console.ReadKey(intercept).
+
+**Not verified (marked `verify: true` in the app):** the three Task Scheduler steps in s06-l7 (ScheduledTasks module cmdlets and their parameters). The module's reference pages were not available to read. Paste the Register-ScheduledTask, New-ScheduledTaskAction and New-ScheduledTaskTrigger pages to settle them.
+
+**Known simulator limits for these commands:**
+- `Start-Sleep` returns at once (it never waits), so a loop that waits for a *clock* deadline would spin. The lessons use counters.
+- `Copy-Item` copies files only (not folders). `Rename-Item -NewName` accepts plain text only, not a script block.
+- The "already exists" errors for Move-Item and Rename-Item use the Linux wording captured in pwsh 7.7.1; Windows may word them differently. The lesson says to read the message instead of expecting exact text.
+- `$Matches` is simulated for numbered groups; its display of named groups is not checked.

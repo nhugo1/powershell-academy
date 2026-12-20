@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=r-digits-yes
+# cmd: '4' -match '^\d+$'
+
+True

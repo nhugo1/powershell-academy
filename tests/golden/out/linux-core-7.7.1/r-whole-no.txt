@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=r-whole-no
+# cmd: '12-18-26_4' -match '^\d+$'
+
+False

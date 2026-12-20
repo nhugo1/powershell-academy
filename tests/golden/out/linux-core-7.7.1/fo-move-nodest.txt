@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=fo-move-nodest
+# cmd: Move-Item C:\ps-test\notes.txt C:\ps-test\nodir\notes.txt
+
+Move-Item: Could not find a part of the path 'C:\ps-test\nodir\notes.txt'.

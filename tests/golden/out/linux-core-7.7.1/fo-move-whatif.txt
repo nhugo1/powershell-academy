@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=fo-move-whatif
+# cmd: Move-Item C:\ps-test\notes.txt C:\ps-test\archive\ -WhatIf
+
+What if: Performing the operation "Move File" on target "Item: C:\ps-test\notes.txt Destination: C:\ps-test\archive\notes.txt".

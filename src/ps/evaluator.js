@@ -75,7 +75,8 @@ export class Evaluator {
   }
   setVar(name, v) {
     const n = name.toLowerCase();
-    if (['true', 'false', 'null'].includes(n)) throw new PSError(`Cannot overwrite variable ${name} because it is read-only or constant.`, { category: 'WriteError' });
+    if (n === 'null') return; // `$null = command` quietly throws the output away (checked in pwsh 7.7.1)
+    if (['true', 'false'].includes(n)) throw new PSError(`Cannot overwrite variable ${name} because it is read-only or constant.`, { category: 'WriteError' });
     this.scope.set(n, v);
   }
 
@@ -299,7 +300,15 @@ export class Evaluator {
       case 'Variable': return this.getVar(node.name);
       case 'Cast': return castValue(node.typeName, this.evalExpr(node.operand));
       case 'Member': return this.getMember(this.evalExpr(node.target), node.name);
-      case 'MethodCall': return this.callMethod(this.evalExpr(node.target), node.name, node.args.map((a) => this.evalExpr(a)));
+      case 'MethodCall': {
+        const target = this.evalExpr(node.target);
+        const args = node.args.map((a) => this.evalExpr(a));
+        try { return this.callMethod(target, node.name, args); } catch (e) {
+          // PowerShell underlines the whole call, e.g. $x.ToLower()
+          if (e instanceof PSError && !e.span && node.start !== undefined) e.span = { start: node.start, end: node.end };
+          throw e;
+        }
+      }
       case 'Index': return this.getIndex(this.evalExpr(node.target), this.evalExpr(node.index));
       case 'Unary': return this.evalUnary(node);
       case 'Binary': return this.evalBinary(node);
@@ -411,7 +420,7 @@ export class Evaluator {
       }
       return out.length === 0 ? null : out.length === 1 ? out[0] : out;
     }
-    if (typeof target === 'string') return n === 'length' ? target.length : null;
+    if (typeof target === 'string') return n === 'length' ? target.length : n === 'count' ? 1 : null; // .Count on a single value is 1
     if (target instanceof PSDate) {
       const d = target.d;
       const map = {
@@ -473,6 +482,7 @@ export class Evaluator {
       switch (n) {
         case 'adddays': return add((x) => x.setTime(x.getTime() + toNumber(args[0]) * 86400000));
         case 'addhours': return add((x) => x.setTime(x.getTime() + toNumber(args[0]) * 3600000));
+        case 'addseconds': return add((x) => x.setTime(x.getTime() + toNumber(args[0]) * 1000));
         case 'addminutes': return add((x) => x.setTime(x.getTime() + toNumber(args[0]) * 60000));
         case 'addmonths': return add((x) => x.setMonth(x.getMonth() + toNumber(args[0])));
         case 'addyears': return add((x) => x.setFullYear(x.getFullYear() + toNumber(args[0])));

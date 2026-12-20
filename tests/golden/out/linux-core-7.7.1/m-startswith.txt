@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=m-startswith
+# cmd: '12-18-26_4'.StartsWith('12-18')
+
+True

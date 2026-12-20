@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=fo-move-dir
+# cmd: Move-Item C:\ps-test\notes.txt C:\ps-test\archive\\n(Get-ChildItem C:\ps-test\archive -Name) -join ', '\nTest-Path C:\ps-test\notes.txt
+
+notes.txt, old-report.csv
+False

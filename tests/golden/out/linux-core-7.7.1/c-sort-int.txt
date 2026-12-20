@@ -1,0 +1,6 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=c-sort-int
+# cmd: '10','9','2' | Sort-Object { [int]$_ }
+
+2
+9
+10

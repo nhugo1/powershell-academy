@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=o-null-error
+# cmd: Get-Item C:\ps-test\nope.txt | Out-Null\n'next line runs'
+
+Get-Item: Cannot find path 'C:\ps-test\nope.txt' because it does not exist.
+next line runs

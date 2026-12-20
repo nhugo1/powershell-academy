@@ -7,7 +7,8 @@ $names = @(
   'Get-Command','Get-Help','Get-Member','Write-Output','Write-Host',
   'Select-Object','Where-Object','Sort-Object','Measure-Object','ForEach-Object',
   'Format-Table','Format-List','Group-Object','Remove-Item','New-Item','Set-Content',
-  'Get-Item','Test-Path','Join-Path','Add-Content','Out-File','Import-Csv','Export-Csv','ConvertTo-Json','ConvertFrom-Json'
+  'Get-Item','Test-Path','Join-Path','Add-Content','Out-File','Import-Csv','Export-Csv','ConvertTo-Json','ConvertFrom-Json',
+  'Copy-Item','Move-Item','Rename-Item','Start-Sleep','Out-Null'
 )
 $out = [ordered]@{
   psVersion = $PSVersionTable.PSVersion.ToString()

@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=o-host
+# cmd: function Show-Two {\n  Write-Host 'hello'\n  5\n}\n$r = Show-Two\n$r
+
+hello
+5

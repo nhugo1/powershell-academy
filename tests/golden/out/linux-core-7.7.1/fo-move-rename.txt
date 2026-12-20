@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=fo-move-rename
+# cmd: Move-Item C:\ps-test\notes.txt C:\ps-test\archive\notes-1.txt\nGet-ChildItem C:\ps-test\archive -Name
+
+notes-1.txt
+old-report.csv

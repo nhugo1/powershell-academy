@@ -1,0 +1,6 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=c-sort-text
+# cmd: '10','9','2' | Sort-Object
+
+10
+2
+9

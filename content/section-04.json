@@ -4,7 +4,7 @@
   "part": "A",
   "live": true,
   "title": "Filtering and formatting",
-  "summary": "Variables and quotes, comparison operators, Where-Object, ForEach-Object, and why Format comes last.",
+  "summary": "Variables and quotes, methods and text tools, comparison operators and patterns, dates, Where-Object, ForEach-Object, and why Format comes last.",
   "lessons": [
     {
       "id": "s04-l1",
@@ -88,6 +88,189 @@
       ]
     },
     {
+      "id": "s04-l6",
+      "title": "Methods: ask a value to do something",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Properties and methods",
+          "md": "Every value in PowerShell is an object, and objects have two kinds of members:\n\n- **Properties** are facts: `'PRN-01'.Length` is `6`. No parentheses.\n- **Methods** are actions: `'PRN-01'.ToLower()` makes a lowercase copy. Always **parentheses**, even when empty.\n\n`Get-Member` lists both for any object. Methods are the ones whose MemberType says *Method*.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Methods.md"
+        },
+        {
+          "type": "idea",
+          "title": "A property is a label, a method is a button",
+          "md": "Think of a label printer on a desk. The **label on its side** says its model name: you *read* it, nothing happens. That is a **property**. The **buttons** on its front *do* something when you press them: print, cut, feed. Those are **methods**.\n\nThe parentheses are the pressing. `.Length` reads the label. `.ToLower()` presses the button. Some buttons need you to tell them more first (how many labels? which text?), and that goes inside the parentheses: `.Replace('old','new')`.\n\n**Memory trick:** *no parentheses = look, parentheses = do.* And if you forget what buttons a value has, ask `Get-Member`.",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Lowercase it",
+          "md": "`.ToLower()` returns a lowercase copy of the text. This is how a script ignores the difference between `.PNG` and `.png`:",
+          "code": "'PRN-01'.ToLower()",
+          "source": "golden:m-lower",
+          "after": "Capital letters became lowercase. `.ToUpper()` does the reverse."
+        },
+        {
+          "type": "code",
+          "title": "Trim the edges",
+          "md": "`.Trim()` removes spaces from both ends. It's the fix for a value you pasted with a stray space:",
+          "code": "'  12345 '.Trim()",
+          "source": "golden:m-trim",
+          "after": "The spaces around **12345** are gone."
+        },
+        {
+          "type": "code",
+          "title": "Replace part of the text",
+          "md": "`.Replace('old','new')` swaps every occurrence of the first text for the second:",
+          "code": "'old-report.csv'.Replace('old','new')",
+          "source": "golden:m-replace-method",
+          "after": "`old-report.csv` became `new-report.csv`."
+        },
+        {
+          "type": "code",
+          "title": ".Replace is case-sensitive",
+          "md": "The method matches capital letters exactly. Here the text starts with a capital **O**:",
+          "code": "'Old-report.csv'.Replace('old','new')",
+          "source": "golden:m-replace-case",
+          "after": "Nothing changed: `Old` is not `old`. (The `-replace` operator in the next lesson ignores case.)"
+        },
+        {
+          "type": "code",
+          "title": "Cut out a piece: Substring",
+          "md": "`.Substring(start, length)` takes part of the text. **Counting starts at 0**, so `0` is the first character:",
+          "code": "'12-18-26_4'.Substring(0,8)",
+          "source": "golden:m-substring",
+          "after": "The first 8 characters. That is the date part of a name like `12-18-26_4`."
+        },
+        {
+          "type": "code",
+          "title": "Does it start or end with...?",
+          "md": "`.StartsWith()` and `.EndsWith()` answer True or False, which makes them handy inside an `if`:",
+          "code": "'12-18-26_4'.StartsWith('12-18')",
+          "source": "golden:m-startswith",
+          "after": "**True**. The same idea in the other direction:"
+        },
+        {
+          "type": "code",
+          "title": "Does it end with...?",
+          "code": "'screenshot.png'.EndsWith('.png')",
+          "source": "golden:m-endswith",
+          "after": "**True**: a quick way to check a file's type from its name."
+        },
+        {
+          "type": "code",
+          "title": "The original never changes",
+          "md": "Methods on text return a **new** value. They don't change the variable:",
+          "code": "$name = 'PRN-01'\n$name.ToLower()\n$name",
+          "source": "golden:m-immutable",
+          "after": "`ToLower()` printed the lowercase copy, but `$name` is still **PRN-01**. To keep the change, store it: `$name = $name.ToLower()`."
+        },
+        {
+          "type": "code",
+          "title": "A method on nothing",
+          "md": "What if the variable is empty? Pressing a button on something that isn't there fails:",
+          "code": "$x = $null\n$x.ToLower()",
+          "source": "golden:m-null-method",
+          "after": "`$x` is `$null`, so there is nothing to call `.ToLower()` on. When you see this error, find out why the variable was empty.",
+          "expectError": true
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- Properties are facts (no parentheses), methods are actions (parentheses)\n- `.ToLower()`, `.Trim()`, `.Replace()`, `.Substring()`, `.StartsWith()`, `.EndsWith()`\n- `.Replace()` is case-sensitive; counting in `.Substring()` starts at 0\n- Methods return a **new** value: store it if you need it\n- A method on `$null` fails: check the variable first\n- `Get-Member` lists a value's methods",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Methods.md"
+        }
+      ]
+    },
+    {
+      "id": "s04-l7",
+      "title": "Splitting, joining and replacing text",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Cut, glue, swap",
+          "md": "Three operators change text without any methods:\n\n- `-split` cuts text into a **list** of pieces at a separator: `'a_b' -split '_'` gives `a` and `b`.\n- `-join` glues a list into one piece of text, with a separator between.\n- `-replace` swaps text for other text, like `.Replace()` but **ignoring case** by default.\n\nUse them to pull a value out of a name, build a line for a report, or fix a pattern in many names at once.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Split.md + docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Join.md + docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md"
+        },
+        {
+          "type": "idea",
+          "title": "A string of beads",
+          "md": "A necklace is a **string** of beads. `-split` is cutting the string at every clasp: you end up with a handful of loose pieces, laid out in a row. `-join` is the opposite: thread the loose pieces back on, with whatever spacer bead you like between them.\n\nOnce the text is a list of pieces, you can pick the one you want by position. Position `[0]` is the first piece. Position `[-1]` is the **last** one, however many pieces there are, which is exactly what you want when the useful part is at the end.\n\n**Memory trick:** *split = scissors, join = thread, [-1] = the last bead.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Split at a separator",
+          "md": "A screenshot name like `12-18-26_4` is a date, an underscore and a number. Cut at the underscore:",
+          "code": "'12-18-26_4' -split '_'",
+          "source": "golden:m-split-op",
+          "after": "Two pieces: the date and the number."
+        },
+        {
+          "type": "code",
+          "title": "Take the last piece",
+          "md": "Wrap the split in parentheses and ask for index **-1**, the last item:",
+          "code": "('12-18-26_4' -split '_')[-1]",
+          "source": "golden:m-split-last",
+          "after": "**4**: the number part. `[-1]` works whatever the length of the list."
+        },
+        {
+          "type": "code",
+          "title": "Join a list",
+          "md": "`-join` builds one string from a list, with your separator between:",
+          "code": "'a','b','c' -join ';'",
+          "source": "golden:m-join",
+          "after": "One line of text: `a;b;c`."
+        },
+        {
+          "type": "code",
+          "title": "Replace with the operator",
+          "code": "'old-report.csv' -replace 'old','new'",
+          "source": "golden:m-replace-op",
+          "after": "`old-report.csv` became `new-report.csv`, same as the method."
+        },
+        {
+          "type": "code",
+          "title": "The operator ignores case",
+          "md": "Unlike the `.Replace()` method, the **-replace** operator ignores capital letters by default:",
+          "code": "'Old-report.csv' -replace 'old','new'",
+          "source": "golden:m-replace-op-case",
+          "after": "`Old` was replaced even though the pattern said `old`. The method would have left it alone."
+        },
+        {
+          "type": "code",
+          "title": "Text numbers sort like words",
+          "md": "Text that looks like numbers is still text, and text sorts one character at a time. This list is `10`, `9`, `2` as **text**:",
+          "code": "'10','9','2' | Sort-Object",
+          "source": "golden:c-sort-text",
+          "after": "**10** came first, because `1` sorts before `2` and `9`. This is a classic bug when names end in numbers."
+        },
+        {
+          "type": "code",
+          "title": "Fix it with [int]",
+          "md": "Turn each item into a real number for the sort with `[int]`. The script block `{ ... }` says what to sort by:",
+          "code": "'10','9','2' | Sort-Object { [int]$_ }",
+          "source": "golden:c-sort-int",
+          "after": "Now it's **2, 9, 10**: numeric order. `[int]` converts the text to a whole number."
+        },
+        {
+          "type": "code",
+          "title": "Find the biggest number",
+          "md": "The same idea in a loop: convert with `[int]` before you compare, and keep the highest. This is how a script picks the *next* number for a name:",
+          "code": "$hi = 0\nforeach ($n in '10','9','2') { if ([int]$n -gt $hi) { $hi = [int]$n } }\n$hi",
+          "source": "golden:c-max-text",
+          "after": "**10**, the real highest. Add 1 to it and you have the next free number."
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `-split` cuts text into a list; `[-1]` is the last piece\n- `-join` glues a list into one string\n- `-replace` swaps text and ignores case; `.Replace()` doesn't\n- Numbers stored as text sort like words: use `[int]` to compare or sort them as numbers",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Split.md + docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Join.md + docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md"
+        }
+      ]
+    },
+    {
       "id": "s04-l2",
       "title": "Comparison operators",
       "steps": [
@@ -150,6 +333,205 @@
           "title": "Combine with -and, -or, -not",
           "code": "'Spooler' -like 'S*' -and 'Spooler' -match 'pool'",
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md"
+        },
+        {
+          "type": "text",
+          "title": "Is it in the list? -contains and -in",
+          "md": "To ask whether a **list** holds a value, use `-contains` or `-in`. They check the same thing from opposite sides:\n\n- `list -contains value`: the **list** is on the left\n- `value -in list`: the **value** is on the left\n\nThey check for an **exact** item, not a piece of one. That's the difference from `-like`, which matches a pattern inside **one** string.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md"
+        },
+        {
+          "type": "idea",
+          "title": "The guest list at the door",
+          "md": "A bouncer holds a guest list. He asks \"is *Sam* on the list?\" and gets a yes or no. That's `-in`: the name first, the list after. Say it the other way (\"does this list *contain* Sam?\") and you have `-contains`: the list first.\n\nThe bouncer needs the **whole name** to match. \"Sa\" isn't on the list, even though it's part of Sam. That's why `-contains` is for exact members, and `-like` is the tool when you only know part of the text.\n\n**Memory trick:** *-contains: list first. -in: value first. Both ask about whole items.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Is it in the list?",
+          "code": "'png','jpg' -contains 'png'",
+          "source": "golden:m-contains",
+          "after": "**True**: `png` is one of the items."
+        },
+        {
+          "type": "code",
+          "title": "Only part of an item",
+          "md": "A piece of an item does not count:",
+          "code": "'png','jpg' -contains 'pn'",
+          "source": "golden:m-contains-sub",
+          "after": "**False**: `pn` is not an item, only part of one."
+        },
+        {
+          "type": "code",
+          "title": "The other way round: -in",
+          "code": "'png' -in 'png','jpg'",
+          "source": "golden:m-in",
+          "after": "**True**. Same question, value first."
+        },
+        {
+          "type": "code",
+          "title": "A real use: file types",
+          "md": "Compare the **lowercase** extension with a list of types you accept, so `.PNG` and `.png` both pass:",
+          "code": "$ext = '.PNG'\n@('.png','.jpg') -contains $ext.ToLower()",
+          "source": "golden:m-ext-lower",
+          "after": "**True**. A script uses this to skip files that aren't images."
+        }
+      ]
+    },
+    {
+      "id": "s04-l9",
+      "title": "Patterns: anchors and captures",
+      "steps": [
+        {
+          "type": "text",
+          "title": "A pattern describes text",
+          "md": "`-match` checks text against a **regular expression**: a pattern. A few pieces cover a lot:\n\n- `\\d` is one digit, and `+` means *one or more*, so `\\d+` is \"some digits\"\n- `^` is the **start** of the text and `$` is the **end**\n- `( )` **captures** the text inside, so you can use it afterwards\n\nAfter a successful `-match` on a single string, PowerShell fills the variable **`$Matches`**: `$Matches[0]` is the whole match and `$Matches[1]` is the first `( )` group.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Regular_Expressions.md"
+        },
+        {
+          "type": "idea",
+          "title": "A stencil, a cookie cutter",
+          "md": "A pattern is a **stencil**. You lay it over some text and see whether the text fits. `\\d+` is a stencil with a hole for \"a run of digits\", and it fits wherever digits appear, anywhere in the text. That's why `'ab4' -match '\\d+'` is True even though `ab` isn't a number.\n\nThe anchors `^` and `$` are **clamps** at the two ends of the stencil: \"the shape must start here, and finish here\". With both clamps, `^\\d+$` only fits text that is *nothing but* digits. Add a **capture group** and it's a cookie cutter: it cuts the part inside `( )` out, and hands it to you in `$Matches[1]`.\n\n**Memory trick:** *no anchors = anywhere inside. ^ and $ = the whole thing. ( ) = keep this part.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Digits only?",
+          "md": "With the anchors, the **whole** text must be digits:",
+          "code": "'4' -match '^\\d+$'",
+          "source": "golden:r-digits-yes",
+          "after": "**True**: `4` is nothing but digits."
+        },
+        {
+          "type": "code",
+          "title": "The anchors reject the rest",
+          "md": "Text with letters in it doesn't fit, even though it has no digits to blame:",
+          "code": "'12-18-26_notes' -match '^\\d+$'",
+          "source": "golden:r-digits-no",
+          "after": "**False**. This is how a script avoids a crash when it tries to turn text into a number."
+        },
+        {
+          "type": "code",
+          "title": "Capture the part you want",
+          "md": "Match an underscore, then capture the digits before the end of the text. `-match` answers True, then `$Matches[1]` holds the captured part:",
+          "code": "'12-18-26_4' -match '_(\\d+)$'\n$Matches[1]",
+          "source": "golden:r-capture",
+          "after": "**True**, then **4**: the number after the underscore."
+        },
+        {
+          "type": "predict",
+          "title": "Anchored or not?",
+          "md": "Will the whole name pass a digits-only check?",
+          "code": "'12-18-26_4' -match '^\\d+$'",
+          "options": [
+            "True",
+            "False",
+            "4"
+          ],
+          "answer": 1,
+          "explain": "`^\\d+$` needs the **whole** text to be digits. The name has dashes and an underscore, so it fails. Without the anchors, the check would pass because digits appear somewhere inside.",
+          "source": "golden:r-whole-no",
+          "optionsAreOutput": true
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `\\d+` is some digits; `^` and `$` pin the pattern to the start and end\n- `( )` captures; read it from `$Matches[1]` after a successful `-match`\n- Without anchors a pattern fits **anywhere** in the text\n- `-match` ignores case unless you use `-cmatch`",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Regular_Expressions.md + docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md"
+        }
+      ]
+    },
+    {
+      "id": "s04-l8",
+      "title": "Dates and times",
+      "steps": [
+        {
+          "type": "text",
+          "title": "A date is an object too",
+          "md": "`Get-Date` returns a **DateTime** object, not text. It has properties for each part (`.Year`, `.Month`, `.DayOfWeek`), methods that move it in time (`.AddDays()`, `.AddSeconds()`), and a `.ToString()` that turns it into text in the **shape you choose**.\n\nTo make one from text, put `[datetime]` in front: `[datetime]'2026-12-18 10:03:07'`. Dates compare with the same operators as numbers: `-lt` means *earlier than*.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Date.md"
+        },
+        {
+          "type": "idea",
+          "title": "A clock face with labelled parts",
+          "md": "A date-time is a clock and a calendar combined, and it knows every part of itself: the year, the month, the hour. You never have to dig the month out of a string like `12-18-26`, because the object already holds it as a number.\n\nPrinting is a separate step. `.ToString('MM-dd-yy')` is you telling PowerShell *how to write that date down*: month first, then day, then a two-digit year. After that, the result is **text**, and the date-ness is gone. So keep the date as a date for as long as you need to compare or add to it, and format it last. (It's the same advice as \"Format comes last\" for tables.)\n\n**Memory trick:** *do the maths on the date, write it down last.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Pull out the parts",
+          "md": "Each part is a property. `DayOfWeek` is even a name:",
+          "code": "$d = [datetime]'2026-12-18 10:03:07'\n$d.Year\n$d.Month\n$d.DayOfWeek",
+          "source": "golden:d-prop",
+          "after": "**2026**, **12**, **Friday**."
+        },
+        {
+          "type": "code",
+          "title": "Write it your way: MM-dd-yy",
+          "md": "`.ToString()` takes a format. **MM** is the month, **dd** the day, **yy** the two-digit year:",
+          "code": "$d = [datetime]'2026-12-18 10:03:07'\n$d.ToString('MM-dd-yy')",
+          "source": "golden:d-fmt",
+          "after": "**12-18-26**. The result is text now, which is exactly what you'd use in a file name."
+        },
+        {
+          "type": "code",
+          "title": "Capital M, lowercase m",
+          "md": "**Case matters.** Lowercase **mm** means *minutes*, not months. The time here is 10:03:07:",
+          "code": "$d = [datetime]'2026-12-18 10:03:07'\n$d.ToString('mm-dd-yy')",
+          "source": "golden:d-fmt-minutes",
+          "after": "The first part is **03**: the *minutes*. Month is capital **MM**. Mixing them up is an easy mistake and a quiet one: it makes a plausible-looking date."
+        },
+        {
+          "type": "code",
+          "title": "24-hour time: HH:mm:ss",
+          "md": "Capital **HH** is the 24-hour clock (14 means 2 pm), **mm** minutes and **ss** seconds:",
+          "code": "$d = [datetime]'2026-12-18 14:03:07'\n$d.ToString('HH:mm:ss')",
+          "source": "golden:d-fmt-time",
+          "after": "**14:03:07**."
+        },
+        {
+          "type": "code",
+          "title": "Move in time: AddSeconds",
+          "md": "Add a negative number to go back. This is how a script asks \"was this file saved more than 10 seconds ago?\":",
+          "code": "$d = [datetime]'2026-12-18 10:03:07'\n$d.AddSeconds(-10).ToString('HH:mm:ss')",
+          "source": "golden:d-addsec",
+          "after": "Ten seconds *earlier*: **10:02:57**. `.AddDays()` and `.AddMinutes()` work the same way."
+        },
+        {
+          "type": "code",
+          "title": "Thirty days earlier",
+          "code": "$d = [datetime]'2026-12-18 10:03:07'\n$d.AddDays(-30).ToString('MM-dd-yy')",
+          "source": "golden:d-adddays",
+          "after": "**11-18-26**: 30 days before 12-18-26. A cleanup script uses this to find files older than 30 days."
+        },
+        {
+          "type": "code",
+          "title": "Compare two dates",
+          "md": "Dates compare like numbers, and `-lt` means *earlier than*:",
+          "code": "$a = [datetime]'2026-12-18 10:00:00'\n$b = [datetime]'2026-12-18 10:00:05'\n$a -lt $b",
+          "source": "golden:d-compare",
+          "after": "**True**: the first time is five seconds earlier. A file is \"old enough\" when its `LastWriteTime` is `-lt` a cutoff you calculated."
+        },
+        {
+          "type": "predict",
+          "title": "Which one is the month?",
+          "md": "A script formats a time with `'mm-dd-yy'` by mistake. The time is 10:03:07 on 18 December 2026. What comes out?",
+          "code": "$d = [datetime]'2026-12-18 10:03:07'\n$d.ToString('mm-dd-yy')",
+          "options": [
+            "12-18-26",
+            "03-18-26",
+            "10-18-26"
+          ],
+          "answer": 1,
+          "explain": "Lowercase `mm` is **minutes** (03), not the month. Use capital `MM` for the month.",
+          "source": "golden:d-fmt-minutes",
+          "optionsAreOutput": true
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- A date is an object: use `.Year`, `.Month`, `.AddDays()`, `.AddSeconds()`\n- `.ToString('MM-dd-yy')` turns it into text: capital **MM** month, lowercase **mm** minutes, **HH** 24-hour\n- Compare dates with `-lt` and `-gt`\n- Calculate with the date first, format last",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Date.md"
         }
       ]
     },

@@ -49,6 +49,13 @@ function hashLabel(h) {
 
 export default [
   {
+    name: 'Out-Null',
+    supports: ['InputObject'],
+    // Throws away everything sent to it. Errors and Write-Host still show,
+    // because they travel on other streams (checked in pwsh 7.7.1).
+    run() { return []; },
+  },
+  {
     name: 'Where-Object',
     supports: ['FilterScript', 'Property', 'Value', 'InputObject', ...Object.keys(WHERE_OPS), 'Not'],
     run(api, p) {
@@ -114,7 +121,7 @@ export default [
       const specs = p.Property ? enumerate(p.Property) : [null];
       const keys = items.map((x) => specs.map((s) => {
         if (s === null) return x;
-        return readProp(api, x, s instanceof PSHashtable ? s : toStr(s));
+        return readProp(api, x, s instanceof PSHashtable || s instanceof ScriptBlock ? s : toStr(s));
       }));
       const desc = specs.map((s) => {
         if (s instanceof PSHashtable && s.has('Descending')) return toBool(s.get('Descending'));

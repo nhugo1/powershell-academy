@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=fo-rename
+# cmd: Rename-Item C:\ps-test\notes.txt -NewName notes-old.txt\nTest-Path C:\ps-test\notes.txt\nTest-Path C:\ps-test\notes-old.txt
+
+False
+True

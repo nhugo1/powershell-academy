@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=fo-move-pipe
+# cmd: Get-ChildItem C:\ps-test\*.csv | Move-Item -Destination C:\ps-test\archive\\n(Get-ChildItem C:\ps-test\archive -Name) -join ', '
+
+date.csv, old-report.csv

@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=m-immutable
+# cmd: $name = 'PRN-01'\n$name.ToLower()\n$name
+
+prn-01
+PRN-01

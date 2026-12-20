@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=m-replace-method
+# cmd: 'old-report.csv'.Replace('old','new')
+
+new-report.csv

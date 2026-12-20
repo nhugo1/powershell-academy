@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=o-return-list
+# cmd: function Get-Three {\n  1\n  2\n  3\n}\n$r = Get-Three\n$r.GetType().Name
+
+Object[]

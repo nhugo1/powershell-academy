@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=m-lower
+# cmd: 'PRN-01'.ToLower()
+
+prn-01

@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=d-fmt
+# cmd: $d = [datetime]'2026-12-18 10:03:07'\n$d.ToString('MM-dd-yy')
+
+12-18-26

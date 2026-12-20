@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=r-capture
+# cmd: '12-18-26_4' -match '_(\d+)$'\n$Matches[1]
+
+True
+4

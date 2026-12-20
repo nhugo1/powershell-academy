@@ -4,7 +4,7 @@
   "part": "B",
   "live": true,
   "title": "Logic and loops",
-  "summary": "Read, predict and write scripts that make decisions (if, switch) and repeat work (foreach, for, while).",
+  "summary": "Read, predict and write scripts that make decisions (if, switch) and repeat work (foreach, for, while), and wait between checks with Start-Sleep.",
   "lessons": [
     {
       "id": "s05-l1",
@@ -241,6 +241,74 @@
           "explain": "`-Wildcard` lets the options use `*`. PRN-01 matches `PRN-*`. `default` only runs when nothing matched.",
           "source": "golden:b05-switch-wild",
           "optionsAreOutput": true
+        }
+      ]
+    },
+    {
+      "id": "s05-l5",
+      "title": "Waiting and polling",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Start-Sleep: pause on purpose",
+          "md": "`Start-Sleep` suspends a script or session for a set time. Give it **-Seconds** or **-Milliseconds** (1000 milliseconds = 1 second). It is how a script waits for something to finish, or pauses before it checks again.\n\nChecking something over and over, with a pause between, is called **polling**.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Start-Sleep.md"
+        },
+        {
+          "type": "idea",
+          "title": "Polling is checking the oven",
+          "md": "You put a tray in the oven. You don't stand with your face against the glass, and you don't walk away and forget it. You **check, wait a bit, check again**. A polling loop is exactly that: *look at the thing, sleep a moment, look again*.\n\nThe sleep matters for two reasons. It's polite, because a loop with no pause checks thousands of times a second and keeps the computer busy for nothing. And it sets how fast you notice a change: sleep 5 seconds and you'll notice within about 5 seconds.\n\nThe other half of a good oven rule is a **timer**. You don't check forever: after a set number of checks, you give up and say so.\n\n**Memory trick:** *check, sleep, check, with a limit on the number of checks.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "A short pause",
+          "md": "Pause for 200 milliseconds (a fifth of a second), then print a line. On the practice terminal the pause is skipped, so lessons don't feel stuck; on a real PC it really waits:",
+          "code": "Start-Sleep -Milliseconds 200\n'done'",
+          "source": "golden:s-sleep",
+          "after": "**done**. Nothing prints during the pause."
+        },
+        {
+          "type": "code",
+          "title": "Check, sleep, check again",
+          "md": "A `while` loop with a counter. Each pass counts, pauses for 100 milliseconds, and the loop stops after three:",
+          "code": "$n = 0\nwhile ($n -lt 3) {\n  $n++\n  Start-Sleep -Milliseconds 100\n}\n\"checked $n times\"",
+          "source": "golden:s-poll",
+          "after": "**checked 3 times**. In a real script the body of the loop would *check something* instead of just counting: is the file there yet? is the service running?"
+        },
+        {
+          "type": "text",
+          "title": "Always give a polling loop a way out",
+          "md": "A loop written as `while ($true)` never ends on its own. That's right for something you stop on purpose, but a script that waits for a file that never arrives would wait forever.\n\nSo give every wait a **limit**: a counter like the one above, or a time you stop at. When the limit is reached, **say so** (\"gave up after 30 checks\") so the person reading the log knows it wasn't a success.\n\nThe lesson on `break` earlier in this section showed how to leave a loop early when you find what you were waiting for.",
+          "source": "app"
+        },
+        {
+          "type": "predict",
+          "title": "How long is the wait?",
+          "md": "A script polls like this:",
+          "code": "$n = 0\nwhile ($n -lt 3) {\n  $n++\n  Start-Sleep -Milliseconds 100\n}\n\"checked $n times\"",
+          "options": [
+            "checked 3 times",
+            "checked 0 times",
+            "checked 100 times",
+            "The script never ends"
+          ],
+          "answer": 0,
+          "explain": "The counter goes 0, 1, 2 and the loop stops when it reaches 3. Each pass would pause for 100 milliseconds on a real PC, so the whole wait is about 0.3 seconds.",
+          "source": "golden:s-poll",
+          "optionsAreOutput": true
+        },
+        {
+          "type": "text",
+          "title": "5.1 and 7: fractions of a second",
+          "md": "In **PowerShell 7**, `-Seconds` accepts fractions (`-Seconds 0.5`). In **Windows PowerShell 5.1**, `-Seconds` takes whole numbers only, so use `-Milliseconds` for anything shorter than a second. `-Milliseconds` works in both.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Start-Sleep.md + docs:MicrosoftDocs/PowerShell-Docs/reference/5.1/Microsoft.PowerShell.Utility/Start-Sleep.md | Start-Sleep (5.1)"
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `Start-Sleep -Seconds n` or `-Milliseconds n` pauses a script\n- **Polling**: check, sleep, check again\n- Give every wait a limit, and report when the limit was hit\n- 5.1: whole seconds only; 7 accepts fractions; `-Milliseconds` works in both",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Start-Sleep.md"
         }
       ]
     },
