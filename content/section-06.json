@@ -414,8 +414,8 @@
         {
           "type": "text",
           "title": "Task Scheduler runs things for you",
-          "md": "Windows has a built-in **Task Scheduler** that starts a program at a time, or when something happens, without you being there. PowerShell talks to it with the **ScheduledTasks** module: `New-ScheduledTaskAction` says *what to run*, `New-ScheduledTaskTrigger` says *when*, and `Register-ScheduledTask` saves them together as a named task.\n\nTo run a script, the action starts PowerShell (`powershell.exe` for 5.1 or `pwsh.exe` for 7) with `-File` and your script's path.",
-          "verify": true
+          "md": "Windows has a built-in **Task Scheduler** that runs a command when you tell it to: at a set time, or when something happens (such as the system starting or a user logging on). PowerShell talks to it with the **ScheduledTasks** module, and three commands cover the basics:\n\n- `New-ScheduledTaskAction` says **what to run**: `-Execute` is the program, `-Argument` its arguments.\n- `New-ScheduledTaskTrigger` says **when**: `-Once`, `-Daily` or `-Weekly` with `-At` a time, or `-AtStartup` / `-AtLogOn`.\n- `Register-ScheduledTask` saves them together as a named task (`-TaskName`, `-Action`, `-Trigger`).\n\nA task can have one or more triggers, and the task starts when **any** of them occurs.\n\nTo run a script, the action starts PowerShell with `-File` and the script's path: `powershell.exe` is Windows PowerShell 5.1 and `pwsh.exe` is PowerShell 7.",
+          "source": "docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskaction | New-ScheduledTaskAction (Microsoft Learn) + docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtasktrigger | New-ScheduledTaskTrigger (Microsoft Learn) + docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask | Register-ScheduledTask (Microsoft Learn) + docs:MicrosoftDocs/PowerShell-Docs/reference/5.1/Microsoft.PowerShell.Core/About/about_PowerShell_exe.md | about_PowerShell_exe (5.1) + docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Pwsh.md | about_Pwsh (7.5)"
         },
         {
           "type": "idea",
@@ -426,17 +426,25 @@
         {
           "type": "code",
           "title": "Sketch of a daily task",
-          "md": "This is only a sketch of the shape: *what*, *when*, *save it*. Check each cmdlet's own help before you use it.",
+          "md": "This is the shape: *what*, *when*, *save it*. `-At 9am` is the same style the docs use (`-Daily -At 3am`):",
           "code": "$action  = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-File C:\\Scripts\\Watch-Screenshots.ps1'\n$trigger = New-ScheduledTaskTrigger -Daily -At 9am\nRegister-ScheduledTask -TaskName 'Screenshot filer' -Action $action -Trigger $trigger",
           "tryIt": false,
-          "verify": true
+          "source": "docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskaction | New-ScheduledTaskAction (Microsoft Learn) + docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtasktrigger | New-ScheduledTaskTrigger (Microsoft Learn) + docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask | Register-ScheduledTask (Microsoft Learn)",
+          "after": "Nothing prints on the practice terminal, because this can't run here. On a real PC `Register-ScheduledTask` saves the task, and it runs as the user you give with **-User** (and **-RunLevel Highest** asks for elevated rights)."
+        },
+        {
+          "type": "code",
+          "title": "Clean up a test task",
+          "md": "Always remove a task you made for practice. `Unregister-ScheduledTask` supports `-WhatIf`, so preview first:",
+          "code": "Unregister-ScheduledTask -TaskName 'Screenshot filer' -WhatIf",
+          "tryIt": false,
+          "source": "docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/unregister-scheduledtask | Unregister-ScheduledTask (Microsoft Learn)"
         },
         {
           "type": "text",
           "title": "Recap",
-          "md": "- Task Scheduler starts programs at a time or event, with nobody present\n- ScheduledTasks module: action (what), trigger (when), Register-ScheduledTask (save)\n- Write scripts for unattended runs: no prompts, a log, the right account\n- Test as the account the task will use; remove test tasks afterwards",
-          "source": "app",
-          "verify": true
+          "md": "- Task Scheduler starts a command at a time or on an event, with nobody present\n- ScheduledTasks module: `New-ScheduledTaskAction` (what), `New-ScheduledTaskTrigger` (when), `Register-ScheduledTask` (save)\n- Run a script with `powershell.exe` or `pwsh.exe` and `-File <path>`\n- `-User` sets the account the task runs as; test as that account\n- `Register-ScheduledTask` does not check that what you point it at will actually run on this version of Windows\n- Remove a test task afterwards with `Unregister-ScheduledTask` (it supports `-WhatIf` and `-Confirm`)",
+          "source": "docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask | Register-ScheduledTask (Microsoft Learn) + docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/unregister-scheduledtask | Unregister-ScheduledTask (Microsoft Learn)"
         }
       ]
     }

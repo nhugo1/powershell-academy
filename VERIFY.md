@@ -161,7 +161,7 @@ New lessons: s02-l8 (copy, move, rename), s04-l6 to s04-l9 (methods, split/join/
 
 **Checked against the docs (PowerShell-Docs 7.5 and the .NET API docs):** Move-Item (existing folder receives the item; an existing file is an error unless -Force), Rename-Item (cannot move or replace), Start-Sleep (-Seconds fractions from 6.2; 5.1 whole seconds), `$Matches`, Console.KeyAvailable (returns at once; throws if input is redirected) and Console.ReadKey(intercept).
 
-**Not verified (marked `verify: true` in the app):** the three Task Scheduler steps in s06-l7 (ScheduledTasks module cmdlets and their parameters). The module's reference pages were not available to read. Paste the Register-ScheduledTask, New-ScheduledTaskAction and New-ScheduledTaskTrigger pages to settle them.
+**Task Scheduler (s06-l7), checked 2026-12-20 against Microsoft Learn:** the New-ScheduledTaskAction, New-ScheduledTaskTrigger, Register-ScheduledTask and Unregister-ScheduledTask pages (parameters, `-Daily -At 3am` style, any-trigger-starts-the-task, `-User`, `-RunLevel Limited/Highest`, no compatibility check, `-WhatIf` on Unregister). Not run: these cmdlets are Windows-only, so no real-PowerShell capture exists for them.
 
 **Known simulator limits for these commands:**
 - `Start-Sleep` returns at once (it never waits), so a loop that waits for a *clock* deadline would spin. The lessons use counters.
