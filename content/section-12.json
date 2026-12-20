@@ -128,8 +128,8 @@
         {
           "type": "text",
           "title": "Old modules you will still see",
-          "md": "The **AzureAD** and **MSOnline** modules are deprecated. Microsoft announced MSOnline would stop working in spring 2025 and AzureAD would retire after July 1, 2025. Scripts that use `Connect-AzureAD` or `Connect-MsolService` need rewriting with Graph.",
-          "source": "brief"
+          "md": "The **Azure AD** (`AzureAD`) and **MSOnline** modules are **deprecated**. Microsoft's page says this took effect on **March 30, 2024**: after that, support is limited to migration help and security fixes, and the modules were to keep working **through March 30, 2025**. It also warns that MSOnline 1.0.x versions may be disrupted after June 30, 2024.\n\nScripts that use `Connect-AzureAD` or `Connect-MsolService` need rewriting with Microsoft Graph PowerShell. Those dates are in the past now, so don't assume an old script still works: check Microsoft's current page.",
+          "source": "docs:learn.microsoft.com/en-us/powershell/azure/active-directory/overview | Azure AD PowerShell overview (Microsoft Learn) + learn.microsoft.com/en-us/powershell/microsoftgraph/migration-steps | Graph PowerShell migration steps (Microsoft Learn)"
         },
         {
           "type": "text",

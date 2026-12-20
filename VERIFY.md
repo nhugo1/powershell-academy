@@ -168,3 +168,8 @@ New lessons: s02-l8 (copy, move, rename), s04-l6 to s04-l9 (methods, split/join/
 - `Copy-Item` copies files only (not folders). `Rename-Item -NewName` accepts plain text only, not a script block.
 - The "already exists" errors for Move-Item and Rename-Item use the Linux wording captured in pwsh 7.7.1; Windows may word them differently. The lesson says to read the message instead of expecting exact text.
 - `$Matches` is simulated for numbered groups; its display of named groups is not checked.
+
+## Re-checked against live Microsoft Learn pages (2026-12-20)
+
+- **s12-l3 AzureAD and MSOnline dates:** the lesson said MSOnline would stop "in spring 2025" and AzureAD "after July 1, 2025" (from the build brief). The Learn overview page instead says both were deprecated as of **March 30, 2024** and were to keep working **through March 30, 2025** (MSOnline 1.0.x may be disrupted after June 30, 2024). The lesson now uses the page's wording and tells the learner to check the current page, because those dates have passed.
+- The remaining "Open items" above need a real Windows PC (formatting, error text, regional settings). Microsoft's docs do not say what those look like, so they can't be settled online.
