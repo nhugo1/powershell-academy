@@ -2171,5 +2171,1459 @@
         }
       ]
     }
+  ],
+  "examBank": [
+    {
+      "id": "s04-x-l1a",
+      "lesson": "s04-l1",
+      "task": "Store the text `PRN-05` in a variable named `$p`. Then print `Printer PRN-05 is online` using `$p` inside double quotes.",
+      "checks": [
+        {
+          "kind": "call",
+          "run": "$p",
+          "equals": "PRN-05",
+          "label": "$p gives PRN-05",
+          "fail": "That is not the sentence built from the variable `$p`. `$p` must hold `PRN-05`. Store it with `$p = ...`."
+        },
+        {
+          "kind": "output",
+          "equals": "Printer PRN-05 is online",
+          "label": "It prints Printer PRN-05 is online",
+          "fail": "That is not the sentence built from the variable `$p`. It should print `Printer PRN-05 is online`."
+        },
+        {
+          "kind": "syntax",
+          "has": [
+            "ExpandableString"
+          ],
+          "label": "You used ExpandableString",
+          "fail": "That is not the sentence built from the variable `$p`. Use double quotes with `$p` inside, so PowerShell fills it in."
+        }
+      ],
+      "solution": [
+        "$p = 'PRN-05'",
+        "\"Printer $p is online\""
+      ],
+      "explain": "Double quotes fill in the variable. Single quotes would print `$p` as typed.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Quoting_Rules.md",
+      "alternatives": [
+        [
+          "$p = \"PRN-05\"",
+          "\"Printer ${p} is online\""
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$p = 'PRN-05'",
+            "'Printer $p is online'"
+          ],
+          "says": "That is not the sentence built from the variable `$p`."
+        },
+        {
+          "run": [
+            "\"Printer PRN-05 is online\""
+          ],
+          "says": "That is not the sentence built from the variable `$p`."
+        },
+        {
+          "run": [
+            "$p = 'PRN-06'",
+            "\"Printer $p is online\""
+          ],
+          "says": "That is not the sentence built from the variable `$p`."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l1b",
+      "lesson": "s04-l1",
+      "task": "`$name` holds `Spooler`. Print the text `Name: $name` **exactly as typed**, with the dollar sign and the word name, not the value.",
+      "setup": {
+        "commands": [
+          "$name = 'Spooler'"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "output",
+          "equals": "Name: $name",
+          "label": "It prints Name: $name",
+          "fail": "That is not the text with `$name` left as typed. It should print `Name: $name`. Single quotes keep `$name` as plain text."
+        }
+      ],
+      "solution": [
+        "'Name: $name'"
+      ],
+      "explain": "Single quotes never fill in variables.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Quoting_Rules.md",
+      "alternatives": [
+        [
+          "'Name: $name' "
+        ],
+        [
+          "\"Name: `$name\""
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "\"Name: $name\""
+          ],
+          "says": "That is not the text with `$name` left as typed."
+        },
+        {
+          "run": [
+            "Name: $name"
+          ],
+          "says": "That is not the text with `$name` left as typed."
+        },
+        {
+          "run": [
+            "'Name: ' + $name"
+          ],
+          "says": "That is not the text with `$name` left as typed."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l1c",
+      "lesson": "s04-l1",
+      "task": "`$s` holds the Spooler service. Print `Service: Print Spooler`, taking `Print Spooler` from its **DisplayName** property inside a double-quoted string.",
+      "setup": {
+        "commands": [
+          "$s = Get-Service Spooler"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "output",
+          "equals": "Service: Print Spooler",
+          "label": "It prints Service: Print Spooler",
+          "fail": "That is not the sentence built from the property. It should print `Service: Print Spooler`."
+        },
+        {
+          "kind": "syntax",
+          "has": [
+            "SubExpression"
+          ],
+          "label": "You used SubExpression",
+          "fail": "That is not the sentence built from the property. Use `$( )` around the property inside the quotes."
+        }
+      ],
+      "solution": [
+        "\"Service: $($s.DisplayName)\""
+      ],
+      "explain": "`$( )` makes PowerShell work out `$s.DisplayName` first.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Quoting_Rules.md",
+      "alternatives": [
+        [
+          "\"Service: $($s.DisplayName.ToString())\""
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "\"Service: $s.DisplayName\""
+          ],
+          "says": "That is not the sentence built from the property."
+        },
+        {
+          "run": [
+            "'Service: Print Spooler'"
+          ],
+          "says": "That is not the sentence built from the property."
+        },
+        {
+          "run": [
+            "'Service: $($s.DisplayName)'"
+          ],
+          "says": "That is not the sentence built from the property."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l6a",
+      "lesson": "s04-l6",
+      "task": "Make `PRN-01` lower case with a method. It should print `prn-01`.",
+      "checks": [
+        {
+          "kind": "uses",
+          "label": "You used the syntax asked for",
+          "method": [
+            "ToLower"
+          ],
+          "fail": "That is not the lower-case text from a method. Use the lower-case method."
+        },
+        {
+          "kind": "output",
+          "equals": "prn-01",
+          "label": "It prints prn-01",
+          "fail": "That is not the lower-case text from a method. It should print `prn-01`."
+        }
+      ],
+      "solution": [
+        "'PRN-01'.ToLower()"
+      ],
+      "explain": "`.ToLower()` returns a lower-case copy.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Methods.md",
+      "alternatives": [
+        [
+          "\"PRN-01\".ToLower()"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "'prn-01'"
+          ],
+          "says": "That is not the lower-case text from a method."
+        },
+        {
+          "run": [
+            "'PRN-01'.ToUpper()"
+          ],
+          "says": "That is not the lower-case text from a method."
+        },
+        {
+          "run": [
+            "'PRN-01'.Trim()"
+          ],
+          "says": "That is not the lower-case text from a method."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l6b",
+      "lesson": "s04-l6",
+      "task": "Cut the first **2 characters** out of `WS-014` with a method. It should print `WS`.",
+      "checks": [
+        {
+          "kind": "uses",
+          "label": "You used the syntax asked for",
+          "method": [
+            "Substring"
+          ],
+          "fail": "That is not the first 2 characters cut out with a method. Use the substring method."
+        },
+        {
+          "kind": "output",
+          "equals": "WS",
+          "label": "It prints WS",
+          "fail": "That is not the first 2 characters cut out with a method. It should print `WS`. Counting starts at 0."
+        }
+      ],
+      "solution": [
+        "'WS-014'.Substring(0,2)"
+      ],
+      "explain": "`Substring(0,2)` starts at the first character and takes 2.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Methods.md",
+      "alternatives": [
+        [
+          "\"WS-014\".Substring(0, 2)"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "'WS'"
+          ],
+          "says": "That is not the first 2 characters cut out with a method."
+        },
+        {
+          "run": [
+            "'WS-014'.Substring(1,2)"
+          ],
+          "says": "That is not the first 2 characters cut out with a method."
+        },
+        {
+          "run": [
+            "'WS-014'.Substring(0,3)"
+          ],
+          "says": "That is not the first 2 characters cut out with a method."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l6c",
+      "lesson": "s04-l6",
+      "task": "Ask whether `report.PDF` ends with `.pdf`, **ignoring capital letters** (lower-case it first). It should print `True`.",
+      "checks": [
+        {
+          "kind": "uses",
+          "label": "You used the syntax asked for",
+          "method": [
+            "ToLower"
+          ],
+          "fail": "That is not the case-insensitive ends-with answer. Lower-case the text with a method first."
+        },
+        {
+          "kind": "uses",
+          "label": "You used the syntax asked for",
+          "method": [
+            "EndsWith"
+          ],
+          "fail": "That is not the case-insensitive ends-with answer. Then ask with `.EndsWith()`."
+        },
+        {
+          "kind": "output",
+          "equals": "True",
+          "label": "It prints True",
+          "fail": "That is not the case-insensitive ends-with answer. It should print `True`."
+        }
+      ],
+      "solution": [
+        "'report.PDF'.ToLower().EndsWith('.pdf')"
+      ],
+      "explain": "The method is case-sensitive, so lower-casing first makes the check ignore case.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Methods.md",
+      "alternatives": [
+        [
+          "\"report.PDF\".ToLower().EndsWith(\".pdf\")"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "'report.PDF'.EndsWith('.pdf')"
+          ],
+          "says": "That is not the case-insensitive ends-with answer."
+        },
+        {
+          "run": [
+            "$true"
+          ],
+          "says": "That is not the case-insensitive ends-with answer."
+        },
+        {
+          "run": [
+            "'report.PDF'.ToLower().StartsWith('.pdf')"
+          ],
+          "says": "That is not the case-insensitive ends-with answer."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l7a",
+      "lesson": "s04-l7",
+      "task": "Cut `x_y_z` into pieces at every underscore, with an operator.",
+      "checks": [
+        {
+          "kind": "uses",
+          "label": "You used the syntax asked for",
+          "operator": [
+            "-split"
+          ],
+          "fail": "That is not the text cut at the underscores. Use the `-split` operator."
+        },
+        {
+          "kind": "output",
+          "sameAs": "'x_y_z' -split '_'",
+          "label": "The result is the one asked for",
+          "fail": "That is not the text cut at the underscores. Split at `_`."
+        }
+      ],
+      "solution": [
+        "'x_y_z' -split '_'"
+      ],
+      "explain": "`-split` cuts text into a list at the separator.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Split.md",
+      "alternatives": [
+        [
+          "\"x_y_z\" -split \"_\""
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "'x_y_z'"
+          ],
+          "says": "That is not the text cut at the underscores."
+        },
+        {
+          "run": [
+            "'x_y_z' -split '-'"
+          ],
+          "says": "That is not the text cut at the underscores."
+        },
+        {
+          "run": [
+            "'x_y_z'.Split('_')"
+          ],
+          "says": "That is not the text cut at the underscores."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l7b",
+      "lesson": "s04-l7",
+      "task": "Glue the list `a`, `b`, `c` into one text separated by a comma and a space. It should print `a, b, c`.",
+      "checks": [
+        {
+          "kind": "uses",
+          "label": "You used the syntax asked for",
+          "operator": [
+            "-join"
+          ],
+          "fail": "That is not the list joined with a comma and a space. Use the `-join` operator."
+        },
+        {
+          "kind": "output",
+          "equals": "a, b, c",
+          "label": "It prints a, b, c",
+          "fail": "That is not the list joined with a comma and a space. It should print `a, b, c`."
+        }
+      ],
+      "solution": [
+        "'a','b','c' -join ', '"
+      ],
+      "explain": "`-join` builds one string from a list, with your separator between the items.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Join.md",
+      "alternatives": [
+        [
+          "'a','b','c' -join \", \""
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "'a, b, c'"
+          ],
+          "says": "That is not the list joined with a comma and a space."
+        },
+        {
+          "run": [
+            "'a','b','c' -join ','"
+          ],
+          "says": "That is not the list joined with a comma and a space."
+        },
+        {
+          "run": [
+            "'a','b','c' -join ' '"
+          ],
+          "says": "That is not the list joined with a comma and a space."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l7c",
+      "lesson": "s04-l7",
+      "task": "Change `draft-v1.txt` into `final-v1.txt` with the **-replace** operator.",
+      "checks": [
+        {
+          "kind": "uses",
+          "label": "You used the syntax asked for",
+          "operator": [
+            "-replace"
+          ],
+          "fail": "That is not `final-v1.txt` made with `-replace`. Use the `-replace` operator."
+        },
+        {
+          "kind": "output",
+          "equals": "final-v1.txt",
+          "label": "It prints final-v1.txt",
+          "fail": "That is not `final-v1.txt` made with `-replace`. It should print `final-v1.txt`."
+        }
+      ],
+      "solution": [
+        "'draft-v1.txt' -replace 'draft','final'"
+      ],
+      "explain": "`-replace` swaps the matched text (it ignores letter case).",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
+      "alternatives": [
+        [
+          "'draft-v1.txt' -replace 'DRAFT','final'"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "'final-v1.txt'"
+          ],
+          "says": "That is not `final-v1.txt` made with `-replace`."
+        },
+        {
+          "run": [
+            "'draft-v1.txt' -replace 'draft'"
+          ],
+          "says": "That is not `final-v1.txt` made with `-replace`."
+        },
+        {
+          "run": [
+            "'draft-v1.txt'.Replace('draft','final')"
+          ],
+          "says": "That is not `final-v1.txt` made with `-replace`."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l2a",
+      "lesson": "s04-l2",
+      "task": "`$n` holds a number. Ask whether it is **equal to 7**. It should print `True`.",
+      "setup": {
+        "commands": [
+          "$n = 7"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "uses",
+          "label": "You used the syntax asked for",
+          "operator": [
+            "-eq"
+          ],
+          "fail": "That is not the equality question for `$n`. Use the equal operator."
+        },
+        {
+          "kind": "output",
+          "equals": "True",
+          "label": "It prints True",
+          "fail": "That is not the equality question for `$n`. It should print `True` for the number in `$n`."
+        }
+      ],
+      "solution": [
+        "$n -eq 7"
+      ],
+      "explain": "`-eq` compares for equality; a single `=` would store a value.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
+      "alternatives": [
+        [
+          "7 -eq $n"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$true"
+          ],
+          "says": "That is not the equality question for `$n`."
+        },
+        {
+          "run": [
+            "$n -ne 7"
+          ],
+          "says": "That is not the equality question for `$n`."
+        },
+        {
+          "run": [
+            "$n -gt 7"
+          ],
+          "says": "That is not the equality question for `$n`."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l2b",
+      "lesson": "s04-l2",
+      "task": "Ask whether the text `Spooler` **starts with `S`**, using a wildcard comparison. It should print `True`.",
+      "checks": [
+        {
+          "kind": "uses",
+          "label": "You used the syntax asked for",
+          "operator": [
+            "-like"
+          ],
+          "fail": "That is not the wildcard comparison. Use the `-like` operator."
+        },
+        {
+          "kind": "output",
+          "equals": "True",
+          "label": "It prints True",
+          "fail": "That is not the wildcard comparison. It should print `True`."
+        }
+      ],
+      "solution": [
+        "'Spooler' -like 'S*'"
+      ],
+      "explain": "`-like` compares with wildcards, and ignores case by default.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
+      "alternatives": [
+        [
+          "\"Spooler\" -like \"s*\""
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$true"
+          ],
+          "says": "That is not the wildcard comparison."
+        },
+        {
+          "run": [
+            "'Spooler' -like 'B*'"
+          ],
+          "says": "That is not the wildcard comparison."
+        },
+        {
+          "run": [
+            "'Spooler' -eq 'S*'"
+          ],
+          "says": "That is not the wildcard comparison."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l2c",
+      "lesson": "s04-l2",
+      "task": "`$colors` holds a list. Ask whether `blue` is **not** in it. It should print `True`.",
+      "setup": {
+        "commands": [
+          "$colors = 'red','green'"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "uses",
+          "label": "You used the syntax asked for",
+          "operator": [
+            "-notin",
+            "-notcontains"
+          ],
+          "fail": "That is not the not-in-the-list question. Use `-notin` or `-notcontains`."
+        },
+        {
+          "kind": "output",
+          "equals": "True",
+          "label": "It prints True",
+          "fail": "That is not the not-in-the-list question. It should print `True` for the list in `$colors`."
+        }
+      ],
+      "solution": [
+        "'blue' -notin $colors"
+      ],
+      "explain": "`-notin` and `-notcontains` ask the same question from opposite sides.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
+      "alternatives": [
+        [
+          "$colors -notcontains \"blue\""
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$true"
+          ],
+          "says": "That is not the not-in-the-list question."
+        },
+        {
+          "run": [
+            "'red' -notin $colors"
+          ],
+          "says": "That is not the not-in-the-list question."
+        },
+        {
+          "run": [
+            "'blue' -in $colors"
+          ],
+          "says": "That is not the not-in-the-list question."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l9a",
+      "lesson": "s04-l9",
+      "task": "`$code` holds a ticket code. Ask whether the **whole** text is capital letters followed by digits (like `AB12`). It should print `True`.",
+      "setup": {
+        "commands": [
+          "$code = 'AB12'"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "uses",
+          "label": "You used the syntax asked for",
+          "operator": [
+            "-match"
+          ],
+          "fail": "That is not the anchored pattern test. Use the `-match` operator."
+        },
+        {
+          "kind": "output",
+          "equals": "True",
+          "label": "It prints True",
+          "fail": "That is not the anchored pattern test. It should print `True` for the code in `$code`. Anchor the pattern with `^` and `$`."
+        }
+      ],
+      "solution": [
+        "$code -match '^[A-Z]+\\d+$'"
+      ],
+      "explain": "`^` and `$` pin the pattern to the start and the end, so the whole text must fit.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Regular_Expressions.md",
+      "alternatives": [
+        [
+          "$code -match '^[A-Z]+[0-9]+$'"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$true"
+          ],
+          "says": "That is not the anchored pattern test."
+        },
+        {
+          "run": [
+            "$code -match '^\\d+$'"
+          ],
+          "says": "That is not the anchored pattern test."
+        },
+        {
+          "run": [
+            "$code -match '^[A-Z]+$'"
+          ],
+          "says": "That is not the anchored pattern test."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l9b",
+      "lesson": "s04-l9",
+      "task": "From the text `12-18-26_7`, print **only the number after the underscore** (`7`) with a pattern or a split.",
+      "checks": [
+        {
+          "kind": "uses",
+          "label": "You used the syntax asked for",
+          "operator": [
+            "-match",
+            "-split"
+          ],
+          "fail": "That is not just the number after the underscore. Use `-match` with a capture, or `-split`."
+        },
+        {
+          "kind": "output",
+          "equals": "7",
+          "label": "It prints 7",
+          "fail": "That is not just the number after the underscore. It should print `7`."
+        }
+      ],
+      "solution": [
+        "if ('12-18-26_7' -match '_(\\d+)$') { $Matches[1] }"
+      ],
+      "explain": "The parentheses capture the part you want, and `$Matches[1]` holds it.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Regular_Expressions.md",
+      "alternatives": [
+        [
+          "('12-18-26_7' -split '_')[-1]"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "'7'"
+          ],
+          "says": "That is not just the number after the underscore."
+        },
+        {
+          "run": [
+            "'12-18-26_7' -match '_(\\d+)$'"
+          ],
+          "says": "That is not just the number after the underscore."
+        },
+        {
+          "run": [
+            "'12-18-26_7' -split '_'"
+          ],
+          "says": "That is not just the number after the underscore."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l9c",
+      "lesson": "s04-l9",
+      "task": "Ask whether `ticket 44` **contains** a number somewhere (no anchors). It should print `True`.",
+      "checks": [
+        {
+          "kind": "uses",
+          "label": "You used the syntax asked for",
+          "operator": [
+            "-match"
+          ],
+          "fail": "That is not the unanchored digit test. Use the `-match` operator."
+        },
+        {
+          "kind": "output",
+          "equals": "True",
+          "label": "It prints True",
+          "fail": "That is not the unanchored digit test. It should print `True`. `\\d+` means some digits."
+        }
+      ],
+      "solution": [
+        "'ticket 44' -match '\\d+'"
+      ],
+      "explain": "Without anchors a pattern fits anywhere in the text.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Regular_Expressions.md",
+      "alternatives": [
+        [
+          "'ticket 44' -match '[0-9]'"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$true"
+          ],
+          "says": "That is not the unanchored digit test."
+        },
+        {
+          "run": [
+            "'ticket' -match '\\d+'"
+          ],
+          "says": "That is not the unanchored digit test."
+        },
+        {
+          "run": [
+            "'ticket 44' -match '^\\d+$'"
+          ],
+          "says": "That is not the unanchored digit test."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l8a",
+      "lesson": "s04-l8",
+      "task": "Print the **year** of the date `2028-02-29`. Convert the text with `[datetime]`.",
+      "checks": [
+        {
+          "kind": "uses",
+          "label": "You used the syntax asked for",
+          "cast": [
+            "datetime"
+          ],
+          "fail": "That is not the year of the date. Convert the text with `[datetime]`."
+        },
+        {
+          "kind": "output",
+          "equals": "2028",
+          "label": "It prints 2028",
+          "fail": "That is not the year of the date. It should print `2028`."
+        }
+      ],
+      "solution": [
+        "([datetime]'2028-02-29').Year"
+      ],
+      "explain": "A date is an object with a property for each part.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Date.md",
+      "alternatives": [
+        [
+          "([datetime]\"2028-02-29\").Year"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "'2028'"
+          ],
+          "says": "That is not the year of the date."
+        },
+        {
+          "run": [
+            "([datetime]'2028-02-29').Month"
+          ],
+          "says": "That is not the year of the date."
+        },
+        {
+          "run": [
+            "([datetime]'2028-02-29').Day"
+          ],
+          "says": "That is not the year of the date."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l8b",
+      "lesson": "s04-l8",
+      "task": "Write the moment `2026-12-18 14:30` as `12-18-26 14:30` using `[datetime]` and `.ToString()`.",
+      "checks": [
+        {
+          "kind": "uses",
+          "label": "You used the syntax asked for",
+          "cast": [
+            "datetime"
+          ],
+          "fail": "That is not the date formatted as asked. Convert with `[datetime]`."
+        },
+        {
+          "kind": "uses",
+          "label": "You used the syntax asked for",
+          "method": [
+            "ToString"
+          ],
+          "fail": "That is not the date formatted as asked. Format with `.ToString()`."
+        },
+        {
+          "kind": "output",
+          "equals": "12-18-26 14:30",
+          "label": "It prints 12-18-26 14:30",
+          "fail": "That is not the date formatted as asked. It should print `12-18-26 14:30`. Capital `MM` is the month, `HH` the 24-hour clock, `mm` the minutes."
+        }
+      ],
+      "solution": [
+        "([datetime]'2026-12-18 14:30').ToString('MM-dd-yy HH:mm')"
+      ],
+      "explain": "`MM` month, `dd` day, `yy` year, `HH` 24-hour, `mm` minutes.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Date.md",
+      "alternatives": [
+        [
+          "([datetime]\"2026-12-18 14:30\").ToString(\"MM-dd-yy HH:mm\")"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "([datetime]'2026-12-18 14:30').ToString('mm-dd-yy HH:mm')"
+          ],
+          "says": "That is not the date formatted as asked."
+        },
+        {
+          "run": [
+            "([datetime]'2026-12-18 14:30')"
+          ],
+          "says": "That is not the date formatted as asked."
+        },
+        {
+          "run": [
+            "'12-18-26 14:30'"
+          ],
+          "says": "That is not the date formatted as asked."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l8c",
+      "lesson": "s04-l8",
+      "task": "Ask whether `2026-01-01` is **earlier than** `2026-06-01`, comparing real dates. It should print `True`.",
+      "checks": [
+        {
+          "kind": "uses",
+          "label": "You used the syntax asked for",
+          "cast": [
+            "datetime"
+          ],
+          "fail": "That is not the date comparison. Convert both texts with `[datetime]`."
+        },
+        {
+          "kind": "uses",
+          "label": "You used the syntax asked for",
+          "operator": [
+            "-lt",
+            "-gt"
+          ],
+          "fail": "That is not the date comparison. Use `-lt` (earlier than)."
+        },
+        {
+          "kind": "output",
+          "equals": "True",
+          "label": "It prints True",
+          "fail": "That is not the date comparison. It should print `True`."
+        }
+      ],
+      "solution": [
+        "[datetime]'2026-01-01' -lt [datetime]'2026-06-01'"
+      ],
+      "explain": "Dates compare like numbers: `-lt` means earlier than.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
+      "alternatives": [
+        [
+          "[datetime]'2026-06-01' -gt [datetime]'2026-01-01'"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$true"
+          ],
+          "says": "That is not the date comparison."
+        },
+        {
+          "run": [
+            "[datetime]'2026-01-01' -gt [datetime]'2026-06-01'"
+          ],
+          "says": "That is not the date comparison."
+        },
+        {
+          "run": [
+            "'2026-01-01' -lt '2026-06-01'"
+          ],
+          "says": "That is not the date comparison."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l3a",
+      "lesson": "s04-l3",
+      "task": "Show **only the Stopped services**.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Where-Object",
+          "label": "You used Where-Object",
+          "fail": "That is not only the stopped services. Use `Where-Object`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-Service | Where-Object Status -eq Stopped",
+          "label": "The result is the one asked for",
+          "fail": "That is not only the stopped services. Test the `Status` property with `-eq Stopped`."
+        }
+      ],
+      "solution": [
+        "Get-Service | Where-Object Status -eq Stopped"
+      ],
+      "explain": "`Where-Object` keeps only the objects that pass the test.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Where-Object.md",
+      "alternatives": [
+        [
+          "Get-Service | Where-Object { $_.Status -eq 'Stopped' }"
+        ],
+        [
+          "Get-Service | where Status -eq Stopped"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Service | Where-Object Status -eq Running"
+          ],
+          "says": "That is not only the stopped services."
+        },
+        {
+          "run": [
+            "Get-Service"
+          ],
+          "says": "That is not only the stopped services."
+        },
+        {
+          "run": [
+            "Get-Service | Where-Object Name -eq Stopped"
+          ],
+          "says": "That is not only the stopped services."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l3b",
+      "lesson": "s04-l3",
+      "task": "Show only the files in `C:\\Users\\tech\\Downloads` that are **bigger than 1 MB**.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Where-Object",
+          "label": "You used Where-Object",
+          "fail": "That is not only the files bigger than 1 MB. Use `Where-Object`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-ChildItem C:\\Users\\tech\\Downloads | Where-Object Length -gt 1MB",
+          "label": "The result is the one asked for",
+          "fail": "That is not only the files bigger than 1 MB. Test `Length -gt 1MB`."
+        }
+      ],
+      "solution": [
+        "Get-ChildItem C:\\Users\\tech\\Downloads | Where-Object Length -gt 1MB"
+      ],
+      "explain": "`1MB` is a size shortcut: 1,048,576 bytes.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Where-Object.md",
+      "alternatives": [
+        [
+          "Get-ChildItem C:\\Users\\tech\\Downloads | Where-Object { $_.Length -gt 1MB }"
+        ],
+        [
+          "gci C:\\Users\\tech\\Downloads | where Length -gt 1048576"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-ChildItem C:\\Users\\tech\\Downloads | Where-Object Length -lt 1MB"
+          ],
+          "says": "That is not only the files bigger than 1 MB."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Users\\tech\\Downloads"
+          ],
+          "says": "That is not only the files bigger than 1 MB."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Users\\tech\\Downloads | Where-Object Length -gt 1GB"
+          ],
+          "says": "That is not only the files bigger than 1 MB."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l3c",
+      "lesson": "s04-l3",
+      "task": "Show only the lines of `C:\\Logs\\app.log` that contain the word **ERROR**.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Where-Object",
+          "label": "You used Where-Object",
+          "fail": "That is not only the ERROR lines. Use `Where-Object` on the lines."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-Content C:\\Logs\\app.log | Where-Object { $_ -like '*ERROR*' }",
+          "label": "The result is the one asked for",
+          "fail": "That is not only the ERROR lines. Each line is a string: test `$_` with `-like` and wildcards on both sides."
+        }
+      ],
+      "solution": [
+        "Get-Content C:\\Logs\\app.log | Where-Object { $_ -like '*ERROR*' }"
+      ],
+      "explain": "`$_` is the current line.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Where-Object.md",
+      "alternatives": [
+        [
+          "Get-Content C:\\Logs\\app.log | Where-Object { $_ -match 'ERROR' }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Content C:\\Logs\\app.log | Where-Object { $_ -like '*INFO*' }"
+          ],
+          "says": "That is not only the ERROR lines."
+        },
+        {
+          "run": [
+            "Get-Content C:\\Logs\\app.log"
+          ],
+          "says": "That is not only the ERROR lines."
+        },
+        {
+          "run": [
+            "Get-Content C:\\Logs\\app.log | Where-Object { $_ -like 'ERROR*' }"
+          ],
+          "says": "That is not only the ERROR lines."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l4a",
+      "lesson": "s04-l4",
+      "task": "Print the **squares** of 1, 2 and 3 (1, 4, 9) with `ForEach-Object`.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "ForEach-Object",
+          "label": "You used ForEach-Object",
+          "fail": "That is not the squares 1, 4, 9. Use `ForEach-Object`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "1..3 | ForEach-Object { $_ * $_ }",
+          "label": "The result is the one asked for",
+          "fail": "That is not the squares 1, 4, 9. Multiply `$_` by itself inside the script block."
+        }
+      ],
+      "solution": [
+        "1..3 | ForEach-Object { $_ * $_ }"
+      ],
+      "explain": "The block runs once per number, with `$_` as the current one.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/ForEach-Object.md",
+      "alternatives": [
+        [
+          "1..3 | % { $_ * $_ }"
+        ],
+        [
+          "1..3 | ForEach-Object { $_ * $_ } "
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "1..3 | ForEach-Object { $_ * 2 }"
+          ],
+          "says": "That is not the squares 1, 4, 9."
+        },
+        {
+          "run": [
+            "1..3"
+          ],
+          "says": "That is not the squares 1, 4, 9."
+        },
+        {
+          "run": [
+            "1..3 | ForEach-Object { $_ + $_ }"
+          ],
+          "says": "That is not the squares 1, 4, 9."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l4b",
+      "lesson": "s04-l4",
+      "task": "Print the names of the items in `C:\\Logs` in **UPPER CASE**, using `ForEach-Object` and a method.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "ForEach-Object",
+          "label": "You used ForEach-Object",
+          "fail": "That is not the names in upper case. Use `ForEach-Object`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-ChildItem C:\\Logs -Name | ForEach-Object { $_.ToUpper() }",
+          "label": "The result is the one asked for",
+          "fail": "That is not the names in upper case. Call `.ToUpper()` on each name."
+        }
+      ],
+      "solution": [
+        "Get-ChildItem C:\\Logs -Name | ForEach-Object { $_.ToUpper() }"
+      ],
+      "explain": "`$_` is each name (a string), so a string method works on it.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/ForEach-Object.md",
+      "alternatives": [
+        [
+          "Get-ChildItem C:\\Logs | ForEach-Object { $_.Name.ToUpper() }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-ChildItem C:\\Logs -Name"
+          ],
+          "says": "That is not the names in upper case."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Logs -Name | ForEach-Object { $_.ToLower() }"
+          ],
+          "says": "That is not the names in upper case."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Logs | ForEach-Object { $_.Name }"
+          ],
+          "says": "That is not the names in upper case."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l4c",
+      "lesson": "s04-l4",
+      "task": "For each service whose name starts with `w`, print **how many characters its Name has**.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "ForEach-Object",
+          "label": "You used ForEach-Object",
+          "fail": "That is not the name lengths of the `w*` services. Use `ForEach-Object`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-Service -Name w* | ForEach-Object { $_.Name.Length }",
+          "label": "The result is the one asked for",
+          "fail": "That is not the name lengths of the `w*` services. Print `$_.Name.Length` for each service."
+        }
+      ],
+      "solution": [
+        "Get-Service -Name w* | ForEach-Object { $_.Name.Length }"
+      ],
+      "explain": "Properties chain: the Name of the service, then the Length of that text.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/ForEach-Object.md",
+      "alternatives": [
+        [
+          "Get-Service w* | % { $_.Name.Length }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Service -Name w* | ForEach-Object { $_.Name }"
+          ],
+          "says": "That is not the name lengths of the `w*` services."
+        },
+        {
+          "run": [
+            "Get-Service -Name s* | ForEach-Object { $_.Name.Length }"
+          ],
+          "says": "That is not the name lengths of the `w*` services."
+        },
+        {
+          "run": [
+            "Get-Service -Name w*"
+          ],
+          "says": "That is not the name lengths of the `w*` services."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l5a",
+      "lesson": "s04-l5",
+      "task": "Show the items in `C:\\Logs` as a **table with only Name and Length**.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Format-Table",
+          "label": "You used Format-Table",
+          "fail": "That is not a Name and Length table. Use `Format-Table`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-ChildItem C:\\Logs | Format-Table Name, Length",
+          "label": "The result is the one asked for",
+          "fail": "That is not a Name and Length table. Name the two columns after `Format-Table`."
+        }
+      ],
+      "solution": [
+        "Get-ChildItem C:\\Logs | Format-Table Name, Length"
+      ],
+      "explain": "Format cmdlets go last and choose how the objects are shown.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Format-Table.md",
+      "alternatives": [
+        [
+          "gci C:\\Logs | ft Name, Length"
+        ],
+        [
+          "Get-ChildItem C:\\Logs | Format-Table -Property Name, Length"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-ChildItem C:\\Logs"
+          ],
+          "says": "That is not a Name and Length table."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Logs | Format-Table Name"
+          ],
+          "says": "That is not a Name and Length table."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Logs | Format-List Name, Length"
+          ],
+          "says": "That is not a Name and Length table."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l5b",
+      "lesson": "s04-l5",
+      "task": "Show the Spooler service as a **list** with only **Name and Status**.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Format-List",
+          "label": "You used Format-List",
+          "fail": "That is not a Name and Status list. Use `Format-List`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-Service -Name Spooler | Format-List Name, Status",
+          "label": "The result is the one asked for",
+          "fail": "That is not a Name and Status list. Name the two properties after `Format-List`."
+        }
+      ],
+      "solution": [
+        "Get-Service -Name Spooler | Format-List Name, Status"
+      ],
+      "explain": "`Format-List` shows each property on its own line.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Format-List.md",
+      "alternatives": [
+        [
+          "Get-Service Spooler | fl Name, Status"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Service -Name Spooler"
+          ],
+          "says": "That is not a Name and Status list."
+        },
+        {
+          "run": [
+            "Get-Service -Name Spooler | Format-List"
+          ],
+          "says": "That is not a Name and Status list."
+        },
+        {
+          "run": [
+            "Get-Service -Name Spooler | Format-Table Name, Status"
+          ],
+          "says": "That is not a Name and Status list."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l5c",
+      "lesson": "s04-l5",
+      "task": "Sort the services whose name starts with `w` by **Name, Z to A**, and show them as a table with **Name and Status**. Remember: Format goes last.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Sort-Object",
+          "label": "You used Sort-Object",
+          "fail": "That is not the sorted Name and Status table. Sort first with `Sort-Object`."
+        },
+        {
+          "kind": "command",
+          "cmdlet": "Format-Table",
+          "label": "You used Format-Table",
+          "fail": "That is not the sorted Name and Status table. Finish with `Format-Table`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-Service -Name w* | Sort-Object Name -Descending | Format-Table Name, Status",
+          "label": "The result is the one asked for",
+          "fail": "That is not the sorted Name and Status table. Sort descending by Name, then `Format-Table Name, Status` at the end."
+        }
+      ],
+      "solution": [
+        "Get-Service -Name w* | Sort-Object Name -Descending | Format-Table Name, Status"
+      ],
+      "explain": "After a Format cmdlet the real objects are gone, so sorting has to happen before it.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Format-Table.md",
+      "alternatives": [
+        [
+          "Get-Service w* | sort Name -Descending | ft Name, Status"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Service -Name w* | Sort-Object Name | Format-Table Name, Status"
+          ],
+          "says": "That is not the sorted Name and Status table."
+        },
+        {
+          "run": [
+            "Get-Service -Name w* | Format-Table Name, Status"
+          ],
+          "says": "That is not the sorted Name and Status table."
+        },
+        {
+          "run": [
+            "Get-Service -Name w* | Sort-Object Name -Descending"
+          ],
+          "says": "That is not the sorted Name and Status table."
+        }
+      ]
+    }
+  ],
+  "exams": [
+    {
+      "id": "s04-mid",
+      "kind": "midterm",
+      "title": "Midterm: variables, text, comparing and patterns",
+      "after": "s04-l9",
+      "perLesson": 2,
+      "xp": 50
+    },
+    {
+      "id": "s04-final",
+      "kind": "final",
+      "title": "Section exam: filtering and formatting",
+      "perLesson": 2,
+      "xp": 100
+    }
   ]
 }

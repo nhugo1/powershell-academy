@@ -1724,5 +1724,1393 @@
       "explain": "Without `-Wildcard`, `switch` compares the whole text, so `'PRN-*'` would only match the literal text `PRN-*`.",
       "source": "golden:b05-switch-wild"
     }
+  ],
+  "examBank": [
+    {
+      "id": "s05-x-l1a",
+      "lesson": "s05-l1",
+      "task": "`$temp` holds a number. Print `Hot` when it is **over 30**, and `Cool` otherwise. (Your script is tried with other numbers too.)",
+      "setup": {
+        "commands": [
+          "$temp = 45"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "syntax",
+          "has": [
+            "If"
+          ],
+          "label": "You used If",
+          "fail": "That does not give the right word for every number. Use an `if` statement."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$temp = 45",
+              "equals": "Hot"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not give the right word for every number. With `$temp = 45` it should print `Hot`."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$temp = 10",
+              "equals": "Cool"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not give the right word for every number. With `$temp = 10` it should print `Cool`."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$temp = 30",
+              "equals": "Cool"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not give the right word for every number. Exactly 30 is **not** over 30, so it should print `Cool`. Check the operator."
+        }
+      ],
+      "solution": [
+        "if ($temp -gt 30) { 'Hot' } else { 'Cool' }"
+      ],
+      "explain": "`-gt` is strictly greater than, so exactly 30 goes to `else`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_If.md",
+      "alternatives": [
+        [
+          "if ($temp -gt 30) { \"Hot\" } else { \"Cool\" }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "if ($temp -ge 30) { 'Hot' } else { 'Cool' }"
+          ],
+          "says": "That does not give the right word for every number."
+        },
+        {
+          "run": [
+            "if ($temp -lt 30) { 'Hot' } else { 'Cool' }"
+          ],
+          "says": "That does not give the right word for every number."
+        },
+        {
+          "run": [
+            "if ($temp -gt 30) { 'Hot' }"
+          ],
+          "says": "That does not give the right word for every number."
+        }
+      ]
+    },
+    {
+      "id": "s05-x-l1b",
+      "lesson": "s05-l1",
+      "task": "`$score` holds a number. Print `Fail` when it is **under 50**, `Pass` when it is **under 80**, and `Merit` otherwise.",
+      "setup": {
+        "commands": [
+          "$score = 65"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "syntax",
+          "has": [
+            "If"
+          ],
+          "label": "You used If",
+          "fail": "That does not give the right word for every score. Use an `if` with an `elseif`."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$score = 20",
+              "equals": "Fail"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not give the right word for every score. 20 should print `Fail`."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$score = 65",
+              "equals": "Pass"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not give the right word for every score. 65 should print `Pass`. Check the `elseif`."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$score = 95",
+              "equals": "Merit"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not give the right word for every score. 95 should print `Merit`: that is the `else` part."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$score = 50",
+              "equals": "Pass"
+            },
+            {
+              "set": "$score = 80",
+              "equals": "Merit"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not give the right word for every score. The edges: 50 is `Pass` and 80 is `Merit`."
+        }
+      ],
+      "solution": [
+        "if ($score -lt 50) { 'Fail' } elseif ($score -lt 80) { 'Pass' } else { 'Merit' }"
+      ],
+      "explain": "The first true test wins, so the second test only runs for scores already known to be 50 or more.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_If.md",
+      "alternatives": [
+        [
+          "if ($score -lt 50) { \"Fail\" } elseif ($score -lt 80) { \"Pass\" } else { \"Merit\" }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "if ($score -le 50) { 'Fail' } elseif ($score -lt 80) { 'Pass' } else { 'Merit' }"
+          ],
+          "says": "That does not give the right word for every score."
+        },
+        {
+          "run": [
+            "if ($score -lt 50) { 'Fail' } elseif ($score -lt 80) { 'Pass' } else { 'Pass' }"
+          ],
+          "says": "That does not give the right word for every score."
+        },
+        {
+          "run": [
+            "if ($score -lt 50) { 'Fail' } else { 'Pass' }"
+          ],
+          "says": "That does not give the right word for every score."
+        }
+      ]
+    },
+    {
+      "id": "s05-x-l1c",
+      "lesson": "s05-l1",
+      "task": "`$status` holds text. Print `Fine` when it is `Running`, and `Check it` for anything else. Be careful which operator you use.",
+      "setup": {
+        "commands": [
+          "$status = 'Running'"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "syntax",
+          "has": [
+            "If"
+          ],
+          "label": "You used If",
+          "fail": "That does not give the right word for every status. Use an `if` statement."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$status = \"Running\"",
+              "equals": "Fine"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not give the right word for every status. `Running` should print `Fine`."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$status = \"Stopped\"",
+              "equals": "Check it"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not give the right word for every status. `Stopped` should print `Check it`. A single `=` stores a value instead of asking: use `-eq`."
+        }
+      ],
+      "solution": [
+        "if ($status -eq 'Running') { 'Fine' } else { 'Check it' }"
+      ],
+      "explain": "`=` stores a value, `-eq` asks the question.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
+      "alternatives": [
+        [
+          "if ($status -eq \"Running\") { \"Fine\" } else { \"Check it\" }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "if ($status = 'Running') { 'Fine' } else { 'Check it' }"
+          ],
+          "says": "That does not give the right word for every status."
+        },
+        {
+          "run": [
+            "if ($status -eq 'Stopped') { 'Fine' } else { 'Check it' }"
+          ],
+          "says": "That does not give the right word for every status."
+        },
+        {
+          "run": [
+            "if ($status -ne 'Running') { 'Fine' } else { 'Check it' }"
+          ],
+          "says": "That does not give the right word for every status."
+        }
+      ]
+    },
+    {
+      "id": "s05-x-l1d",
+      "lesson": "s05-l1",
+      "task": "`$value` may hold anything. Print `Empty` when it is **`$null`**, and `Has value` for every other value, **including `0`**.",
+      "setup": {
+        "commands": [
+          "$value = 0"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "syntax",
+          "has": [
+            "If"
+          ],
+          "label": "You used If",
+          "fail": "That does not treat `0` and `$null` correctly. Use an `if` statement."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$value = $null",
+              "equals": "Empty"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not treat `0` and `$null` correctly. `$null` should print `Empty`."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$value = 0",
+              "equals": "Has value"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not treat `0` and `$null` correctly. `0` is a real value, so it should print `Has value`. A plain `if ($value)` treats 0 as false: ask `$null -eq $value` instead."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$value = \"abc\"",
+              "equals": "Has value"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not treat `0` and `$null` correctly. Text should print `Has value`."
+        }
+      ],
+      "solution": [
+        "if ($null -eq $value) { 'Empty' } else { 'Has value' }"
+      ],
+      "explain": "`$null -eq $value` asks only: is it really nothing?",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
+      "alternatives": [
+        [
+          "if ($value -eq $null) { 'Empty' } else { 'Has value' }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "if ($value) { 'Has value' } else { 'Empty' }"
+          ],
+          "says": "That does not treat `0` and `$null` correctly."
+        },
+        {
+          "run": [
+            "if ($value -eq 0) { 'Empty' } else { 'Has value' }"
+          ],
+          "says": "That does not treat `0` and `$null` correctly."
+        },
+        {
+          "run": [
+            "if ($null -ne $value) { 'Empty' } else { 'Has value' }"
+          ],
+          "says": "That does not treat `0` and `$null` correctly."
+        }
+      ]
+    },
+    {
+      "id": "s05-x-l2a",
+      "lesson": "s05-l2",
+      "task": "`$pcs` holds a list of names. For **each** name, print `Ping ` and the name (like `Ping WS-01`). Use `foreach`.",
+      "setup": {
+        "commands": [
+          "$pcs = 'WS-01','WS-02','WS-03'"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "syntax",
+          "has": [
+            "Foreach"
+          ],
+          "label": "You used Foreach",
+          "fail": "That is not one `Ping` line per name. Use a `foreach` loop."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$pcs = 'WS-01','WS-02'",
+              "equals": "Ping WS-01\nPing WS-02"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That is not one `Ping` line per name. It should print `Ping ` and the name, once per name, in order."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$pcs = 'A','B','C'",
+              "equals": "Ping A\nPing B\nPing C"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That is not one `Ping` line per name. Use the loop variable, not fixed text: the list can change."
+        }
+      ],
+      "solution": [
+        "foreach ($pc in $pcs) { \"Ping $pc\" }"
+      ],
+      "explain": "The loop variable holds the current item on each pass.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Foreach.md",
+      "alternatives": [
+        [
+          "foreach ($p in $pcs) { 'Ping ' + $p }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "foreach ($pc in $pcs) { \"Ping\" }"
+          ],
+          "says": "That is not one `Ping` line per name."
+        },
+        {
+          "run": [
+            "foreach ($pc in $pcs) { $pc }"
+          ],
+          "says": "That is not one `Ping` line per name."
+        },
+        {
+          "run": [
+            "\"Ping $pcs\""
+          ],
+          "says": "That is not one `Ping` line per name."
+        }
+      ]
+    },
+    {
+      "id": "s05-x-l2b",
+      "lesson": "s05-l2",
+      "task": "Use a `for` loop to print the numbers **1, 2, 3, 4** (one per line).",
+      "checks": [
+        {
+          "kind": "syntax",
+          "has": [
+            "For"
+          ],
+          "label": "You used For",
+          "fail": "That is not 1 to 4 from a `for` loop. Use a `for` loop with a start, a condition and a step."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$null = 0",
+              "equals": "1\n2\n3\n4"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That is not 1 to 4 from a `for` loop. It should print `1` to `4`, one per line."
+        }
+      ],
+      "solution": [
+        "for ($i = 1; $i -le 4; $i++) { $i }"
+      ],
+      "explain": "`for` has three parts: start, keep-going test, step.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_For.md",
+      "alternatives": [
+        [
+          "for ($n = 1; $n -lt 5; $n++) { $n }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "for ($i = 1; $i -lt 4; $i++) { $i }"
+          ],
+          "says": "That is not 1 to 4 from a `for` loop."
+        },
+        {
+          "run": [
+            "for ($i = 0; $i -le 4; $i++) { $i }"
+          ],
+          "says": "That is not 1 to 4 from a `for` loop."
+        },
+        {
+          "run": [
+            "1..4"
+          ],
+          "says": "That is not 1 to 4 from a `for` loop."
+        }
+      ]
+    },
+    {
+      "id": "s05-x-l2c",
+      "lesson": "s05-l2",
+      "task": "`$names` holds names. With `foreach` and an `if`, print only the names that **start with `D`**.",
+      "setup": {
+        "commands": [
+          "$names = 'DC-01','FS-01','DB-02','AD-1'"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "syntax",
+          "has": [
+            "Foreach"
+          ],
+          "label": "You used Foreach",
+          "fail": "That does not print only the names starting with `D`. Use a `foreach` loop."
+        },
+        {
+          "kind": "syntax",
+          "has": [
+            "If"
+          ],
+          "label": "You used If",
+          "fail": "That does not print only the names starting with `D`. Use an `if` inside the loop."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$names = 'DC-01','FS-01','DB-02','AD-1'",
+              "equals": "DC-01\nDB-02"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not print only the names starting with `D`. It should print only `DC-01` and `DB-02`. `AD-1` does not **start** with D."
+        }
+      ],
+      "solution": [
+        "foreach ($n in $names) { if ($n -like 'D*') { $n } }"
+      ],
+      "explain": "`-like 'D*'` means a D followed by anything.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Foreach.md",
+      "alternatives": [
+        [
+          "foreach ($n in $names) { if ($n.StartsWith('D')) { $n } }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "foreach ($n in $names) { if ($n -like '*D*') { $n } }"
+          ],
+          "says": "That does not print only the names starting with `D`."
+        },
+        {
+          "run": [
+            "foreach ($n in $names) { $n }"
+          ],
+          "says": "That does not print only the names starting with `D`."
+        },
+        {
+          "run": [
+            "foreach ($n in $names) { if ($n -like 'D*') { 'D' } }"
+          ],
+          "says": "That does not print only the names starting with `D`."
+        }
+      ]
+    },
+    {
+      "id": "s05-x-l2d",
+      "lesson": "s05-l2",
+      "task": "Print the numbers from **1 to 10**, but **stop the whole loop** as soon as you reach 6 (so 1 to 5 are printed). Use `break`.",
+      "checks": [
+        {
+          "kind": "syntax",
+          "has": [
+            "Foreach"
+          ],
+          "label": "You used Foreach",
+          "fail": "That is not 1 to 5 with `break`. Use a `foreach` over `1..10`."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$null = 0",
+              "equals": "1\n2\n3\n4\n5"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That is not 1 to 5 with `break`. It should print `1` to `5`. Use `break` inside an `if` to leave the loop when the number reaches 6, before printing it."
+        }
+      ],
+      "solution": [
+        "foreach ($n in 1..10) { if ($n -eq 6) { break }; $n }"
+      ],
+      "explain": "`break` leaves the loop at once; `continue` would only skip one round.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Break.md",
+      "alternatives": [
+        [
+          "foreach ($n in 1..10) { if ($n -ge 6) { break }; $n }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "foreach ($n in 1..10) { if ($n -eq 6) { continue }; $n }"
+          ],
+          "says": "That is not 1 to 5 with `break`."
+        },
+        {
+          "run": [
+            "foreach ($n in 1..10) { $n }"
+          ],
+          "says": "That is not 1 to 5 with `break`."
+        },
+        {
+          "run": [
+            "foreach ($n in 1..10) { if ($n -eq 6) { break }; $n }; 6"
+          ],
+          "says": "That is not 1 to 5 with `break`."
+        }
+      ]
+    },
+    {
+      "id": "s05-x-l3a",
+      "lesson": "s05-l3",
+      "task": "`$x` holds a number. Use a `while` loop: **while `$x` is over 10**, halve it and print the new value. (With `$x = 80` it prints 40, 20, 10.)",
+      "setup": {
+        "commands": [
+          "$x = 80"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "syntax",
+          "has": [
+            "While"
+          ],
+          "label": "You used While",
+          "fail": "That is not the halving loop. Use a `while` loop."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$x = 80",
+              "equals": "40\n20\n10"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That is not the halving loop. With `$x = 80` it should print `40 20 10`. Change `$x` **inside** the loop, then print it."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$x = 5",
+              "equals": ""
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That is not the halving loop. With `$x = 5` nothing should print: the condition is checked **before** each round."
+        }
+      ],
+      "solution": [
+        "while ($x -gt 10) { $x = $x / 2; $x }"
+      ],
+      "explain": "`while` tests first, then runs. Something inside must change `$x`, or it would never end.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_While.md",
+      "alternatives": [
+        [
+          "while ($x -gt 10) { $x /= 2; $x }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "while ($x -ge 10) { $x = $x / 2; $x }"
+          ],
+          "says": "That is not the halving loop."
+        },
+        {
+          "run": [
+            "while ($x -gt 10) { $x = $x * 2; $x }"
+          ],
+          "says": "That is not the halving loop."
+        },
+        {
+          "run": [
+            "while ($x -gt 10) { $x }"
+          ],
+          "says": "That is not the halving loop."
+        }
+      ]
+    },
+    {
+      "id": "s05-x-l3b",
+      "lesson": "s05-l3",
+      "task": "`$day` holds a number. Use `switch` to print `Mon` for **1**, `Tue` for **2**, and `Other` for anything else.",
+      "setup": {
+        "commands": [
+          "$day = 2"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "syntax",
+          "has": [
+            "Switch"
+          ],
+          "label": "You used Switch",
+          "fail": "That does not give the right word for every number. Use a `switch` statement on `$day`."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$day = 1",
+              "equals": "Mon"
+            },
+            {
+              "set": "$day = 2",
+              "equals": "Tue"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not give the right word for every number. 1 should print `Mon` and 2 `Tue`."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$day = 7",
+              "equals": "Other"
+            },
+            {
+              "set": "$day = 0",
+              "equals": "Other"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not give the right word for every number. Add a `default` block for everything else."
+        }
+      ],
+      "solution": [
+        "switch ($day) { 1 { 'Mon' } 2 { 'Tue' } default { 'Other' } }"
+      ],
+      "explain": "`default` runs when nothing else matched.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Switch.md",
+      "alternatives": [
+        [
+          "switch ($day) { 1 { \"Mon\" } 2 { \"Tue\" } default { \"Other\" } }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "switch ($day) { 1 { 'Mon' } 2 { 'Tue' } }"
+          ],
+          "says": "That does not give the right word for every number."
+        },
+        {
+          "run": [
+            "switch ($day) { 1 { 'Tue' } 2 { 'Mon' } default { 'Other' } }"
+          ],
+          "says": "That does not give the right word for every number."
+        },
+        {
+          "run": [
+            "switch ($day) { 1 { 'Mon' } default { 'Other' } }"
+          ],
+          "says": "That does not give the right word for every number."
+        }
+      ]
+    },
+    {
+      "id": "s05-x-l3c",
+      "lesson": "s05-l3",
+      "task": "`$os` holds text. Use `switch` to print `Old` for `Win10`, `Current` for `Win11`, and `Unknown` for anything else.",
+      "setup": {
+        "commands": [
+          "$os = 'Win11'"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "syntax",
+          "has": [
+            "Switch"
+          ],
+          "label": "You used Switch",
+          "fail": "That does not give the right word for every system. Use a `switch` statement on `$os`."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$os = 'Win10'",
+              "equals": "Old"
+            },
+            {
+              "set": "$os = 'Win11'",
+              "equals": "Current"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not give the right word for every system. `Win10` should print `Old` and `Win11` `Current`."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$os = 'Mac'",
+              "equals": "Unknown"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not give the right word for every system. Add a `default` block for everything else."
+        }
+      ],
+      "solution": [
+        "switch ($os) { 'Win10' { 'Old' } 'Win11' { 'Current' } default { 'Unknown' } }"
+      ],
+      "explain": "`switch` compares one value with each option in turn.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Switch.md",
+      "alternatives": [
+        [
+          "switch ($os) { \"Win10\" { \"Old\" } \"Win11\" { \"Current\" } default { \"Unknown\" } }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "switch ($os) { 'Win10' { 'Current' } 'Win11' { 'Old' } default { 'Unknown' } }"
+          ],
+          "says": "That does not give the right word for every system."
+        },
+        {
+          "run": [
+            "switch ($os) { 'Win10' { 'Old' } 'Win11' { 'Current' } }"
+          ],
+          "says": "That does not give the right word for every system."
+        },
+        {
+          "run": [
+            "switch ($os) { 'Win10' { 'Old' } default { 'Unknown' } }"
+          ],
+          "says": "That does not give the right word for every system."
+        }
+      ]
+    },
+    {
+      "id": "s05-x-l3d",
+      "lesson": "s05-l3",
+      "task": "`$host1` holds a name. Use `switch -Wildcard` to print `Printer` for names starting `PRN-`, `Controller` for names starting `DC-`, and `Other` for the rest.",
+      "setup": {
+        "commands": [
+          "$host1 = 'PRN-07'"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "syntax",
+          "has": [
+            "Switch"
+          ],
+          "label": "You used Switch",
+          "fail": "That does not sort the names correctly. Use a `switch` statement on `$host1`."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$host1 = 'PRN-07'",
+              "equals": "Printer"
+            },
+            {
+              "set": "$host1 = 'DC-02'",
+              "equals": "Controller"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not sort the names correctly. `PRN-07` should print `Printer` and `DC-02` `Controller`. The options need `-Wildcard` and a `*`."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$host1 = 'FS-01'",
+              "equals": "Other"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not sort the names correctly. Add a `default` block."
+        }
+      ],
+      "solution": [
+        "switch -Wildcard ($host1) { 'PRN-*' { 'Printer' } 'DC-*' { 'Controller' } default { 'Other' } }"
+      ],
+      "explain": "`-Wildcard` lets the options use `*`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Switch.md",
+      "alternatives": [
+        [
+          "switch -Wildcard ($host1) { \"PRN-*\" { \"Printer\" } \"DC-*\" { \"Controller\" } default { \"Other\" } }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "switch ($host1) { 'PRN-*' { 'Printer' } 'DC-*' { 'Controller' } default { 'Other' } }"
+          ],
+          "says": "That does not sort the names correctly."
+        },
+        {
+          "run": [
+            "switch -Wildcard ($host1) { 'PRN-*' { 'Printer' } 'DC-*' { 'Controller' } }"
+          ],
+          "says": "That does not sort the names correctly."
+        },
+        {
+          "run": [
+            "switch -Wildcard ($host1) { 'PRN-*' { 'Controller' } 'DC-*' { 'Printer' } default { 'Other' } }"
+          ],
+          "says": "That does not sort the names correctly."
+        }
+      ]
+    },
+    {
+      "id": "s05-x-l5a",
+      "lesson": "s05-l5",
+      "task": "Wait **250 milliseconds** with `Start-Sleep`, then print `done`.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Start-Sleep",
+          "label": "You used Start-Sleep",
+          "fail": "That is not a 250 millisecond wait followed by `done`. Use `Start-Sleep -Milliseconds 250`."
+        },
+        {
+          "kind": "output",
+          "equals": "done",
+          "label": "It prints done",
+          "fail": "That is not a 250 millisecond wait followed by `done`. After the wait, print `done`."
+        }
+      ],
+      "solution": [
+        "Start-Sleep -Milliseconds 250; 'done'"
+      ],
+      "explain": "`-Milliseconds` works in both 5.1 and 7.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Start-Sleep.md",
+      "alternatives": [
+        [
+          "Start-Sleep -Milliseconds 250\n\"done\""
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "'done'"
+          ],
+          "says": "That is not a 250 millisecond wait followed by `done`."
+        },
+        {
+          "run": [
+            "Start-Sleep -Milliseconds 250"
+          ],
+          "says": "That is not a 250 millisecond wait followed by `done`."
+        },
+        {
+          "run": [
+            "Start-Sleep -Milliseconds 250; 'finished'"
+          ],
+          "says": "That is not a 250 millisecond wait followed by `done`."
+        }
+      ]
+    },
+    {
+      "id": "s05-x-l5b",
+      "lesson": "s05-l5",
+      "task": "Write a polling loop that **checks 4 times**: it prints `poll 1` to `poll 4`, one per line, and waits **50 milliseconds** after each.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Start-Sleep",
+          "label": "You used Start-Sleep",
+          "fail": "That is not four polls with a wait. Add `Start-Sleep -Milliseconds 50` inside the loop."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$null = 0",
+              "equals": "poll 1\npoll 2\npoll 3\npoll 4"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That is not four polls with a wait. It should print `poll 1` to `poll 4`, one per line. Count up inside the loop and stop after 4."
+        }
+      ],
+      "solution": [
+        "$n = 0; while ($n -lt 4) { $n++; \"poll $n\"; Start-Sleep -Milliseconds 50 }"
+      ],
+      "explain": "Check, wait, check again, with a limit.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Start-Sleep.md",
+      "alternatives": [
+        [
+          "for ($n = 1; $n -le 4; $n++) { \"poll $n\"; Start-Sleep -Milliseconds 50 }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$n = 0; while ($n -lt 3) { $n++; \"poll $n\"; Start-Sleep -Milliseconds 50 }"
+          ],
+          "says": "That is not four polls with a wait."
+        },
+        {
+          "run": [
+            "$n = 0; while ($n -lt 4) { $n++; \"poll $n\" }"
+          ],
+          "says": "That is not four polls with a wait."
+        },
+        {
+          "run": [
+            "$n = 0; while ($n -lt 4) { \"poll $n\"; Start-Sleep -Milliseconds 50 }"
+          ],
+          "says": "That is not four polls with a wait."
+        }
+      ]
+    },
+    {
+      "id": "s05-x-l5c",
+      "lesson": "s05-l5",
+      "task": "Poll up to **5 times**, waiting 20 milliseconds between checks. Nothing ever arrives here, so after the last check print `gave up after 5 checks`.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Start-Sleep",
+          "label": "You used Start-Sleep",
+          "fail": "That does not give up after 5 checks. Wait with `Start-Sleep -Milliseconds 20` inside the loop."
+        },
+        {
+          "kind": "output",
+          "contains": "gave up after 5 checks",
+          "label": "The output mentions gave up after 5 checks",
+          "fail": "That does not give up after 5 checks. After the loop ends, say `gave up after 5 checks`."
+        }
+      ],
+      "solution": [
+        "$n = 0; while ($n -lt 5) { $n++; Start-Sleep -Milliseconds 20 }; \"gave up after $n checks\""
+      ],
+      "explain": "A wait needs a limit, and the script should say when it hit it.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Start-Sleep.md",
+      "alternatives": [
+        [
+          "for ($n = 1; $n -le 5; $n++) { Start-Sleep -Milliseconds 20 }; 'gave up after 5 checks'"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "'gave up after 5 checks'"
+          ],
+          "says": "That does not give up after 5 checks."
+        },
+        {
+          "run": [
+            "$n = 0; while ($n -lt 5) { $n++; Start-Sleep -Milliseconds 20 }"
+          ],
+          "says": "That does not give up after 5 checks."
+        },
+        {
+          "run": [
+            "$n = 0; while ($n -lt 3) { $n++; Start-Sleep -Milliseconds 20 }; \"gave up after $n checks\""
+          ],
+          "says": "That does not give up after 5 checks."
+        }
+      ]
+    },
+    {
+      "id": "s05-x-l5d",
+      "lesson": "s05-l5",
+      "task": "Start a loop that could run forever (`while ($true)`), count with `$n`, wait 10 milliseconds each round, and `break` out when `$n` reaches 3. Then print `stopped at 3`.",
+      "checks": [
+        {
+          "kind": "syntax",
+          "has": [
+            "While"
+          ],
+          "label": "You used While",
+          "fail": "That is not a forever-loop with a way out. Use a `while ($true)` loop."
+        },
+        {
+          "kind": "command",
+          "cmdlet": "Start-Sleep",
+          "label": "You used Start-Sleep",
+          "fail": "That is not a forever-loop with a way out. Wait with `Start-Sleep -Milliseconds 10` inside the loop."
+        },
+        {
+          "kind": "output",
+          "equals": "stopped at 3",
+          "label": "It prints stopped at 3",
+          "fail": "That is not a forever-loop with a way out. After the loop, print `stopped at 3`. Use `break` once `$n` reaches 3."
+        }
+      ],
+      "solution": [
+        "$n = 0; while ($true) { $n++; Start-Sleep -Milliseconds 10; if ($n -ge 3) { break } }; \"stopped at $n\""
+      ],
+      "explain": "A forever-loop is fine when it has a limit inside that ends it.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_While.md",
+      "alternatives": [
+        [
+          "$n = 0; while ($true) { $n++; Start-Sleep -Milliseconds 10; if ($n -eq 3) { break } }; \"stopped at $n\""
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$n = 0; while ($true) { $n++; if ($n -ge 3) { break } }; \"stopped at $n\""
+          ],
+          "says": "That is not a forever-loop with a way out."
+        },
+        {
+          "run": [
+            "$n = 0; while ($true) { $n++; Start-Sleep -Milliseconds 10; if ($n -ge 4) { break } }; \"stopped at $n\""
+          ],
+          "says": "That is not a forever-loop with a way out."
+        },
+        {
+          "run": [
+            "'stopped at 3'"
+          ],
+          "says": "That is not a forever-loop with a way out."
+        }
+      ]
+    },
+    {
+      "id": "s05-x-l4a",
+      "lesson": "s05-l4",
+      "task": "`$list` holds two items. Ask whether the list **is `$null`**, with `$null` on the **left**. It should print `False`.",
+      "setup": {
+        "commands": [
+          "$list = 'a','b'"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "uses",
+          "label": "You used the syntax asked for",
+          "operator": [
+            "-eq"
+          ],
+          "fail": "That is not the null question with `$null` on the left. Use the `-eq` operator."
+        },
+        {
+          "kind": "output",
+          "equals": "False",
+          "label": "It prints False",
+          "fail": "That is not the null question with `$null` on the left. It should print `False`. With `$null` on the **left**, `-eq` gives a real yes or no."
+        }
+      ],
+      "solution": [
+        "$null -eq $list"
+      ],
+      "explain": "With a list on the left, `-eq` filters instead of comparing.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
+      "alternatives": [
+        [
+          "$null -eq $list"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$list -eq $null"
+          ],
+          "says": "That is not the null question with `$null` on the left."
+        },
+        {
+          "run": [
+            "$null -ne $list"
+          ],
+          "says": "That is not the null question with `$null` on the left."
+        },
+        {
+          "run": [
+            "$list"
+          ],
+          "says": "That is not the null question with `$null` on the left."
+        }
+      ]
+    },
+    {
+      "id": "s05-x-l4b",
+      "lesson": "s05-l4",
+      "task": "`$list` holds two items. Ask whether the list is **not** `$null`, with `$null` on the **left**. It should print `True`.",
+      "setup": {
+        "commands": [
+          "$list = 'a','b'"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "uses",
+          "label": "You used the syntax asked for",
+          "operator": [
+            "-ne"
+          ],
+          "fail": "That is not the not-null question with `$null` on the left. Use the `-ne` operator."
+        },
+        {
+          "kind": "output",
+          "equals": "True",
+          "label": "It prints True",
+          "fail": "That is not the not-null question with `$null` on the left. It should print `True`. Put `$null` on the left."
+        }
+      ],
+      "solution": [
+        "$null -ne $list"
+      ],
+      "explain": "`$null -ne $list` asks the real question. `$list -ne $null` would list the items.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
+      "alternatives": [
+        [
+          "$null -ne $list "
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$list -ne $null"
+          ],
+          "says": "That is not the not-null question with `$null` on the left."
+        },
+        {
+          "run": [
+            "$null -eq $list"
+          ],
+          "says": "That is not the not-null question with `$null` on the left."
+        },
+        {
+          "run": [
+            "$list"
+          ],
+          "says": "That is not the not-null question with `$null` on the left."
+        }
+      ]
+    },
+    {
+      "id": "s05-x-l4c",
+      "lesson": "s05-l4",
+      "task": "`$none` may be `$null`. Print `Nothing` **only** when it is `$null`, and nothing at all otherwise. Put `$null` on the left.",
+      "setup": {
+        "commands": [
+          "$none = $null"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "syntax",
+          "has": [
+            "If"
+          ],
+          "label": "You used If",
+          "fail": "That does not test for `$null` correctly. Use an `if` statement."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$none = $null",
+              "equals": "Nothing"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not test for `$null` correctly. With `$none = $null` it should print `Nothing`."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$none = 'x'",
+              "equals": ""
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not test for `$null` correctly. With text in `$none` nothing should print."
+        }
+      ],
+      "solution": [
+        "if ($null -eq $none) { 'Nothing' }"
+      ],
+      "explain": "`$null` on the left is the safe habit.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
+      "alternatives": [
+        [
+          "if ($null -eq $none) { \"Nothing\" }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "if ($none) { 'Nothing' }"
+          ],
+          "says": "That does not test for `$null` correctly."
+        },
+        {
+          "run": [
+            "if ($null -ne $none) { 'Nothing' }"
+          ],
+          "says": "That does not test for `$null` correctly."
+        },
+        {
+          "run": [
+            "'Nothing'"
+          ],
+          "says": "That does not test for `$null` correctly."
+        }
+      ]
+    },
+    {
+      "id": "s05-x-l4d",
+      "lesson": "s05-l4",
+      "task": "`$value` holds `0`. Print `Not null` when it is not `$null`, and `Null` when it is. (Remember: 0 is false in a plain `if ($value)`, but it is **not** null.)",
+      "setup": {
+        "commands": [
+          "$value = 0"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "syntax",
+          "has": [
+            "If"
+          ],
+          "label": "You used If",
+          "fail": "That treats `0` as null. Use an `if` statement."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$value = 0",
+              "equals": "Not null"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That treats `0` as null. `0` is a real value, so it should print `Not null`."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$value = $null",
+              "equals": "Null"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That treats `0` as null. `$null` should print `Null`."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$value = \"\"",
+              "equals": "Not null"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That treats `0` as null. An empty text is not `$null`, so it should print `Not null`."
+        }
+      ],
+      "solution": [
+        "if ($null -ne $value) { 'Not null' } else { 'Null' }"
+      ],
+      "explain": "A plain `if ($value)` cannot tell 0 from nothing; `$null -ne $value` can.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
+      "alternatives": [
+        [
+          "if ($null -eq $value) { 'Null' } else { 'Not null' }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "if ($value) { 'Not null' } else { 'Null' }"
+          ],
+          "says": "That treats `0` as null."
+        },
+        {
+          "run": [
+            "if ($null -ne $value) { 'Null' } else { 'Not null' }"
+          ],
+          "says": "That treats `0` as null."
+        },
+        {
+          "run": [
+            "if ($value -eq 0) { 'Not null' } else { 'Null' }"
+          ],
+          "says": "That treats `0` as null."
+        }
+      ]
+    }
+  ],
+  "exams": [
+    {
+      "id": "s05-mid",
+      "kind": "midterm",
+      "title": "Midterm: decisions, loops and switch",
+      "after": "s05-l3",
+      "perLesson": 3,
+      "xp": 50
+    },
+    {
+      "id": "s05-final",
+      "kind": "final",
+      "title": "Section exam: logic, loops and waiting",
+      "perLesson": 2,
+      "xp": 100
+    }
   ]
 }
