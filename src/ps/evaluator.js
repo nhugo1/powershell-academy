@@ -70,13 +70,17 @@ export class Evaluator {
     if (n === 'home') return this.shell.machine.home;
     if (n === 'pwd') return this.shell.pathInfo();
     if (n.startsWith('env:')) return this.shell.envVar(name.slice(4));
-    const v = this.scope.get(n);
+    // $global:x and $script:x live in the top scope (a script run here is the top scope); $local:x is the current one
+    const m = /^(global|script|local):(.+)$/.exec(n);
+    const v = m ? (m[1] === 'local' ? this.scope : this.global).get(m[2]) : this.scope.get(n);
     return v === undefined ? null : v;
   }
   setVar(name, v) {
     const n = name.toLowerCase();
     if (n === 'null') return; // `$null = command` quietly throws the output away (checked in pwsh 7.7.1)
     if (['true', 'false'].includes(n)) throw new PSError(`Cannot overwrite variable ${name} because it is read-only or constant.`, { category: 'WriteError' });
+    const m = /^(global|script|local):(.+)$/.exec(n);
+    if (m) { (m[1] === 'local' ? this.scope : this.global).setLocal(m[2], v); return; }
     this.scope.set(n, v);
   }
 

@@ -1128,5 +1128,924 @@
       "explain": "`ShouldProcess` returns false under `-WhatIf` after printing the preview, so the real work is skipped. That is the same safety switch the built-in cmdlets use.",
       "source": "golden:b06-whatif"
     }
+  ],
+  "examBank": [
+    {
+      "id": "s06-x-l1a",
+      "lesson": "s06-l1",
+      "task": "Define a function **`Get-Square`** with a parameter **`$Number`** that outputs the number **times itself**.",
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Get-Square",
+          "label": "You defined Get-Square",
+          "fail": "That function does not square the number. Define a function named `Get-Square`."
+        },
+        {
+          "kind": "call",
+          "run": "Get-Square -Number 5",
+          "equals": "25",
+          "label": "Get-Square -Number 5 gives 25",
+          "fail": "That function does not square the number. `Get-Square -Number 5` should give `25`."
+        },
+        {
+          "kind": "call",
+          "run": "Get-Square 12",
+          "equals": "144",
+          "label": "Get-Square 12 gives 144",
+          "fail": "That function does not square the number. `Get-Square 12` should give `144`: with one parameter the value can go without its name."
+        }
+      ],
+      "solution": [
+        "function Get-Square { param($Number) $Number * $Number }"
+      ],
+      "explain": "The value passed in lands in the parameter variable, and the result is output automatically.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions.md",
+      "alternatives": [
+        [
+          "function Get-Square { param($Number) return $Number * $Number }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Get-Square { param($Number) $Number * 2 }"
+          ],
+          "says": "That function does not square the number."
+        },
+        {
+          "run": [
+            "function Get-Square { param($Number) $Number }"
+          ],
+          "says": "That function does not square the number."
+        },
+        {
+          "run": [
+            "function Get-Cube { param($Number) $Number * $Number }"
+          ],
+          "says": "That function does not square the number."
+        }
+      ]
+    },
+    {
+      "id": "s06-x-l1b",
+      "lesson": "s06-l1",
+      "task": "Define **`Join-Name`** with two parameters, **`$First`** and **`$Last`**. It outputs the last name, a comma and a space, then the first name (like `Ng, Sam`).",
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Join-Name",
+          "label": "You defined Join-Name",
+          "fail": "That function does not build `Last, First`. Define a function named `Join-Name`."
+        },
+        {
+          "kind": "call",
+          "run": "Join-Name -First 'Sam' -Last 'Ng'",
+          "equals": "Ng, Sam",
+          "label": "Join-Name -First 'Sam' -Last 'Ng' gives Ng, Sam",
+          "fail": "That function does not build `Last, First`. `Join-Name -First Sam -Last Ng` should give `Ng, Sam`."
+        },
+        {
+          "kind": "call",
+          "run": "Join-Name -Last 'Lee' -First 'Ana'",
+          "equals": "Lee, Ana",
+          "label": "Join-Name -Last 'Lee' -First 'Ana' gives Lee, Ana",
+          "fail": "That function does not build `Last, First`. Parameters are matched by **name**, so their order on the line does not matter."
+        }
+      ],
+      "solution": [
+        "function Join-Name { param($First, $Last) \"$Last, $First\" }"
+      ],
+      "explain": "Two parameters, separated by a comma, in `param( )`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions.md",
+      "alternatives": [
+        [
+          "function Join-Name { param($First,$Last) $Last + \", \" + $First }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Join-Name { param($First, $Last) \"$First, $Last\" }"
+          ],
+          "says": "That function does not build `Last, First`."
+        },
+        {
+          "run": [
+            "function Join-Name { param($First, $Last) \"$Last $First\" }"
+          ],
+          "says": "That function does not build `Last, First`."
+        },
+        {
+          "run": [
+            "function Join-Name { param($First) \"$First\" }"
+          ],
+          "says": "That function does not build `Last, First`."
+        }
+      ]
+    },
+    {
+      "id": "s06-x-l1c",
+      "lesson": "s06-l1",
+      "task": "Define **`Test-Big`** with a `[int]` parameter **`$Number`**. It outputs `True` when the number is **over 100**, and `False` otherwise.",
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Test-Big",
+          "label": "You defined Test-Big",
+          "fail": "That function does not test for over 100. Define a function named `Test-Big`."
+        },
+        {
+          "kind": "call",
+          "run": "Test-Big -Number 150",
+          "equals": "True",
+          "label": "Test-Big -Number 150 gives True",
+          "fail": "That function does not test for over 100. `Test-Big -Number 150` should give `True`."
+        },
+        {
+          "kind": "call",
+          "run": "Test-Big -Number 5",
+          "equals": "False",
+          "label": "Test-Big -Number 5 gives False",
+          "fail": "That function does not test for over 100. `Test-Big -Number 5` should give `False`."
+        },
+        {
+          "kind": "call",
+          "run": "Test-Big -Number 100",
+          "equals": "False",
+          "label": "Test-Big -Number 100 gives False",
+          "fail": "That function does not test for over 100. Exactly 100 is **not** over 100: use `-gt`."
+        }
+      ],
+      "solution": [
+        "function Test-Big { param([int]$Number) $Number -gt 100 }"
+      ],
+      "explain": "A comparison on its own outputs `True` or `False`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions.md",
+      "alternatives": [
+        [
+          "function Test-Big { param([int]$Number) return ($Number -gt 100) }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Test-Big { param([int]$Number) $Number -ge 100 }"
+          ],
+          "says": "That function does not test for over 100."
+        },
+        {
+          "run": [
+            "function Test-Big { param([int]$Number) $Number -lt 100 }"
+          ],
+          "says": "That function does not test for over 100."
+        },
+        {
+          "run": [
+            "function Test-Big { param([int]$Number) $Number }"
+          ],
+          "says": "That function does not test for over 100."
+        }
+      ]
+    },
+    {
+      "id": "s06-x-l1d",
+      "lesson": "s06-l1",
+      "task": "Define **`Get-Area`** with parameters **`$Width`** and **`$Height`** that outputs the **area** (width times height).",
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Get-Area",
+          "label": "You defined Get-Area",
+          "fail": "That function does not give the area. Define a function named `Get-Area`."
+        },
+        {
+          "kind": "call",
+          "run": "Get-Area -Width 3 -Height 4",
+          "equals": "12",
+          "label": "Get-Area -Width 3 -Height 4 gives 12",
+          "fail": "That function does not give the area. `Get-Area -Width 3 -Height 4` should give `12`."
+        },
+        {
+          "kind": "call",
+          "run": "Get-Area -Height 10 -Width 2",
+          "equals": "20",
+          "label": "Get-Area -Height 10 -Width 2 gives 20",
+          "fail": "That function does not give the area. Parameters are matched by name, in any order."
+        }
+      ],
+      "solution": [
+        "function Get-Area { param($Width, $Height) $Width * $Height }"
+      ],
+      "explain": "Two named parameters multiplied together.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions.md",
+      "alternatives": [
+        [
+          "function Get-Area { param($Height,$Width) $Height * $Width }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Get-Area { param($Width, $Height) $Width + $Height }"
+          ],
+          "says": "That function does not give the area."
+        },
+        {
+          "run": [
+            "function Get-Area { param($Width, $Height) $Width }"
+          ],
+          "says": "That function does not give the area."
+        },
+        {
+          "run": [
+            "function Get-Size { param($Width, $Height) $Width * $Height }"
+          ],
+          "says": "That function does not give the area."
+        }
+      ]
+    },
+    {
+      "id": "s06-x-l2a",
+      "lesson": "s06-l2",
+      "task": "Define **`Get-Port`** with a parameter **`$Port`** that has the **default `80`**. It outputs `Port ` and the number (like `Port 80`).",
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Get-Port",
+          "label": "You defined Get-Port",
+          "fail": "That function does not use a default. Define a function named `Get-Port`."
+        },
+        {
+          "kind": "call",
+          "run": "Get-Port",
+          "equals": "Port 80",
+          "label": "Get-Port gives Port 80",
+          "fail": "That function does not use a default. `Get-Port` with no value should give `Port 80`. Give `$Port` a default with `= 80`."
+        },
+        {
+          "kind": "call",
+          "run": "Get-Port -Port 443",
+          "equals": "Port 443",
+          "label": "Get-Port -Port 443 gives Port 443",
+          "fail": "That function does not use a default. `Get-Port -Port 443` should give `Port 443`: a value from the caller replaces the default."
+        }
+      ],
+      "solution": [
+        "function Get-Port { param($Port = 80) \"Port $Port\" }"
+      ],
+      "explain": "The default is used only when the caller leaves the parameter out.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions_Advanced_Parameters.md",
+      "alternatives": [
+        [
+          "function Get-Port { param([int]$Port = 80) \"Port $Port\" }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Get-Port { param($Port) \"Port $Port\" }"
+          ],
+          "says": "That function does not use a default."
+        },
+        {
+          "run": [
+            "function Get-Port { param($Port = 80) \"Port 80\" }"
+          ],
+          "says": "That function does not use a default."
+        },
+        {
+          "run": [
+            "function Get-Port { param($Port = 443) \"Port $Port\" }"
+          ],
+          "says": "That function does not use a default."
+        }
+      ]
+    },
+    {
+      "id": "s06-x-l2b",
+      "lesson": "s06-l2",
+      "task": "Define **`Get-Twice`** with a `[int]` parameter **`$Number`** that outputs the number **times 2**. It must work even when the caller passes the number as text, like `'5'`.",
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Get-Twice",
+          "label": "You defined Get-Twice",
+          "fail": "That function does not turn text into a number. Define a function named `Get-Twice`."
+        },
+        {
+          "kind": "call",
+          "run": "Get-Twice -Number '5'",
+          "equals": "10",
+          "label": "Get-Twice -Number '5' gives 10",
+          "fail": "That function does not turn text into a number. `Get-Twice -Number '5'` should give `10`. Put `[int]` before `$Number`, so the text is turned into a number first (otherwise `'5' * 2` repeats the text)."
+        },
+        {
+          "kind": "call",
+          "run": "Get-Twice -Number 8",
+          "equals": "16",
+          "label": "Get-Twice -Number 8 gives 16",
+          "fail": "That function does not turn text into a number. `Get-Twice -Number 8` should give `16`."
+        }
+      ],
+      "solution": [
+        "function Get-Twice { param([int]$Number) $Number * 2 }"
+      ],
+      "explain": "A type on the parameter converts the value on the way in.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions_Advanced_Parameters.md",
+      "alternatives": [
+        [
+          "function Get-Twice { param([int]$Number) return $Number * 2 }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Get-Twice { param($Number) $Number * 2 }"
+          ],
+          "says": "That function does not turn text into a number."
+        },
+        {
+          "run": [
+            "function Get-Twice { param([int]$Number) $Number }"
+          ],
+          "says": "That function does not turn text into a number."
+        },
+        {
+          "run": [
+            "function Get-Twice { param([int]$Number) $Number + 2 }"
+          ],
+          "says": "That function does not turn text into a number."
+        }
+      ]
+    },
+    {
+      "id": "s06-x-l2c",
+      "lesson": "s06-l2",
+      "task": "Define **`Get-Line`** with parameters **`$Item`** and **`$Qty`**. `$Qty` has the **default `1`**. It outputs the quantity, ` x `, then the item (like `1 x Mouse`).",
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Get-Line",
+          "label": "You defined Get-Line",
+          "fail": "That function does not build the line with the default quantity. Define a function named `Get-Line`."
+        },
+        {
+          "kind": "call",
+          "run": "Get-Line -Item 'Mouse'",
+          "equals": "1 x Mouse",
+          "label": "Get-Line -Item 'Mouse' gives 1 x Mouse",
+          "fail": "That function does not build the line with the default quantity. Without `-Qty` it should give `1 x Mouse`. Give `$Qty` the default `= 1`."
+        },
+        {
+          "kind": "call",
+          "run": "Get-Line -Item 'Cable' -Qty 3",
+          "equals": "3 x Cable",
+          "label": "Get-Line -Item 'Cable' -Qty 3 gives 3 x Cable",
+          "fail": "That function does not build the line with the default quantity. `Get-Line -Item Cable -Qty 3` should give `3 x Cable`."
+        }
+      ],
+      "solution": [
+        "function Get-Line { param($Item, $Qty = 1) \"$Qty x $Item\" }"
+      ],
+      "explain": "Parameters with defaults can be left out; the others must be given.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions_Advanced_Parameters.md",
+      "alternatives": [
+        [
+          "function Get-Line { param($Item,[int]$Qty = 1) \"$Qty x $Item\" }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Get-Line { param($Item, $Qty) \"$Qty x $Item\" }"
+          ],
+          "says": "That function does not build the line with the default quantity."
+        },
+        {
+          "run": [
+            "function Get-Line { param($Item, $Qty = 1) \"$Item x $Qty\" }"
+          ],
+          "says": "That function does not build the line with the default quantity."
+        },
+        {
+          "run": [
+            "function Get-Line { param($Item, $Qty = 2) \"$Qty x $Item\" }"
+          ],
+          "says": "That function does not build the line with the default quantity."
+        }
+      ]
+    },
+    {
+      "id": "s06-x-l2d",
+      "lesson": "s06-l2",
+      "task": "Define **`Set-Temp`** that sets `$temp = 99` **inside** the function. After calling it, `$temp` outside the function must still be empty. (Variables made inside a function are local.)",
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Set-Temp",
+          "label": "You defined Set-Temp",
+          "fail": "That function leaks its variable. Define a function named `Set-Temp`."
+        },
+        {
+          "kind": "call",
+          "run": "Set-Temp; \"[$temp]\"",
+          "equals": "[]",
+          "label": "Set-Temp; \"[$temp]\" gives []",
+          "fail": "That function leaks its variable. After calling `Set-Temp`, `\"[$temp]\"` should give `[]`: the variable must stay inside the function (do not use `$global:`)."
+        }
+      ],
+      "solution": [
+        "function Set-Temp { $temp = 99 }"
+      ],
+      "explain": "A function works on its own bench: its variables are cleared when it ends.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scopes.md",
+      "alternatives": [
+        [
+          "function Set-Temp { $temp = 99; $null = $temp }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Set-Temp { $global:temp = 99 }"
+          ],
+          "says": "That function leaks its variable."
+        },
+        {
+          "run": [
+            "function Set-Temp { $script:temp = 99 }"
+          ],
+          "says": "That function leaks its variable."
+        },
+        {
+          "run": [
+            "function Set-Temp { $temp = 99; $global:temp = $temp }"
+          ],
+          "says": "That function leaks its variable."
+        }
+      ]
+    },
+    {
+      "id": "s06-x-l5a",
+      "lesson": "s06-l5",
+      "task": "Define **`New-Box`**. It creates the folder `C:\\Temp\\box` with `New-Item`, then outputs `done`. The caller must get **only** `done`.",
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "New-Box",
+          "label": "You defined New-Box",
+          "fail": "That function leaks the `New-Item` result. Define a function named `New-Box`."
+        },
+        {
+          "kind": "call",
+          "run": "New-Box",
+          "equals": "done",
+          "label": "New-Box gives done",
+          "fail": "That function leaks the `New-Item` result. Calling `New-Box` should give only `done`. `New-Item` leaks its result: send it to `Out-Null`, or assign it to `$null`."
+        }
+      ],
+      "solution": [
+        "function New-Box { New-Item C:\\Temp\\box -ItemType Directory | Out-Null; 'done' }"
+      ],
+      "explain": "Every result is output unless you say otherwise.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Out-Null.md",
+      "alternatives": [
+        [
+          "function New-Box { $null = New-Item C:\\Temp\\box -ItemType Directory; 'done' }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function New-Box { New-Item C:\\Temp\\box -ItemType Directory; 'done' }"
+          ],
+          "says": "That function leaks the `New-Item` result."
+        },
+        {
+          "run": [
+            "function New-Box { New-Item C:\\Temp\\box -ItemType Directory | Out-Null; 'ok' }"
+          ],
+          "says": "That function leaks the `New-Item` result."
+        },
+        {
+          "run": [
+            "function New-Box { New-Item C:\\Temp\\box -ItemType Directory | Out-Null }"
+          ],
+          "says": "That function leaks the `New-Item` result."
+        }
+      ]
+    },
+    {
+      "id": "s06-x-l5b",
+      "lesson": "s06-l5",
+      "task": "Define **`Get-Two`** that outputs the numbers `1` and `2` (two separate values). `(Get-Two).Count` must give `2`.",
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Get-Two",
+          "label": "You defined Get-Two",
+          "fail": "That function does not output two values. Define a function named `Get-Two`."
+        },
+        {
+          "kind": "call",
+          "run": "(Get-Two).Count",
+          "equals": "2",
+          "label": "(Get-Two).Count gives 2",
+          "fail": "That function does not output two values. `(Get-Two).Count` should give `2`: put each value on its own line, and each is output."
+        }
+      ],
+      "solution": [
+        "function Get-Two { 1; 2 }"
+      ],
+      "explain": "Everything a function outputs comes back, so two lines make a list of two.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions.md",
+      "alternatives": [
+        [
+          "function Get-Two { 1\n2 }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Get-Two { 1 }"
+          ],
+          "says": "That function does not output two values."
+        },
+        {
+          "run": [
+            "function Get-Two { 1; 1; 1 }"
+          ],
+          "says": "That function does not output two values."
+        },
+        {
+          "run": [
+            "function Get-Two { Write-Host 1; Write-Host 2 }"
+          ],
+          "says": "That function does not output two values."
+        }
+      ]
+    },
+    {
+      "id": "s06-x-l5c",
+      "lesson": "s06-l5",
+      "task": "Define **`Stop-Early`** that outputs `first`, then uses `return` to leave, **before** a line that would output `second`. It must give only `first`.",
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Stop-Early",
+          "label": "You defined Stop-Early",
+          "fail": "That function does not stop at `return`. Define a function named `Stop-Early`."
+        },
+        {
+          "kind": "call",
+          "run": "Stop-Early",
+          "equals": "first",
+          "label": "Stop-Early gives first",
+          "fail": "That function does not stop at `return`. `Stop-Early` should give only `first`. Put `return` after `'first'` and before `'second'`."
+        }
+      ],
+      "solution": [
+        "function Stop-Early { 'first'; return; 'second' }"
+      ],
+      "explain": "`return` ends the function at once.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Return.md",
+      "alternatives": [
+        [
+          "function Stop-Early { 'first'\nreturn\n'second' }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Stop-Early { 'first'; 'second' }"
+          ],
+          "says": "That function does not stop at `return`."
+        },
+        {
+          "run": [
+            "function Stop-Early { return; 'first' }"
+          ],
+          "says": "That function does not stop at `return`."
+        },
+        {
+          "run": [
+            "function Stop-Early { 'second' }"
+          ],
+          "says": "That function does not stop at `return`."
+        }
+      ]
+    },
+    {
+      "id": "s06-x-l5d",
+      "lesson": "s06-l5",
+      "task": "Define **`Get-Total`** with parameters **`$A`** and **`$B`** that uses **`return`** to give back `$A + $B`.",
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Get-Total",
+          "label": "You defined Get-Total",
+          "fail": "That function does not return the total. Define a function named `Get-Total`."
+        },
+        {
+          "kind": "syntax",
+          "has": [
+            "Return"
+          ],
+          "label": "You used Return",
+          "fail": "That function does not return the total. Use the `return` keyword."
+        },
+        {
+          "kind": "call",
+          "run": "Get-Total -A 2 -B 3",
+          "equals": "5",
+          "label": "Get-Total -A 2 -B 3 gives 5",
+          "fail": "That function does not return the total. `Get-Total -A 2 -B 3` should give `5`."
+        }
+      ],
+      "solution": [
+        "function Get-Total { param($A, $B) return $A + $B }"
+      ],
+      "explain": "`return` ends the function and gives back one more value.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Return.md",
+      "alternatives": [
+        [
+          "function Get-Total { param($A,$B) return ($A + $B) }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Get-Total { param($A, $B) $A + $B }"
+          ],
+          "says": "That function does not return the total."
+        },
+        {
+          "run": [
+            "function Get-Total { param($A, $B) return $A }"
+          ],
+          "says": "That function does not return the total."
+        },
+        {
+          "run": [
+            "function Get-Total { param($A, $B) return $A * $B }"
+          ],
+          "says": "That function does not return the total."
+        }
+      ]
+    },
+    {
+      "id": "s06-x-l4a",
+      "lesson": "s06-l4",
+      "task": "Define **`Remove-Temp`** with a parameter **`$Path`** that supports `-WhatIf`. Its action text is `Delete temp`. When the real run goes ahead it outputs `Deleted ` and the path.",
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Remove-Temp",
+          "label": "You defined Remove-Temp",
+          "fail": "That function does not support `-WhatIf` the way asked. Define a function named `Remove-Temp`."
+        },
+        {
+          "kind": "call",
+          "run": "Remove-Temp -Path 'C:\\x' -WhatIf",
+          "equals": "What if: Performing the operation \"Delete temp\" on target \"C:\\x\".",
+          "label": "Remove-Temp -Path 'C:\\x' -WhatIf gives What if: Performing the operation \"Delete temp\" on target \"C:\\x\".",
+          "fail": "That function does not support `-WhatIf` the way asked. With `-WhatIf` it should print the \"What if\" line for the action `Delete temp` on the path. Use `[CmdletBinding(SupportsShouldProcess)]` and `$PSCmdlet.ShouldProcess($Path, 'Delete temp')`."
+        },
+        {
+          "kind": "call",
+          "run": "Remove-Temp -Path 'C:\\x'",
+          "equals": "Deleted C:\\x",
+          "label": "Remove-Temp -Path 'C:\\x' gives Deleted C:\\x",
+          "fail": "That function does not support `-WhatIf` the way asked. Without `-WhatIf` it should output `Deleted C:\\x`."
+        }
+      ],
+      "solution": [
+        "function Remove-Temp { [CmdletBinding(SupportsShouldProcess)] param($Path) if ($PSCmdlet.ShouldProcess($Path, 'Delete temp')) { \"Deleted $Path\" } }"
+      ],
+      "explain": "`ShouldProcess` returns false under `-WhatIf` (after printing the line), so the real work is skipped.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions_CmdletBindingAttribute.md",
+      "alternatives": [
+        [
+          "function Remove-Temp { [CmdletBinding(SupportsShouldProcess)] param($Path) if ($PSCmdlet.ShouldProcess($Path, \"Delete temp\")) { \"Deleted $Path\" } }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Remove-Temp { param($Path) \"Deleted $Path\" }"
+          ],
+          "says": "That function does not support `-WhatIf` the way asked."
+        },
+        {
+          "run": [
+            "function Remove-Temp { [CmdletBinding(SupportsShouldProcess)] param($Path) \"Deleted $Path\" }"
+          ],
+          "says": "That function does not support `-WhatIf` the way asked."
+        },
+        {
+          "run": [
+            "function Remove-Temp { [CmdletBinding(SupportsShouldProcess)] param($Path) if ($PSCmdlet.ShouldProcess($Path, 'Remove temp')) { \"Deleted $Path\" } }"
+          ],
+          "says": "That function does not support `-WhatIf` the way asked."
+        }
+      ]
+    },
+    {
+      "id": "s06-x-l4b",
+      "lesson": "s06-l4",
+      "task": "Define **`Restart-Thing`** with a parameter **`$Name`** that supports `-WhatIf`. Its action text is `Restart`. When the real run goes ahead it outputs `Restarting ` and the name.",
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Restart-Thing",
+          "label": "You defined Restart-Thing",
+          "fail": "That function does not support `-WhatIf` the way asked. Define a function named `Restart-Thing`."
+        },
+        {
+          "kind": "call",
+          "run": "Restart-Thing -Name 'DC-01' -WhatIf",
+          "equals": "What if: Performing the operation \"Restart\" on target \"DC-01\".",
+          "label": "Restart-Thing -Name 'DC-01' -WhatIf gives What if: Performing the operation \"Restart\" on target \"DC-01\".",
+          "fail": "That function does not support `-WhatIf` the way asked. With `-WhatIf` it should print the \"What if\" line for the action `Restart` on the name."
+        },
+        {
+          "kind": "call",
+          "run": "Restart-Thing -Name 'DC-01'",
+          "equals": "Restarting DC-01",
+          "label": "Restart-Thing -Name 'DC-01' gives Restarting DC-01",
+          "fail": "That function does not support `-WhatIf` the way asked. Without `-WhatIf` it should output `Restarting DC-01`."
+        }
+      ],
+      "solution": [
+        "function Restart-Thing { [CmdletBinding(SupportsShouldProcess)] param($Name) if ($PSCmdlet.ShouldProcess($Name, 'Restart')) { \"Restarting $Name\" } }"
+      ],
+      "explain": "The two arguments of `ShouldProcess` are the target and the action.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions_CmdletBindingAttribute.md",
+      "alternatives": [
+        [
+          "function Restart-Thing { [CmdletBinding(SupportsShouldProcess)] param($Name) if ($PSCmdlet.ShouldProcess($Name, \"Restart\")) { \"Restarting $Name\" } }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Restart-Thing { param($Name) \"Restarting $Name\" }"
+          ],
+          "says": "That function does not support `-WhatIf` the way asked."
+        },
+        {
+          "run": [
+            "function Restart-Thing { [CmdletBinding(SupportsShouldProcess)] param($Name) if ($PSCmdlet.ShouldProcess('Restart', $Name)) { \"Restarting $Name\" } }"
+          ],
+          "says": "That function does not support `-WhatIf` the way asked."
+        },
+        {
+          "run": [
+            "function Restart-Thing { [CmdletBinding(SupportsShouldProcess)] param($Name) \"Restarting $Name\" }"
+          ],
+          "says": "That function does not support `-WhatIf` the way asked."
+        }
+      ]
+    },
+    {
+      "id": "s06-x-l4c",
+      "lesson": "s06-l4",
+      "task": "Define **`Remove-Note`** that deletes `C:\\ps-test\\notes.txt` with `Remove-Item`, but only when the real run goes ahead. Its action text is `Delete note` and the target is the file path. With `-WhatIf` the file must **still exist**.",
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Remove-Note",
+          "label": "You defined Remove-Note",
+          "fail": "That function deletes even under `-WhatIf`, or does not print the \"What if\" line. Define a function named `Remove-Note`."
+        },
+        {
+          "kind": "call",
+          "run": "Remove-Note -WhatIf",
+          "equals": "What if: Performing the operation \"Delete note\" on target \"C:\\ps-test\\notes.txt\".",
+          "label": "Remove-Note -WhatIf gives What if: Performing the operation \"Delete note\" on target \"C:\\ps-test\\notes.txt\".",
+          "fail": "That function deletes even under `-WhatIf`, or does not print the \"What if\" line. With `-WhatIf` it should print the \"What if\" line for the action `Delete note` on `C:\\ps-test\\notes.txt`."
+        },
+        {
+          "kind": "call",
+          "run": "Remove-Note -WhatIf; Test-Path C:\\ps-test\\notes.txt",
+          "equals": "What if: Performing the operation \"Delete note\" on target \"C:\\ps-test\\notes.txt\".\nTrue",
+          "label": "Remove-Note -WhatIf; Test-Path C:\\ps-test\\notes.txt gives What if: Performing the operation \"Delete note\" on target \"C:\\ps-test\\notes.txt\".\nTrue",
+          "fail": "That function deletes even under `-WhatIf`, or does not print the \"What if\" line. The file must still exist after a `-WhatIf` run: put `Remove-Item` inside the `if ($PSCmdlet.ShouldProcess(...))` block."
+        }
+      ],
+      "solution": [
+        "function Remove-Note { [CmdletBinding(SupportsShouldProcess)] param() $p = 'C:\\ps-test\\notes.txt'; if ($PSCmdlet.ShouldProcess($p, 'Delete note')) { Remove-Item $p } }"
+      ],
+      "explain": "The work goes inside the `if`, so `-WhatIf` only reports it.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions_CmdletBindingAttribute.md",
+      "alternatives": [
+        [
+          "function Remove-Note { [CmdletBinding(SupportsShouldProcess)] param() $p = \"C:\\ps-test\\notes.txt\"; if ($PSCmdlet.ShouldProcess($p, \"Delete note\")) { Remove-Item $p } }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Remove-Note { [CmdletBinding(SupportsShouldProcess)] param() $p = 'C:\\ps-test\\notes.txt'; $PSCmdlet.ShouldProcess($p, 'Delete note') | Out-Null; Remove-Item $p }"
+          ],
+          "says": "That function deletes even under `-WhatIf`, or does not print the \"What if\" line."
+        },
+        {
+          "run": [
+            "function Remove-Note { param() Remove-Item 'C:\\ps-test\\notes.txt' }"
+          ],
+          "says": "That function deletes even under `-WhatIf`, or does not print the \"What if\" line."
+        },
+        {
+          "run": [
+            "function Remove-Note { [CmdletBinding(SupportsShouldProcess)] param() $p = 'C:\\ps-test\\notes.txt'; if ($PSCmdlet.ShouldProcess($p, 'Remove note')) { Remove-Item $p } }"
+          ],
+          "says": "That function deletes even under `-WhatIf`, or does not print the \"What if\" line."
+        }
+      ]
+    },
+    {
+      "id": "s06-x-l4d",
+      "lesson": "s06-l4",
+      "task": "Define **`Clear-Cache`** with a parameter **`$Name`** that supports `-WhatIf`. Its action text is `Clear cache`. When the real run goes ahead it outputs `Cleared ` and the name. A `-WhatIf` run must **not** output `Cleared`.",
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Clear-Cache",
+          "label": "You defined Clear-Cache",
+          "fail": "That function does not support `-WhatIf` the way asked. Define a function named `Clear-Cache`."
+        },
+        {
+          "kind": "call",
+          "run": "Clear-Cache -Name 'web' -WhatIf",
+          "equals": "What if: Performing the operation \"Clear cache\" on target \"web\".",
+          "label": "Clear-Cache -Name 'web' -WhatIf gives What if: Performing the operation \"Clear cache\" on target \"web\".",
+          "fail": "That function does not support `-WhatIf` the way asked. With `-WhatIf` it should print only the \"What if\" line for the action `Clear cache` on the name."
+        },
+        {
+          "kind": "call",
+          "run": "Clear-Cache -Name 'web'",
+          "equals": "Cleared web",
+          "label": "Clear-Cache -Name 'web' gives Cleared web",
+          "fail": "That function does not support `-WhatIf` the way asked. Without `-WhatIf` it should output `Cleared web`."
+        }
+      ],
+      "solution": [
+        "function Clear-Cache { [CmdletBinding(SupportsShouldProcess)] param($Name) if ($PSCmdlet.ShouldProcess($Name, 'Clear cache')) { \"Cleared $Name\" } }"
+      ],
+      "explain": "Without the `if`, the real action would run even under `-WhatIf`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions_CmdletBindingAttribute.md",
+      "alternatives": [
+        [
+          "function Clear-Cache { [CmdletBinding(SupportsShouldProcess)] param($Name) if ($PSCmdlet.ShouldProcess($Name, \"Clear cache\")) { \"Cleared $Name\" } }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Clear-Cache { param($Name) \"Cleared $Name\" }"
+          ],
+          "says": "That function does not support `-WhatIf` the way asked."
+        },
+        {
+          "run": [
+            "function Clear-Cache { [CmdletBinding(SupportsShouldProcess)] param($Name) $PSCmdlet.ShouldProcess($Name, 'Clear cache') | Out-Null; \"Cleared $Name\" }"
+          ],
+          "says": "That function does not support `-WhatIf` the way asked."
+        },
+        {
+          "run": [
+            "function Clear-Cache { [CmdletBinding(SupportsShouldProcess)] param($Name) if ($PSCmdlet.ShouldProcess($Name, 'Clear')) { \"Cleared $Name\" } }"
+          ],
+          "says": "That function does not support `-WhatIf` the way asked."
+        }
+      ]
+    }
+  ],
+  "exams": [
+    {
+      "id": "s06-mid",
+      "kind": "midterm",
+      "title": "Midterm: your first functions",
+      "after": "s06-l5",
+      "perLesson": 3,
+      "xp": 50,
+      "skip": [
+        "s06-l3"
+      ]
+    },
+    {
+      "id": "s06-final",
+      "kind": "final",
+      "title": "Section exam: functions and -WhatIf",
+      "perLesson": 3,
+      "xp": 100,
+      "skip": [
+        "s06-l3",
+        "s06-l6",
+        "s06-l7"
+      ]
+    }
   ]
 }

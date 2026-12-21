@@ -1309,5 +1309,9 @@
  {
   "id": "d-ampm",
   "cmd": "(Get-Date -Date '2027-07-04 9:15 AM').ToString('HH:mm')\n(Get-Date -Date '2026-12-31 11:30 PM').Hour"
+ },
+ {
+  "id": "scope-global",
+  "cmd": "function f { $script:z = 1; $global:z + 1 }\nf\n$z\n$global:q = 5\nfunction g { $global:q = $global:q + 1 }\ng\n$q"
  }
 ]
