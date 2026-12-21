@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=yt-csv-export
+# cmd: Import-Csv C:\ps-test\users.csv | Where-Object Dept -eq IT | Export-Csv C:\ps-test\it.csv\n(Import-Csv C:\ps-test\it.csv).Count
+
+2

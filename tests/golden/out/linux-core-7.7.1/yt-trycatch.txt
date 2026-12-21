@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=yt-trycatch
+# cmd: try { Get-Content C:\ps-test\nope.txt -ErrorAction Stop } catch { 'Missing file' }
+
+Missing file

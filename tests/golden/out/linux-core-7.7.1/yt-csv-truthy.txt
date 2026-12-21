@@ -1,0 +1,10 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=yt-csv-truthy
+# cmd: Import-Csv C:\ps-test\users.csv | Where-Object { $_.Locked } | Select-Object Name
+
+
+Name
+----
+Sam
+Ana
+Lee
+

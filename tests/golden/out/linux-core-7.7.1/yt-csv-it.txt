@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=yt-csv-it
+# cmd: Import-Csv C:\ps-test\users.csv | Where-Object Dept -eq IT | Select-Object -ExpandProperty Name
+
+Sam
+Lee

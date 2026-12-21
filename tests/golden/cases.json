@@ -1255,5 +1255,55 @@
   "cmd": "Write-Host 'Press q to quit.'\nwhile ($true) {\n  if ([Console]::KeyAvailable) {\n    $key = [Console]::ReadKey($true)\n    if ($key.KeyChar -eq 'q') { break }\n    Write-Host \"You pressed: $($key.KeyChar)\"\n  }\n  Start-Sleep -Milliseconds 200\n}\n'stopped'",
   "stdin": "abq",
   "sim": false
+ },
+ {
+  "id": "yt-csv-it",
+  "cmd": "Import-Csv C:\\ps-test\\users.csv | Where-Object Dept -eq IT | Select-Object -ExpandProperty Name",
+  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'",
+  "real": true
+ },
+ {
+  "id": "yt-csv-locked",
+  "cmd": "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Locked -eq 'True' } | Select-Object Name, Dept",
+  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'",
+  "real": true
+ },
+ {
+  "id": "yt-csv-truthy",
+  "cmd": "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Locked } | Select-Object Name",
+  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'",
+  "real": true
+ },
+ {
+  "id": "yt-csv-export",
+  "cmd": "Import-Csv C:\\ps-test\\users.csv | Where-Object Dept -eq IT | Export-Csv C:\\ps-test\\it.csv\n(Import-Csv C:\\ps-test\\it.csv).Count",
+  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'",
+  "real": true
+ },
+ {
+  "id": "yt-trycatch",
+  "cmd": "try { Get-Content C:\\ps-test\\nope.txt -ErrorAction Stop } catch { 'Missing file' }",
+  "real": true
+ },
+ {
+  "id": "yt-errvar",
+  "cmd": "Get-Item C:\\ps-test\\nope.txt -ErrorAction SilentlyContinue -ErrorVariable myErr\n$myErr.Count",
+  "real": true
+ },
+ {
+  "id": "yt-outfile",
+  "cmd": "'start' | Out-File C:\\ps-test\\log.txt\n'done' | Out-File C:\\ps-test\\log.txt -Append\nGet-Content C:\\ps-test\\log.txt",
+  "real": true
+ },
+ {
+  "id": "yt-testpath",
+  "cmd": "$path = 'C:\\ps-test\\nope.txt'\nif (Test-Path $path) { 'Found' } else { 'Missing' }",
+  "real": true
+ },
+ {
+  "id": "yt-addcontent",
+  "cmd": "Add-Content C:\\ps-test\\notes.txt -Value Closed\nGet-Content C:\\ps-test\\notes.txt",
+  "real": true,
+  "pre": "Set-Content C:\\ps-test\\notes.txt -Value 'Practice folder for PowerShell Academy.','Safe to delete things here.'"
  }
 ]

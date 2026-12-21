@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=yt-outfile
+# cmd: 'start' | Out-File C:\ps-test\log.txt\n'done' | Out-File C:\ps-test\log.txt -Append\nGet-Content C:\ps-test\log.txt
+
+start
+done

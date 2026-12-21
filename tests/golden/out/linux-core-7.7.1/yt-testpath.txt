@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=yt-testpath
+# cmd: $path = 'C:\ps-test\nope.txt'\nif (Test-Path $path) { 'Found' } else { 'Missing' }
+
+Missing

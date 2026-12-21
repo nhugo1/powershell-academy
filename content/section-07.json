@@ -55,6 +55,70 @@
           "optionsAreOutput": true
         },
         {
+          "type": "yourturn",
+          "id": "s07-y1",
+          "title": "Your turn: make it stop",
+          "task": "Read `C:\\ps-test\\nope.txt` (it does not exist) with `Get-Content` so that the missing file is a **terminating** error, one a `catch` could handle.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Get-Content",
+              "label": "You used Get-Content",
+              "fail": "Use `Get-Content` to read the file."
+            },
+            {
+              "kind": "command",
+              "cmdlet": "Get-Content",
+              "label": "You used -ErrorAction Stop",
+              "fail": "Add `-ErrorAction Stop` so the error becomes terminating.",
+              "params": {
+                "ErrorAction": "Stop"
+              }
+            }
+          ],
+          "hints": [
+            "The parameter that changes how a command reacts to an error is `-ErrorAction`.",
+            "`Get-Content C:\\ps-test\\nope.txt -ErrorAction Stop`"
+          ],
+          "solution": [
+            "Get-Content C:\\ps-test\\nope.txt -ErrorAction Stop"
+          ],
+          "explain": "`-ErrorAction Stop` escalates a non-terminating error to a terminating one. Without it, the error is shown and the script carries on.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_CommonParameters.md",
+          "alternatives": [
+            [
+              "Get-Content -Path C:\\ps-test\\nope.txt -ErrorAction Stop"
+            ],
+            [
+              "gc C:\\ps-test\\nope.txt -ea Stop"
+            ],
+            [
+              "Get-Content C:\\ps-test\\nope.txt -ErrorAction:Stop"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-Content C:\\ps-test\\nope.txt"
+              ],
+              "says": "Add `-ErrorAction Stop`"
+            },
+            {
+              "run": [
+                "Get-Content C:\\ps-test\\nope.txt -ErrorAction SilentlyContinue"
+              ],
+              "says": "Add `-ErrorAction Stop`"
+            },
+            {
+              "run": [
+                "Get-Item C:\\ps-test\\nope.txt -ErrorAction Stop"
+              ],
+              "says": "Use `Get-Content`"
+            }
+          ]
+        },
+        {
           "type": "idea",
           "title": "Error action values are a volume knob",
           "md": "`-ErrorAction` is a volume knob for how a command reacts to a problem. `Continue` (the default) is normal volume: show the error and keep going. `SilentlyContinue` is **mute**: no message, keep going. `Stop` is the loudest: it stops. `Inquire` pauses and asks you what to do.\n\nThe tricky one is mute. The problem still happened; you just aren't being told. The next lessons show where the muted errors go, because a script that mutes errors on an action that *changes* things can fail without anyone knowing.\n\n**Memory trick:** *Continue = talk, SilentlyContinue = mute, Stop = alarm, Inquire = ask.*",
@@ -121,12 +185,166 @@
           "optionsAreOutput": true
         },
         {
+          "type": "yourturn",
+          "id": "s07-y2",
+          "title": "Your turn: catch a missing file",
+          "task": "`$path` holds a file path. Write a `try` / `catch` that **reads that file**, and prints `Missing file` if it cannot be read. (Mind the trap: the error must reach `catch`.)",
+          "setup": {
+            "commands": [
+              "$path = 'C:\\ps-test\\nope.txt'"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "syntax",
+              "has": [
+                "Try"
+              ],
+              "label": "You used try",
+              "fail": "Use `try { }` and `catch { }`."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$path = 'C:\\ps-test\\nope.txt'",
+                  "equals": "Missing file"
+                }
+              ],
+              "label": "A missing file gives Missing file",
+              "fail": "With a missing file it should print `Missing file`. The error is non-terminating unless you add `-ErrorAction Stop`: then `catch` runs."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$path = 'C:\\ps-test\\notes.txt'",
+                  "equals": "Practice folder for PowerShell Academy.\nSafe to delete things here."
+                }
+              ],
+              "label": "A real file is printed",
+              "fail": "With a file that exists it should print the file, without `Missing file`."
+            }
+          ],
+          "hints": [
+            "Put the read in `try`. Which switch makes the error reach `catch`?",
+            "`try { Get-Content $path -ErrorAction Stop } catch { 'Missing file' }`"
+          ],
+          "solution": [
+            "try { Get-Content $path -ErrorAction Stop } catch { 'Missing file' }"
+          ],
+          "explain": "`catch` only runs for terminating errors, so `-ErrorAction Stop` is what makes it work. When the file exists, nothing goes wrong and `catch` is skipped.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Try_Catch_Finally.md",
+          "alternatives": [
+            [
+              "try {\n  Get-Content -Path $path -ErrorAction Stop\n} catch {\n  'Missing file'\n}"
+            ],
+            [
+              "try { Get-Content $path -ErrorAction Stop } catch { Write-Output 'Missing file' }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "try { Get-Content $path } catch { 'Missing file' }"
+              ],
+              "says": "With a missing file it should print `Missing file`"
+            },
+            {
+              "run": [
+                "try { Get-Content $path -ErrorAction Stop } catch { 'Oops' }"
+              ],
+              "says": "With a missing file it should print `Missing file`"
+            },
+            {
+              "run": [
+                "Get-Content $path -ErrorAction Stop"
+              ],
+              "says": "Use `try { }`"
+            }
+          ]
+        },
+        {
           "type": "code",
           "title": "finally",
           "md": "`finally` runs every time, error or not. Use it for cleanup.",
           "code": "try {\n  throw 'Disk full'\n} catch {\n  \"Error: $_\"\n} finally {\n  'Cleanup runs'\n}",
           "source": "golden:b07-finally",
           "after": "`throw` creates a terminating error with your own message."
+        },
+        {
+          "type": "yourturn",
+          "id": "s07-y3",
+          "title": "Your turn: cleanup always runs",
+          "task": "Write a `try` that **throws** an error with the text `boom`, a `catch` that prints `caught`, and a `finally` that prints `cleanup`. It should print `caught`, then `cleanup`.",
+          "checks": [
+            {
+              "kind": "syntax",
+              "has": [
+                "Try"
+              ],
+              "label": "You used try",
+              "fail": "Use `try { }`, `catch { }` and `finally { }`."
+            },
+            {
+              "kind": "syntax",
+              "has": [
+                "Throw"
+              ],
+              "label": "You used throw",
+              "fail": "Use `throw 'boom'` to create a terminating error."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$null = 0",
+                  "equals": "caught\ncleanup"
+                }
+              ],
+              "label": "It prints caught, then cleanup",
+              "fail": "It should print `caught` and then `cleanup`, one per line."
+            }
+          ],
+          "hints": [
+            "Three blocks: the risky part, the net, the cleanup crew.",
+            "`try { throw 'boom' } catch { 'caught' } finally { 'cleanup' }`"
+          ],
+          "solution": [
+            "try { throw 'boom' } catch { 'caught' } finally { 'cleanup' }"
+          ],
+          "explain": "`throw` makes a terminating error, so `catch` runs. `finally` runs every time, error or not, so it is the right place for cleanup.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Try_Catch_Finally.md",
+          "alternatives": [
+            [
+              "try {\n  throw 'boom'\n} catch {\n  'caught'\n} finally {\n  'cleanup'\n}"
+            ],
+            [
+              "try { throw \"boom\" } catch { \"caught\" } finally { \"cleanup\" }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "try { throw 'boom' } catch { 'caught' }"
+              ],
+              "says": "It should print `caught` and then `cleanup`"
+            },
+            {
+              "run": [
+                "try { 'fine' } catch { 'caught' } finally { 'cleanup' }"
+              ],
+              "says": "Use `throw"
+            },
+            {
+              "run": [
+                "try { throw 'boom' } catch { 'cleanup' } finally { 'caught' }"
+              ],
+              "says": "It should print `caught` and then `cleanup`"
+            }
+          ]
         },
         {
           "type": "code",
@@ -175,6 +393,78 @@
           "md": "`-ErrorVariable` stores this command's errors in a variable you name (without the `$`):",
           "code": "Get-Item C:\\ps-test\\nope.txt -ErrorAction SilentlyContinue -ErrorVariable problems\n$problems.Count",
           "source": "golden:b07-errvar"
+        },
+        {
+          "type": "yourturn",
+          "id": "s07-y4",
+          "title": "Your turn: hide it, but keep it",
+          "task": "Run `Get-Item C:\\ps-test\\nope.txt` so that **no error is shown**, but the error is **saved in a variable called `myErr`**. Then print how many errors `$myErr` holds.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Get-Item",
+              "label": "You used Get-Item",
+              "fail": "Run `Get-Item` on the missing file."
+            },
+            {
+              "kind": "command",
+              "cmdlet": "Get-Item",
+              "label": "You used -ErrorVariable myErr",
+              "fail": "Add `-ErrorVariable myErr` (no `$` in the name).",
+              "params": {
+                "ErrorVariable": "myErr"
+              }
+            },
+            {
+              "kind": "output",
+              "equals": "1",
+              "label": "It prints 1",
+              "fail": "It should print `1`: the one error that was saved. Check the variable name in `-ErrorVariable`."
+            }
+          ],
+          "hints": [
+            "Two parameters: one hides the error, one stores it. Then a second line reads the count.",
+            "`Get-Item C:\\ps-test\\nope.txt -ErrorAction SilentlyContinue -ErrorVariable myErr` then `$myErr.Count`"
+          ],
+          "solution": [
+            "Get-Item C:\\ps-test\\nope.txt -ErrorAction SilentlyContinue -ErrorVariable myErr",
+            "$myErr.Count"
+          ],
+          "explain": "`-ErrorVariable` gets the name **without** the `$`. The error is hidden from the screen, but not gone: it is in your variable (and in `$Error`).",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_CommonParameters.md",
+          "alternatives": [
+            [
+              "Get-Item C:\\ps-test\\nope.txt -ea SilentlyContinue -ev myErr",
+              "$myErr.Count"
+            ],
+            [
+              "Get-Item -Path C:\\ps-test\\nope.txt -ErrorAction SilentlyContinue -ErrorVariable myErr",
+              "$myErr.Count"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-Item C:\\ps-test\\nope.txt -ErrorAction SilentlyContinue",
+                "$myErr.Count"
+              ],
+              "says": "-ErrorVariable myErr"
+            },
+            {
+              "run": [
+                "Get-Item C:\\ps-test\\notes.txt -ErrorVariable myErr",
+                "$myErr.Count"
+              ],
+              "says": "It should print `1`"
+            },
+            {
+              "run": [
+                "Get-Item C:\\ps-test\\nope.txt -ErrorAction SilentlyContinue -ErrorVariable myErr"
+              ],
+              "says": "It should print `1`"
+            }
+          ]
         },
         {
           "type": "idea",

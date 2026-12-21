@@ -177,3 +177,15 @@ New lessons: s02-l8 (copy, move, rename), s04-l6 to s04-l9 (methods, split/join/
 ## "Your turn" typing steps (v0.11.0)
 
 A new lesson step type where the learner types the command. Each task's expected result is checked in the simulator against the reference answer, and the tests also run alternative correct answers and common wrong answers (see `tests/content/yourturn.test.js`). Every step cites the docs or a golden case for the behavior it tests; anything not verified is marked `verify` in its own step.
+
+### "Your turn" content, sections 1–8 (v0.12.0)
+
+78 typing steps: S1 7, S2 12, S3 11, S4 18, S5 11, S6 4, S7 4, S8 11. Sections 9–12 have none, and a test enforces it.
+
+**Checked in real PowerShell 7.7.1 (Linux), by running each reference answer there and comparing with the simulator:** every step that only uses the language (strings, operators, dates, `if`/`switch`/loops, functions, `try`/`catch`, JSON). The file steps on `C:\ps-test` have golden cases `yt-*` (CSV filter and export, `Out-File -Append`, `Add-Content`, `Test-Path`, `-ErrorVariable`, `try`/`catch` with `-ErrorAction Stop`).
+
+**Checked against the docs only (the task depends on the Windows fixture, so there is no Linux capture):** services (`Get-Service`), the `C:\Logs`, `C:\Temp` and `C:\Users\tech` listings, `Get-Help`/`Get-Command` lookups, `Join-Path` (the Windows `\` result), `Remove-Item`, `Rename-Item`, `Copy-Item` and `Set-Location` on the practice PC. Each step cites its Microsoft Learn page in its `source`.
+
+**Difference found while testing:** in PowerShell 7.7.1 `Export-Csv -NoTypeInformation` prints an *obsolete* warning, because the type line is no longer written. The step `s08-y3` therefore uses plain `Export-Csv` and its explanation says Windows PowerShell 5.1 still needs `-NoTypeInformation`.
+
+**Known grading limits:** a check looks at the result and the syntax the step asked for, not every possible way of writing it. Output checks compare the simulator's output, so a column order that differs (for example a custom object with its properties in another order) is graded as different.

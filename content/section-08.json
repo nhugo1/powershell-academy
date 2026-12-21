@@ -35,6 +35,67 @@
           "source": "golden:b08-import-where"
         },
         {
+          "type": "yourturn",
+          "id": "s08-y1",
+          "title": "Your turn: the IT team",
+          "task": "`C:\\ps-test\\users.csv` has the columns Name, Dept and Locked. Show **just the names** (plain text) of the users whose **Dept is IT**.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Import-Csv",
+              "label": "You used Import-Csv",
+              "fail": "Read the file with `Import-Csv` first."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Import-Csv C:\\ps-test\\users.csv | Where-Object Dept -eq IT | Select-Object -ExpandProperty Name",
+              "label": "The result is the one asked for",
+              "fail": "That is not just the names of the IT users. Filter the rows on `Dept`, then pull out `Name`."
+            }
+          ],
+          "hints": [
+            "Read the file, filter on the Dept column, then take only the Name.",
+            "`Import-Csv C:\\ps-test\\users.csv | Where-Object Dept -eq IT | Select-Object -ExpandProperty Name`"
+          ],
+          "solution": [
+            "Import-Csv C:\\ps-test\\users.csv | Where-Object Dept -eq IT | Select-Object -ExpandProperty Name"
+          ],
+          "explain": "Every row is an object with a property per column. `Where-Object` filters on `Dept`, and `-ExpandProperty Name` outputs the plain values.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Import-Csv.md",
+          "alternatives": [
+            [
+              "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Dept -eq 'IT' } | ForEach-Object { $_.Name }"
+            ],
+            [
+              "(Import-Csv C:\\ps-test\\users.csv | Where-Object Dept -eq 'IT').Name"
+            ],
+            [
+              "Import-Csv C:\\ps-test\\users.csv | Where-Object Dept -eq IT | Select-Object -ExpandProperty Name"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Import-Csv C:\\ps-test\\users.csv"
+              ],
+              "says": "not just the names"
+            },
+            {
+              "run": [
+                "Import-Csv C:\\ps-test\\users.csv | Where-Object Dept -eq HR | Select-Object -ExpandProperty Name"
+              ],
+              "says": "not just the names"
+            },
+            {
+              "run": [
+                "Import-Csv C:\\ps-test\\users.csv | Where-Object Dept -eq IT"
+              ],
+              "says": "not just the names"
+            }
+          ]
+        },
+        {
           "type": "predict",
           "title": "Everything is text",
           "md": "What type is the **Locked** value?",
@@ -79,6 +140,64 @@
           "source": "golden:b08-true-compare"
         },
         {
+          "type": "yourturn",
+          "id": "s08-y2",
+          "title": "Your turn: who is locked?",
+          "task": "Show **Name and Dept** for the users who are **locked** (the Locked column says `True`). Beware: the CSV holds **text**, even for True and False.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Import-Csv",
+              "label": "You used Import-Csv",
+              "fail": "Read the file with `Import-Csv` first."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Locked -eq 'True' } | Select-Object Name, Dept",
+              "label": "The result is the one asked for",
+              "fail": "That is not only the locked users. `'False'` is also a non-empty text, so a plain `{ $_.Locked }` keeps everyone. Compare with `-eq 'True'`."
+            }
+          ],
+          "hints": [
+            "Compare the Locked text with `'True'`, then pick the two columns.",
+            "`Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Locked -eq 'True' } | Select-Object Name, Dept`"
+          ],
+          "solution": [
+            "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Locked -eq 'True' } | Select-Object Name, Dept"
+          ],
+          "explain": "A CSV has no types: `False` is the **word** False, and any non-empty word counts as true in a condition. Comparing with `-eq 'True'` asks the real question.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Import-Csv.md",
+          "alternatives": [
+            [
+              "Import-Csv C:\\ps-test\\users.csv | Where-Object Locked -eq True | Select-Object Name, Dept"
+            ],
+            [
+              "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Locked -eq 'True' } | Select-Object -Property Name, Dept"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Locked } | Select-Object Name, Dept"
+              ],
+              "says": "not only the locked users"
+            },
+            {
+              "run": [
+                "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Locked -eq 'False' } | Select-Object Name, Dept"
+              ],
+              "says": "not only the locked users"
+            },
+            {
+              "run": [
+                "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Locked -eq 'True' }"
+              ],
+              "says": "not only the locked users"
+            }
+          ]
+        },
+        {
           "type": "code",
           "title": "Export-Csv",
           "md": "`Export-Csv` writes objects to a CSV file:",
@@ -86,6 +205,73 @@
           "source": "golden:b08-export",
           "note51vs7": "Windows PowerShell 5.1 adds a `#TYPE` line at the top unless you use **-NoTypeInformation**. PowerShell 6 and later do not.",
           "after": "Microsoft's docs: -NoTypeInformation \"is not required in PowerShell 6\"."
+        },
+        {
+          "type": "yourturn",
+          "id": "s08-y3",
+          "title": "Your turn: save the IT team",
+          "task": "Write the **IT users** (rows whose Dept is IT) to a new CSV file, `C:\\ps-test\\it.csv`.",
+          "checks": [
+            {
+              "kind": "state",
+              "path": "C:\\ps-test\\it.csv",
+              "exists": true,
+              "label": "it.csv exists",
+              "fail": "`C:\\ps-test\\it.csv` is not there yet. `Export-Csv` writes objects to a file."
+            },
+            {
+              "kind": "call",
+              "run": "(Import-Csv C:\\ps-test\\it.csv).Count",
+              "equals": "2",
+              "label": "It holds 2 rows",
+              "fail": "`it.csv` should hold exactly the 2 IT users (Sam and Lee)."
+            },
+            {
+              "kind": "state",
+              "path": "C:\\ps-test\\it.csv",
+              "contains": "Lee",
+              "label": "It holds Lee",
+              "fail": "`Lee` is not in `it.csv`."
+            }
+          ],
+          "hints": [
+            "Read, filter, then export. `Export-Csv` takes the file path.",
+            "`Import-Csv C:\\ps-test\\users.csv | Where-Object Dept -eq IT | Export-Csv C:\\ps-test\\it.csv`"
+          ],
+          "solution": [
+            "Import-Csv C:\\ps-test\\users.csv | Where-Object Dept -eq IT | Export-Csv C:\\ps-test\\it.csv"
+          ],
+          "explain": "`Export-Csv` writes the objects it receives, one row each. In PowerShell 7 there is no extra type line. In Windows PowerShell 5.1 the first line of the file is `#TYPE ...` unless you add `-NoTypeInformation` (in PowerShell 7 that switch is accepted but obsolete and prints a warning).",
+          "xp": 5,
+          "source": "golden:yt-csv-export",
+          "alternatives": [
+            [
+              "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Dept -eq 'IT' } | Export-Csv -Path C:\\ps-test\\it.csv -NoTypeInformation"
+            ],
+            [
+              "Import-Csv C:\\ps-test\\users.csv | Where-Object Dept -eq IT | Export-Csv C:\\ps-test\\it.csv"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Import-Csv C:\\ps-test\\users.csv | Export-Csv C:\\ps-test\\it.csv -NoTypeInformation"
+              ],
+              "says": "should hold exactly the 2 IT users"
+            },
+            {
+              "run": [
+                "Import-Csv C:\\ps-test\\users.csv | Where-Object Dept -eq HR | Export-Csv C:\\ps-test\\it.csv -NoTypeInformation"
+              ],
+              "says": "should hold exactly the 2"
+            },
+            {
+              "run": [
+                "Import-Csv C:\\ps-test\\users.csv | Where-Object Dept -eq IT"
+              ],
+              "says": "is not there yet"
+            }
+          ]
         }
       ],
       "setup": {
@@ -119,12 +305,127 @@
           "source": "golden:b08-pscustom"
         },
         {
+          "type": "yourturn",
+          "id": "s08-y4",
+          "title": "Your turn: build an object",
+          "task": "Create a **custom object** with `Name` set to `WS-07` and `Status` set to `Online`, and show it.",
+          "checks": [
+            {
+              "kind": "output",
+              "sameAs": "[pscustomobject]@{ Name = 'WS-07'; Status = 'Online' }",
+              "label": "The result is the one asked for",
+              "fail": "That is not an object with `Name` `WS-07` and `Status` `Online`. Use `[pscustomobject]@{ ... }`."
+            }
+          ],
+          "hints": [
+            "Hashtable `@{ }` with Name and Status, and `[pscustomobject]` in front of it.",
+            "`[pscustomobject]@{ Name = 'WS-07'; Status = 'Online' }`"
+          ],
+          "solution": [
+            "[pscustomobject]@{ Name = 'WS-07'; Status = 'Online' }"
+          ],
+          "explain": "`[pscustomobject]` in front turns the hashtable into a real object, which displays as a table and pipes like any other.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_PSCustomObject.md",
+          "alternatives": [
+            [
+              "[pscustomobject]@{\n  Name = 'WS-07'\n  Status = 'Online'\n}"
+            ],
+            [
+              "[PSCustomObject]@{Name='WS-07';Status='Online'}"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "@{ Name = 'WS-07'; Status = 'Online' }"
+              ],
+              "says": "not an object with"
+            },
+            {
+              "run": [
+                "[pscustomobject]@{ Name = 'WS-07'; Status = 'Offline' }"
+              ],
+              "says": "not an object with"
+            },
+            {
+              "run": [
+                "[pscustomobject]@{ Name = 'WS-08'; Status = 'Online' }"
+              ],
+              "says": "not an object with"
+            }
+          ]
+        },
+        {
           "type": "code",
           "title": "Calculated properties",
           "md": "Select-Object can make a new property from a script block. Size in MB:",
           "code": "[pscustomobject]@{ Name = 'setup.exe'; Length = 73400320 } | Select-Object Name, @{ Name = 'SizeMB'; Expression = { $_.Length / 1MB } }",
           "source": "golden:b08-calc",
           "after": "`@{ Name = ...; Expression = { ... } }` is a calculated property. `1MB` is 1,048,576."
+        },
+        {
+          "type": "yourturn",
+          "id": "s08-y5",
+          "title": "Your turn: a calculated column",
+          "task": "`$f` holds a file object with `Name` and `Length` (bytes). Show its **Name** and a new column **SizeKB** that is `Length` divided by `1KB`.",
+          "setup": {
+            "commands": [
+              "$f = [pscustomobject]@{ Name = 'setup.exe'; Length = 2048 }"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Select-Object",
+              "label": "You used Select-Object",
+              "fail": "Use `Select-Object` with a calculated property."
+            },
+            {
+              "kind": "output",
+              "sameAs": "$f | Select-Object Name, @{ Name = 'SizeKB'; Expression = { $_.Length / 1KB } }",
+              "label": "The result is the one asked for",
+              "fail": "That is not Name and SizeKB. A calculated property is `@{ Name = 'SizeKB'; Expression = { ... } }`."
+            }
+          ],
+          "hints": [
+            "A calculated property is a hashtable with a `Name` and an `Expression` script block.",
+            "`$f | Select-Object Name, @{ Name = 'SizeKB'; Expression = { $_.Length / 1KB } }`"
+          ],
+          "solution": [
+            "$f | Select-Object Name, @{ Name = 'SizeKB'; Expression = { $_.Length / 1KB } }"
+          ],
+          "explain": "The `Expression` runs once for each object, with `$_` as the current one. `1KB` is 1024, so 2048 bytes is 2 KB.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Select-Object.md",
+          "alternatives": [
+            [
+              "$f | Select-Object Name, @{ n = 'SizeKB'; e = { $_.Length / 1KB } }"
+            ],
+            [
+              "$f | Select-Object -Property Name, @{ Name = 'SizeKB'; Expression = { $_.Length / 1024 } }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "$f | Select-Object Name, Length"
+              ],
+              "says": "not Name and SizeKB"
+            },
+            {
+              "run": [
+                "$f | Select-Object Name, @{ Name = 'SizeKB'; Expression = { $_.Length } }"
+              ],
+              "says": "not Name and SizeKB"
+            },
+            {
+              "run": [
+                "$f | Select-Object Name"
+              ],
+              "says": "not Name and SizeKB"
+            }
+          ]
         },
         {
           "type": "idea",
@@ -138,6 +439,72 @@
           "md": "Put parameters in a hashtable and pass it with `@` instead of `$`. Long commands become readable:",
           "code": "$params = @{ Name = 'PRN-01'; Status = 'Offline' }\nfunction Show-Printer { param($Name, $Status) \"$Name is $Status\" }\nShow-Printer @params",
           "source": "golden:b08-splat"
+        },
+        {
+          "type": "yourturn",
+          "id": "s08-y6",
+          "title": "Your turn: splat it",
+          "task": "Put the parameters `Path` = `C:\\Logs` and `Name` = `$true` in a hashtable called **`$params`**. Then run `Get-ChildItem` using **splatting** (`@params`).",
+          "checks": [
+            {
+              "kind": "call",
+              "run": "$params.Count",
+              "equals": "2",
+              "label": "$params holds 2 pairs",
+              "fail": "`$params` should be a hashtable with two pairs: `Path` and `Name`."
+            },
+            {
+              "kind": "command",
+              "cmdlet": "Get-ChildItem",
+              "label": "You ran Get-ChildItem",
+              "fail": "Run `Get-ChildItem @params`."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Get-ChildItem C:\\Logs -Name",
+              "label": "The result is the one asked for",
+              "fail": "It ran, but not as the names in `C:\\Logs`. Splat the hashtable with `@params` (an `@`, not a `$`)."
+            }
+          ],
+          "hints": [
+            "Line 1 builds the hashtable. Line 2 is `Get-ChildItem` and then `@params`.",
+            "`$params = @{ Path = 'C:\\Logs'; Name = $true }` then `Get-ChildItem @params`"
+          ],
+          "solution": [
+            "$params = @{ Path = 'C:\\Logs'; Name = $true }",
+            "Get-ChildItem @params"
+          ],
+          "explain": "Splatting hands the whole hashtable over as named parameters: `@params` is like typing `-Path C:\\Logs -Name`. Long commands become readable.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Splatting.md",
+          "alternatives": [
+            [
+              "$params = @{\n  Path = 'C:\\Logs'\n  Name = $true\n}",
+              "Get-ChildItem @params"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "$params = @{ Path = 'C:\\Logs'; Name = $true }",
+                "Get-ChildItem $params"
+              ],
+              "says": "Splat the hashtable"
+            },
+            {
+              "run": [
+                "$params = @{ Path = 'C:\\Logs' }",
+                "Get-ChildItem @params"
+              ],
+              "says": "should be a hashtable with two pairs"
+            },
+            {
+              "run": [
+                "Get-ChildItem C:\\Logs -Name"
+              ],
+              "says": "should be a hashtable"
+            }
+          ]
         }
       ]
     },
@@ -168,11 +535,162 @@
           "optionsAreOutput": true
         },
         {
+          "type": "yourturn",
+          "id": "s08-y7",
+          "title": "Your turn: knock first",
+          "task": "`$path` holds a path. Write an `if` that prints `Found` when the path **exists**, and `Missing` when it does not. Use `Test-Path`.",
+          "setup": {
+            "commands": [
+              "$path = 'C:\\ps-test\\notes.txt'"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "syntax",
+              "has": [
+                "If"
+              ],
+              "label": "You used if",
+              "fail": "Use an `if` statement."
+            },
+            {
+              "kind": "command",
+              "cmdlet": "Test-Path",
+              "label": "You used Test-Path",
+              "fail": "Use `Test-Path` to ask whether it exists."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$path = 'C:\\ps-test\\notes.txt'",
+                  "equals": "Found"
+                }
+              ],
+              "label": "An existing file gives Found",
+              "fail": "With a file that exists it should print `Found`."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$path = 'C:\\ps-test\\nope.txt'",
+                  "equals": "Missing"
+                }
+              ],
+              "label": "A missing file gives Missing",
+              "fail": "With a file that does not exist it should print `Missing`."
+            }
+          ],
+          "hints": [
+            "`Test-Path` answers True or False, which is just what `if` needs.",
+            "`if (Test-Path $path) { 'Found' } else { 'Missing' }`"
+          ],
+          "solution": [
+            "if (Test-Path $path) { 'Found' } else { 'Missing' }"
+          ],
+          "explain": "`Test-Path` is the knock on the door. Its True or False answer goes straight into the `if` condition.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Test-Path.md",
+          "alternatives": [
+            [
+              "if (Test-Path -Path $path) { 'Found' } else { 'Missing' }"
+            ],
+            [
+              "if (-not (Test-Path $path)) { 'Missing' } else { 'Found' }"
+            ],
+            [
+              "if (Test-Path $path) {\n  'Found'\n} else {\n  'Missing'\n}"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "if (Test-Path $path) { 'Found' }"
+              ],
+              "says": "it should print `Missing`"
+            },
+            {
+              "run": [
+                "if (Test-Path $path) { 'Missing' } else { 'Found' }"
+              ],
+              "says": "it should print `Found`"
+            },
+            {
+              "run": [
+                "'Found'"
+              ],
+              "says": "Use an `if`"
+            }
+          ]
+        },
+        {
           "type": "code",
           "title": "Join-Path",
           "md": "Build paths with `Join-Path` instead of gluing strings, so you never miss or double a `\\`:",
           "code": "Join-Path -Path C:\\ps-test -ChildPath report.txt",
           "source": "golden:b08-join"
+        },
+        {
+          "type": "yourturn",
+          "id": "s08-y8",
+          "title": "Your turn: build a path",
+          "task": "Use **`Join-Path`** to build the path of a file called `report.txt` inside `C:\\Logs`. It should print `C:\\Logs\\report.txt`.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Join-Path",
+              "label": "You used Join-Path",
+              "fail": "Use `Join-Path` rather than gluing text together."
+            },
+            {
+              "kind": "output",
+              "equals": "C:\\Logs\\report.txt",
+              "label": "It prints C:\\Logs\\report.txt",
+              "fail": "It should print `C:\\Logs\\report.txt`."
+            }
+          ],
+          "hints": [
+            "`Join-Path` has a `-Path` and a `-ChildPath`.",
+            "`Join-Path -Path C:\\Logs -ChildPath report.txt`"
+          ],
+          "solution": [
+            "Join-Path -Path C:\\Logs -ChildPath report.txt"
+          ],
+          "explain": "`Join-Path` adds exactly one `\\` between the parts, so you never miss one or double one.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Join-Path.md",
+          "alternatives": [
+            [
+              "Join-Path C:\\Logs report.txt"
+            ],
+            [
+              "Join-Path 'C:\\Logs\\' 'report.txt'"
+            ],
+            [
+              "Join-Path -Path C:\\Logs\\ -ChildPath report.txt"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "'C:\\Logs' + 'report.txt'"
+              ],
+              "says": "Use `Join-Path`"
+            },
+            {
+              "run": [
+                "Join-Path C:\\Temp report.txt"
+              ],
+              "says": "It should print"
+            },
+            {
+              "run": [
+                "Join-Path -Path C:\\Logs -ChildPath old.txt"
+              ],
+              "says": "It should print"
+            }
+          ]
         },
         {
           "type": "code",
@@ -193,6 +711,64 @@
           "md": "`Out-File` sends output to a file. It replaces the file unless you add **-Append**.",
           "code": "'line one' | Out-File C:\\ps-test\\report.txt\nGet-Content C:\\ps-test\\report.txt",
           "source": "golden:b08-outfile"
+        },
+        {
+          "type": "yourturn",
+          "id": "s08-y9",
+          "title": "Your turn: write, then add",
+          "task": "Create `C:\\ps-test\\log.txt` containing `start`, then **add** a second line `done` to the end. Both lines must be in the file. Use `Out-File` for the first line and `-Append` for the second.",
+          "checks": [
+            {
+              "kind": "state",
+              "path": "C:\\ps-test\\log.txt",
+              "contains": "start",
+              "label": "The first line is there",
+              "fail": "`start` is not in `log.txt`. The first `Out-File` writes it."
+            },
+            {
+              "kind": "state",
+              "path": "C:\\ps-test\\log.txt",
+              "contains": "done",
+              "label": "The second line was added",
+              "fail": "`done` is not in `log.txt`. Add it with `-Append`: without it, `Out-File` replaces the file."
+            }
+          ],
+          "hints": [
+            "Two commands: one writes, one appends.",
+            "`'start' | Out-File C:\\ps-test\\log.txt` and `'done' | Out-File C:\\ps-test\\log.txt -Append`"
+          ],
+          "solution": [
+            "'start' | Out-File C:\\ps-test\\log.txt",
+            "'done' | Out-File C:\\ps-test\\log.txt -Append"
+          ],
+          "explain": "`Out-File` replaces the file unless you add `-Append`. That is the whiteboard and the notebook again.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Out-File.md",
+          "alternatives": [
+            [
+              "'start' | Out-File C:\\ps-test\\log.txt",
+              "Add-Content C:\\ps-test\\log.txt -Value 'done'"
+            ],
+            [
+              "'start' | Out-File -FilePath C:\\ps-test\\log.txt",
+              "'done' | Out-File -FilePath C:\\ps-test\\log.txt -Append"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "'start' | Out-File C:\\ps-test\\log.txt",
+                "'done' | Out-File C:\\ps-test\\log.txt"
+              ],
+              "says": "`start` is not in"
+            },
+            {
+              "run": [
+                "'start' | Out-File C:\\ps-test\\log.txt"
+              ],
+              "says": "`done` is not in"
+            }
+          ]
         }
       ]
     },
@@ -214,6 +790,64 @@
           "source": "golden:b08-json"
         },
         {
+          "type": "yourturn",
+          "id": "s08-y10",
+          "title": "Your turn: to JSON",
+          "task": "Turn an object with `Name` = `WS-07` and `Floor` = `3` into JSON on **one line** (compressed).",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "ConvertTo-Json",
+              "label": "You used ConvertTo-Json",
+              "fail": "Pipe the object into `ConvertTo-Json`."
+            },
+            {
+              "kind": "output",
+              "equals": "{\"Name\":\"WS-07\",\"Floor\":3}",
+              "label": "It prints {\"Name\":\"WS-07\",\"Floor\":3}",
+              "fail": "It should print `{\"Name\":\"WS-07\",\"Floor\":3}`: the number 3 stays a number, and `-Compress` puts it on one line."
+            }
+          ],
+          "hints": [
+            "Build the object with `[pscustomobject]@{ }`, then pipe it into `ConvertTo-Json`. One switch removes the line breaks.",
+            "`[pscustomobject]@{ Name = 'WS-07'; Floor = 3 } | ConvertTo-Json -Compress`"
+          ],
+          "solution": [
+            "[pscustomobject]@{ Name = 'WS-07'; Floor = 3 } | ConvertTo-Json -Compress"
+          ],
+          "explain": "`ConvertTo-Json` packs the object. Text gets quotes and the number does not. `-Compress` removes the spaces and line breaks.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/ConvertTo-Json.md",
+          "alternatives": [
+            [
+              "[pscustomobject]@{ Name = 'WS-07'; Floor = 3 } | ConvertTo-Json -Compress"
+            ],
+            [
+              "[pscustomobject]@{Name='WS-07';Floor=3} | ConvertTo-Json -Compress"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "[pscustomobject]@{ Name = 'WS-07'; Floor = 3 } | ConvertTo-Json"
+              ],
+              "says": "It should print `{\"Name\""
+            },
+            {
+              "run": [
+                "[pscustomobject]@{ Name = 'WS-07'; Floor = '3' } | ConvertTo-Json -Compress"
+              ],
+              "says": "It should print `{\"Name\""
+            },
+            {
+              "run": [
+                "[pscustomobject]@{ Name = 'WS-07'; Floor = 3 }"
+              ],
+              "says": "Pipe the object"
+            }
+          ]
+        },
+        {
           "type": "predict",
           "title": "From JSON",
           "md": "Numbers in JSON stay numbers. What prints?",
@@ -228,6 +862,69 @@
           "explain": "Floor came in as the number 2, so 2 + 1 = 3. (A CSV would have given the text \"2\".)",
           "source": "golden:b08-fromjson",
           "optionsAreOutput": true
+        },
+        {
+          "type": "yourturn",
+          "id": "s08-y11",
+          "title": "Your turn: from JSON",
+          "task": "`$j` holds JSON text with a `Floor` number. Convert it to an object and print **the floor plus 10**.",
+          "setup": {
+            "commands": [
+              "$j = '{\"Name\":\"PRN-01\",\"Floor\":2}'"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "ConvertFrom-Json",
+              "label": "You used ConvertFrom-Json",
+              "fail": "Convert the text with `ConvertFrom-Json`."
+            },
+            {
+              "kind": "output",
+              "equals": "12",
+              "label": "It prints 12",
+              "fail": "It should print `12`: the Floor (2) plus 10. JSON numbers stay numbers, so `+` adds."
+            }
+          ],
+          "hints": [
+            "Pipe `$j` into `ConvertFrom-Json`, put that in parentheses, and read `.Floor`.",
+            "`($j | ConvertFrom-Json).Floor + 10`"
+          ],
+          "solution": [
+            "($j | ConvertFrom-Json).Floor + 10"
+          ],
+          "explain": "`ConvertFrom-Json` makes an object. The number 2 stayed a number, so adding 10 gives 12 instead of gluing the text `210`.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/ConvertFrom-Json.md",
+          "alternatives": [
+            [
+              "$o = $j | ConvertFrom-Json; $o.Floor + 10"
+            ],
+            [
+              "($j | ConvertFrom-Json).Floor + 10 "
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "$j | ConvertFrom-Json"
+              ],
+              "says": "It should print `12`"
+            },
+            {
+              "run": [
+                " ($j | ConvertFrom-Json).Floor"
+              ],
+              "says": "It should print `12`"
+            },
+            {
+              "run": [
+                "12"
+              ],
+              "says": "Convert the text"
+            }
+          ]
         },
         {
           "type": "idea",

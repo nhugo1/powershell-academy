@@ -1,0 +1,6 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=yt-addcontent
+# cmd: Add-Content C:\ps-test\notes.txt -Value Closed\nGet-Content C:\ps-test\notes.txt
+
+Practice folder for PowerShell Academy.
+Safe to delete things here.
+Closed

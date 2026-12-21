@@ -1,0 +1,9 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=yt-csv-locked
+# cmd: Import-Csv C:\ps-test\users.csv | Where-Object { $_.Locked -eq 'True' } | Select-Object Name, Dept
+
+
+Name Dept
+---- ----
+Ana  HR
+Lee  IT
+
