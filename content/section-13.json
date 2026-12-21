@@ -377,5 +377,157 @@
       ],
       "source": "docs:MicrosoftDocs/learn/learn-pr/wwl-azure/manage-active-directory-domain-services-use-powershell-cmdlets/includes/2-manage-user-accounts-powershell.md | Manage user accounts with PowerShell (Learn training) + MicrosoftDocs/entra-docs/docs/architecture/service-accounts-computer.md | Secure computer accounts + MicrosoftDocs/windowsserverdocs/WindowsServerDocs/storage/work-folders/deploy-work-folders.md | Deploy Work Folders + MicrosoftDocs/entra-docs/docs/identity/users/users-revoke-access.md | Revoke user access in Microsoft Entra ID + MicrosoftDocs/SupportArticles-docs/support/sql/database-engine/startup-shutdown/gmsa-setup-upgrade-failures.md | gMSA setup and upgrade failures"
     }
+  ],
+  "examBank": [
+    {
+      "id": "s13-x-l1a",
+      "lesson": "s13-l1",
+      "q": "What is the **first** question to ask about a script before running it?",
+      "options": [
+        "What does it change?",
+        "How long is it?",
+        "Who wrote it?",
+        "Is it signed?"
+      ],
+      "answer": 0,
+      "explain": "Look for every verb that is not Get-: Remove, Set, Stop, Add, Disable, Invoke.",
+      "source": "brief"
+    },
+    {
+      "id": "s13-x-l1b",
+      "lesson": "s13-l1",
+      "q": "What does this script change?",
+      "code": "Get-Service | Select-Object Name, Status",
+      "options": [
+        "Nothing: it only reads and shapes output",
+        "The services",
+        "The event log",
+        "The Name column"
+      ],
+      "answer": 0,
+      "explain": "Get- cmdlets read. Select-Object, Sort-Object and Format- only shape output.",
+      "source": "brief"
+    },
+    {
+      "id": "s13-x-l1c",
+      "lesson": "s13-l1",
+      "q": "Which line is a red flag?",
+      "options": [
+        "`Remove-Item C:\\Data -Recurse -Force`",
+        "`Get-ChildItem C:\\Data`",
+        "`Get-Content C:\\Data\\a.txt`",
+        "`Test-Path C:\\Data`"
+      ],
+      "answer": 0,
+      "explain": "A broad Remove-Item with -Recurse -Force is the first thing to stop and understand.",
+      "source": "brief"
+    },
+    {
+      "id": "s13-x-l1d",
+      "lesson": "s13-l1",
+      "q": "A script uses `-Confirm:$false` and you never ran it with `-WhatIf`. What should you do?",
+      "options": [
+        "Run it with `-WhatIf` on a lab PC first",
+        "Run it: -Confirm:$false makes it safe",
+        "Run it twice to be sure",
+        "Delete the `-Confirm` part and run it"
+      ],
+      "answer": 0,
+      "explain": "`-Confirm:$false` removes the safety question, so preview first.",
+      "source": "brief"
+    },
+    {
+      "id": "s13-x-l1e",
+      "lesson": "s13-l1",
+      "q": "A CSV-driven script runs `Disable-ADAccount` for every row. Which review question matters most?",
+      "options": [
+        "How much: how many accounts, and did I check the file?",
+        "Is the file name short?",
+        "Does it use double quotes?",
+        "Is it saved on the desktop?"
+      ],
+      "answer": 0,
+      "explain": "Check the targets: a list of users or PCs multiplies any mistake.",
+      "source": "brief"
+    },
+    {
+      "id": "s13-x-l2a",
+      "lesson": "s13-l2",
+      "q": "A script contains `Get-WmiObject`. Which PowerShell was it probably written for?",
+      "options": [
+        "Windows PowerShell 5.1",
+        "PowerShell 7",
+        "Either: it works in both",
+        "Neither"
+      ],
+      "answer": 0,
+      "explain": "Get-WmiObject was removed in 7. The old word gives away the dialect.",
+      "source": "brief"
+    },
+    {
+      "id": "s13-x-l2b",
+      "lesson": "s13-l2",
+      "q": "What does `-NoTypeInformation` do on `Export-Csv`?",
+      "options": [
+        "Needed in 5.1 to leave out a type line; harmless in 7",
+        "It removes the header row",
+        "It is required in 7 only",
+        "It encrypts the file"
+      ],
+      "answer": 0,
+      "explain": "In PowerShell 7 the type line is no longer written, so the switch is not needed there (and 7.7.1 prints an obsolete warning for it). It is harmless to keep for 5.1.",
+      "source": "brief"
+    },
+    {
+      "id": "s13-x-l2c",
+      "lesson": "s13-l2",
+      "q": "Which cmdlet replaces `Get-EventLog` in PowerShell 7?",
+      "options": [
+        "`Get-WinEvent`",
+        "`Get-Log`",
+        "`Get-CimInstance`",
+        "`Get-EventViewer`"
+      ],
+      "answer": 0,
+      "explain": "The `*-EventLog` cmdlets were removed in 7.",
+      "source": "brief"
+    },
+    {
+      "id": "s13-x-l2d",
+      "lesson": "s13-l2",
+      "q": "A script's error says `Get-WmiObject` is not recognized. What is the quick fix?",
+      "options": [
+        "Rewrite with `Get-CimInstance`, or run the script in 5.1",
+        "Run it as administrator",
+        "Update Windows",
+        "Add `-Force`"
+      ],
+      "answer": 0,
+      "explain": "Both PowerShells are installed side by side, so choose on purpose.",
+      "source": "brief"
+    },
+    {
+      "id": "s13-x-l2e",
+      "lesson": "s13-l2",
+      "q": "Which program runs PowerShell 7?",
+      "options": [
+        "`pwsh.exe`",
+        "`powershell.exe`",
+        "`ps.exe`",
+        "`cmd.exe`"
+      ],
+      "answer": 0,
+      "explain": "`pwsh` is 7, `powershell` is 5.1. Know which one your terminal, RMM or scheduled task uses.",
+      "source": "brief"
+    }
+  ],
+  "exams": [
+    {
+      "id": "s13-final",
+      "kind": "final",
+      "title": "Section exam: Script review",
+      "perLesson": 4,
+      "xp": 100
+    }
   ]
 }

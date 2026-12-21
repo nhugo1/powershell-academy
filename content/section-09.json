@@ -404,5 +404,186 @@
         }
       ]
     }
+  ],
+  "examBank": [
+    {
+      "id": "s09-x-l1a",
+      "lesson": "s09-l1",
+      "q": "In Get-WinEvent filters, which level number means **Error**?",
+      "options": [
+        "2",
+        "1",
+        "3",
+        "4"
+      ],
+      "answer": 0,
+      "explain": "1 Critical, 2 Error, 3 Warning, 4 Information. The lower the number, the bigger the problem.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md"
+    },
+    {
+      "id": "s09-x-l1b",
+      "lesson": "s09-l1",
+      "q": "A forum answer uses `Get-EventLog`. You are in PowerShell 7. What do you use instead?",
+      "options": [
+        "`Get-WinEvent`",
+        "`Get-Log`",
+        "`Get-EventViewer`",
+        "`Get-CimInstance`"
+      ],
+      "answer": 0,
+      "explain": "The `*-EventLog` cmdlets were removed in PowerShell 7. `Get-WinEvent` works in both 5.1 and 7.",
+      "source": "brief"
+    },
+    {
+      "id": "s09-x-l1c",
+      "lesson": "s09-l1",
+      "q": "What does this command read?",
+      "code": "Get-WinEvent -FilterHashtable @{\n  LogName   = 'System'\n  Level     = 2\n  StartTime = (Get-Date).AddDays(-1)\n} -MaxEvents 50",
+      "options": [
+        "System errors from the last day, at most 50 of them",
+        "Every event in the System log",
+        "Application warnings from today",
+        "The newest 50 events of any level"
+      ],
+      "answer": 0,
+      "explain": "`Level = 2` is Error, `LogName` picks the log, and `StartTime` is one day ago. `-MaxEvents 50` stops at 50.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md"
+    },
+    {
+      "id": "s09-x-l1d",
+      "lesson": "s09-l1",
+      "q": "Which key in a `-FilterHashtable` limits the events to those **after** a given time?",
+      "options": [
+        "`StartTime`",
+        "`Since`",
+        "`From`",
+        "`After`"
+      ],
+      "answer": 0,
+      "explain": "The keys include LogName, ProviderName, ID, Level, StartTime and EndTime.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md"
+    },
+    {
+      "id": "s09-x-l2a",
+      "lesson": "s09-l2",
+      "q": "A script uses `Get-WmiObject -Class Win32_OperatingSystem`. It fails in PowerShell 7. What is the fix?",
+      "options": [
+        "Use `Get-CimInstance -ClassName Win32_OperatingSystem`",
+        "Add `-Force` to Get-WmiObject",
+        "Run it as administrator",
+        "Rename the class to `Win32_OS`"
+      ],
+      "answer": 0,
+      "explain": "The WMI v1 cmdlets were removed in PowerShell 7. The CimCmdlets replace them.",
+      "source": "brief"
+    },
+    {
+      "id": "s09-x-l2b",
+      "lesson": "s09-l2",
+      "q": "Which `-Filter` finds processes whose name **starts with P**?",
+      "code": "Get-CimInstance -ClassName Win32_Process -Filter ...",
+      "options": [
+        "`-Filter \"Name like 'P%'\"`",
+        "`-Filter \"Name -like 'P*'\"`",
+        "`-Filter \"Name = P*\"`",
+        "`-Filter \"Name starts P\"`"
+      ],
+      "answer": 0,
+      "explain": "`-Filter` on a CIM command uses WMI's own query language, where the wildcard is `%`.",
+      "source": "brief"
+    },
+    {
+      "id": "s09-x-l2c",
+      "lesson": "s09-l2",
+      "q": "`FreeSpace` and `Size` from `Win32_LogicalDisk` are in which unit?",
+      "options": [
+        "Bytes",
+        "Kilobytes",
+        "Megabytes",
+        "Gigabytes"
+      ],
+      "answer": 0,
+      "explain": "They are bytes, so divide by `1GB` before showing them to a person.",
+      "source": "brief"
+    },
+    {
+      "id": "s09-x-l2d",
+      "lesson": "s09-l2",
+      "q": "How do you turn the byte count in `FreeSpace` into a readable GB figure?",
+      "options": [
+        "With a calculated property that divides by `1GB`",
+        "Add `-GB` to Get-CimInstance",
+        "Use `Format-GB`",
+        "Nothing: it is already in GB"
+      ],
+      "answer": 0,
+      "explain": "A calculated property (Section 8) such as `@{ Name = 'FreeGB'; Expression = { $_.FreeSpace / 1GB } }` gives a readable column.",
+      "source": "brief"
+    },
+    {
+      "id": "s09-x-l3a",
+      "lesson": "s09-l3",
+      "q": "How can PowerShell 7 use a module that was written only for Windows PowerShell 5.1?",
+      "options": [
+        "`Import-Module -Name SomeOldModule -UseWindowsPowerShell`",
+        "`Import-Module -Name SomeOldModule -Legacy`",
+        "`Install-Module -Name SomeOldModule -Version 5.1`",
+        "It cannot: you must rewrite the module"
+      ],
+      "answer": 0,
+      "explain": "The switch runs the module in a hidden 5.1 process and brings the commands over.",
+      "source": "brief"
+    },
+    {
+      "id": "s09-x-l3b",
+      "lesson": "s09-l3",
+      "q": "What does `-UseWindowsPowerShell` do behind the scenes?",
+      "options": [
+        "Starts a hidden Windows PowerShell 5.1 process, runs the module there and passes the commands back",
+        "Converts the module's code to PowerShell 7",
+        "Downloads a newer version of the module",
+        "Switches your whole session to 5.1"
+      ],
+      "answer": 0,
+      "explain": "It is a relay, not a native speaker: it can work, but it is one more thing that can break.",
+      "source": "brief"
+    },
+    {
+      "id": "s09-x-l3c",
+      "lesson": "s09-l3",
+      "q": "An old script is built on many old cmdlets. What is often the simplest way to run it?",
+      "options": [
+        "Run it in Windows PowerShell 5.1",
+        "Rewrite it blindly in 7",
+        "Run it as administrator in 7",
+        "Disable the old cmdlets"
+      ],
+      "answer": 0,
+      "explain": "`pwsh.exe` (7) and `powershell.exe` (5.1) are installed side by side, so you can use 5.1 for old scripts.",
+      "source": "brief"
+    },
+    {
+      "id": "s09-x-l3d",
+      "lesson": "s09-l3",
+      "q": "Which program starts Windows PowerShell 5.1?",
+      "options": [
+        "`powershell.exe`",
+        "`pwsh.exe`",
+        "`ps7.exe`",
+        "`powershellcore.exe`"
+      ],
+      "answer": 0,
+      "explain": "`pwsh.exe` is PowerShell 7; `powershell.exe` is 5.1.",
+      "source": "brief"
+    }
+  ],
+  "exams": [
+    {
+      "id": "s09-final",
+      "kind": "final",
+      "title": "Section exam: Windows diagnostics",
+      "perLesson": 3,
+      "xp": 100
+    }
   ]
 }

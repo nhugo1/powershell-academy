@@ -425,5 +425,186 @@
         }
       ]
     }
+  ],
+  "examBank": [
+    {
+      "id": "s10-x-l1a",
+      "lesson": "s10-l1",
+      "q": "Which command checks whether FS-01 accepts SMB (file sharing) connections?",
+      "options": [
+        "`Test-NetConnection -ComputerName FS-01 -Port 445`",
+        "`Test-NetConnection -ComputerName FS-01 -Port 80`",
+        "`Test-Connection -TargetName FS-01 -Port SMB`",
+        "`Get-NetShare -ComputerName FS-01`"
+      ],
+      "answer": 0,
+      "explain": "Port 445 is SMB. With `-Port`, the result's TcpTestSucceeded says whether the connection worked.",
+      "source": "brief"
+    },
+    {
+      "id": "s10-x-l1b",
+      "lesson": "s10-l1",
+      "q": "Ping to FS-01 works, but the TCP test on port 445 fails. What does that most likely mean?",
+      "options": [
+        "The server is reachable, but the file-sharing service is down or something blocks that port",
+        "The server is switched off",
+        "DNS is broken",
+        "The network cable is unplugged"
+      ],
+      "answer": 0,
+      "explain": "A ping reply means the path and the name work. A failed TCP test on one port points at that service or a firewall.",
+      "source": "brief"
+    },
+    {
+      "id": "s10-x-l1c",
+      "lesson": "s10-l1",
+      "q": "Which property of the `Test-NetConnection -Port` result says whether the port answered?",
+      "options": [
+        "`TcpTestSucceeded`",
+        "`PortOpen`",
+        "`Reachable`",
+        "`PingSucceeded`"
+      ],
+      "answer": 0,
+      "explain": "TcpTestSucceeded is True when the port answers and False when it does not.",
+      "source": "brief"
+    },
+    {
+      "id": "s10-x-l1d",
+      "lesson": "s10-l1",
+      "q": "You type `Test-NetConnection` in PowerShell 7 on a Linux machine. What happens?",
+      "options": [
+        "It is not recognized: it is a Windows command, not part of PowerShell itself",
+        "It works the same as on Windows",
+        "It works but only pings",
+        "It asks you to install a module first"
+      ],
+      "answer": 0,
+      "explain": "The lesson checked this: \"The term 'Test-NetConnection' is not recognized\". The cmdlet belongs to Windows.",
+      "source": "brief"
+    },
+    {
+      "id": "s10-x-l2a",
+      "lesson": "s10-l2",
+      "q": "How many pings does `Test-Connection` send if you give no `-Count`?",
+      "options": [
+        "4",
+        "1",
+        "2",
+        "10"
+      ],
+      "answer": 0,
+      "explain": "By default it sends 4 pings.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Test-Connection.md"
+    },
+    {
+      "id": "s10-x-l2b",
+      "lesson": "s10-l2",
+      "q": "What does `-Quiet` change about `Test-Connection`?",
+      "code": "if (Test-Connection -TargetName PRN-01 -Count 1 -Quiet) { 'Up' } else { 'Down' }",
+      "options": [
+        "It returns only True or False",
+        "It hides errors",
+        "It sends a single ping",
+        "It turns off the reply times"
+      ],
+      "answer": 0,
+      "explain": "That is ideal for an `if`: is it up? then do this, else that.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Test-Connection.md"
+    },
+    {
+      "id": "s10-x-l2c",
+      "lesson": "s10-l2",
+      "q": "A `Test-Connection -TargetName PRN-01` line from the web fails with an unknown-parameter error in Windows PowerShell 5.1. Why?",
+      "options": [
+        "5.1 calls that parameter `-ComputerName`",
+        "5.1 has no Test-Connection",
+        "The printer name is invalid",
+        "`-TargetName` needs administrator rights"
+      ],
+      "answer": 0,
+      "explain": "Test-Connection in 7 uses `-TargetName`; in 5.1 it is `-ComputerName`. `-Count` and `-Quiet` are in both.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Test-Connection.md"
+    },
+    {
+      "id": "s10-x-l2d",
+      "lesson": "s10-l2",
+      "q": "Which of these does Windows PowerShell 5.1's `Test-Connection` **not** have?",
+      "options": [
+        "`-Traceroute`",
+        "`-Count`",
+        "`-Quiet`",
+        "`-ComputerName`"
+      ],
+      "answer": 0,
+      "explain": "5.1 has no `-TcpPort` or `-Traceroute`; those are PowerShell 7.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Test-Connection.md"
+    },
+    {
+      "id": "s10-x-l3a",
+      "lesson": "s10-l3",
+      "q": "What type does `$out = hostname` give you?",
+      "code": "$out = hostname\n$out.GetType().Name",
+      "options": [
+        "`String`: a program returns text",
+        "`PSCustomObject`",
+        "`ComputerInfo`",
+        "`HostName`"
+      ],
+      "answer": 0,
+      "explain": "Programs return lines of text. Cmdlets return objects with properties.",
+      "source": "golden:b10-native"
+    },
+    {
+      "id": "s10-x-l3b",
+      "lesson": "s10-l3",
+      "q": "Why can you not sort the output of `ipconfig` by a property?",
+      "options": [
+        "It is a program that prints text, so there are no properties",
+        "ipconfig is blocked in PowerShell",
+        "Sort-Object only works on files",
+        "You need administrator rights"
+      ],
+      "answer": 0,
+      "explain": "Programs print, cmdlets return objects. If you need to sort, filter or count, use a cmdlet.",
+      "source": "golden:b10-native"
+    },
+    {
+      "id": "s10-x-l3c",
+      "lesson": "s10-l3",
+      "q": "Which cmdlet looks up a DNS name?",
+      "options": [
+        "`Resolve-DnsName`",
+        "`Find-Dns`",
+        "`Get-DnsRecord`",
+        "`Test-Dns`"
+      ],
+      "answer": 0,
+      "explain": "`Resolve-DnsName -Name microsoft.com` is the cmdlet for DNS lookups.",
+      "source": "brief"
+    },
+    {
+      "id": "s10-x-l3d",
+      "lesson": "s10-l3",
+      "q": "`Invoke-WebRequest` is a quick way to check that a web app answers. Which property holds the HTTP result?",
+      "options": [
+        "`StatusCode`",
+        "`Reply`",
+        "`PingStatus`",
+        "`Health`"
+      ],
+      "answer": 0,
+      "explain": "The returned object has StatusCode and Content.",
+      "source": "brief"
+    }
+  ],
+  "exams": [
+    {
+      "id": "s10-final",
+      "kind": "final",
+      "title": "Section exam: Networking",
+      "perLesson": 3,
+      "xp": 100
+    }
   ]
 }

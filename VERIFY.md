@@ -201,3 +201,7 @@ A new lesson step type where the learner types the command. Each task's expected
 ## XP, levels and badges (v0.15.0)
 
 - Game design only; no PowerShell facts. Rank thresholds were chosen from the course total (about 6,900 XP) and are checked by `tests/engine/gamify.test.js`. Existing progress is not converted: XP earned under the old rules keeps its value.
+
+## Choice exams, sections 9-13 (v0.16.0)
+
+- 58 multiple-choice questions (12 each for sections 9-12, 10 for section 13). Every fact comes from the lesson text and its cited Learn page or golden case; none is new. They cannot be run in the simulator, so there is no automatic check of the PowerShell facts beyond the structure test: re-read them when the lessons change. Expected checks: Level numbers (Get-WinEvent docs), 4 default pings and 5.1 vs 7 parameters (Test-Connection docs), ports 5985/5986 and the encryption statement (WinRM security page), `$Using:` and snapshot output (about_Remote_Variables / about_Remote_Output).

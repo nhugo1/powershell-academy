@@ -18,6 +18,7 @@ import { createTerminal } from './terminal.js';
 import { strings } from '../ps/strings.js';
 import { sourceLine } from './steps.js';
 import { celebrate } from './celebrate.js';
+import { shuffledOrder } from './shuffle.js';
 
 export async function renderExam(view, ctx, [examId]) {
   const sec = await sectionOf(examId);
@@ -41,6 +42,7 @@ export async function renderExam(view, ctx, [examId]) {
     const r = rec();
     const per = exam.perLesson || 2;
     const n = testedLessons(sec, exam).length * per;
+    const choiceOnly = (sec.examBank || []).every((q) => q.options);
     const resume = r.current && r.current.ids?.every(byId);
     mount(view, back,
       h('h1', {}, exam.title),
@@ -49,9 +51,9 @@ export async function renderExam(view, ctx, [examId]) {
           ? 'Pass this to unlock the second half of the lessons.'
           : 'Pass this to unlock the next section.'),
         h('ul', {},
-          h('li', {}, `About ${n} questions. You type every answer in a terminal.`),
+          h('li', {}, choiceOnly ? `About ${n} questions. You pick the answer: these lessons are look-only, so the exam tests that you can read and judge commands.` : `About ${n} questions. You type every answer in a terminal.`),
           h('li', {}, `Pass mark: ${PASS_PCT}%, with at least one right answer for every lesson.`),
-          h('li', {}, 'No hints and no Show me. Any correct way of writing it counts.'),
+          h('li', {}, choiceOnly ? 'No hints.' : 'No hints and no Show me. Any correct way of writing it counts.'),
           h('li', {}, 'You see which answers were right at the end, with the fix and the lesson to revisit.'),
           h('li', {}, 'A retake draws different questions where it can.'))),
       examPassed(store.get(), exam.id) && h('p', { class: 'small ok-text' }, r.passedAt
@@ -80,9 +82,33 @@ export async function renderExam(view, ctx, [examId]) {
   const persist = () => saveExamProgress(store, exam.id, { ids: questions.map((q) => q.id), i, results, msgs });
 
   // ------------------------------------------------------------ one question
+  /** A multiple-choice question (look-only sections): pick an answer, shown at the end. */
+  function choiceQuestion() {
+    const q = questions[i];
+    const order = shuffledOrder(q.options.length);
+    const buttons = order.map((j) => h('button', { type: 'button', class: 'option', onclick: () => {
+      results[q.id] = j === q.answer;
+      msgs[q.id] = [];
+      i++;
+      persist();
+      question();
+    } }, mdBlock(q.options[j], 'md inline')));
+    mount(view, back,
+      h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': questions.length, 'aria-valuenow': i + 1 },
+        h('div', { class: 'progress-fill', style: `width:${((i + 1) / questions.length) * 100}%` })),
+      h('p', { class: 'muted small' }, `${exam.title} · question ${i + 1} of ${questions.length}`),
+      h('div', { class: 'yourturn' },
+        h('p', { class: 'idea-label' }, 'Exam question'),
+        mdBlock(q.q),
+        q.code && h('div', { class: 'code-block' }, h('pre', { class: 'mono' }, q.code)),
+        h('div', { class: 'options' }, buttons),
+        h('p', { class: 'small muted' }, 'Tap an answer to continue. You see which were right at the end.')));
+  }
+
   async function question() {
     if (i >= questions.length) { finish(); return; }
     const q = questions[i];
+    if (q.options) { choiceQuestion(); return; }
     const setup = q.setup || sec.lessons.find((l) => l.id === q.lesson)?.setup;
     let sh; let log; let runs = 0;
     const termBox = h('div');
@@ -154,10 +180,11 @@ export async function renderExam(view, ctx, [examId]) {
       missed.length > 0 && h('h2', {}, 'What to fix'),
       ...missed.map((q) => h('div', { class: 'card' },
         h('p', { class: 'small muted' }, lessonTitle(q.lesson)),
-        mdBlock(q.task),
+        mdBlock(q.task || q.q),
+        q.code && h('div', { class: 'code-block' }, h('pre', { class: 'mono' }, q.code)),
         (msgs[q.id] || []).length > 0 && h('ul', {}, msgs[q.id].map((m) => h('li', {}, mdBlock(m, 'md inline')))),
-        h('p', { class: 'small muted' }, 'One good answer:'),
-        h('div', { class: 'sim-out' }, q.solution.join('\n')),
+        q.options ? h('p', {}, h('strong', {}, 'Right answer: '), mdBlock(q.options[q.answer], 'md inline'))
+          : [h('p', { class: 'small muted' }, 'One good answer:'), h('div', { class: 'sim-out' }, q.solution.join('\n'))],
         q.explain && mdBlock(q.explain),
         sourceLine(q))),
       h('div', { class: 'btn-row' },

@@ -96,3 +96,7 @@ A section may add `exams` and an `examBank` to its JSON (no code change):
 - Mastery stars per section (on the section screen): 1 = exam passed, 2 = best 90%+, 3 = 90%+ on the first attempt and no Show me used in that section's Your turn steps.
 - Badges: one "Section N complete" per section (needs the section exam), "Typed it yourself", "Midterm passed", "Sharp", "Clean sheet", "Comeback", "Part A mastered", "It stuck" (25 graduated from Review), 14-day streak; "Perfect quiz" now counts a first attempt only.
 - Review takes missed exam questions and Your turn steps where Show me was used, as typed questions with a terminal.
+
+## Exams for the look-only sections (v0.16.0)
+
+Sections 9 to 13 cannot be practiced in the app, so their section exams are **multiple choice**: an `examBank` entry with `options` and `answer` instead of `checks` (fields `id`, `lesson`, `q`, `code?`, `options`, `answer`, `explain`, `source`). The same rules apply (85%, one right answer per lesson, a retake draws different questions, Unlock anyway after 3 fails), and missed ones come back in Review like quiz questions. Typed questions are not allowed in a `labOnly` section (a test checks this).

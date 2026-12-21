@@ -423,5 +423,186 @@
       ],
       "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/5.1/Microsoft.PowerShell.LocalAccounts/Add-LocalGroupMember.md + MicrosoftDocs/SupportArticles-docs/support/windows-server/remote/remote-desktop-cannot-connect-remote-computer.md | Remote Desktop can't connect to the remote computer"
     }
+  ],
+  "examBank": [
+    {
+      "id": "s11-x-l1a",
+      "lesson": "s11-l1",
+      "q": "Which two ports does PowerShell remoting (WinRM) listen on by default?",
+      "options": [
+        "5985 (HTTP) and 5986 (HTTPS)",
+        "22 and 2222",
+        "3389 and 3390",
+        "80 and 443"
+      ],
+      "answer": 0,
+      "explain": "Memory trick: the last digit goes up when the security does. Either way, WinRM encrypts the conversation after sign-in.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/docs-conceptual/security/remoting/WinRM-Security.md"
+    },
+    {
+      "id": "s11-x-l1b",
+      "lesson": "s11-l1",
+      "q": "Who can connect with PowerShell remoting by default?",
+      "options": [
+        "Members of the Administrators group",
+        "Any signed-in user",
+        "Only the Domain Admins group",
+        "Anyone on the same network"
+      ],
+      "answer": 0,
+      "explain": "By default only Administrators can connect, which is why a typo down the line is dangerous.",
+      "source": "brief"
+    },
+    {
+      "id": "s11-x-l1c",
+      "lesson": "s11-l1",
+      "q": "Is remoting over HTTP (port 5985) sent as clear text?",
+      "options": [
+        "No: WinRM encrypts it after initial authentication",
+        "Yes: only 5986 is encrypted",
+        "Yes, until you enable a firewall rule",
+        "Only passwords are encrypted"
+      ],
+      "answer": 0,
+      "explain": "Microsoft: WinRM always encrypts all PowerShell remoting communication after initial authentication, whether HTTP or HTTPS.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/docs-conceptual/security/remoting/WinRM-Security.md"
+    },
+    {
+      "id": "s11-x-l1d",
+      "lesson": "s11-l1",
+      "q": "A cmdlet has its own `-ComputerName` parameter. Is it using PowerShell remoting?",
+      "options": [
+        "Not necessarily: some use RPC, which needs different firewall rules",
+        "Always: -ComputerName means remoting",
+        "Never: it only works locally",
+        "Yes, over port 5985"
+      ],
+      "answer": 0,
+      "explain": "Cmdlets with their own -ComputerName parameter may use RPC instead of PowerShell remoting.",
+      "source": "brief"
+    },
+    {
+      "id": "s11-x-l2a",
+      "lesson": "s11-l2",
+      "q": "You want to run several commands on one remote PC without reconnecting each time. Which do you use?",
+      "code": "$s = New-PSSession -ComputerName PC-0142\nInvoke-Command -Session $s -ScriptBlock { Get-Process }\nRemove-PSSession $s",
+      "options": [
+        "`New-PSSession`, then reuse the session",
+        "`Invoke-Command` once per command",
+        "`Enter-PSSession` in a script",
+        "`Get-PSSession`"
+      ],
+      "answer": 0,
+      "explain": "New-PSSession creates a persistent connection you can reuse with -Session.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Enter-PSSession.md"
+    },
+    {
+      "id": "s11-x-l2b",
+      "lesson": "s11-l2",
+      "q": "This returns nothing useful. Why? `$svc = 'Spooler'` was set on your PC.",
+      "code": "Invoke-Command -ComputerName PC-0142 -ScriptBlock { Get-Service -Name $svc }",
+      "options": [
+        "`$svc` does not exist on the remote PC: use `$Using:svc`",
+        "`Get-Service` is not allowed remotely",
+        "The script block needs a `param` line",
+        "`-Name` cannot take a variable"
+      ],
+      "answer": 0,
+      "explain": "A script block runs on the remote PC, where your local variables do not exist. `$Using:` sends the value along.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Remote_Variables.md"
+    },
+    {
+      "id": "s11-x-l2c",
+      "lesson": "s11-l2",
+      "q": "You save the output of `Invoke-Command ... { Get-Service -Name Spooler }`. Can you call `.Stop()` on it?",
+      "options": [
+        "No: remote output is a snapshot with properties but no methods",
+        "Yes: it is the live service object",
+        "Yes, but only with -Force",
+        "Only if you used Enter-PSSession"
+      ],
+      "answer": 0,
+      "explain": "Do the change inside the script block, where the real object is.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Remote_Output.md"
+    },
+    {
+      "id": "s11-x-l2d",
+      "lesson": "s11-l2",
+      "q": "`Invoke-Command -ComputerName` is given a long list of PCs. Up to how many does it run on at once by default, and what is the safe habit?",
+      "options": [
+        "32 at a time; test on one PC first",
+        "4 at a time; no habit needed",
+        "All at once; run it twice",
+        "1 at a time; wait for each"
+      ],
+      "answer": 0,
+      "explain": "-ThrottleLimit defaults to 32. A mistake runs everywhere at once, so test on one PC first.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Invoke-Command.md"
+    },
+    {
+      "id": "s11-x-l3a",
+      "lesson": "s11-l3",
+      "q": "A script run by an RMM calls `Read-Host` and PowerShell is in `-NonInteractive` mode. What happens?",
+      "options": [
+        "The prompt fails instead of waiting: no one can answer",
+        "It waits for a person forever",
+        "It uses the default answer",
+        "It skips the line"
+      ],
+      "answer": 0,
+      "explain": "\"PowerShell is in NonInteractive mode. Read and Prompt functionality is not available.\"",
+      "source": "brief"
+    },
+    {
+      "id": "s11-x-l3b",
+      "lesson": "s11-l3",
+      "q": "Which of these is something you should check about your RMM tool before running scripts through it?",
+      "options": [
+        "Which account and which PowerShell version runs the script",
+        "Whether the tool has a dark mode",
+        "How many PCs you manage",
+        "Which keyboard the technician uses"
+      ],
+      "answer": 0,
+      "explain": "Also whether anyone can answer a prompt, and how output and errors come back.",
+      "source": "brief"
+    },
+    {
+      "id": "s11-x-l3c",
+      "lesson": "s11-l3",
+      "q": "Which is a good habit for a script an RMM will run?",
+      "options": [
+        "Take every value as a parameter and avoid prompts",
+        "Ask the user for each value with Read-Host",
+        "Hard-code a password at the top",
+        "Use `-ErrorAction SilentlyContinue` everywhere"
+      ],
+      "answer": 0,
+      "explain": "Write for the night shift: no prompts, all answers on the note, a report at the end.",
+      "source": "brief"
+    },
+    {
+      "id": "s11-x-l3d",
+      "lesson": "s11-l3",
+      "q": "What is an RMM agent?",
+      "options": [
+        "Software on each managed PC that runs the scripts you send it",
+        "A PowerShell cmdlet that restarts PCs",
+        "A type of firewall rule",
+        "The account that signs in to remoting"
+      ],
+      "answer": 0,
+      "explain": "RMM stands for remote monitoring and management.",
+      "source": "brief"
+    }
+  ],
+  "exams": [
+    {
+      "id": "s11-final",
+      "kind": "final",
+      "title": "Section exam: Remoting and RMM",
+      "perLesson": 3,
+      "xp": 100
+    }
   ]
 }

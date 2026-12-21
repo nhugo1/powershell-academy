@@ -1,7 +1,8 @@
 // Exam banks (midterm and section exams made of typed questions):
 //  - structure: every exam covers lessons that have enough questions; ids are unique; ids start with the section id
 //  - each question: reference answer passes, doing nothing fails, alternatives pass, wrong answers fail with the stated message
-//  - a section with exams is live, and sections 9-12 (lab only) never have typed exams
+//  - typed questions (type in a terminal) are graded by running them; choice questions (options + answer) are used for
+//    the look-only sections 9-12, which can never have typed questions
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -20,7 +21,7 @@ for (const sec of sections) {
   if (!sec.exams && !sec.examBank) continue;
 
   test(`${sec.id}: exams are well formed`, () => {
-    assert.ok(sec.live && !sec.labOnly, 'typed exams need a live section');
+    assert.ok(sec.live || sec.examBank.every((q) => q.options), 'typed exams need a live section');
     const kinds = sec.exams.map((e) => e.kind);
     assert.ok(kinds.includes('final'), 'a final exam');
     assert.ok(kinds.filter((k) => k === 'midterm').length <= 1 && kinds.filter((k) => k === 'final').length === 1);
@@ -45,6 +46,21 @@ for (const sec of sections) {
 
   for (const q of sec.examBank) {
     total++;
+    if (q.options) {
+      test(`${sec.id} exam question ${q.id}: choice question is well formed`, () => {
+        assert.ok(q.id.startsWith(sec.id + '-') && !ids.has(q.id), 'unique id starting with the section id');
+        ids.add(q.id);
+        assert.ok(sec.lessons.some((l) => l.id === q.lesson), 'q.lesson must be a lesson of this section');
+        assert.ok(q.q && q.explain, 'question and explanation');
+        assert.ok(q.source || q.verify === true, 'source or verify');
+        assert.ok(Array.isArray(q.options) && q.options.length >= 3 && q.options.length <= 5, '3 to 5 options');
+        assert.ok(new Set(q.options).size === q.options.length, 'options must differ');
+        assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length, 'answer index');
+        assert.ok(!q.checks, 'a choice question has no checks');
+      });
+      continue;
+    }
+    assert.ok(!sec.labOnly, `${q.id}: look-only sections can only have choice questions`);
     const lesson = sec.lessons.find((l) => l.id === q.lesson);
     const setup = q.setup || lesson?.setup;
     const where = `${sec.id} exam question ${q.id}`;
@@ -92,7 +108,7 @@ for (const sec of sections) {
   }
 }
 
-test('sections 9 to 12 have no typed exams', () => {
-  for (const sec of sections) if (sec.number >= 9 && sec.number <= 12) assert.ok(!sec.examBank, sec.id);
+test('sections 9 to 12 (lab only) have choice questions only', () => {
+  for (const sec of sections) if (sec.labOnly) for (const q of sec.examBank || []) assert.ok(q.options && !q.checks, q.id);
 });
 test('there are exam questions to check', () => { assert.ok(total >= 1); });

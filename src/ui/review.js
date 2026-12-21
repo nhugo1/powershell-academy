@@ -21,7 +21,7 @@ async function findQuestion(id) {
     const q = (sec.quiz || []).find((x) => x.id === id);
     if (q) return { q, sec };
     const t = (sec.examBank || []).find((x) => x.id === id);
-    if (t) return { q: t, sec, typed: true, setup: t.setup || sec.lessons.find((l) => l.id === t.lesson)?.setup };
+    if (t) return { q: t, sec, typed: !!t.checks, setup: t.setup || sec.lessons.find((l) => l.id === t.lesson)?.setup };
     for (const l of sec.lessons) {
       const y = l.steps.find((st) => st.type === 'yourturn' && st.id === id);
       if (y) return { q: { ...y, q: y.task }, sec, typed: true, setup: y.setup || l.setup };

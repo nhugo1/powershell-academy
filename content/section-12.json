@@ -403,5 +403,187 @@
       ],
       "source": "docs:MicrosoftDocs/SupportArticles-docs/Exchange/ExchangeOnline/send-emails/senders-not-receiving-out-of-office-notifications.md | Senders not receiving out-of-office notifications"
     }
+  ],
+  "examBank": [
+    {
+      "id": "s12-x-l1a",
+      "lesson": "s12-l1",
+      "q": "Where does the ActiveDirectory module come from on Windows 10 version 1809 and later?",
+      "options": [
+        "RSAT, added as a Feature on Demand in Windows",
+        "Install-Module from the PowerShell Gallery",
+        "It is built into PowerShell 7",
+        "A separate download from the AD vendor"
+      ],
+      "answer": 0,
+      "explain": "It comes with Windows (RSAT), not with PowerShell.",
+      "source": "brief"
+    },
+    {
+      "id": "s12-x-l1b",
+      "lesson": "s12-l1",
+      "q": "A lockout ticket arrives. What is the safe first step?",
+      "options": [
+        "Look up the user with `Get-ADUser`, then change things",
+        "Run `Unlock-ADAccount` straight away",
+        "Reset the password first",
+        "Add the user to a group"
+      ],
+      "answer": 0,
+      "explain": "Look, then change: Get- cmdlets only read. Changing commands need a ticket and the right permissions.",
+      "source": "brief"
+    },
+    {
+      "id": "s12-x-l1c",
+      "lesson": "s12-l1",
+      "q": "How do you see whether a user is locked out with `Get-ADUser`?",
+      "code": "Get-ADUser -Identity jsmith -Properties LockedOut, LastLogonDate",
+      "options": [
+        "Add `-Properties LockedOut`",
+        "Add `-Locked`",
+        "It always shows LockedOut",
+        "Use `Get-ADLock`"
+      ],
+      "answer": 0,
+      "explain": "Get-ADUser returns a default set of properties; -Properties adds more.",
+      "source": "brief"
+    },
+    {
+      "id": "s12-x-l1d",
+      "lesson": "s12-l1",
+      "q": "The ActiveDirectory module does not work in your PowerShell 7 window. What can you try?",
+      "options": [
+        "`Import-Module ActiveDirectory -UseWindowsPowerShell`, or use 5.1",
+        "Reinstall PowerShell 7",
+        "Run `Enable-PSRemoting`",
+        "Delete the module cache"
+      ],
+      "answer": 0,
+      "explain": "It loads the module through a local Windows PowerShell process.",
+      "source": "brief"
+    },
+    {
+      "id": "s12-x-l2a",
+      "lesson": "s12-l2",
+      "q": "Ticket: \"Add Ana to the Finance share group.\" Which command do you run first?",
+      "code": "Get-ADGroupMember -Identity 'Finance-Share'",
+      "options": [
+        "`Get-ADGroupMember -Identity 'Finance-Share'`",
+        "`Add-ADGroupMember -Identity 'Domain Admins' -Members ana`",
+        "`Set-ADAccountPassword` for Ana",
+        "`Unlock-ADAccount` for Ana"
+      ],
+      "answer": 0,
+      "explain": "Look first, then change only what the ticket asks for.",
+      "source": "brief"
+    },
+    {
+      "id": "s12-x-l2b",
+      "lesson": "s12-l2",
+      "q": "A ticket asks you to add someone to Domain Admins \"to fix a permissions problem\". What do you do?",
+      "options": [
+        "Stop and get explicit approval: it is a privileged group",
+        "Do it and note it in the ticket",
+        "Do it for one hour only",
+        "Add them to Enterprise Admins instead"
+      ],
+      "answer": 0,
+      "explain": "Privileged groups hand over control of systems: never without explicit approval.",
+      "source": "brief"
+    },
+    {
+      "id": "s12-x-l2c",
+      "lesson": "s12-l2",
+      "q": "What must you do **before** you reset someone's password?",
+      "options": [
+        "Verify the caller's identity the way your company requires",
+        "Check the ticket number only",
+        "Email the old password to the manager",
+        "Nothing: the command checks for you"
+      ],
+      "answer": 0,
+      "explain": "The command is easy. The hard part is knowing the person asking is who they say they are.",
+      "source": "brief"
+    },
+    {
+      "id": "s12-x-l2d",
+      "lesson": "s12-l2",
+      "q": "Where should a password go in a script?",
+      "options": [
+        "Nowhere: never put passwords in scripts",
+        "At the top, in a variable",
+        "In a comment",
+        "In the script's file name"
+      ],
+      "answer": 0,
+      "explain": "A password in a script can be read later by anyone who can read the script.",
+      "source": "brief"
+    },
+    {
+      "id": "s12-x-l3a",
+      "lesson": "s12-l3",
+      "q": "Which module does Microsoft recommend for Microsoft 365 and cloud user accounts?",
+      "options": [
+        "Microsoft Graph PowerShell",
+        "MSOnline",
+        "AzureAD",
+        "ActiveDirectory"
+      ],
+      "answer": 0,
+      "explain": "AzureAD and MSOnline are deprecated. Scripts that use them need rewriting for Graph.",
+      "source": "brief"
+    },
+    {
+      "id": "s12-x-l3b",
+      "lesson": "s12-l3",
+      "q": "You connect with `Connect-MgGraph -Scopes 'User.Read.All'`. What is a scope?",
+      "options": [
+        "A permission the connection asks for: ask only for what the task needs",
+        "The list of PCs you can reach",
+        "A time limit for the session",
+        "The name of the tenant"
+      ],
+      "answer": 0,
+      "explain": "Like a visitor badge: the smallest badge that does the job.",
+      "source": "brief"
+    },
+    {
+      "id": "s12-x-l3c",
+      "lesson": "s12-l3",
+      "q": "A script contains `Connect-MsolService`. What should you do?",
+      "options": [
+        "Rewrite it for Microsoft Graph: MSOnline is deprecated",
+        "Run it in 7 with -Force",
+        "Install an older Windows",
+        "Nothing: it still works for everyone"
+      ],
+      "answer": 0,
+      "explain": "Microsoft's deprecation took effect on March 30, 2024. Those dates are in the past, so check Microsoft's current page.",
+      "source": "brief"
+    },
+    {
+      "id": "s12-x-l3d",
+      "lesson": "s12-l3",
+      "q": "Which module and command connect you to Exchange Online?",
+      "code": "Install-Module -Name ExchangeOnlineManagement\nConnect-ExchangeOnline",
+      "options": [
+        "ExchangeOnlineManagement and `Connect-ExchangeOnline`",
+        "MicrosoftGraph and `Connect-Exchange`",
+        "ActiveDirectory and `Connect-ADExchange`",
+        "MSOnline and `Connect-MsolExchange`"
+      ],
+      "answer": 0,
+      "explain": "ExchangeOnlineManagement supports Windows PowerShell 5.1 too.",
+      "source": "brief"
+    }
+  ],
+  "exams": [
+    {
+      "id": "s12-final",
+      "kind": "final",
+      "title": "Section exam: Active Directory and Microsoft 365",
+      "perLesson": 3,
+      "xp": 100
+    }
   ]
 }
