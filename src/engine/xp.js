@@ -51,6 +51,48 @@ export function awardPbq(store, kind, id, baseXp, hintsUsed, retries = 0) {
   return got;
 }
 
+/**
+ * An exam attempt finished. `score` comes from scoreExam; `questions` are the ids asked.
+ * Records the attempt, clears the saved in-progress draw, and pays XP for a pass:
+ * baseXp scaled by the score, best result only. Returns the XP awarded.
+ */
+export function awardExam(store, exam, score, askedIds) {
+  let got = 0;
+  store.update((s) => {
+    markActive(s, Date.now());
+    const r = (s.exams ||= {})[exam.id] ||= { best: 0, attempts: 0, fails: 0, passedAt: null, skippedAt: null, seen: [], current: null };
+    r.attempts++;
+    r.best = Math.max(r.best, Math.round(score.pct));
+    r.seen = [...new Set([...(r.seen || []), ...askedIds])];
+    r.current = null;
+    if (score.passed) {
+      r.fails = 0;
+      if (!r.passedAt) r.passedAt = Date.now();
+      const earned = Math.round(exam.xp * score.pct / 100);
+      if (earned > (r.xpBest || 0)) { got = earned - (r.xpBest || 0); r.xpBest = earned; s.xp += got; }
+    } else {
+      r.fails = (r.fails || 0) + 1;
+    }
+  });
+  return got;
+}
+
+/** "Unlock anyway" after repeated fails: opens the next part, pays nothing, earns no badge. */
+export function skipExam(store, examId) {
+  store.update((s) => {
+    const r = (s.exams ||= {})[examId] ||= { best: 0, attempts: 0, fails: 0, passedAt: null, skippedAt: null, seen: [], current: null };
+    r.skippedAt = Date.now();
+  });
+}
+
+/** Save or clear the in-progress draw so leaving the app does not re-roll the questions. */
+export function saveExamProgress(store, examId, current) {
+  store.update((s) => {
+    const r = (s.exams ||= {})[examId] ||= { best: 0, attempts: 0, fails: 0, passedAt: null, skippedAt: null, seen: [], current: null };
+    r.current = current;
+  });
+}
+
 /** Record a hint so leaving and coming back does not reset the count. */
 export function noteHint(store, kind, id, n) {
   store.update((s) => {

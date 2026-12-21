@@ -14,6 +14,7 @@ import { loadAllSections } from './engine/content.js';
 import { newBadges, BADGES, rankFor, dueReviews } from './engine/gamify.js';
 import { renderTerminal } from './ui/terminal-screen.js';
 import { renderQuiz } from './ui/quiz.js';
+import { renderExam } from './ui/exam.js';
 import { renderPbq, renderBoss } from './ui/pbq.js';
 import { renderDanger } from './ui/danger.js';
 import { renderExercise } from './ui/exercise.js';
@@ -83,6 +84,7 @@ const ROUTES = [
   [/^#\/section\/([\w-]+)$/, renderSection, 'learn'],
   [/^#\/lesson\/([\w-]+)$/, renderLesson, 'learn'],
   [/^#\/quiz\/([\w-]+)$/, renderQuiz, 'learn'],
+  [/^#\/exam\/([\w-]+)$/, renderExam, 'learn'],
   [/^#\/pbq\/([\w-]+)$/, renderPbq, 'learn'],
   [/^#\/boss\/([\w-]+)$/, renderBoss, 'learn'],
   [/^#\/danger\/([\w-]+)$/, renderDanger, 'learn'],

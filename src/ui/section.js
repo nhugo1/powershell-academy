@@ -1,13 +1,33 @@
 // Section screen: list of lessons (and later quiz, PBQs, boss, Spot the Danger).
 import { h, mount } from './dom.js';
 import { loadSection } from '../engine/content.js';
-import { lessonStatus } from '../engine/progress.js';
+import { lessonStatus, sectionStatuses } from '../engine/progress.js';
+import { loadAllSections } from '../engine/content.js';
+import { midtermOf, finalOf, lessonLocked, examAvailable, examPassed } from '../engine/exams.js';
 
-const ICON = { new: '○', 'in-progress': '◐', done: '●' };
+const ICON = { new: '○', 'in-progress': '◐', done: '●', locked: '🔒' };
 
 export async function renderSection(view, ctx, [sectionId]) {
   const sec = await loadSection(sectionId);
   const state = ctx.store.get();
+
+  // A section is shut until the one before it is done (lessons and final exam).
+  const all = await loadAllSections();
+  if (sectionStatuses(state, all).find((x) => x.id === sec.id)?.status === 'locked') {
+    mount(view, h('a', { class: 'back', href: '#/learn' }, '‹ Learn'), h('h1', {}, '🔒 Locked'),
+      h('p', {}, 'Finish the previous section, including its section exam, to unlock this one.'));
+    return;
+  }
+  const mid = midtermOf(sec);
+  const fin = finalOf(sec);
+  const midIndex = mid ? sec.lessons.findIndex((l) => l.id === mid.after) : -1;
+  const examRow = (e) => {
+    const av = examAvailable(state, sec, e);
+    const r = state.exams?.[e.id];
+    const st = examPassed(state, e.id) ? 'done' : av.ok ? 'new' : 'locked';
+    const sub = r?.passedAt ? `Passed · best ${r.best}%` : r?.skippedAt ? 'Unlocked anyway' : st === 'locked' ? av.reason : (r?.attempts ? `Best ${r.best}% · ${r.attempts} attempt${r.attempts > 1 ? 's' : ''}` : `Pass mark 85% · ${e.xp} XP`);
+    return row(`#/exam/${e.id}`, st, `${e.kind === 'midterm' ? 'Midterm' : 'Section exam'}: ${e.title}`, sub);
+  };
 
   mount(view,
     h('a', { class: 'back', href: '#/learn' }, '‹ Learn'),
@@ -15,12 +35,15 @@ export async function renderSection(view, ctx, [sectionId]) {
     sec.summary && h('p', { class: 'muted' }, sec.summary),
     h('h2', {}, 'Lessons'),
     h('ol', { class: 'list' },
-      sec.lessons.map((l) => {
-        const st = lessonStatus(state, l);
+      sec.lessons.map((l, n) => {
+        const locked = lessonLocked(state, sec, n);
+        const st = locked ? 'locked' : lessonStatus(state, l);
         const step = state.lessons[l.id]?.step ?? 0;
-        return row(`#/lesson/${l.id}`, st, l.title,
-          st === 'in-progress' ? `Step ${step + 1} of ${l.steps.length}` : `${l.steps.length} steps`);
-      })),
+        return [row(locked ? null : `#/lesson/${l.id}`, st, l.title,
+          locked ? 'Pass the midterm to unlock' : st === 'in-progress' ? `Step ${step + 1} of ${l.steps.length}` : `${l.steps.length} steps`),
+        n === midIndex && mid && examRow(mid)];
+      }),
+      fin && examRow(fin)),
     (sec.quiz?.length || sec.danger?.length || sec.exercises?.length) && h('h2', {}, 'Practice'),
     h('ol', { class: 'list' },
       sec.quiz?.length && (() => {
@@ -49,7 +72,7 @@ export async function renderSection(view, ctx, [sectionId]) {
 
 function row(href, st, title, sub) {
   return h('li', {},
-    h('a', { class: `row ${st}`, href },
+    h(href ? 'a' : 'div', { class: `row ${st}`, ...(href ? { href } : { 'aria-disabled': 'true' }) },
       h('span', { class: 'node-icon', 'aria-hidden': 'true' }, ICON[st]),
       h('span', { class: 'node-text' },
         h('span', { class: 'node-title' }, title),

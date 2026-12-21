@@ -14,18 +14,14 @@ export function escapeHtml(s) {
 }
 
 function inline(text) {
-  // Split out inline code first so its contents are not formatted.
-  return escapeHtml(text)
-    .split(/(`[^`]+`)/g)
-    .map((part) => {
-      if (part.startsWith('`') && part.endsWith('`') && part.length > 1) {
-        return '<code>' + part.slice(1, -1) + '</code>';
-      }
-      return part
-        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-        .replace(/\*([^*]+)\*/g, '<em>$1</em>');
-    })
-    .join('');
+  // Pull inline code out first so its contents are not formatted, then format
+  // bold/italic (which may wrap code), then put the code back.
+  const codes = [];
+  const withHolders = escapeHtml(text).replace(/`([^`]+)`/g, (_, c) => { codes.push('<code>' + c + '</code>'); return '\u0000' + (codes.length - 1) + '\u0000'; });
+  return withHolders
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(/\u0000(\d+)\u0000/g, (_, n) => codes[+n]);
 }
 
 export function renderMarkdown(md) {

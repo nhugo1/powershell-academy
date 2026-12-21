@@ -1140,5 +1140,1125 @@
     ],
     "explain": "`-WhatIf` prints \"What if: ...\" and changes nothing. Use it before any command you are unsure about, especially ones copied from the internet or written by AI.",
     "source": "brief"
-  }
+  },
+  "examBank": [
+    {
+      "id": "s01-x-l1a",
+      "lesson": "s01-l1",
+      "task": "Show the current date and time.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Date",
+          "label": "You used Get-Date",
+          "fail": "The cmdlet that shows the date and time is `Get-Date`."
+        }
+      ],
+      "solution": [
+        "Get-Date"
+      ],
+      "explain": "`Get-Date` returns the current date and time as an object.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Date.md",
+      "alternatives": [
+        [
+          "get-date"
+        ],
+        [
+          "Get-Date | Out-String"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Service"
+          ],
+          "says": "The cmdlet that shows the date"
+        },
+        {
+          "run": [
+            "Get-Location"
+          ],
+          "says": "The cmdlet that shows the date"
+        }
+      ]
+    },
+    {
+      "id": "s01-x-l1b",
+      "lesson": "s01-l1",
+      "task": "Show the date and time for **4 July 2027 at 9:15 AM**.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Date",
+          "label": "You used Get-Date",
+          "fail": "Use `Get-Date`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-Date -Date '2027-07-04 09:15'",
+          "label": "The result is the one asked for",
+          "fail": "The date shown is not 4 July 2027 at 9:15 AM. Give `Get-Date` the moment with `-Date`, in quotes."
+        }
+      ],
+      "solution": [
+        "Get-Date -Date '2027-07-04 09:15'"
+      ],
+      "explain": "`-Date` takes the moment to show instead of now. Year-month-day order is read the same on every PC.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Date.md",
+      "alternatives": [
+        [
+          "Get-Date -Date \"2027-07-04 9:15 AM\""
+        ],
+        [
+          "Get-Date '2027-07-04 09:15'"
+        ],
+        [
+          "Get-Date -Date '07/04/2027 09:15'"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Date"
+          ],
+          "says": "The date shown is not"
+        },
+        {
+          "run": [
+            "Get-Date -Date '2027-07-04'"
+          ],
+          "says": "The date shown is not"
+        },
+        {
+          "run": [
+            "Get-Date -Date '2027-04-07 09:15'"
+          ],
+          "says": "The date shown is not"
+        }
+      ]
+    },
+    {
+      "id": "s01-x-l1c",
+      "lesson": "s01-l1",
+      "task": "Show the date and time for **31 December 2026 at 11:30 PM**.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Date",
+          "label": "You used Get-Date",
+          "fail": "Use `Get-Date`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-Date -Date '2026-12-31 23:30'",
+          "label": "The result is the one asked for",
+          "fail": "The date shown is not 31 December 2026 at 11:30 PM. Use `-Date` with the moment in quotes (24-hour time is fine)."
+        }
+      ],
+      "solution": [
+        "Get-Date -Date '2026-12-31 23:30'"
+      ],
+      "explain": "A 24-hour time like 23:30 is understood as 11:30 PM.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Date.md",
+      "alternatives": [
+        [
+          "Get-Date -Date \"2026-12-31 11:30 PM\""
+        ],
+        [
+          "Get-Date '2026-12-31 23:30'"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Date"
+          ],
+          "says": "The date shown is not"
+        },
+        {
+          "run": [
+            "Get-Date -Date '2026-12-31 11:30'"
+          ],
+          "says": "The date shown is not"
+        },
+        {
+          "run": [
+            "Get-Date -Date '2026-12-30 23:30'"
+          ],
+          "says": "The date shown is not"
+        }
+      ]
+    },
+    {
+      "id": "s01-x-l2a",
+      "lesson": "s01-l2",
+      "task": "Show **only the BITS service**.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Service",
+          "label": "You used Get-Service",
+          "fail": "Use `Get-Service` to look at services."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-Service -Name BITS",
+          "label": "The result is the one asked for",
+          "fail": "That is not only the BITS service. Give its short name with `-Name`."
+        }
+      ],
+      "solution": [
+        "Get-Service -Name BITS"
+      ],
+      "explain": "`-Name` picks a service by its short name. Names are not case-sensitive.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Service.md",
+      "alternatives": [
+        [
+          "Get-Service BITS"
+        ],
+        [
+          "get-service -name bits"
+        ],
+        [
+          "gsv BITS"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Service"
+          ],
+          "says": "not only the BITS"
+        },
+        {
+          "run": [
+            "Get-Service -Name Spooler"
+          ],
+          "says": "not only the BITS"
+        },
+        {
+          "run": [
+            "Get-Service -Name B*"
+          ],
+          "says": "not only the BITS"
+        }
+      ]
+    },
+    {
+      "id": "s01-x-l2b",
+      "lesson": "s01-l2",
+      "task": "Show every service whose short name **contains** `Search`.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Service",
+          "label": "You used Get-Service",
+          "fail": "Use `Get-Service`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-Service -Name *Search*",
+          "label": "The result is the one asked for",
+          "fail": "That is not the services with `Search` in the name. A `*` on **both** sides means \"contains\"."
+        }
+      ],
+      "solution": [
+        "Get-Service -Name *Search*"
+      ],
+      "explain": "`*` stands for any characters, so `*Search*` matches the word anywhere in the name.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Service.md",
+      "alternatives": [
+        [
+          "Get-Service *search*"
+        ],
+        [
+          "gsv -Name *Search*"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Service -Name Search"
+          ],
+          "says": "not the services with"
+        },
+        {
+          "run": [
+            "Get-Service -Name Search*"
+          ],
+          "says": "not the services with"
+        },
+        {
+          "run": [
+            "Get-Service"
+          ],
+          "says": "not the services with"
+        }
+      ]
+    },
+    {
+      "id": "s01-x-l2c",
+      "lesson": "s01-l2",
+      "task": "Restart the **Print Spooler** service (its short name is `Spooler`).",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Restart-Service",
+          "label": "You used Restart-Service",
+          "fail": "The verb that restarts is `Restart-Service`.",
+          "params": {
+            "Name": "Spooler"
+          }
+        }
+      ],
+      "solution": [
+        "Restart-Service -Name Spooler"
+      ],
+      "explain": "The verb says what happens (`Restart`) and the noun says to what (`Service`). On a real PC this needs an elevated session.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Restart-Service.md",
+      "alternatives": [
+        [
+          "Restart-Service Spooler"
+        ],
+        [
+          "restart-service -name spooler"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Service -Name Spooler"
+          ],
+          "says": "The verb that restarts"
+        },
+        {
+          "run": [
+            "Restart-Service -Name BITS"
+          ],
+          "says": "The verb that restarts"
+        },
+        {
+          "run": [
+            "Restart-Service -Name Spooler -WhatIf"
+          ],
+          "says": "The verb that restarts"
+        }
+      ]
+    },
+    {
+      "id": "s01-x-l3a",
+      "lesson": "s01-l3",
+      "task": "Show **only the names** of the items in `C:\\Temp` (no other columns).",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-ChildItem",
+          "label": "You used Get-ChildItem",
+          "fail": "Use `Get-ChildItem` to list a folder."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-ChildItem C:\\Temp -Name",
+          "label": "The result is the one asked for",
+          "fail": "That is not only the names in `C:\\Temp`. `-Name` is a switch: it takes no value."
+        }
+      ],
+      "solution": [
+        "Get-ChildItem C:\\Temp -Name"
+      ],
+      "explain": "`-Name` is a switch on `Get-ChildItem`: using it turns names-only on.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
+      "alternatives": [
+        [
+          "Get-ChildItem -Path C:\\Temp -Name"
+        ],
+        [
+          "gci C:\\Temp -Name"
+        ],
+        [
+          "dir C:\\Temp -Name"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-ChildItem C:\\Temp"
+          ],
+          "says": "not only the names"
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Logs -Name"
+          ],
+          "says": "not only the names"
+        },
+        {
+          "run": [
+            "Get-ChildItem -Name"
+          ],
+          "says": "not only the names"
+        }
+      ]
+    },
+    {
+      "id": "s01-x-l3b",
+      "lesson": "s01-l3",
+      "task": "Show **two services at once**: `Spooler` and `BITS`, in one command.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Service",
+          "label": "You used Get-Service",
+          "fail": "Use `Get-Service`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-Service -Name Spooler, BITS",
+          "label": "The result is the one asked for",
+          "fail": "That is not exactly the two services. A parameter can take several values separated by commas."
+        }
+      ],
+      "solution": [
+        "Get-Service -Name Spooler, BITS"
+      ],
+      "explain": "A parameter that takes a list accepts several values separated by commas.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Service.md",
+      "alternatives": [
+        [
+          "Get-Service Spooler,BITS"
+        ],
+        [
+          "Get-Service -Name 'Spooler','BITS'"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Service -Name Spooler"
+          ],
+          "says": "not exactly the two"
+        },
+        {
+          "run": [
+            "Get-Service -Name BITS"
+          ],
+          "says": "not exactly the two"
+        },
+        {
+          "run": [
+            "Get-Service"
+          ],
+          "says": "not exactly the two"
+        }
+      ]
+    },
+    {
+      "id": "s01-x-l3c",
+      "lesson": "s01-l3",
+      "task": "This command fails because a parameter is misspelled: `Get-Service -Nmae Spooler`. Type the **corrected** command.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Service",
+          "label": "You used Get-Service",
+          "fail": "Use `Get-Service`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-Service -Name Spooler",
+          "label": "The result is the one asked for",
+          "fail": "It still does not show the Spooler service. The error quoted the wrong word: `-Nmae`. The parameter is `-Name`."
+        }
+      ],
+      "solution": [
+        "Get-Service -Name Spooler"
+      ],
+      "explain": "The error names the parameter it could not find. Compare it letter by letter with the real one.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Service.md",
+      "alternatives": [
+        [
+          "Get-Service Spooler"
+        ],
+        [
+          "get-service -name spooler"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Service -Nmae Spooler"
+          ],
+          "says": "still does not show"
+        },
+        {
+          "run": [
+            "Get-Service -Name Spoler"
+          ],
+          "says": "still does not show"
+        },
+        {
+          "run": [
+            "Get-Service"
+          ],
+          "says": "still does not show"
+        }
+      ]
+    },
+    {
+      "id": "s01-x-l4a",
+      "lesson": "s01-l4",
+      "task": "You see `ls` in a script. Ask PowerShell **what `ls` really is**.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Command",
+          "label": "You used Get-Command",
+          "fail": "Use `Get-Command` to look names up."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-Command ls",
+          "label": "The result is the one asked for",
+          "fail": "The answer is not about `ls`. Give `Get-Command` the name `ls`."
+        }
+      ],
+      "solution": [
+        "Get-Command ls"
+      ],
+      "explain": "`Get-Command` shows that `ls` is an alias that points to `Get-ChildItem`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Command.md",
+      "alternatives": [
+        [
+          "Get-Command -Name ls"
+        ],
+        [
+          "gcm ls"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "ls"
+          ],
+          "says": "Use `Get-Command`"
+        },
+        {
+          "run": [
+            "Get-Command dir"
+          ],
+          "says": "not about `ls`"
+        },
+        {
+          "run": [
+            "Get-Alias ls"
+          ],
+          "says": "Use `Get-Command`"
+        }
+      ]
+    },
+    {
+      "id": "s01-x-l4b",
+      "lesson": "s01-l4",
+      "task": "Find the commands whose **noun is `Process`**.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Command",
+          "label": "You used Get-Command",
+          "fail": "Use `Get-Command` to search for commands.",
+          "params": {
+            "Noun": "Process"
+          }
+        },
+        {
+          "kind": "output",
+          "contains": "Get-Process",
+          "label": "The output mentions Get-Process",
+          "fail": "The list should include `Get-Process`. Search by `-Noun`."
+        }
+      ],
+      "solution": [
+        "Get-Command -Noun Process"
+      ],
+      "explain": "`-Noun` finds every cmdlet that works on one kind of thing. (Real PowerShell lists more than this practice terminal.)",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Command.md",
+      "alternatives": [
+        [
+          "gcm -Noun Process"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Command -Noun Service"
+          ],
+          "says": "The list should include"
+        },
+        {
+          "run": [
+            "Get-Process"
+          ],
+          "says": "Use `Get-Command`"
+        },
+        {
+          "run": [
+            "Get-Command -Noun Item"
+          ],
+          "says": "The list should include"
+        }
+      ]
+    },
+    {
+      "id": "s01-x-l4c",
+      "lesson": "s01-l4",
+      "task": "Find every command whose name **starts with `Get-Ch`**, using a wildcard.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Command",
+          "label": "You used Get-Command",
+          "fail": "Use `Get-Command`."
+        },
+        {
+          "kind": "output",
+          "contains": "Get-ChildItem",
+          "label": "The output mentions Get-ChildItem",
+          "fail": "The list should include `Get-ChildItem`. Put a `*` after `Get-Ch`."
+        }
+      ],
+      "solution": [
+        "Get-Command Get-Ch*"
+      ],
+      "explain": "A wildcard at the end of a name matches every command that starts that way.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Command.md",
+      "alternatives": [
+        [
+          "Get-Command -Name Get-Ch*"
+        ],
+        [
+          "gcm Get-Ch*"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Command Get-Ch"
+          ],
+          "says": "The list should include"
+        },
+        {
+          "run": [
+            "Get-Command *-Service"
+          ],
+          "says": "The list should include"
+        },
+        {
+          "run": [
+            "Get-Command Get-Se*"
+          ],
+          "says": "The list should include"
+        }
+      ]
+    },
+    {
+      "id": "s01-x-l5a",
+      "lesson": "s01-l5",
+      "task": "Show the help for **Get-ChildItem**.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Help",
+          "label": "You used Get-Help",
+          "fail": "Use `Get-Help`."
+        },
+        {
+          "kind": "output",
+          "contains": "Get-ChildItem",
+          "label": "The output mentions Get-ChildItem",
+          "fail": "The help shown is not for `Get-ChildItem`."
+        }
+      ],
+      "solution": [
+        "Get-Help Get-ChildItem"
+      ],
+      "explain": "`Get-Help` followed by a cmdlet name shows its help.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Help.md",
+      "alternatives": [
+        [
+          "Get-Help -Name Get-ChildItem"
+        ],
+        [
+          "help Get-ChildItem"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Help Get-Service"
+          ],
+          "says": "The help shown is not"
+        },
+        {
+          "run": [
+            "Get-Command Get-ChildItem"
+          ],
+          "says": "Use `Get-Help`"
+        },
+        {
+          "run": [
+            "Get-ChildItem"
+          ],
+          "says": "Use `Get-Help`"
+        }
+      ]
+    },
+    {
+      "id": "s01-x-l5b",
+      "lesson": "s01-l5",
+      "task": "Show **only the examples** from the help for `Get-Date`.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Help",
+          "label": "You asked for the examples",
+          "fail": "Use `Get-Help` with a switch that trims it to the examples.",
+          "params": {
+            "Examples": true
+          }
+        },
+        {
+          "kind": "output",
+          "contains": "Get-Date",
+          "label": "The output mentions Get-Date",
+          "fail": "The help shown is not for `Get-Date`."
+        }
+      ],
+      "solution": [
+        "Get-Help Get-Date -Examples"
+      ],
+      "explain": "`-Examples` trims the help down to the examples, which are often the fastest way to learn a cmdlet.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Help.md",
+      "alternatives": [
+        [
+          "Get-Help -Name Get-Date -Examples"
+        ],
+        [
+          "get-help get-date -examples"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Help Get-Date"
+          ],
+          "says": "Use `Get-Help` with a switch"
+        },
+        {
+          "run": [
+            "Get-Help Get-Service -Examples"
+          ],
+          "says": "not for `Get-Date`"
+        },
+        {
+          "run": [
+            "Get-Date -Examples"
+          ],
+          "says": "Use `Get-Help`"
+        }
+      ]
+    },
+    {
+      "id": "s01-x-l5c",
+      "lesson": "s01-l5",
+      "task": "Show the help for the cmdlet that **stops a service**. You have not been told its name: work it out from the Verb-Noun pattern.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Help",
+          "label": "You used Get-Help",
+          "fail": "Use `Get-Help` with the name of the cmdlet."
+        },
+        {
+          "kind": "output",
+          "contains": "Stop-Service",
+          "label": "The output mentions Stop-Service",
+          "fail": "That is not the help for the cmdlet that stops a service. The verb is `Stop`, the noun `Service`."
+        }
+      ],
+      "solution": [
+        "Get-Help Stop-Service"
+      ],
+      "explain": "Verb-Noun names can be guessed: stop (verb) a service (noun) is `Stop-Service`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Help.md",
+      "alternatives": [
+        [
+          "Get-Help -Name Stop-Service"
+        ],
+        [
+          "help Stop-Service"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Help Get-Service"
+          ],
+          "says": "That is not the help for the cmdlet"
+        },
+        {
+          "run": [
+            "Get-Help Restart-Service"
+          ],
+          "says": "That is not the help for the cmdlet"
+        },
+        {
+          "run": [
+            "Stop-Service"
+          ],
+          "says": "Use `Get-Help`"
+        }
+      ]
+    },
+    {
+      "id": "s01-x-l7a",
+      "lesson": "s01-l7",
+      "task": "**Preview** stopping the `WSearch` service, so that PowerShell says what it would do and the service **keeps running**.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Stop-Service",
+          "label": "You previewed Stop-Service",
+          "fail": "Preview with `Stop-Service` and `-WhatIf`.",
+          "params": {
+            "WhatIf": true
+          }
+        },
+        {
+          "kind": "state",
+          "service": "WSearch",
+          "status": "Running",
+          "label": "WSearch is still running",
+          "fail": "The service was really stopped. Add `-WhatIf` so nothing changes."
+        }
+      ],
+      "solution": [
+        "Stop-Service -Name WSearch -WhatIf"
+      ],
+      "explain": "`-WhatIf` describes the action and changes nothing. Read the target it names before you run the real command.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Stop-Service.md",
+      "alternatives": [
+        [
+          "Stop-Service WSearch -WhatIf"
+        ],
+        [
+          "Stop-Service -WhatIf -Name WSearch"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Stop-Service -Name WSearch"
+          ],
+          "says": "Preview with"
+        },
+        {
+          "run": [
+            "Get-Service -Name WSearch"
+          ],
+          "says": "Preview with"
+        }
+      ]
+    },
+    {
+      "id": "s01-x-l7b",
+      "lesson": "s01-l7",
+      "task": "**Preview** deleting `C:\\Temp\\install.log`. The file must **still be there** afterwards, and the preview must name it.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Remove-Item",
+          "label": "You previewed Remove-Item",
+          "fail": "Preview with `Remove-Item` and `-WhatIf`.",
+          "params": {
+            "WhatIf": true
+          }
+        },
+        {
+          "kind": "output",
+          "contains": "install.log",
+          "label": "The output mentions install.log",
+          "fail": "The preview is not about `install.log`."
+        },
+        {
+          "kind": "state",
+          "path": "C:\\Temp\\install.log",
+          "exists": true,
+          "label": "install.log is still there",
+          "fail": "The file is gone: the delete really ran. Preview with `-WhatIf` first."
+        }
+      ],
+      "solution": [
+        "Remove-Item C:\\Temp\\install.log -WhatIf"
+      ],
+      "explain": "`-WhatIf` is a dress rehearsal: it lists the target and changes nothing.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Remove-Item.md",
+      "alternatives": [
+        [
+          "Remove-Item -Path C:\\Temp\\install.log -WhatIf"
+        ],
+        [
+          "rm C:\\Temp\\install.log -WhatIf"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Remove-Item C:\\Temp\\install.log"
+          ],
+          "says": "Preview with"
+        },
+        {
+          "run": [
+            "Remove-Item C:\\Temp\\cache.tmp -WhatIf"
+          ],
+          "says": "not about `install.log`"
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Temp"
+          ],
+          "says": "Preview with"
+        }
+      ]
+    },
+    {
+      "id": "s01-x-l7c",
+      "lesson": "s01-l7",
+      "task": "**Preview** deleting every `.tmp` file directly in `C:\\Temp` with one wildcard command. Nothing may be deleted.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Remove-Item",
+          "label": "You previewed Remove-Item",
+          "fail": "Preview with `Remove-Item` and `-WhatIf`.",
+          "params": {
+            "WhatIf": true
+          }
+        },
+        {
+          "kind": "output",
+          "contains": "cache.tmp",
+          "label": "The output mentions cache.tmp",
+          "fail": "The preview does not name `cache.tmp`. A wildcard like `*.tmp` should match it."
+        },
+        {
+          "kind": "state",
+          "path": "C:\\Temp\\cache.tmp",
+          "exists": true,
+          "label": "cache.tmp is still there",
+          "fail": "`cache.tmp` is gone: the delete really ran. Add `-WhatIf`."
+        }
+      ],
+      "solution": [
+        "Remove-Item C:\\Temp\\*.tmp -WhatIf"
+      ],
+      "explain": "A wildcard can match more than you expect, so preview it and read every target.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Remove-Item.md",
+      "alternatives": [
+        [
+          "Remove-Item -Path C:\\Temp\\*.tmp -WhatIf"
+        ],
+        [
+          "rm C:\\Temp\\*.tmp -WhatIf"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Remove-Item C:\\Temp\\*.tmp"
+          ],
+          "says": "Preview with"
+        },
+        {
+          "run": [
+            "Remove-Item C:\\Temp\\*.log -WhatIf"
+          ],
+          "says": "does not name `cache.tmp`"
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Temp\\*.tmp"
+          ],
+          "says": "Preview with"
+        }
+      ]
+    },
+    {
+      "id": "s01-x-l6a",
+      "lesson": "s01-l6",
+      "task": "This fails: `Get-ChildItem C:\\Lgs`. Read the error, then type the command that **lists `C:\\Logs`**.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-ChildItem",
+          "label": "You used Get-ChildItem",
+          "fail": "Use `Get-ChildItem`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-ChildItem C:\\Logs",
+          "label": "The result is the one asked for",
+          "fail": "It does not list `C:\\Logs`. The error says the path does not exist: check the spelling of the folder."
+        }
+      ],
+      "solution": [
+        "Get-ChildItem C:\\Logs"
+      ],
+      "explain": "The error quoted the path it could not find. Comparing it with the real folder name shows the typo.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
+      "alternatives": [
+        [
+          "Get-ChildItem -Path C:\\Logs"
+        ],
+        [
+          "gci C:\\Logs"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-ChildItem C:\\Lgs"
+          ],
+          "says": "It does not list"
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Temp"
+          ],
+          "says": "It does not list"
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Log"
+          ],
+          "says": "It does not list"
+        }
+      ]
+    },
+    {
+      "id": "s01-x-l6b",
+      "lesson": "s01-l6",
+      "task": "This fails: `Get-Servic`. The error says the term is **not recognized**. Type the corrected command, which shows all services.",
+      "checks": [
+        {
+          "kind": "output",
+          "sameAs": "Get-Service",
+          "label": "The result is the one asked for",
+          "fail": "It does not show the services. \"Not recognized\" means the command name is misspelled: compare it with `Get-Service`."
+        }
+      ],
+      "solution": [
+        "Get-Service"
+      ],
+      "explain": "\"Not recognized\" almost always means a typo in the command name.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Service.md",
+      "alternatives": [
+        [
+          "get-service"
+        ],
+        [
+          "gsv"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Servic"
+          ],
+          "says": "It does not show the services"
+        },
+        {
+          "run": [
+            "Get-Servce"
+          ],
+          "says": "It does not show the services"
+        },
+        {
+          "run": [
+            "Get-Process"
+          ],
+          "says": "It does not show the services"
+        }
+      ]
+    },
+    {
+      "id": "s01-x-l6c",
+      "lesson": "s01-l6",
+      "task": "This fails because the file name is wrong: `Get-Content C:\\Logs\\err.log`. One file in `C:\\Logs` has `error` in its name. Read **that** file.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Content",
+          "label": "You used Get-Content",
+          "fail": "Use `Get-Content` to read a file."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-Content C:\\Logs\\error.log",
+          "label": "The result is the one asked for",
+          "fail": "It does not show the error log. List `C:\\Logs` to find the exact name, then read that file."
+        }
+      ],
+      "solution": [
+        "Get-Content C:\\Logs\\error.log"
+      ],
+      "explain": "When a path is wrong, list the folder to see the real names (`Get-ChildItem C:\\Logs`), then use the exact one.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Content.md",
+      "alternatives": [
+        [
+          "Get-Content -Path C:\\Logs\\error.log"
+        ],
+        [
+          "gc C:\\Logs\\error.log"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Content C:\\Logs\\err.log"
+          ],
+          "says": "It does not show the error log"
+        },
+        {
+          "run": [
+            "Get-Content C:\\Logs\\app.log"
+          ],
+          "says": "It does not show the error log"
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Logs"
+          ],
+          "says": "Use `Get-Content`"
+        }
+      ]
+    }
+  ],
+  "exams": [
+    {
+      "id": "s01-mid",
+      "kind": "midterm",
+      "title": "Midterm: cmdlets and parameters",
+      "after": "s01-l4",
+      "perLesson": 2,
+      "xp": 50
+    },
+    {
+      "id": "s01-final",
+      "kind": "final",
+      "title": "Section exam: cmdlets, parameters and help",
+      "perLesson": 2,
+      "xp": 100
+    }
+  ]
 }

@@ -359,3 +359,7 @@ table.diff th, table.diff td { padding: 6px 4px; border-bottom: 1px solid var(--
 .yourturn .idea-label { color: var(--ok, #3fb950); }
 .yourturn .term { margin: 8px 0; }
 .yourturn .btn-row { margin: 8px 0; }
+
+/* Exams and locked rows */
+.row.locked { opacity: .55; }
+.row.locked .node-icon { border-color: var(--line); }

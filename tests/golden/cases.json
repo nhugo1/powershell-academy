@@ -1305,5 +1305,9 @@
   "cmd": "Add-Content C:\\ps-test\\notes.txt -Value Closed\nGet-Content C:\\ps-test\\notes.txt",
   "real": true,
   "pre": "Set-Content C:\\ps-test\\notes.txt -Value 'Practice folder for PowerShell Academy.','Safe to delete things here.'"
+ },
+ {
+  "id": "d-ampm",
+  "cmd": "(Get-Date -Date '2027-07-04 9:15 AM').ToString('HH:mm')\n(Get-Date -Date '2026-12-31 11:30 PM').Hour"
  }
 ]

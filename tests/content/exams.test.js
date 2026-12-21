@@ -1,0 +1,86 @@
+// Exam banks (midterm and section exams made of typed questions):
+//  - structure: every exam covers lessons that have enough questions; ids are unique; ids start with the section id
+//  - each question: reference answer passes, doing nothing fails, alternatives pass, wrong answers fail with the stated message
+//  - a section with exams is live, and sections 9-12 (lab only) never have typed exams
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { newShell } from '../ps/load.js';
+import { applySetup, createLog, recordRun, grade, passed } from '../../src/engine/grader.js';
+import { coveredLessons } from '../../src/engine/exams.js';
+
+const dir = new URL('../../content/', import.meta.url).pathname;
+const index = JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8'));
+const sections = index.sections.map((e) => JSON.parse(readFileSync(join(dir, e.file), 'utf8')));
+const ids = new Set();
+let total = 0;
+
+for (const sec of sections) {
+  if (!sec.exams && !sec.examBank) continue;
+
+  test(`${sec.id}: exams are well formed`, () => {
+    assert.ok(sec.live && !sec.labOnly, 'typed exams need a live section');
+    const kinds = sec.exams.map((e) => e.kind);
+    assert.ok(kinds.includes('final'), 'a final exam');
+    assert.ok(kinds.filter((k) => k === 'midterm').length <= 1 && kinds.filter((k) => k === 'final').length === 1);
+    const lessonIds = sec.lessons.map((l) => l.id);
+    for (const e of sec.exams) {
+      assert.ok(e.id.startsWith(sec.id + '-') && !ids.has(e.id), 'exam id ' + e.id);
+      ids.add(e.id);
+      assert.ok(e.title && Number.isInteger(e.xp) && e.xp > 0);
+      if (e.kind === 'midterm') {
+        assert.ok(lessonIds.includes(e.after), 'midterm.after must be a lesson');
+        assert.ok(lessonIds.indexOf(e.after) < lessonIds.length - 1, 'a midterm must leave lessons for the second half');
+      }
+      const per = e.perLesson || 2;
+      for (const l of coveredLessons(sec, e)) {
+        const n = sec.examBank.filter((q) => q.lesson === l).length;
+        assert.ok(n >= per + 1, `lesson ${l} needs at least ${per + 1} bank questions (has ${n}) so a retake differs`);
+      }
+    }
+  });
+
+  for (const q of sec.examBank) {
+    total++;
+    const lesson = sec.lessons.find((l) => l.id === q.lesson);
+    const setup = q.setup || lesson?.setup;
+    const where = `${sec.id} exam question ${q.id}`;
+    const attempt = (cmds) => {
+      const sh = newShell(); applySetup(sh, setup);
+      const log = createLog();
+      for (const c of cmds) recordRun(log, sh.run(c), c);
+      const ref = newShell(); applySetup(ref, setup);
+      return grade({ checks: q.checks }, sh, log, (cmd) => ref.run(cmd).text);
+    };
+    const messages = (res) => res.filter((r) => !r.ok && !r.optional).map((r) => r.fail || r.label).join(' | ').toLowerCase();
+
+    test(`${where}: is well formed`, () => {
+      assert.ok(q.id.startsWith(sec.id + '-') && !ids.has(q.id), 'unique id starting with the section id');
+      ids.add(q.id);
+      assert.ok(lesson, 'q.lesson must be a lesson of this section');
+      assert.ok(q.task && q.explain && Array.isArray(q.solution) && q.solution.length, 'task, explain, solution');
+      assert.ok(q.source || q.verify === true, 'source or verify');
+      for (const c of q.checks) assert.ok(c.label && c.fail, 'each check needs a label and a fail message');
+      assert.ok(!q.task.includes(q.solution[0]), 'the task must not contain the solution');
+      assert.ok(q.wrong.length >= 2 && q.alternatives.length >= 1, '2 wrong answers and 1 alternative');
+    });
+    test(`${where}: the solution passes, doing nothing fails`, () => {
+      assert.ok(passed(attempt(q.solution)), JSON.stringify(attempt(q.solution)));
+      assert.ok(!passed(attempt([])));
+    });
+    q.alternatives.forEach((alt, k) => test(`${where}: alternative ${k + 1} passes (${alt.join(' ; ').slice(0, 50)})`, () => {
+      assert.ok(passed(attempt(alt)), JSON.stringify(attempt(alt)));
+    }));
+    q.wrong.forEach((w, k) => test(`${where}: wrong answer ${k + 1} fails with the right message (${w.run.join(' ; ').slice(0, 50)})`, () => {
+      const res = attempt(w.run);
+      assert.ok(!passed(res), 'a wrong answer must not pass');
+      assert.ok(messages(res).includes(w.says.toLowerCase()), `message should mention "${w.says}", got: ${messages(res)}`);
+    }));
+  }
+}
+
+test('sections 9 to 12 have no typed exams', () => {
+  for (const sec of sections) if (sec.number >= 9 && sec.number <= 12) assert.ok(!sec.examBank, sec.id);
+});
+test('there are exam questions to check', () => { assert.ok(total >= 1); });

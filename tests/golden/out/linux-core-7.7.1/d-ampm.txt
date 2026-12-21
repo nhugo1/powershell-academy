@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=d-ampm
+# cmd: (Get-Date -Date '2027-07-04 9:15 AM').ToString('HH:mm')\n(Get-Date -Date '2026-12-31 11:30 PM').Hour
+
+09:15
+23

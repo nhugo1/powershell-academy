@@ -192,8 +192,12 @@ export function formatDateCustom(d, fmt) {
 /** Parse the date strings learners type: 2026-12-19, 2026-12-19 06:31, 12/19/2026, 12/19/2026 6:31 PM */
 export function parseDate(s) {
   const str = String(s).trim();
-  let m = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
-  if (m) return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+  let m = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?(?: ?(AM|PM))?)?$/i);
+  if (m) {
+    let h = +(m[4] || 0);
+    if (m[7]) { const pm = m[7].toUpperCase() === 'PM'; if (h === 12) h = pm ? 12 : 0; else if (pm) h += 12; }
+    return new Date(+m[1], +m[2] - 1, +m[3], h, +(m[5] || 0), +(m[6] || 0));
+  }
   m = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?: (\d{1,2}):(\d{2})(?::(\d{2}))?(?: ?(AM|PM))?)?$/i);
   if (m) {
     let h = +(m[4] || 0);

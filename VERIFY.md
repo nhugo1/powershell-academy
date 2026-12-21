@@ -189,3 +189,10 @@ A new lesson step type where the learner types the command. Each task's expected
 **Difference found while testing:** in PowerShell 7.7.1 `Export-Csv -NoTypeInformation` prints an *obsolete* warning, because the type line is no longer written. The step `s08-y3` therefore uses plain `Export-Csv` and its explanation says Windows PowerShell 5.1 still needs `-NoTypeInformation`.
 
 **Known grading limits:** a check looks at the result and the syntax the step asked for, not every possible way of writing it. Output checks compare the simulator's output, so a column order that differs (for example a custom object with its properties in another order) is graded as different.
+
+## Exams (v0.13.0)
+
+- Section 1 has a midterm (lessons 1–4) and a section exam, with 21 typed bank questions (3 per lesson, 2 drawn). Each reference answer, alternatives and wrong answers are tested in the simulator. The question expectations come from the Learn pages cited in each question's `source`; the language-level behaviour (e.g. `Get-Date -Date` with AM/PM) is covered by golden case `d-ampm`.
+- **Simulator fix found while writing them:** `Get-Date -Date '2027-07-04 9:15 AM'` (ISO date with AM/PM) was rejected; real PowerShell 7.7.1 accepts it.
+- **Markdown fix:** bold text that wraps inline code (for example `**what `ls` is**`) showed literal asterisks. It now renders as bold.
+- Sections 2–13 have no exams yet, so they keep the lessons-only unlock rule until their exams are written.

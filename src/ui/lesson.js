@@ -8,13 +8,24 @@ import { celebrate } from './celebrate.js';
 import { renderStep } from './steps.js';
 import { turnUnlocked } from './yourturn.js';
 import { createDrawer } from './drawer.js';
+import { lessonLocked, midtermOf } from '../engine/exams.js';
 
 let drawer = null; // one per lesson visit
 
 export async function renderLesson(view, ctx, [lessonId]) {
   const found = await findLesson(lessonId);
   if (!found) { mount(view, h('p', {}, 'Lesson not found.'), h('a', { href: '#/learn' }, 'Back to Learn')); return; }
-  const { section, lesson } = found;
+  const { section, lesson, index } = found;
+
+  // The second half of a section stays shut until its midterm is passed.
+  if (lessonLocked(ctx.store.get(), section, index)) {
+    const m = midtermOf(section);
+    mount(view, h('a', { class: 'back', href: `#/section/${section.id}` }, `‹ ${section.title}`),
+      h('h1', {}, '🔒 Locked'),
+      h('p', {}, 'Pass the midterm to unlock the second half of this section.'),
+      h('a', { class: 'btn primary', href: `#/exam/${m.id}` }, 'Go to the midterm'));
+    return;
+  }
 
   if (!ctx.store.get().lessons[lesson.id]) {
     ctx.store.update((s) => { s.lessons[lesson.id] = { step: 0, done: false, doneAt: null }; });

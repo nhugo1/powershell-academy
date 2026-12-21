@@ -22,6 +22,8 @@ export function defaultState(nowMs = Date.now()) {
     pbqs: {},
     // "Your turn" typing steps: stepId -> { best, attempts, doneAt, hints, shown }
     turns: {},
+    // midterm / section exams: examId -> { best (%), attempts, fails, passedAt, skippedAt, seen: [questionIds], current }
+    exams: {},
     bosses: {},
     danger: {},
     xp: 0,
