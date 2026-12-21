@@ -190,9 +190,10 @@ A new lesson step type where the learner types the command. Each task's expected
 
 **Known grading limits:** a check looks at the result and the syntax the step asked for, not every possible way of writing it. Output checks compare the simulator's output, so a column order that differs (for example a custom object with its properties in another order) is graded as different.
 
-## Exams (v0.13.0)
+## Exams (v0.13.0 – v0.14.0)
 
-- Section 1 has a midterm (lessons 1–4) and a section exam, with 21 typed bank questions (3 per lesson, 2 drawn). Each reference answer, alternatives and wrong answers are tested in the simulator. The question expectations come from the Learn pages cited in each question's `source`; the language-level behaviour (e.g. `Get-Date -Date` with AM/PM) is covered by golden case `d-ampm`.
-- **Simulator fix found while writing them:** `Get-Date -Date '2027-07-04 9:15 AM'` (ISO date with AM/PM) was rejected; real PowerShell 7.7.1 accepts it.
-- **Markdown fix:** bold text that wraps inline code (for example `**what `ls` is**`) showed literal asterisks. It now renders as bold.
-- Sections 2–13 have no exams yet, so they keep the lessons-only unlock rule until their exams are written.
+- Sections 1–8 each have a section exam; sections 1–6 also have a midterm (section 7 has 3 lessons and section 8 has 4, so each has only the final). Typed bank questions: s01 21, s02 21, s03 24, s04 27, s05 20, s06 16, s07 12, s08 13. Every reference answer, alternative and wrong answer runs in the simulator (`tests/content/exams.test.js`). The expectations come from the Learn pages cited in each question's `source`; the language-level behaviour is covered by golden cases.
+- **Look-only lessons are skipped** by the exams (`skip`): s02-l7 (registry), s06-l3 (execution policy), s06-l6 (key reading) and s06-l7 (scheduled tasks). They stay in the lessons but are not tested, because the simulator cannot grade them.
+- **Simulator fixes found while writing them:** `Get-Date -Date '2027-07-04 9:15 AM'` was rejected (golden `d-ampm`); `$global:x` and `$script:x` were treated as plain local variables (golden `scope-global`); and a command with a *hidden* error (`-ErrorAction SilentlyContinue` / `Ignore`) lost its output when graded.
+- **Markdown fix:** bold text that wraps inline code showed literal asterisks. It now renders as bold.
+- Sections 9–13 have no exams yet (they are look-only and will get multiple-choice exams), so they keep the lessons-only unlock rule.

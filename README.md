@@ -85,5 +85,6 @@ A section may add `exams` and an `examBank` to its JSON (no code change):
 - `exams`: `{ id, kind: 'midterm'|'final', title, after (midterm only: the last lesson of the first half), perLesson (default 2), xp }`.
 - `examBank`: typed questions `{ id, lesson, task, setup?, checks, solution, alternatives, wrong, explain, source }`, graded like Your turn. Keep at least `perLesson + 1` per covered lesson so a retake differs.
 - Rules (`src/engine/exams.js`): pass = 85% and at least one right answer for every covered lesson; no hints. The second half of the lessons stays locked until the midterm is passed; the next section stays locked until the final is passed; after 3 failed attempts in a row "Unlock anyway" is offered (no XP). A section without `exams` keeps the old rule (all lessons done).
+- `skip`: lesson ids the exam does not ask about (look-only lessons).
 - Saved in `state.exams` (included in backups). The in-progress draw is saved, so leaving the app does not re-roll it.
 - `tests/content/exams.test.js` runs every bank question like a Your turn step.

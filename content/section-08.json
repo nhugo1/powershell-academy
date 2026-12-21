@@ -1315,5 +1315,755 @@
       "explain": "`ConvertTo-Json` turns objects into text other tools can read. Its default depth is 2, so deeply nested data gets cut off with a warning.",
       "source": "golden:b08-json"
     }
+  ],
+  "examBank": [
+    {
+      "id": "s08-x-l1a",
+      "lesson": "s08-l1",
+      "task": "`C:\\ps-test\\users.csv` has the columns Name, Dept and Locked. Show **just the Dept** (plain text) of the user named **Ana**.",
+      "setup": {
+        "commands": [
+          "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Import-Csv",
+          "label": "You used Import-Csv",
+          "fail": "That is not just Ana's department. Read the file with `Import-Csv` first."
+        },
+        {
+          "kind": "output",
+          "equals": "HR",
+          "label": "It prints HR",
+          "fail": "That is not just Ana's department. It should print `HR`. Filter the rows on `Name`, then pull out `Dept`."
+        }
+      ],
+      "solution": [
+        "Import-Csv C:\\ps-test\\users.csv | Where-Object Name -eq Ana | Select-Object -ExpandProperty Dept"
+      ],
+      "explain": "Each row is an object with a property per column.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Import-Csv.md",
+      "alternatives": [
+        [
+          "(Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Name -eq 'Ana' }).Dept"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Import-Csv C:\\ps-test\\users.csv"
+          ],
+          "says": "That is not just Ana's department."
+        },
+        {
+          "run": [
+            "Import-Csv C:\\ps-test\\users.csv | Where-Object Name -eq Sam | Select-Object -ExpandProperty Dept"
+          ],
+          "says": "That is not just Ana's department."
+        },
+        {
+          "run": [
+            "Import-Csv C:\\ps-test\\users.csv | Where-Object Name -eq Ana"
+          ],
+          "says": "That is not just Ana's department."
+        }
+      ]
+    },
+    {
+      "id": "s08-x-l1b",
+      "lesson": "s08-l1",
+      "task": "`C:\\ps-test\\users.csv` has the columns Name, Dept and Locked. Print **how many** users are in the **IT** department.",
+      "setup": {
+        "commands": [
+          "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Import-Csv",
+          "label": "You used Import-Csv",
+          "fail": "That is not the number of IT users. Read the file with `Import-Csv` first."
+        },
+        {
+          "kind": "output",
+          "equals": "2",
+          "label": "It prints 2",
+          "fail": "That is not the number of IT users. It should print `2`. Filter on `Dept`, then count the rows."
+        }
+      ],
+      "solution": [
+        "(Import-Csv C:\\ps-test\\users.csv | Where-Object Dept -eq IT).Count"
+      ],
+      "explain": "Wrap the pipeline in parentheses, then ask for `.Count`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Import-Csv.md",
+      "alternatives": [
+        [
+          "Import-Csv C:\\ps-test\\users.csv | Where-Object Dept -eq IT | Measure-Object | Select-Object -ExpandProperty Count"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "(Import-Csv C:\\ps-test\\users.csv).Count"
+          ],
+          "says": "That is not the number of IT users."
+        },
+        {
+          "run": [
+            "(Import-Csv C:\\ps-test\\users.csv | Where-Object Dept -eq HR).Count"
+          ],
+          "says": "That is not the number of IT users."
+        },
+        {
+          "run": [
+            "Import-Csv C:\\ps-test\\users.csv | Where-Object Dept -eq IT"
+          ],
+          "says": "That is not the number of IT users."
+        }
+      ]
+    },
+    {
+      "id": "s08-x-l1c",
+      "lesson": "s08-l1",
+      "task": "Read `C:\\ps-test\\users.csv` and save **only the Name and Dept columns** of all users to a new file, `C:\\ps-test\\names.csv`.",
+      "setup": {
+        "commands": [
+          "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Import-Csv",
+          "label": "You used Import-Csv",
+          "fail": "That file does not have just the Name and Dept columns. Read the file with `Import-Csv`."
+        },
+        {
+          "kind": "command",
+          "cmdlet": "Export-Csv",
+          "label": "You used Export-Csv",
+          "fail": "That file does not have just the Name and Dept columns. Write the file with `Export-Csv`."
+        },
+        {
+          "kind": "call",
+          "run": "(Import-Csv C:\\ps-test\\names.csv).Count",
+          "equals": "3",
+          "label": "(Import-Csv C:\\ps-test\\names.csv).Count gives 3",
+          "fail": "That file does not have just the Name and Dept columns. `names.csv` should hold all 3 users."
+        },
+        {
+          "kind": "call",
+          "run": "(Get-Content C:\\ps-test\\names.csv)[0]",
+          "equals": "\"Name\",\"Dept\"",
+          "label": "(Get-Content C:\\ps-test\\names.csv)[0] gives \"Name\",\"Dept\"",
+          "fail": "That file does not have just the Name and Dept columns. The header of `names.csv` should be only `\"Name\",\"Dept\"`. Use `Select-Object Name, Dept` before `Export-Csv`."
+        }
+      ],
+      "solution": [
+        "Import-Csv C:\\ps-test\\users.csv | Select-Object Name, Dept | Export-Csv C:\\ps-test\\names.csv"
+      ],
+      "explain": "`Select-Object` keeps the columns you name; `Export-Csv` writes the result.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Export-Csv.md",
+      "alternatives": [
+        [
+          "Import-Csv C:\\ps-test\\users.csv | Select-Object Name,Dept | Export-Csv -Path C:\\ps-test\\names.csv"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Import-Csv C:\\ps-test\\users.csv | Export-Csv C:\\ps-test\\names.csv"
+          ],
+          "says": "That file does not have just the Name and Dept columns."
+        },
+        {
+          "run": [
+            "Import-Csv C:\\ps-test\\users.csv | Select-Object Name | Export-Csv C:\\ps-test\\names.csv"
+          ],
+          "says": "That file does not have just the Name and Dept columns."
+        },
+        {
+          "run": [
+            "Import-Csv C:\\ps-test\\users.csv | Select-Object Name, Dept"
+          ],
+          "says": "That file does not have just the Name and Dept columns."
+        }
+      ]
+    },
+    {
+      "id": "s08-x-l2a",
+      "lesson": "s08-l2",
+      "task": "Make a **hashtable** called `$pc` with `Name` set to `WS-01` and `Floor` set to `2`. Then print its `Floor`.",
+      "checks": [
+        {
+          "kind": "call",
+          "run": "$pc.Name",
+          "equals": "WS-01",
+          "label": "$pc.Name gives WS-01",
+          "fail": "That is not the hashtable with its Floor printed. `$pc` should have `Name` = `WS-01`."
+        },
+        {
+          "kind": "output",
+          "equals": "2",
+          "label": "It prints 2",
+          "fail": "That is not the hashtable with its Floor printed. Print the Floor with `$pc.Floor`. It should print `2`."
+        }
+      ],
+      "solution": [
+        "$pc = @{ Name = 'WS-01'; Floor = 2 }",
+        "$pc.Floor"
+      ],
+      "explain": "A hashtable is `@{ key = value; ... }`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Hash_Tables.md",
+      "alternatives": [
+        [
+          "$pc = @{ Name = \"WS-01\"; Floor = 2 }",
+          "$pc[\"Floor\"]"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$pc = @{ Name = 'WS-01'; Floor = 3 }",
+            "$pc.Floor"
+          ],
+          "says": "That is not the hashtable with its Floor printed."
+        },
+        {
+          "run": [
+            "$pc = @{ Name = 'WS-02'; Floor = 2 }",
+            "$pc.Floor"
+          ],
+          "says": "That is not the hashtable with its Floor printed."
+        },
+        {
+          "run": [
+            "$pc = @{ Name = 'WS-01'; Floor = 2 }"
+          ],
+          "says": "That is not the hashtable with its Floor printed."
+        }
+      ]
+    },
+    {
+      "id": "s08-x-l2b",
+      "lesson": "s08-l2",
+      "task": "Make a **custom object** called `$obj` with `Name` set to `PRN-02` and `Status` set to `Offline`. Then print its `Status`.",
+      "checks": [
+        {
+          "kind": "call",
+          "run": "$obj.Name",
+          "equals": "PRN-02",
+          "label": "$obj.Name gives PRN-02",
+          "fail": "That is not the custom object with its Status printed. `$obj` should have `Name` = `PRN-02`."
+        },
+        {
+          "kind": "output",
+          "equals": "Offline",
+          "label": "It prints Offline",
+          "fail": "That is not the custom object with its Status printed. Print the Status with `$obj.Status`. It should print `Offline`."
+        }
+      ],
+      "solution": [
+        "$obj = [pscustomobject]@{ Name = 'PRN-02'; Status = 'Offline' }",
+        "$obj.Status"
+      ],
+      "explain": "`[pscustomobject]@{ }` turns a hashtable into an object with properties.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_PSCustomObject.md",
+      "alternatives": [
+        [
+          "$obj = [pscustomobject]@{ Name = \"PRN-02\"; Status = \"Offline\" }",
+          "$obj.Status"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$obj = @{ Name = 'PRN-02'; Status = 'Online' }",
+            "$obj.Status"
+          ],
+          "says": "That is not the custom object with its Status printed."
+        },
+        {
+          "run": [
+            "$obj = [pscustomobject]@{ Name = 'PRN-02'; Status = 'Online' }",
+            "$obj.Status"
+          ],
+          "says": "That is not the custom object with its Status printed."
+        },
+        {
+          "run": [
+            "$obj = [pscustomobject]@{ Name = 'PRN-02'; Status = 'Offline' }"
+          ],
+          "says": "That is not the custom object with its Status printed."
+        }
+      ]
+    },
+    {
+      "id": "s08-x-l2c",
+      "lesson": "s08-l2",
+      "task": "`$f` holds a file object with `Name` and `Length` (bytes). Show its **Name** and a new column **SizeMB** that is `Length` divided by `1MB`.",
+      "setup": {
+        "commands": [
+          "$f = [pscustomobject]@{ Name = 'big.iso'; Length = 3145728 }"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Select-Object",
+          "label": "You used Select-Object",
+          "fail": "That is not the Name and SizeMB columns. Use `Select-Object` with a calculated column."
+        },
+        {
+          "kind": "output",
+          "sameAs": "$f | Select-Object Name, @{ Name = 'SizeMB'; Expression = { $_.Length / 1MB } }",
+          "label": "The result is the one asked for",
+          "fail": "That is not the Name and SizeMB columns. Show `Name`, then `@{ Name = 'SizeMB'; Expression = { $_.Length / 1MB } }`."
+        }
+      ],
+      "solution": [
+        "$f | Select-Object Name, @{ Name = 'SizeMB'; Expression = { $_.Length / 1MB } }"
+      ],
+      "explain": "A calculated property is a hashtable with `Name` and `Expression`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Calculated_Properties.md",
+      "alternatives": [
+        [
+          "$f | Select-Object Name, @{ N = 'SizeMB'; E = { $_.Length / 1MB } }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$f | Select-Object Name, Length"
+          ],
+          "says": "That is not the Name and SizeMB columns."
+        },
+        {
+          "run": [
+            "$f | Select-Object Name, @{ Name = 'SizeMB'; Expression = { $_.Length / 1KB } }"
+          ],
+          "says": "That is not the Name and SizeMB columns."
+        },
+        {
+          "run": [
+            "$f | Select-Object Name, @{ Name = 'Size'; Expression = { $_.Length / 1MB } }"
+          ],
+          "says": "That is not the Name and SizeMB columns."
+        }
+      ]
+    },
+    {
+      "id": "s08-x-l2d",
+      "lesson": "s08-l2",
+      "task": "Put the parameter `Name` = `Spooler` in a hashtable called **`$args2`**. Then run `Get-Service` using **splatting** (`@args2`).",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Service",
+          "label": "You used Get-Service",
+          "fail": "That does not splat the hashtable. Run `Get-Service` with the splat."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-Service -Name Spooler",
+          "label": "The result is the one asked for",
+          "fail": "That does not splat the hashtable. It should show the Spooler service. Splat with `@args2`, not `$args2`."
+        }
+      ],
+      "solution": [
+        "$args2 = @{ Name = 'Spooler' }",
+        "Get-Service @args2"
+      ],
+      "explain": "Splatting passes the hashtable's keys as parameter names.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Splatting.md",
+      "alternatives": [
+        [
+          "$args2 = @{ Name = \"Spooler\" }",
+          "Get-Service @args2"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$args2 = @{ Name = 'Spooler' }",
+            "Get-Service"
+          ],
+          "says": "That does not splat the hashtable."
+        },
+        {
+          "run": [
+            "$args2 = @{ Name = 'BITS' }",
+            "Get-Service @args2"
+          ],
+          "says": "That does not splat the hashtable."
+        },
+        {
+          "run": [
+            "$args2 = @{ Name = 'Spooler' }",
+            "Get-Service $args2"
+          ],
+          "says": "That does not splat the hashtable."
+        }
+      ]
+    },
+    {
+      "id": "s08-x-l3a",
+      "lesson": "s08-l3",
+      "task": "`$path` holds a path. Write an `if` that prints `Found` when the path **exists**, and `Missing` when it does not. Use `Test-Path`.",
+      "setup": {
+        "commands": [
+          "$path = 'C:\\Logs\\app.log'"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "syntax",
+          "has": [
+            "If"
+          ],
+          "label": "You used If",
+          "fail": "That does not give the right answer for every path. Use an `if` statement."
+        },
+        {
+          "kind": "command",
+          "cmdlet": "Test-Path",
+          "label": "You used Test-Path",
+          "fail": "That does not give the right answer for every path. Use `Test-Path`."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$path = 'C:\\Logs\\app.log'",
+              "equals": "Found"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not give the right answer for every path. An existing file should print `Found`."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$path = 'C:\\Logs\\nope.log'",
+              "equals": "Missing"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not give the right answer for every path. A missing file should print `Missing`."
+        }
+      ],
+      "solution": [
+        "if (Test-Path $path) { 'Found' } else { 'Missing' }"
+      ],
+      "explain": "`Test-Path` outputs `True` or `False`, which is what `if` needs.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Test-Path.md",
+      "alternatives": [
+        [
+          "if (Test-Path -Path $path) { \"Found\" } else { \"Missing\" }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "if (Test-Path $path) { 'Missing' } else { 'Found' }"
+          ],
+          "says": "That does not give the right answer for every path."
+        },
+        {
+          "run": [
+            "if ($path) { 'Found' } else { 'Missing' }"
+          ],
+          "says": "That does not give the right answer for every path."
+        },
+        {
+          "run": [
+            "if (Test-Path $path) { 'Found' }"
+          ],
+          "says": "That does not give the right answer for every path."
+        }
+      ]
+    },
+    {
+      "id": "s08-x-l3b",
+      "lesson": "s08-l3",
+      "task": "Use **`Join-Path`** to build the path of `error.log` inside `C:\\Logs`, then ask `Test-Path` whether it exists. It should print `True`.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Join-Path",
+          "label": "You used Join-Path",
+          "fail": "That is not the joined path tested with `Test-Path`. Build the path with `Join-Path`."
+        },
+        {
+          "kind": "command",
+          "cmdlet": "Test-Path",
+          "label": "You used Test-Path",
+          "fail": "That is not the joined path tested with `Test-Path`. Test it with `Test-Path`."
+        },
+        {
+          "kind": "output",
+          "equals": "True",
+          "label": "It prints True",
+          "fail": "That is not the joined path tested with `Test-Path`. It should print `True`."
+        }
+      ],
+      "solution": [
+        "Test-Path (Join-Path -Path C:\\Logs -ChildPath error.log)"
+      ],
+      "explain": "`Join-Path` builds a path; the parentheses run it first.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Join-Path.md",
+      "alternatives": [
+        [
+          "$p = Join-Path C:\\Logs error.log\nTest-Path $p"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Test-Path (Join-Path -Path C:\\Logs -ChildPath nope.log)"
+          ],
+          "says": "That is not the joined path tested with `Test-Path`."
+        },
+        {
+          "run": [
+            "Join-Path -Path C:\\Logs -ChildPath error.log"
+          ],
+          "says": "That is not the joined path tested with `Test-Path`."
+        },
+        {
+          "run": [
+            "Test-Path C:\\Logs"
+          ],
+          "says": "That is not the joined path tested with `Test-Path`."
+        }
+      ]
+    },
+    {
+      "id": "s08-x-l3c",
+      "lesson": "s08-l3",
+      "task": "Add the line `Checked` to the **end** of `C:\\ps-test\\notes.txt`, keeping the lines already in it. (It has 2 lines now.)",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Add-Content",
+          "label": "You used Add-Content",
+          "fail": "That does not add a third line and keep the first two. Use `Add-Content` to add to the end."
+        },
+        {
+          "kind": "call",
+          "run": "(Get-Content C:\\ps-test\\notes.txt).Count",
+          "equals": "3",
+          "label": "(Get-Content C:\\ps-test\\notes.txt).Count gives 3",
+          "fail": "That does not add a third line and keep the first two. The file should now have 3 lines: the two it had, plus `Checked`."
+        },
+        {
+          "kind": "call",
+          "run": "(Get-Content C:\\ps-test\\notes.txt)[-1]",
+          "equals": "Checked",
+          "label": "(Get-Content C:\\ps-test\\notes.txt)[-1] gives Checked",
+          "fail": "That does not add a third line and keep the first two. The last line should be `Checked`."
+        }
+      ],
+      "solution": [
+        "Add-Content C:\\ps-test\\notes.txt -Value 'Checked'"
+      ],
+      "explain": "`Add-Content` appends; `Set-Content` would replace everything.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Add-Content.md",
+      "alternatives": [
+        [
+          "Add-Content -Path C:\\ps-test\\notes.txt -Value \"Checked\""
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Set-Content C:\\ps-test\\notes.txt -Value 'Checked'"
+          ],
+          "says": "That does not add a third line and keep the first two."
+        },
+        {
+          "run": [
+            "'Checked' | Out-File C:\\ps-test\\notes.txt"
+          ],
+          "says": "That does not add a third line and keep the first two."
+        },
+        {
+          "run": [
+            "Add-Content C:\\ps-test\\notes.txt -Value 'Other'"
+          ],
+          "says": "That does not add a third line and keep the first two."
+        }
+      ]
+    },
+    {
+      "id": "s08-x-l4a",
+      "lesson": "s08-l4",
+      "task": "Turn an object with `Name` = `PRN-01` and `Floor` = `1` into JSON on **one line** (compressed). `Floor` is a number.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "ConvertTo-Json",
+          "label": "You used ConvertTo-Json",
+          "fail": "That is not the compressed JSON. Use `ConvertTo-Json`."
+        },
+        {
+          "kind": "output",
+          "equals": "{\"Name\":\"PRN-01\",\"Floor\":1}",
+          "label": "It prints {\"Name\":\"PRN-01\",\"Floor\":1}",
+          "fail": "That is not the compressed JSON. It should print `{\"Name\":\"PRN-01\",\"Floor\":1}`: one line, with `Floor` as a number (no quotes)."
+        }
+      ],
+      "solution": [
+        "[pscustomobject]@{ Name = 'PRN-01'; Floor = 1 } | ConvertTo-Json -Compress"
+      ],
+      "explain": "`-Compress` removes the line breaks and spaces.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/ConvertTo-Json.md",
+      "alternatives": [
+        [
+          "[pscustomobject]@{ Name = \"PRN-01\"; Floor = 1 } | ConvertTo-Json -Compress"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "[pscustomobject]@{ Name = 'PRN-01'; Floor = 1 } | ConvertTo-Json"
+          ],
+          "says": "That is not the compressed JSON."
+        },
+        {
+          "run": [
+            "[pscustomobject]@{ Name = 'PRN-01'; Floor = '1' } | ConvertTo-Json -Compress"
+          ],
+          "says": "That is not the compressed JSON."
+        },
+        {
+          "run": [
+            "[pscustomobject]@{ Name = 'PRN-01'; Floor = 1 }"
+          ],
+          "says": "That is not the compressed JSON."
+        }
+      ]
+    },
+    {
+      "id": "s08-x-l4b",
+      "lesson": "s08-l4",
+      "task": "`$j` holds JSON text. Convert it to an object and print its **Name**.",
+      "setup": {
+        "commands": [
+          "$j = '{\"Name\":\"WS-07\",\"Floor\":3}'"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "ConvertFrom-Json",
+          "label": "You used ConvertFrom-Json",
+          "fail": "That is not the Name from the JSON. Use `ConvertFrom-Json`."
+        },
+        {
+          "kind": "output",
+          "equals": "WS-07",
+          "label": "It prints WS-07",
+          "fail": "That is not the Name from the JSON. It should print `WS-07`."
+        }
+      ],
+      "solution": [
+        "($j | ConvertFrom-Json).Name"
+      ],
+      "explain": "`ConvertFrom-Json` turns text into an object with properties.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/ConvertFrom-Json.md",
+      "alternatives": [
+        [
+          "$o = $j | ConvertFrom-Json\n$o.Name"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$j | ConvertFrom-Json"
+          ],
+          "says": "That is not the Name from the JSON."
+        },
+        {
+          "run": [
+            "$j.Name"
+          ],
+          "says": "That is not the Name from the JSON."
+        },
+        {
+          "run": [
+            "($j | ConvertFrom-Json).Floor"
+          ],
+          "says": "That is not the Name from the JSON."
+        }
+      ]
+    },
+    {
+      "id": "s08-x-l4c",
+      "lesson": "s08-l4",
+      "task": "`$j` holds a JSON **list** of objects, each with `N` and `V`. Convert it and print the `N` of **each** item (one per line).",
+      "setup": {
+        "commands": [
+          "$j = '[{\"N\":\"a\",\"V\":1},{\"N\":\"b\",\"V\":2}]'"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "ConvertFrom-Json",
+          "label": "You used ConvertFrom-Json",
+          "fail": "That is not the N of every item. Use `ConvertFrom-Json`."
+        },
+        {
+          "kind": "output",
+          "equals": "a\nb",
+          "label": "It prints a\nb",
+          "fail": "That is not the N of every item. It should print `a` and `b`, one per line."
+        }
+      ],
+      "solution": [
+        "($j | ConvertFrom-Json).N"
+      ],
+      "explain": "Asking a list for a property gives that property of every item.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/ConvertFrom-Json.md",
+      "alternatives": [
+        [
+          "$j | ConvertFrom-Json | ForEach-Object { $_.N }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "($j | ConvertFrom-Json).V"
+          ],
+          "says": "That is not the N of every item."
+        },
+        {
+          "run": [
+            "$j | ConvertFrom-Json"
+          ],
+          "says": "That is not the N of every item."
+        },
+        {
+          "run": [
+            "($j | ConvertFrom-Json)[0].N"
+          ],
+          "says": "That is not the N of every item."
+        }
+      ]
+    }
+  ],
+  "exams": [
+    {
+      "id": "s08-final",
+      "kind": "final",
+      "title": "Section exam: files and data",
+      "perLesson": 2,
+      "xp": 100
+    }
   ]
 }
