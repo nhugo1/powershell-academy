@@ -1,10 +1,10 @@
 // XP rules. All XP changes go through these functions, so the rules live in
 // one place. Each returns the XP awarded (0 if nothing new was earned).
 // Every award also counts as activity for the day streak.
-import { markActive, reviewAnswer } from './gamify.js';
+import { markActive, reviewAnswer, scheduleMiss } from './gamify.js';
 
 export const XP = {
-  lesson: 10,        // finishing a lesson the first time
+  lesson: 5,         // finishing a lesson the first time (skills pay more than reading)
   quizCorrect: 5,    // per correct answer, only above your previous best
   hintCost: 10,      // each PBQ hint used lowers that PBQ's reward
   review: 2,         // per correct Review answer
@@ -29,6 +29,7 @@ export function awardQuiz(store, quizId, score, total) {
     markActive(s, Date.now());
     const r = s.quizzes[quizId] ||= { best: 0, attempts: 0, doneAt: null, total };
     r.attempts++;
+    if (r.attempts === 1) r.first = score;   // 'Perfect quiz' counts a first attempt only
     r.total = total;
     if (score > r.best) { got = (score - r.best) * XP.quizCorrect; r.best = score; s.xp += got; }
     if (!r.doneAt) r.doneAt = Date.now();
@@ -56,15 +57,17 @@ export function awardPbq(store, kind, id, baseXp, hintsUsed, retries = 0) {
  * Records the attempt, clears the saved in-progress draw, and pays XP for a pass:
  * baseXp scaled by the score, best result only. Returns the XP awarded.
  */
-export function awardExam(store, exam, score, askedIds) {
+export function awardExam(store, exam, score, askedIds, missedIds = []) {
   let got = 0;
   store.update((s) => {
     markActive(s, Date.now());
     const r = (s.exams ||= {})[exam.id] ||= { best: 0, attempts: 0, fails: 0, passedAt: null, skippedAt: null, seen: [], current: null };
     r.attempts++;
+    if (r.attempts === 1) r.first = Math.round(score.pct);
     r.best = Math.max(r.best, Math.round(score.pct));
     r.seen = [...new Set([...(r.seen || []), ...askedIds])];
     r.current = null;
+    for (const id of missedIds) scheduleMiss(s, id, Date.now());   // missed questions come back in Review
     if (score.passed) {
       r.fails = 0;
       if (!r.passedAt) r.passedAt = Date.now();
@@ -72,6 +75,7 @@ export function awardExam(store, exam, score, askedIds) {
       if (earned > (r.xpBest || 0)) { got = earned - (r.xpBest || 0); r.xpBest = earned; s.xp += got; }
     } else {
       r.fails = (r.fails || 0) + 1;
+      r.everFailed = true;
     }
   });
   return got;
@@ -106,6 +110,7 @@ export function noteShown(store, kind, id) {
   store.update((s) => {
     const r = s[kind][id] ||= { best: 0, attempts: 0, doneAt: null };
     r.shown = true;
+    scheduleMiss(s, id, Date.now());   // the concept comes back in Review
   });
 }
 

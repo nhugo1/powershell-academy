@@ -67,17 +67,19 @@ test('review boxes: 1 day, 3 days, 7 days, then graduates; a miss resets', () =>
 });
 
 test('badges are earned from state and not repeated', () => {
-  const sec = { id: 's01', part: 'A', lessons: [{ id: 's01-l1' }], quiz: [{}, {}], pbqs: [{ id: 's01-p1' }], boss: { id: 's01-boss' } };
+  const sec = { id: 's01', number: 1, part: 'A', exams: [{ id: 's01-final', kind: 'final' }], lessons: [{ id: 's01-l1' }], quiz: [{}, {}], pbqs: [{ id: 's01-p1' }], boss: { id: 's01-boss' } };
   const s = defaultState();
   assert.deepEqual(newBadges(s, [sec]), []);
   s.lessons['s01-l1'] = { done: true };
-  s.quizzes['s01-quiz'] = { best: 2, total: 2, doneAt: 1 };
+  s.quizzes['s01-quiz'] = { best: 2, first: 2, total: 2, doneAt: 1 };
+  s.exams['s01-final'] = { best: 100, first: 100, passedAt: 1, everFailed: false };
+  s.exams['s01-mid'] = { best: 80, first: 60, passedAt: 1, everFailed: true };
   s.pbqs['s01-p1'] = { best: 50, doneAt: 1 };
   s.bosses['s01-boss'] = { best: 50, doneAt: 1, hints: 1 };
   s.danger['s01-d1'] = { best: 40, doneAt: 1, perfect: true };
   s.xp = RANKS[2].xp;
   const got = newBadges(s, [sec]);
-  for (const id of ['first-lesson', 'first-ticket', 'no-hints', 'boss', 'perfect-quiz', 'danger-eye', 'section', 'part-a', 'tier-2']) {
+  for (const id of ['first-lesson', 'first-ticket', 'no-hints', 'boss', 'perfect-quiz', 'danger-eye', 'section-1', 'part-a', 'tier-2', 'midterm', 'exam-sharp', 'clean-sheet', 'comeback']) {
     assert.ok(got.includes(id), id);
   }
   assert.ok(!got.includes('streak-3'));
@@ -90,4 +92,45 @@ test('no-hints badge needs a solve without hints', () => {
   const s = defaultState();
   s.pbqs['s01-p1'] = { best: 40, doneAt: 1, hints: 1 };
   assert.ok(!newBadges(s, []).includes('no-hints'));
+});
+
+// ---- v0.15: levels, reachable top rank, badge rules
+import { levelFor, stars, MAX_LEVEL } from '../../src/engine/gamify.js';
+import { readFileSync, readdirSync } from 'node:fs';
+
+test('levels climb from 1 to 20 and line up with the top rank', () => {
+  assert.equal(levelFor(0).level, 1);
+  assert.equal(levelFor(RANKS[RANKS.length - 1].xp).level, MAX_LEVEL);
+  let prev = 0;
+  for (let xp = 0; xp <= 6000; xp += 50) { const l = levelFor(xp).level; assert.ok(l >= prev); prev = l; }
+});
+
+test('the top rank can be reached: it is below what the course pays', () => {
+  const dir = new URL('../../content/', import.meta.url);
+  let total = 0;
+  for (const f of readdirSync(dir).filter((x) => /^section-\d+\.json$/.test(x))) {
+    const d = JSON.parse(readFileSync(new URL(f, dir), 'utf8'));
+    total += d.lessons.length * 5 + (d.quiz?.length || 0) * 5;
+    for (const p of [...(d.pbqs || []), ...(d.exercises || [])]) total += p.xp || 0;
+    total += d.boss?.xp || 0;
+    for (const l of d.lessons) for (const st of l.steps) if (st.type === 'yourturn') total += st.xp || 10;
+    for (const e of d.exams || []) total += e.xp;
+  }
+  const top = RANKS[RANKS.length - 1].xp;
+  assert.ok(top < total, `top rank ${top} must be below the course total ${total}`);
+  assert.ok(top > total * 0.6, 'and not too easy');
+});
+
+test('badges: ids are unique, perfect quiz needs a first attempt, mastery stars', () => {
+  const ids = BADGES.map((b) => b.id);
+  assert.equal(new Set(ids).size, ids.length);
+  const b = BADGES.find((x) => x.id === 'perfect-quiz');
+  assert.ok(!b.test({ quizzes: { q: { total: 3, best: 3, first: 2 } } }));
+  assert.ok(b.test({ quizzes: { q: { total: 3, best: 3, first: 3 } } }));
+  const sec = { id: 's01', lessons: [{ id: 's01-l1', steps: [{ type: 'yourturn', id: 'y1' }] }], exams: [{ id: 's01-final', kind: 'final' }] };
+  const st = (r, turns = {}) => ({ exams: { 's01-final': r }, turns });
+  assert.equal(stars(st({ passedAt: 1, best: 86, first: 86 }), sec), 1);
+  assert.equal(stars(st({ passedAt: 1, best: 92, first: 70 }), sec), 2);
+  assert.equal(stars(st({ passedAt: 1, best: 92, first: 92 }), sec), 3);
+  assert.equal(stars(st({ passedAt: 1, best: 92, first: 92 }, { y1: { shown: true } }), sec), 2);
 });

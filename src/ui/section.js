@@ -3,6 +3,7 @@ import { h, mount } from './dom.js';
 import { loadSection } from '../engine/content.js';
 import { lessonStatus, sectionStatuses } from '../engine/progress.js';
 import { loadAllSections } from '../engine/content.js';
+import { stars } from '../engine/gamify.js';
 import { midtermOf, finalOf, lessonLocked, examAvailable, examPassed } from '../engine/exams.js';
 
 const ICON = { new: '○', 'in-progress': '◐', done: '●', locked: '🔒' };
@@ -32,6 +33,7 @@ export async function renderSection(view, ctx, [sectionId]) {
   mount(view,
     h('a', { class: 'back', href: '#/learn' }, '‹ Learn'),
     h('h1', {}, `${sec.number}. ${sec.title}`),
+    stars(state, sec) > 0 && h('p', { class: 'stars', title: 'Mastery: pass = 1 star, 90%+ = 2, 90%+ on the first try with no Show me = 3' }, '★'.repeat(stars(state, sec)) + '☆'.repeat(3 - stars(state, sec)) + ' mastery'),
     sec.summary && h('p', { class: 'muted' }, sec.summary),
     h('h2', {}, 'Lessons'),
     h('ol', { class: 'list' },

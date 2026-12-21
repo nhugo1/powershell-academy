@@ -197,3 +197,7 @@ A new lesson step type where the learner types the command. Each task's expected
 - **Simulator fixes found while writing them:** `Get-Date -Date '2027-07-04 9:15 AM'` was rejected (golden `d-ampm`); `$global:x` and `$script:x` were treated as plain local variables (golden `scope-global`); and a command with a *hidden* error (`-ErrorAction SilentlyContinue` / `Ignore`) lost its output when graded.
 - **Markdown fix:** bold text that wraps inline code showed literal asterisks. It now renders as bold.
 - Sections 9–13 have no exams yet (they are look-only and will get multiple-choice exams), so they keep the lessons-only unlock rule.
+
+## XP, levels and badges (v0.15.0)
+
+- Game design only; no PowerShell facts. Rank thresholds were chosen from the course total (about 6,900 XP) and are checked by `tests/engine/gamify.test.js`. Existing progress is not converted: XP earned under the old rules keeps its value.

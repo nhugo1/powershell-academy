@@ -4,15 +4,27 @@
 const DAY = 24 * 60 * 60 * 1000;
 
 // ---------------------------------------------------------------- ranks
-// XP needed for each rank. Part A (sections 1-4) is worth roughly 1,500 XP,
-// the whole course roughly 5,000.
+// XP needed for each rank. The course pays about 6,900 XP in total (lessons 5,
+// Your turn 10, tickets, bosses, exams 50/100); the top rank sits at 5,200 so
+// it can be reached without a perfect score everywhere (a test checks this).
+// Numbered levels (1-20) sit between the ranks and show steady progress.
 export const RANKS = [
   { name: 'Tier 1 Tech', xp: 0 },
-  { name: 'Tier 1.5 Tech', xp: 300 },
-  { name: 'Tier 2 Tech', xp: 1000 },
-  { name: 'Sysadmin Apprentice', xp: 2200 },
-  { name: 'Sysadmin', xp: 3600 },
+  { name: 'Tier 1.5 Tech', xp: 600 },
+  { name: 'Tier 2 Tech', xp: 1800 },
+  { name: 'Sysadmin Apprentice', xp: 3400 },
+  { name: 'Sysadmin', xp: 5200 },
 ];
+export const MAX_LEVEL = 20;
+
+/** Numbered level 1..20: curved, so early levels come quickly. */
+export function levelFor(xp) {
+  const top = RANKS[RANKS.length - 1].xp;
+  const at = (n) => Math.round(top * Math.pow((n - 1) / (MAX_LEVEL - 1), 1.3));
+  let level = 1;
+  for (let n = 2; n <= MAX_LEVEL; n++) if (xp >= at(n)) level = n;
+  return { level, levelAt: at(level), levelNext: level < MAX_LEVEL ? at(level + 1) : null };
+}
 
 /** { index, name, next (rank or null), toNext (XP), progress (0..1) } */
 export function rankFor(xp) {
@@ -26,6 +38,7 @@ export function rankFor(xp) {
     next,
     toNext: next ? next.xp - xp : 0,
     progress: next ? (xp - cur.xp) / (next.xp - cur.xp) : 1,
+    ...levelFor(xp),
   };
 }
 
@@ -86,7 +99,7 @@ export function reviewAnswer(s, id, right, now) {
   if (!r) return null;
   if (!right) { scheduleMiss(s, id, now); return 'reset'; }
   s.stats.reviewCorrect = (s.stats.reviewCorrect || 0) + 1;
-  if (r.box >= 3) { delete s.review[id]; return 'graduated'; }
+  if (r.box >= 3) { delete s.review[id]; s.stats.reviewGraduated = (s.stats.reviewGraduated || 0) + 1; return 'graduated'; }
   r.box += 1;
   r.due = now + BOX_DAYS[r.box] * DAY;
   return 'promoted';
@@ -107,10 +120,33 @@ export function nextDue(s, now) {
 // `sections` is the loaded content (for section and part badges).
 const done = (rec) => !!rec?.doneAt;
 const lessonsDone = (s, sec) => sec.lessons.length > 0 && sec.lessons.every((l) => s.lessons[l.id]?.done);
+const examOf = (s, id) => s.exams?.[id];
+const finalOfSec = (sec) => (sec.exams || []).find((e) => e.kind === 'final');
+const finalPassed = (s, sec) => { const f = finalOfSec(sec); return !f || !!examOf(s, f.id)?.passedAt; };
 const sectionComplete = (s, sec) => lessonsDone(s, sec)
   && (!sec.quiz?.length || done(s.quizzes[`${sec.id}-quiz`]))
   && (sec.pbqs || []).concat(sec.exercises || []).every((p) => done(s.pbqs[p.id]))
-  && (!sec.boss || done(s.bosses[sec.boss.id]));
+  && (!sec.boss || done(s.bosses[sec.boss.id]))
+  && finalPassed(s, sec);
+const examRecs = (s) => Object.values(s.exams || {});
+const typedClean = (s) => Object.values(s.turns || {}).filter((t) => t.doneAt && !t.hints && !t.shown).length;
+
+/** Mastery stars for a section's exam: 0 none, 1 bronze (pass), 2 silver (best 90%+),
+ *  3 gold (first attempt 90%+ and no Show me used in the section's Your turn steps). */
+export function stars(s, sec) {
+  const f = finalOfSec(sec);
+  const r = f && examOf(s, f.id);
+  if (!r?.passedAt) return 0;
+  const usedShow = sec.lessons.some((l) => l.steps.some((st) => st.type === 'yourturn' && s.turns?.[st.id]?.shown));
+  if (r.best >= 90 && (r.first || 0) >= 90 && !usedShow) return 3;
+  return r.best >= 90 ? 2 : 1;
+}
+
+const sectionBadge = (n) => ({
+  id: `section-${n}`, icon: '✅', name: `Section ${n} complete`,
+  desc: `Finish every lesson, the quiz, all tickets and exercises, the boss and the section exam of Section ${n}.`,
+  test: (s, secs) => secs.some((sec) => sec.number === n && sectionComplete(s, sec)),
+});
 
 export const BADGES = [
   { id: 'first-lesson', icon: '📘', name: 'First steps', desc: 'Finish your first lesson.',
@@ -119,22 +155,35 @@ export const BADGES = [
     test: (s) => Object.values(s.pbqs).some(done) },
   { id: 'no-hints', icon: '🧠', name: 'No hints needed', desc: 'Solve a ticket without using a hint.',
     test: (s) => Object.values(s.pbqs).concat(Object.values(s.bosses)).some((r) => done(r) && !r.hints) },
+  { id: 'typed-it', icon: '⌨️', name: 'Typed it yourself', desc: 'Finish 10 Your turn steps with no hints and no Show me.',
+    test: (s) => typedClean(s) >= 10 },
   { id: 'boss', icon: '🏆', name: 'Boss beaten', desc: 'Beat a section boss.',
     test: (s) => Object.values(s.bosses).some(done) },
-  { id: 'perfect-quiz', icon: '💯', name: 'Perfect quiz', desc: 'Get every question right in a quiz.',
-    test: (s) => Object.values(s.quizzes).some((q) => q.total && q.best >= q.total) },
+  { id: 'perfect-quiz', icon: '💯', name: 'Perfect quiz', desc: 'Get every question right in a quiz on your first try.',
+    test: (s) => Object.values(s.quizzes).some((q) => q.total && (q.first ?? 0) >= q.total) },
   { id: 'danger-eye', icon: '🛑', name: 'Eagle eye', desc: 'Spot every risky line with no false alarms.',
     test: (s) => Object.values(s.danger).some((d) => d.perfect) },
-  { id: 'section', icon: '✅', name: 'Section complete', desc: 'Finish every lesson, the quiz, all tickets and exercises, and the boss of one section.',
-    test: (s, secs) => secs.some((sec) => sectionComplete(s, sec)) },
-  { id: 'part-a', icon: '🅰️', name: 'Part A done', desc: 'Finish every lesson in Part A.',
-    test: (s, secs) => { const a = secs.filter((x) => x.part === 'A'); return a.length > 0 && a.every((sec) => lessonsDone(s, sec)); } },
+  { id: 'midterm', icon: '📝', name: 'Midterm passed', desc: 'Pass a midterm.',
+    test: (s) => Object.entries(s.exams || {}).some(([id, r]) => id.endsWith('-mid') && r.passedAt) },
+  { id: 'exam-sharp', icon: '🎯', name: 'Sharp', desc: 'Score 90% or more on an exam on your first attempt.',
+    test: (s) => examRecs(s).some((r) => r.passedAt && (r.first || 0) >= 90) },
+  { id: 'clean-sheet', icon: '🧼', name: 'Clean sheet', desc: 'Score 100% on a section exam.',
+    test: (s) => Object.entries(s.exams || {}).some(([id, r]) => id.endsWith('-final') && r.best >= 100) },
+  { id: 'comeback', icon: '💪', name: 'Comeback', desc: 'Fail an exam, then pass it.',
+    test: (s) => examRecs(s).some((r) => r.passedAt && r.everFailed) },
+  ...Array.from({ length: 13 }, (_, i) => sectionBadge(i + 1)),
+  { id: 'part-a', icon: '🅰️', name: 'Part A mastered', desc: 'Pass the section exam of every Part A section.',
+    test: (s, secs) => { const a = secs.filter((x) => x.part === 'A'); return a.length > 0 && a.every((sec) => finalPassed(s, sec) && lessonsDone(s, sec)); } },
   { id: 'streak-3', icon: '🔥', name: '3-day streak', desc: 'Learn on 3 days in a streak.',
     test: (s) => s.streak.best >= 3 },
   { id: 'streak-7', icon: '🔥', name: '7-day streak', desc: 'Learn on 7 days in a streak.',
     test: (s) => s.streak.best >= 7 },
+  { id: 'streak-14', icon: '🔥', name: '14-day streak', desc: 'Learn on 14 days in a streak.',
+    test: (s) => s.streak.best >= 14 },
   { id: 'reviewer', icon: '🔁', name: 'Reviewer', desc: 'Answer 10 review questions correctly.',
     test: (s) => (s.stats.reviewCorrect || 0) >= 10 },
+  { id: 'review-25', icon: '🎓', name: 'It stuck', desc: 'Graduate 25 questions out of Review.',
+    test: (s) => (s.stats.reviewGraduated || 0) >= 25 },
   { id: 'tier-2', icon: '🎖️', name: 'Tier 2', desc: 'Reach the rank Tier 2 Tech.',
     test: (s) => s.xp >= RANKS[2].xp },
 ];

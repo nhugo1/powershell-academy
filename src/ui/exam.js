@@ -130,7 +130,7 @@ export async function renderExam(view, ctx, [examId]) {
   // ------------------------------------------------------------ results
   function finish() {
     const score = scoreExam(questions, results);
-    const got = awardExam(store, exam, score, questions.map((q) => q.id));
+    const got = awardExam(store, exam, score, questions.map((q) => q.id), questions.filter((q) => !results[q.id]).map((q) => q.id));
     ctx.refreshBadges?.();
     const r = rec();
     const missed = questions.filter((q) => !results[q.id]);

@@ -19,7 +19,7 @@ import { awardPbq, noteHint, noteShown, XP } from '../engine/xp.js';
 import { createTerminal } from './terminal.js';
 import { strings } from '../ps/strings.js';
 
-export const YOURTURN_XP = 5;
+export const YOURTURN_XP = 10;   // first try, no hints; Show me pays 1
 
 /** The learner's saved record for this step. */
 const recOf = (env, step) => env.store.get().turns?.[step.id] || {};
@@ -82,7 +82,7 @@ export function yourTurnStep(step, env) {
       env.store.update((s) => { const r = (s.turns ||= {})[step.id] ||= { best: 0, attempts: 0, doneAt: null }; r.attempts++; });
       return;
     }
-    const got = awardPbq(env.store, 'turns', step.id, step.xp || YOURTURN_XP, hintsShown + (shown ? 1 : 0));
+    const got = awardPbq(env.store, 'turns', step.id, shown ? 1 : (step.xp || YOURTURN_XP), hintsShown);
     env.unlock();
     mount(results, h('div', { class: 'feedback ok' },
       h('strong', {}, got ? `Correct · +${got} XP` : 'Correct'),

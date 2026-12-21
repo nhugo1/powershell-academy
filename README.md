@@ -88,3 +88,11 @@ A section may add `exams` and an `examBank` to its JSON (no code change):
 - `skip`: lesson ids the exam does not ask about (look-only lessons).
 - Saved in `state.exams` (included in backups). The in-progress draw is saved, so leaving the app does not re-roll it.
 - `tests/content/exams.test.js` runs every bank question like a Your turn step.
+
+## XP, levels and badges (v0.15.0)
+
+- Skills pay more than reading: a lesson 5 XP, a Your turn step 10 XP first try with no hints (a hint costs 10, never below 5; Show me pays 1), tickets and bosses as before, midterm 50 and section exam 100 XP scaled by the score (best only). Quizzes are an optional warm-up (5 per right answer).
+- Ranks (`src/engine/gamify.js`): 0 / 600 / 1,800 / 3,400 / 5,200 XP, plus numbered levels 1-20 between them. A test checks that the top rank is below what the course pays and that it is not too easy.
+- Mastery stars per section (on the section screen): 1 = exam passed, 2 = best 90%+, 3 = 90%+ on the first attempt and no Show me used in that section's Your turn steps.
+- Badges: one "Section N complete" per section (needs the section exam), "Typed it yourself", "Midterm passed", "Sharp", "Clean sheet", "Comeback", "Part A mastered", "It stuck" (25 graduated from Review), 14-day streak; "Perfect quiz" now counts a first attempt only.
+- Review takes missed exam questions and Your turn steps where Show me was used, as typed questions with a terminal.

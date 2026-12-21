@@ -136,7 +136,7 @@ function progressCards(s) {
   return [
     h('section', { class: 'card rank-card' },
       h('div', { class: 'rank-head' },
-        h('div', {}, h('div', { class: 'muted small' }, 'Rank'), h('div', { class: 'rank-name' }, rank.name)),
+        h('div', {}, h('div', { class: 'muted small' }, 'Rank'), h('div', { class: 'rank-name' }, rank.name), h('div', { class: 'small muted' }, `Level ${rank.level}${rank.levelNext ? ` · next level at ${rank.levelNext} XP` : ' (top)'}`)),
         h('div', { class: 'rank-xp' }, h('span', { class: 'stat-num' }, String(s.xp)), h('span', { class: 'stat-label' }, ' XP'))),
       h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(rank.progress * 100) },
         h('div', { class: 'progress-fill', style: `width:${rank.progress * 100}%` })),
