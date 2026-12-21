@@ -37,6 +37,64 @@
           "after": "`cd` is an alias for `Set-Location`, so `cd C:\\Logs` does the same."
         },
         {
+          "type": "yourturn",
+          "id": "s02-y2",
+          "title": "Your turn: change folder",
+          "task": "Move into the folder `C:\\Temp`, so that is **where you are** afterwards. Type the command yourself, then press **Check my work**.",
+          "checks": [
+            {
+              "kind": "state",
+              "cwd": "C:\\Temp",
+              "label": "You are in C:\\Temp",
+              "fail": "You are not in `C:\\Temp` yet. Listing a folder does not move you: use the command that changes location."
+            }
+          ],
+          "hints": [
+            "The command that changes location starts with `Set-Location`.",
+            "`Set-Location C:\\Temp`"
+          ],
+          "solution": [
+            "Set-Location C:\\Temp"
+          ],
+          "explain": "`Set-Location` changes the current location, and the prompt follows. `cd` and `sl` are aliases for it.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Set-Location.md",
+          "alternatives": [
+            [
+              "cd C:\\Temp"
+            ],
+            [
+              "Set-Location -Path C:\\Temp"
+            ],
+            [
+              "sl C:\\Temp"
+            ],
+            [
+              "cd 'C:\\Temp'"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-ChildItem C:\\Temp"
+              ],
+              "says": "You are not in `C:\\Temp` yet"
+            },
+            {
+              "run": [
+                "Set-Location C:\\Logs"
+              ],
+              "says": "You are not in `C:\\Temp` yet"
+            },
+            {
+              "run": [
+                "Get-Location"
+              ],
+              "says": "You are not in `C:\\Temp` yet"
+            }
+          ]
+        },
+        {
           "type": "code",
           "title": "What is here?",
           "md": "`Get-ChildItem` with no path lists the current location.",
@@ -103,6 +161,70 @@
           "after": "Your home is `C:\\Users\\tech` on this practice PC."
         },
         {
+          "type": "yourturn",
+          "id": "s02-y3",
+          "title": "Your turn: one level up",
+          "task": "This terminal starts in `C:\\Users\\tech\\Documents`. Move **up one level** to `C:\\Users\\tech` using a **relative path**, not the full path.",
+          "checks": [
+            {
+              "kind": "state",
+              "cwd": "C:\\Users\\tech",
+              "label": "You are in C:\\Users\\tech",
+              "fail": "You are not in `C:\\Users\\tech` yet. Two dots `..` mean the parent folder."
+            },
+            {
+              "kind": "command",
+              "cmdlet": "Set-Location",
+              "label": "You moved with Set-Location",
+              "fail": "Use `Set-Location` (or `cd`) to move."
+            }
+          ],
+          "hints": [
+            "You are in `Documents`. Its parent folder is `C:\\Users\\tech`.",
+            "`Set-Location ..`"
+          ],
+          "solution": [
+            "Set-Location .."
+          ],
+          "explain": "`..` always means the parent folder. It saved typing the whole address, and it works from any folder.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Providers.md",
+          "alternatives": [
+            [
+              "cd .."
+            ],
+            [
+              "sl .."
+            ],
+            [
+              "Set-Location -Path .."
+            ],
+            [
+              "Set-Location ~"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-ChildItem .."
+              ],
+              "says": "You are not in `C:\\Users\\tech` yet"
+            },
+            {
+              "run": [
+                "Set-Location C:\\Users"
+              ],
+              "says": "You are not in `C:\\Users\\tech` yet"
+            },
+            {
+              "run": [
+                "Set-Location ."
+              ],
+              "says": "You are not in `C:\\Users\\tech` yet"
+            }
+          ]
+        },
+        {
           "type": "text",
           "title": "Tab completes paths too",
           "md": "Type `Get-ChildItem C:\\Us` and press **Tab**: PowerShell fills in `C:\\Users\\`. Paths are where Tab saves the most typos.",
@@ -140,6 +262,67 @@
           "md": "**-Filter** keeps matching names. It is fast because the file system does the matching.",
           "code": "Get-ChildItem C:\\Logs -Filter *.log",
           "source": "golden:gci-filter"
+        },
+        {
+          "type": "yourturn",
+          "id": "s02-y4",
+          "title": "Your turn: just the .tmp files",
+          "task": "List only the files in `C:\\Temp` whose name ends in **.tmp**. (Only the top level of `C:\\Temp`, not inside subfolders.)",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Get-ChildItem",
+              "label": "You used Get-ChildItem",
+              "fail": "The cmdlet that lists a folder is `Get-ChildItem`."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Get-ChildItem C:\\Temp -Filter *.tmp",
+              "label": "The result is the one asked for",
+              "fail": "That list is not the `.tmp` files in `C:\\Temp`. Use a pattern that ends in `.tmp`, like `*.tmp`."
+            }
+          ],
+          "hints": [
+            "Either `-Filter` or a wildcard right in the path will do.",
+            "`Get-ChildItem C:\\Temp -Filter *.tmp`"
+          ],
+          "solution": [
+            "Get-ChildItem C:\\Temp -Filter *.tmp"
+          ],
+          "explain": "`*.tmp` means any name that ends in `.tmp`. `-Filter` hands the pattern to the file system, which is fast. A wildcard in the path works too.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
+          "alternatives": [
+            [
+              "Get-ChildItem C:\\Temp\\*.tmp"
+            ],
+            [
+              "gci C:\\Temp -Filter *.tmp"
+            ],
+            [
+              "Get-ChildItem -Path C:\\Temp -Filter '*.tmp'"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-ChildItem C:\\Temp"
+              ],
+              "says": "not the `.tmp` files"
+            },
+            {
+              "run": [
+                "Get-ChildItem C:\\Temp -Filter *.log"
+              ],
+              "says": "not the `.tmp` files"
+            },
+            {
+              "run": [
+                "Get-ChildItem C:\\Temp -Recurse"
+              ],
+              "says": "not the `.tmp` files"
+            }
+          ]
         },
         {
           "type": "code",
@@ -267,6 +450,67 @@
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Wildcards.md"
         },
         {
+          "type": "yourturn",
+          "id": "s02-y5",
+          "title": "Your turn: names starting with b or e",
+          "task": "Show **only the names** of the files in `C:\\Logs` that start with **b** or **e**.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Get-ChildItem",
+              "label": "You used Get-ChildItem",
+              "fail": "Use `Get-ChildItem` to list files."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Get-ChildItem C:\\Logs\\[be]* -Name",
+              "label": "The result is the one asked for",
+              "fail": "That list is not the files starting with b or e. A set like `[be]` matches one of those letters, then `*` takes the rest."
+            }
+          ],
+          "hints": [
+            "A range in square brackets matches one letter from the set: `[ab]`.",
+            "`Get-ChildItem C:\\Logs\\[be]* -Name`"
+          ],
+          "solution": [
+            "Get-ChildItem C:\\Logs\\[be]* -Name"
+          ],
+          "explain": "`[be]*` means: first letter b or e, then anything. That finds `backup.log` and `error.log`, and skips `app.log`. `-Name` keeps the output short.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Wildcards.md",
+          "alternatives": [
+            [
+              "Get-ChildItem C:\\Logs\\b*, C:\\Logs\\e* -Name"
+            ],
+            [
+              "gci C:\\Logs\\[be]* -Name"
+            ],
+            [
+              "Get-ChildItem -Path 'C:\\Logs\\[be]*' -Name"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-ChildItem C:\\Logs -Name"
+              ],
+              "says": "not the files starting with b or e"
+            },
+            {
+              "run": [
+                "Get-ChildItem C:\\Logs\\[ab]* -Name"
+              ],
+              "says": "not the files starting with b or e"
+            },
+            {
+              "run": [
+                "Get-ChildItem C:\\Logs\\b* -Name"
+              ],
+              "says": "not the files starting with b or e"
+            }
+          ]
+        },
+        {
           "type": "idea",
           "title": "Quotes make a phrase",
           "md": "When you type a search into a search engine, `printer offline` finds pages with both words anywhere, but `\"printer offline\"` in quotes means *this exact phrase*. Quotes in PowerShell do the same: they glue several words into one value.\n\nWithout them, a space is the gap between two separate values. `C:\\Program Files` becomes `C:\\Program` and `Files`, and the second one lands in whatever positional parameter comes next, which is the confusing error you just saw. With quotes, `'C:\\Program Files'` is one path.\n\n**Memory trick:** if a path has a space in it, it needs quotes. Spaces are separators unless you quote them.",
@@ -321,6 +565,64 @@
           "source": "golden:gc-tail"
         },
         {
+          "type": "yourturn",
+          "id": "s02-y6",
+          "title": "Your turn: the end of a log",
+          "task": "Show **only the last 3 lines** of `C:\\Logs\\app.log`.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Get-Content",
+              "label": "You used Get-Content",
+              "fail": "Use `Get-Content` to read a file."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Get-Content C:\\Logs\\app.log -Tail 3",
+              "label": "The result is the one asked for",
+              "fail": "That is not the last 3 lines of `app.log`. `-Tail` takes the number of lines."
+            }
+          ],
+          "hints": [
+            "`Get-Content` reads the file. A parameter picks just the end.",
+            "`Get-Content C:\\Logs\\error.log -Tail 3`"
+          ],
+          "solution": [
+            "Get-Content C:\\Logs\\app.log -Tail 3"
+          ],
+          "explain": "`-Tail` shows the last lines. In a log the newest entries are at the bottom, so this is the first thing to look at.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Content.md",
+          "alternatives": [
+            [
+              "Get-Content -Path C:\\Logs\\app.log -Tail 3"
+            ],
+            [
+              "gc C:\\Logs\\app.log -Tail 3"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-Content C:\\Logs\\app.log"
+              ],
+              "says": "not the last 3 lines"
+            },
+            {
+              "run": [
+                "Get-Content C:\\Logs\\app.log -TotalCount 3"
+              ],
+              "says": "not the last 3 lines"
+            },
+            {
+              "run": [
+                "Get-Content C:\\Logs\\error.log -Tail 3"
+              ],
+              "says": "not the last 3 lines"
+            }
+          ]
+        },
+        {
           "type": "code",
           "title": "Create a file",
           "md": "`New-Item` creates files and folders. **-ItemType** says which.",
@@ -332,6 +634,64 @@
           "title": "Create a folder",
           "code": "New-Item C:\\Temp\\reports -ItemType Directory",
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/New-Item.md"
+        },
+        {
+          "type": "yourturn",
+          "id": "s02-y7",
+          "title": "Your turn: folder, then a file",
+          "task": "Create the folder `C:\\Temp\\2026`. Then create a file **inside it** named `log.txt` that contains the text `ok`. Run as many commands as you need.",
+          "checks": [
+            {
+              "kind": "state",
+              "path": "C:\\Temp\\2026",
+              "exists": true,
+              "label": "The folder 2026 exists",
+              "fail": "The folder `C:\\Temp\\2026` does not exist yet. `New-Item` with `-ItemType Directory` makes it."
+            },
+            {
+              "kind": "state",
+              "path": "C:\\Temp\\2026\\log.txt",
+              "contains": "ok",
+              "label": "log.txt contains ok",
+              "fail": "`log.txt` is not there with the text `ok`. `Set-Content` writes text to a file, or `New-Item -ItemType File -Value`."
+            }
+          ],
+          "hints": [
+            "Two jobs: first make the folder, then put a file in it.",
+            "`New-Item C:\\Temp\\2026 -ItemType Directory` and then `Set-Content C:\\Temp\\2026\\log.txt -Value ok`"
+          ],
+          "solution": [
+            "New-Item C:\\Temp\\2026 -ItemType Directory",
+            "Set-Content C:\\Temp\\2026\\log.txt -Value ok"
+          ],
+          "explain": "The folder has to exist before a file can go in it. `Set-Content` creates the file if it is not there. `New-Item -ItemType File -Value ok` would do the same in one step.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/New-Item.md + docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Set-Content.md",
+          "alternatives": [
+            [
+              "New-Item C:\\Temp\\2026 -ItemType Directory",
+              "New-Item C:\\Temp\\2026\\log.txt -ItemType File -Value ok"
+            ],
+            [
+              "New-Item -Path C:\\Temp -Name 2026 -ItemType Directory",
+              "Add-Content C:\\Temp\\2026\\log.txt -Value ok"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "New-Item C:\\Temp\\2026 -ItemType Directory"
+              ],
+              "says": "`log.txt` is not there"
+            },
+            {
+              "run": [
+                "New-Item C:\\Temp\\2026 -ItemType Directory",
+                "Set-Content C:\\Temp\\2026\\log.txt -Value no"
+              ],
+              "says": "`log.txt` is not there"
+            }
+          ]
         },
         {
           "type": "idea",
@@ -359,6 +719,63 @@
           "source": "golden:whatif-sc",
           "simulated": true,
           "optionsAreOutput": true
+        },
+        {
+          "type": "yourturn",
+          "id": "s02-y8",
+          "title": "Your turn: add, do not wipe",
+          "task": "`C:\\ps-test\\notes.txt` already has some text. Add one more line, `Closed`, **at the end** and keep what was already there.",
+          "checks": [
+            {
+              "kind": "state",
+              "path": "C:\\ps-test\\notes.txt",
+              "contains": "Practice",
+              "label": "The old text is still there",
+              "fail": "The old text is gone: `Set-Content` replaces the whole file. Use the command that adds to the end."
+            },
+            {
+              "kind": "state",
+              "path": "C:\\ps-test\\notes.txt",
+              "contains": "Closed",
+              "label": "The line Closed was added",
+              "fail": "`Closed` is not in the file yet."
+            }
+          ],
+          "hints": [
+            "`Set-Content` is the whiteboard that gets wiped. You want the notebook.",
+            "`Add-Content C:\\ps-test\\notes.txt -Value Closed`"
+          ],
+          "solution": [
+            "Add-Content C:\\ps-test\\notes.txt -Value Closed"
+          ],
+          "explain": "`Add-Content` writes on the next free line and keeps the old text. `Set-Content` would have replaced everything.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Add-Content.md",
+          "alternatives": [
+            [
+              "Add-Content C:\\ps-test\\notes.txt 'Closed'"
+            ],
+            [
+              "Add-Content -Path C:\\ps-test\\notes.txt -Value \"Closed\""
+            ],
+            [
+              "'Closed' | Add-Content C:\\ps-test\\notes.txt"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Set-Content C:\\ps-test\\notes.txt -Value Closed"
+              ],
+              "says": "The old text is gone"
+            },
+            {
+              "run": [
+                "Add-Content C:\\ps-test\\notes.txt -Value Open"
+              ],
+              "says": "`Closed` is not in the file"
+            }
+          ]
         }
       ]
     },
@@ -411,6 +828,63 @@
           "after": "First **False** (the old name is gone), then **True** (the new name is there). To rename *and* move, use `Move-Item` as in the step before."
         },
         {
+          "type": "yourturn",
+          "id": "s02-y9",
+          "title": "Your turn: rename a file",
+          "task": "Rename `C:\\Temp\\cache.tmp` to `cache.old`. It must stay in the same folder.",
+          "checks": [
+            {
+              "kind": "state",
+              "path": "C:\\Temp\\cache.old",
+              "exists": true,
+              "label": "cache.old exists",
+              "fail": "`C:\\Temp\\cache.old` is not there yet. `Rename-Item` takes the file and a `-NewName`."
+            },
+            {
+              "kind": "state",
+              "path": "C:\\Temp\\cache.tmp",
+              "exists": false,
+              "label": "cache.tmp is gone",
+              "fail": "`cache.tmp` is still there. A rename changes the name, so the old name disappears. (A copy keeps both.)"
+            }
+          ],
+          "hints": [
+            "Only the **name** changes. The command is `Rename-Item`.",
+            "`Rename-Item C:\\Temp\\cache.tmp -NewName cache.old`"
+          ],
+          "solution": [
+            "Rename-Item C:\\Temp\\cache.tmp -NewName cache.old"
+          ],
+          "explain": "`-NewName` is only a name, not a path: the file stays in `C:\\Temp`. `Move-Item` with the new full path would also work.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Rename-Item.md",
+          "alternatives": [
+            [
+              "Rename-Item -Path C:\\Temp\\cache.tmp -NewName cache.old"
+            ],
+            [
+              "ren C:\\Temp\\cache.tmp cache.old"
+            ],
+            [
+              "Move-Item C:\\Temp\\cache.tmp C:\\Temp\\cache.old"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Copy-Item C:\\Temp\\cache.tmp C:\\Temp\\cache.old"
+              ],
+              "says": "`cache.tmp` is still there"
+            },
+            {
+              "run": [
+                "Rename-Item C:\\Temp\\install.log -NewName cache.old"
+              ],
+              "says": "`cache.tmp` is still there"
+            }
+          ]
+        },
+        {
           "type": "predict",
           "title": "Copy or move?",
           "md": "Your ticket says: \"Put a copy of the report in the archive folder, and leave the original where it is.\" You run:",
@@ -443,6 +917,63 @@
               "Set-Content C:\\ps-test\\archive\\old-report.csv -Value 'old text'"
             ]
           }
+        },
+        {
+          "type": "yourturn",
+          "id": "s02-y10",
+          "title": "Your turn: a backup copy",
+          "task": "Make a **copy** of `C:\\Temp\\install.log` called `install.bak` in the same folder. The original has to stay.",
+          "checks": [
+            {
+              "kind": "state",
+              "path": "C:\\Temp\\install.bak",
+              "exists": true,
+              "label": "install.bak exists",
+              "fail": "`C:\\Temp\\install.bak` is not there yet. `Copy-Item` takes the source and the new full path."
+            },
+            {
+              "kind": "state",
+              "path": "C:\\Temp\\install.log",
+              "exists": true,
+              "label": "install.log is still there",
+              "fail": "The original is gone: that was a move. Use the command that makes a copy."
+            }
+          ],
+          "hints": [
+            "The photocopier, not the moving box: `Copy-Item`.",
+            "`Copy-Item C:\\Temp\\install.log C:\\Temp\\install.bak`"
+          ],
+          "solution": [
+            "Copy-Item C:\\Temp\\install.log C:\\Temp\\install.bak"
+          ],
+          "explain": "`Copy-Item` leaves the original in place. The destination is not an existing folder, so it is used as the new full path, which gives the copy its new name.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Copy-Item.md",
+          "alternatives": [
+            [
+              "Copy-Item -Path C:\\Temp\\install.log -Destination C:\\Temp\\install.bak"
+            ],
+            [
+              "copy C:\\Temp\\install.log C:\\Temp\\install.bak"
+            ],
+            [
+              "cp C:\\Temp\\install.log C:\\Temp\\install.bak"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Move-Item C:\\Temp\\install.log C:\\Temp\\install.bak"
+              ],
+              "says": "The original is gone"
+            },
+            {
+              "run": [
+                "Copy-Item C:\\Temp\\cache.tmp C:\\Temp\\other.bak"
+              ],
+              "says": "`C:\\Temp\\install.bak` is not there"
+            }
+          ]
         },
         {
           "type": "code",
@@ -506,6 +1037,78 @@
           "source": "golden:whatif-rm-wild"
         },
         {
+          "type": "yourturn",
+          "id": "s02-y11",
+          "title": "Your turn: delete two files, keep the folder",
+          "task": "Really delete `C:\\Temp\\cache.tmp` and `C:\\Temp\\install.log`. The `old` folder inside `C:\\Temp` has to **stay**.",
+          "checks": [
+            {
+              "kind": "state",
+              "path": "C:\\Temp\\cache.tmp",
+              "exists": false,
+              "label": "cache.tmp is deleted",
+              "fail": "`cache.tmp` is still there. Without `-WhatIf`, `Remove-Item` really deletes."
+            },
+            {
+              "kind": "state",
+              "path": "C:\\Temp\\install.log",
+              "exists": false,
+              "label": "install.log is deleted",
+              "fail": "`install.log` is still there."
+            },
+            {
+              "kind": "state",
+              "path": "C:\\Temp\\old",
+              "exists": true,
+              "label": "The old folder is untouched",
+              "fail": "The `old` folder is gone. Name only the two files: a recursive delete of `C:\\Temp` takes everything with it."
+            }
+          ],
+          "hints": [
+            "`Remove-Item` takes more than one path, separated by a comma.",
+            "`Remove-Item C:\\Temp\\cache.tmp, C:\\Temp\\install.log`"
+          ],
+          "solution": [
+            "Remove-Item C:\\Temp\\cache.tmp, C:\\Temp\\install.log"
+          ],
+          "explain": "Naming exactly what to delete is the safe way. In real life you would run it with `-WhatIf` first, and there is no Recycle Bin to undo it.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Remove-Item.md",
+          "alternatives": [
+            [
+              "Remove-Item C:\\Temp\\cache.tmp",
+              "Remove-Item C:\\Temp\\install.log"
+            ],
+            [
+              "Remove-Item -Path C:\\Temp\\cache.tmp, C:\\Temp\\install.log"
+            ],
+            [
+              "rm C:\\Temp\\cache.tmp",
+              "rm C:\\Temp\\install.log"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Remove-Item C:\\Temp\\cache.tmp -WhatIf"
+              ],
+              "says": "`cache.tmp` is still there"
+            },
+            {
+              "run": [
+                "Remove-Item C:\\Temp\\* -Recurse"
+              ],
+              "says": "The `old` folder is gone"
+            },
+            {
+              "run": [
+                "Remove-Item C:\\Temp\\cache.tmp"
+              ],
+              "says": "`install.log` is still there"
+            }
+          ]
+        },
+        {
           "type": "code",
           "title": "A folder with files in it",
           "md": "Try deleting a folder that is not empty, **without** -Recurse. Answer **N**.",
@@ -531,6 +1134,63 @@
           "md": "**-Recurse** deletes the item and all its child items. Preview it first:",
           "code": "Remove-Item C:\\Temp\\old -Recurse -WhatIf",
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Remove-Item.md"
+        },
+        {
+          "type": "yourturn",
+          "id": "s02-y12",
+          "title": "Your turn: delete a folder and its contents",
+          "task": "Delete the folder `C:\\Temp\\old` **and everything inside it**, without any question being asked. Leave `C:\\Temp` itself.",
+          "checks": [
+            {
+              "kind": "state",
+              "path": "C:\\Temp\\old",
+              "exists": false,
+              "label": "The old folder is gone",
+              "fail": "`C:\\Temp\\old` is still there. A folder with files in it needs `-Recurse`."
+            },
+            {
+              "kind": "state",
+              "path": "C:\\Temp",
+              "exists": true,
+              "label": "C:\\Temp is still there",
+              "fail": "`C:\\Temp` itself is gone. Point at `C:\\Temp\\old`."
+            }
+          ],
+          "hints": [
+            "Which switch means: and everything inside?",
+            "`Remove-Item C:\\Temp\\old -Recurse`"
+          ],
+          "solution": [
+            "Remove-Item C:\\Temp\\old -Recurse"
+          ],
+          "explain": "`-Recurse` says yes to the question about the folder's contents. In real life, preview with `-WhatIf` first, and read the target it lists.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Remove-Item.md",
+          "alternatives": [
+            [
+              "Remove-Item -Path C:\\Temp\\old -Recurse"
+            ],
+            [
+              "rm C:\\Temp\\old -Recurse"
+            ],
+            [
+              "Remove-Item C:\\Temp\\old -Recurse -Force"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Remove-Item C:\\Temp\\old -Recurse -WhatIf"
+              ],
+              "says": "`C:\\Temp\\old` is still there"
+            },
+            {
+              "run": [
+                "Remove-Item C:\\Temp -Recurse"
+              ],
+              "says": "`C:\\Temp` itself is gone"
+            }
+          ]
         },
         {
           "type": "text",

@@ -129,6 +129,67 @@
           "after": "`*win*` would find names that **contain** win anywhere."
         },
         {
+          "type": "yourturn",
+          "id": "s01-y1",
+          "title": "Your turn: services starting with W",
+          "task": "Show only the services whose **short name starts with W**. Type the command yourself and run it, then press **Check my work**.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Get-Service",
+              "label": "You used Get-Service",
+              "fail": "The cmdlet that lists services is `Get-Service`."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Get-Service -Name W*",
+              "label": "The result is the one asked for",
+              "fail": "That list is not the services starting with W. A wildcard `*` means any characters, so put it **after** the W."
+            }
+          ],
+          "hints": [
+            "Start from `Get-Service`. The name goes in `-Name` (or in the first position).",
+            "Use `W*` as the name: the W, then a wildcard for the rest."
+          ],
+          "solution": [
+            "Get-Service -Name W*"
+          ],
+          "explain": "`W*` means a W followed by anything, so it matches `W32Time`, `WinDefend`, `WinRM`, `WSearch` and `wuauserv`. Names are not case-sensitive, so the lower-case `w` in `wuauserv` matches too.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Service.md",
+          "alternatives": [
+            [
+              "Get-Service W*"
+            ],
+            [
+              "gsv -Name w*"
+            ],
+            [
+              "get-service -name \"W*\""
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-Service"
+              ],
+              "says": "not the services starting with W"
+            },
+            {
+              "run": [
+                "Get-Service -Name Spooler"
+              ],
+              "says": "not the services starting with W"
+            },
+            {
+              "run": [
+                "Get-Service -Name *W"
+              ],
+              "says": "not the services starting with W"
+            }
+          ]
+        },
+        {
           "type": "code",
           "title": "Verbs that change things",
           "md": "`Get-` only looks. Other verbs change the PC: `Start-Service`, `Stop-Service`, `Restart-Service`.",
@@ -183,6 +244,70 @@
           "after": "Careful: `-Name` is a switch here, but on `Get-Service` it takes a value. Each cmdlet has its own parameters."
         },
         {
+          "type": "yourturn",
+          "id": "s01-y2",
+          "title": "Your turn: names only",
+          "task": "Show **only the names** of the items in `C:\\Users\\tech\\Documents`. Type the command yourself and run it.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Get-ChildItem",
+              "params": {
+                "Name": true
+              },
+              "label": "You asked for names only",
+              "fail": "That prints full details. `-Name` on `Get-ChildItem` is a switch that prints names only."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Get-ChildItem C:\\Users\\tech\\Documents -Name",
+              "label": "The result is the one asked for",
+              "fail": "The command ran, but the list is not the one in `C:\\Users\\tech\\Documents`. Check the path."
+            }
+          ],
+          "hints": [
+            "The cmdlet that lists a folder is `Get-ChildItem`, followed by the path.",
+            "Add the `-Name` switch. It takes no value."
+          ],
+          "solution": [
+            "Get-ChildItem C:\\Users\\tech\\Documents -Name"
+          ],
+          "explain": "`-Name` is a **switch**: it takes no value, it just turns names-only on. The path goes first and is positional, so you don't need to type `-Path`.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
+          "alternatives": [
+            [
+              "gci C:\\Users\\tech\\Documents -Name"
+            ],
+            [
+              "Get-ChildItem -Path C:\\Users\\tech\\Documents -Name"
+            ],
+            [
+              "dir C:\\Users\\tech\\Documents -Name"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-ChildItem C:\\Users\\tech\\Documents"
+              ],
+              "says": "names only"
+            },
+            {
+              "run": [
+                "Get-ChildItem C:\\Users\\tech\\Downloads -Name"
+              ],
+              "says": "not the one in"
+            },
+            {
+              "run": [
+                "Get-ChildItem -Name"
+              ],
+              "says": "not the one in"
+            }
+          ]
+        },
+        {
           "type": "text",
           "title": "Shortened parameter names",
           "md": "You can type just the start of a parameter name, as long as only one parameter starts that way. `-Dat` works for `-Date`.\n\nIf two parameters start the same way, PowerShell refuses and lists them.",
@@ -211,6 +336,67 @@
           "code": "Get-Date -Nmae x",
           "source": "golden:err-param",
           "after": "The fix is `-Name`... but `Get-Date` has no `-Name` at all. Use `Get-Help Get-Date` to see which parameters a cmdlet has."
+        },
+        {
+          "type": "yourturn",
+          "id": "s01-y3",
+          "title": "Your turn: a date you choose",
+          "task": "`Get-Date` shows *now*. Make it show **25 December 2026 at 08:30** instead, using its **-Date** parameter.",
+          "checks": [
+            {
+              "kind": "output",
+              "contains": "December 25, 2026",
+              "label": "It shows 25 December 2026",
+              "fail": "Plain `Get-Date` shows the clock. Give it a date with the `-Date` parameter."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Get-Date -Date '2026-12-25 08:30'",
+              "label": "The result is the one asked for",
+              "fail": "It ran, but the date shown is not 25 December 2026 at 08:30. Check the date and the time in your text."
+            }
+          ],
+          "hints": [
+            "`-Date` takes the date as text. Put the text in quotes.",
+            "`Get-Date -Date '2026-12-25 08:30'`"
+          ],
+          "solution": [
+            "Get-Date -Date '2026-12-25 08:30'"
+          ],
+          "explain": "`-Date` tells `Get-Date` which moment to show instead of now. Year-month-day order is understood the same way on every PC, so it is a safe way to write dates.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Date.md",
+          "alternatives": [
+            [
+              "Get-Date -Date \"2026-12-25 08:30\""
+            ],
+            [
+              "Get-Date '2026-12-25 08:30'"
+            ],
+            [
+              "Get-Date -Date '12/25/2026 8:30 AM'"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-Date"
+              ],
+              "says": "-Date"
+            },
+            {
+              "run": [
+                "Get-Date -Date '2026-12-25'"
+              ],
+              "says": "08:30"
+            },
+            {
+              "run": [
+                "Get-Date -Da '2026-12-25 08:30'"
+              ],
+              "says": "-Date"
+            }
+          ]
         },
         {
           "type": "idea",
@@ -277,6 +463,58 @@
           "source": "golden:gcm-alias"
         },
         {
+          "type": "yourturn",
+          "id": "s01-y4",
+          "title": "Your turn: what does gsv run?",
+          "task": "You see `gsv` in someone's script. Ask PowerShell **what `gsv` really is**.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Get-Command",
+              "label": "You used Get-Command",
+              "fail": "The cmdlet that looks up commands and aliases is `Get-Command`."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Get-Command gsv",
+              "label": "The result is the one asked for",
+              "fail": "It ran, but the answer is not about `gsv`. Give `Get-Command` the name `gsv`."
+            }
+          ],
+          "hints": [
+            "Use the same cmdlet that found `dir`.",
+            "`Get-Command gsv`"
+          ],
+          "solution": [
+            "Get-Command gsv"
+          ],
+          "explain": "`Get-Command` looks the name up and shows the alias and the cmdlet it points to: `gsv` is a nickname for `Get-Service`.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Command.md",
+          "alternatives": [
+            [
+              "Get-Command -Name gsv"
+            ],
+            [
+              "gcm gsv"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "gsv"
+              ],
+              "says": "Get-Command"
+            },
+            {
+              "run": [
+                "Get-Command dir"
+              ],
+              "says": "not about `gsv`"
+            }
+          ]
+        },
+        {
           "type": "text",
           "title": "Use full names in scripts",
           "md": "Microsoft's script checker (PSScriptAnalyzer) warns about aliases in scripts: different people know different aliases, so scripts full of them are hard to read. Type aliases at the prompt if you like, but write full cmdlet names in scripts.",
@@ -331,6 +569,61 @@
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Help.md"
         },
         {
+          "type": "yourturn",
+          "id": "s01-y5",
+          "title": "Your turn: examples for Get-Process",
+          "task": "Show **only the examples** from the help for `Get-Process`.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Get-Help",
+              "params": {
+                "Examples": true
+              },
+              "label": "You asked for the examples",
+              "fail": "Use `Get-Help` with the `-Examples` switch."
+            },
+            {
+              "kind": "output",
+              "contains": "Get-Process",
+              "label": "It is the help for Get-Process",
+              "fail": "The help shown is not for `Get-Process`. Put its name after `Get-Help`."
+            }
+          ],
+          "hints": [
+            "The cmdlet is `Get-Help`. Give it the name of the cmdlet you want help for.",
+            "`Get-Help Get-Process -Examples`"
+          ],
+          "solution": [
+            "Get-Help Get-Process -Examples"
+          ],
+          "explain": "`-Examples` trims the help down to the examples. You are not expected to remember them: you are expected to know how to look them up.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Help.md",
+          "alternatives": [
+            [
+              "Get-Help -Name Get-Process -Examples"
+            ],
+            [
+              "get-help get-process -examples"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-Help Get-Process"
+              ],
+              "says": "-Examples"
+            },
+            {
+              "run": [
+                "Get-Help Get-Service -Examples"
+              ],
+              "says": "not for `Get-Process`"
+            }
+          ]
+        },
+        {
           "type": "idea",
           "title": "Syntax brackets: reading a recipe",
           "md": "The SYNTAX lines look cryptic until you read them like a recipe. In a recipe, \"(optional) a pinch of salt\" means you can leave it out. In syntax, **square brackets** `[ ]` mean exactly that: optional.\n\n`[[-Name] <String[]>]` has two layers of brackets: the whole parameter is optional, *and* so is typing its name (because it is positional). The `<String>` part is a description of the kind of value to supply, like \"a number\" in a recipe. You never type the angle brackets. `[]` after a type means you may give a list.\n\n**Memory trick:** *brackets = optional, angle brackets = fill me in.*",
@@ -373,6 +666,71 @@
           "code": "Stop-Service -Name Spooler -WhatIf",
           "source": "ps-source: PowerShell Service.cs (the target is \"DisplayName (Name)\")",
           "after": "Run `Get-Service -Name Spooler`: still **Running**. Nothing was stopped."
+        },
+        {
+          "type": "yourturn",
+          "id": "s01-y6",
+          "title": "Your turn: preview a delete",
+          "task": "You want to delete `C:\\Temp\\cache.tmp`, but first **preview** it. Type the command so that PowerShell says what it *would* do and the file is **still there** afterwards.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Remove-Item",
+              "params": {
+                "WhatIf": true
+              },
+              "label": "You previewed with -WhatIf",
+              "fail": "Add `-WhatIf` so PowerShell only describes the action."
+            },
+            {
+              "kind": "output",
+              "contains": "cache.tmp",
+              "label": "The preview names cache.tmp",
+              "fail": "The preview is not about `cache.tmp`. Check the file name in your path."
+            },
+            {
+              "kind": "state",
+              "path": "C:\\Temp\\cache.tmp",
+              "exists": true,
+              "label": "cache.tmp is still there",
+              "fail": "The file is gone: the delete really ran. Preview with `-WhatIf` first."
+            }
+          ],
+          "hints": [
+            "Deleting is `Remove-Item` and the path.",
+            "Add `-WhatIf` at the end. It is a switch."
+          ],
+          "solution": [
+            "Remove-Item C:\\Temp\\cache.tmp -WhatIf"
+          ],
+          "explain": "`-WhatIf` printed *what if* the delete ran, and left the file alone. Read the target it names. If it is the right one, run the command again without `-WhatIf`.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Remove-Item.md",
+          "alternatives": [
+            [
+              "Remove-Item -Path C:\\Temp\\cache.tmp -WhatIf"
+            ],
+            [
+              "rm C:\\Temp\\cache.tmp -WhatIf"
+            ],
+            [
+              "Remove-Item -WhatIf C:\\Temp\\cache.tmp"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Remove-Item C:\\Temp\\cache.tmp"
+              ],
+              "says": "-WhatIf"
+            },
+            {
+              "run": [
+                "Remove-Item C:\\Temp\\install.log -WhatIf"
+              ],
+              "says": "cache.tmp"
+            }
+          ]
         },
         {
           "type": "predict",
@@ -470,6 +828,58 @@
           "title": "Section recap",
           "md": "- Cmdlets are **Verb-Noun**.\n- Parameters start with `-`. Some are positional, some are switches, and names can be shortened if unique.\n- `Get-Command` finds commands; `Get-Help` explains them.\n- Aliases are fine at the prompt; full names in scripts.\n- Read errors slowly: they say what is wrong.\n\nNext: the quiz and the help desk tickets for this section.",
           "source": "app"
+        },
+        {
+          "type": "yourturn",
+          "id": "s01-y7",
+          "title": "Your turn: fix the typo",
+          "task": "This command fails: `Get-Servce -Name Spooler`. Type the **corrected** command and run it.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Get-Service",
+              "label": "You used Get-Service",
+              "fail": "The error said the term was not recognized: look at the spelling of `Get-Servce`."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Get-Service -Name Spooler",
+              "label": "The result is the one asked for",
+              "fail": "It ran, but not for the Spooler service. Keep `-Name Spooler`."
+            }
+          ],
+          "hints": [
+            "The error says the name is not recognized. Compare it letter by letter with `Get-Service`.",
+            "`Get-Service -Name Spooler`"
+          ],
+          "solution": [
+            "Get-Service -Name Spooler"
+          ],
+          "explain": "The missing `i` made a name that does not exist. Reading the first words of the error ('not recognized') points you straight at the spelling.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Service.md",
+          "alternatives": [
+            [
+              "Get-Service Spooler"
+            ],
+            [
+              "get-service -name spooler"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-Servce -Name Spooler"
+              ],
+              "says": "spelling"
+            },
+            {
+              "run": [
+                "Get-Service"
+              ],
+              "says": "Spooler"
+            }
+          ]
         }
       ]
     }
