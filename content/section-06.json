@@ -29,6 +29,77 @@
           "source": "golden:b06-func"
         },
         {
+          "type": "yourturn",
+          "id": "s06-y1",
+          "title": "Your turn: your first function",
+          "task": "Define a function called **`Get-Double`**. It takes a parameter **`$Number`** and outputs that number **times 2**. Then call it to try it.",
+          "checks": [
+            {
+              "kind": "defined",
+              "function": "Get-Double",
+              "label": "You defined Get-Double",
+              "fail": "Define a function named `Get-Double` first."
+            },
+            {
+              "kind": "call",
+              "run": "Get-Double -Number 4",
+              "equals": "8",
+              "label": "Get-Double -Number 4 gives 8",
+              "fail": "`Get-Double -Number 4` should give `8`. Multiply the parameter by 2."
+            },
+            {
+              "kind": "call",
+              "run": "Get-Double 10",
+              "equals": "20",
+              "label": "Get-Double 10 gives 20 (positional)",
+              "fail": "`Get-Double 10` should give `20`. With one parameter in `param( )`, the value can go without its name."
+            }
+          ],
+          "hints": [
+            "The shape is `function Name { param($Number) ... }`. The last value is output.",
+            "`function Get-Double { param($Number) $Number * 2 }`"
+          ],
+          "solution": [
+            "function Get-Double { param($Number) $Number * 2 }",
+            "Get-Double -Number 4"
+          ],
+          "explain": "The result of `$Number * 2` is output without any `return`. In PowerShell, every value a function does not store comes back to the caller.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions.md",
+          "alternatives": [
+            [
+              "function Get-Double {\n  param([int]$Number)\n  $Number * 2\n}",
+              "Get-Double 4"
+            ],
+            [
+              "function Get-Double { param([int]$Number) return $Number * 2 }"
+            ],
+            [
+              "function Get-Double { param($Number) $Number + $Number }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "function Get-Double { param($Number) $Number + 2 }"
+              ],
+              "says": "should give `8`"
+            },
+            {
+              "run": [
+                "function Get-Double { param($Number) $Number * 3 }"
+              ],
+              "says": "should give `8`"
+            },
+            {
+              "run": [
+                "Get-Double -Number 4"
+              ],
+              "says": "Define a function"
+            }
+          ]
+        },
+        {
           "type": "predict",
           "title": "Positional",
           "md": "Called without the parameter name:",
@@ -65,6 +136,82 @@
           "explain": "Both strings are output, so the result holds 2 objects. There is no need for `return` to output something.",
           "source": "golden:b06-output",
           "optionsAreOutput": true
+        },
+        {
+          "type": "yourturn",
+          "id": "s06-y2",
+          "title": "Your turn: yes or no",
+          "task": "Define a function **`Test-Even`** with a `[int]` parameter **`$Number`**. It outputs `True` when the number is **even**, and `False` when it is odd. (`%` gives the remainder.)",
+          "checks": [
+            {
+              "kind": "defined",
+              "function": "Test-Even",
+              "label": "You defined Test-Even",
+              "fail": "Define a function named `Test-Even` first."
+            },
+            {
+              "kind": "call",
+              "run": "Test-Even -Number 4",
+              "equals": "True",
+              "label": "4 is even: True",
+              "fail": "`Test-Even -Number 4` should give `True`."
+            },
+            {
+              "kind": "call",
+              "run": "Test-Even -Number 7",
+              "equals": "False",
+              "label": "7 is odd: False",
+              "fail": "`Test-Even -Number 7` should give `False`."
+            },
+            {
+              "kind": "call",
+              "run": "Test-Even -Number 0",
+              "equals": "True",
+              "label": "0 is even: True",
+              "fail": "`Test-Even -Number 0` should give `True`: 0 has no remainder when divided by 2."
+            }
+          ],
+          "hints": [
+            "An even number has remainder 0 when divided by 2.",
+            "`function Test-Even { param([int]$Number) $Number % 2 -eq 0 }`"
+          ],
+          "solution": [
+            "function Test-Even { param([int]$Number) $Number % 2 -eq 0 }"
+          ],
+          "explain": "`$Number % 2 -eq 0` is itself a True/False value, and it is output. You do not need an `if`.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions.md",
+          "alternatives": [
+            [
+              "function Test-Even {\n  param([int]$Number)\n  if ($Number % 2 -eq 0) { $true } else { $false }\n}"
+            ],
+            [
+              "function Test-Even { param($Number) return ($Number % 2) -eq 0 }"
+            ],
+            [
+              "function Test-Even { param([int]$Number) -not ($Number % 2) }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "function Test-Even { param([int]$Number) $Number % 2 -eq 1 }"
+              ],
+              "says": "should give `True`"
+            },
+            {
+              "run": [
+                "function Test-Even { param([int]$Number) $Number -gt 0 }"
+              ],
+              "says": "should give `False`"
+            },
+            {
+              "run": [
+                "function Test-Even { param([int]$Number) $true }"
+              ],
+              "says": "should give `False`"
+            }
+          ]
         },
         {
           "type": "predict",
@@ -133,6 +280,72 @@
           "code": "function Test-LowDisk {\n  param([int]$FreeGB)\n  $FreeGB -lt 15\n}\nTest-LowDisk -FreeGB 'lots'",
           "source": "golden:b06-typed-err",
           "after": "\"Cannot process argument transformation\" means PowerShell could not turn **lots** into a number."
+        },
+        {
+          "type": "yourturn",
+          "id": "s06-y3",
+          "title": "Your turn: a default value",
+          "task": "Define **`Get-Hello`** with a parameter **`$Name`** that has the **default** `friend`. It outputs `Hello, ` followed by the name. Called with no name it must say `Hello, friend`.",
+          "checks": [
+            {
+              "kind": "defined",
+              "function": "Get-Hello",
+              "label": "You defined Get-Hello",
+              "fail": "Define a function named `Get-Hello` first."
+            },
+            {
+              "kind": "call",
+              "run": "Get-Hello",
+              "equals": "Hello, friend",
+              "label": "No name gives Hello, friend",
+              "fail": "`Get-Hello` with no name should give `Hello, friend`. Give `$Name` a default with `= 'friend'`."
+            },
+            {
+              "kind": "call",
+              "run": "Get-Hello -Name 'Sam'",
+              "equals": "Hello, Sam",
+              "label": "With a name: Hello, Sam",
+              "fail": "`Get-Hello -Name Sam` should give `Hello, Sam`."
+            }
+          ],
+          "hints": [
+            "A default is written inside `param( )`: `$Name = 'friend'`.",
+            "`function Get-Hello { param($Name = 'friend') \"Hello, $Name\" }`"
+          ],
+          "solution": [
+            "function Get-Hello { param($Name = 'friend') \"Hello, $Name\" }"
+          ],
+          "explain": "The default is used only when the caller leaves the parameter out. A name given by the caller replaces it.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions_Advanced_Parameters.md",
+          "alternatives": [
+            [
+              "function Get-Hello {\n  param([string]$Name = \"friend\")\n  \"Hello, $Name\"\n}"
+            ],
+            [
+              "function Get-Hello { param([string]$Name = 'friend') 'Hello, ' + $Name }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "function Get-Hello { param($Name) \"Hello, $Name\" }"
+              ],
+              "says": "with no name should give"
+            },
+            {
+              "run": [
+                "function Get-Hello { param($Name = 'friend') 'Hello, friend' }"
+              ],
+              "says": "-Name Sam"
+            },
+            {
+              "run": [
+                "function Get-Hello { param($Name = 'friend') \"Hi, $Name\" }"
+              ],
+              "says": "with no name should give"
+            }
+          ]
         },
         {
           "type": "text",
@@ -224,6 +437,65 @@
           "code": "function Add-Folder {\n  $null = New-Item C:\\ps-test\\made -ItemType Directory\n  'ok'\n}\n(Add-Folder).Count",
           "source": "golden:o-assign-null",
           "after": "**1** again. Pick whichever reads better to you and use it consistently."
+        },
+        {
+          "type": "yourturn",
+          "id": "s06-y4",
+          "title": "Your turn: stop the leak",
+          "task": "Define **`New-Note`**. It creates the folder `C:\\Temp\\notes` with `New-Item` and then outputs the text `ok`. The caller must get **only** `ok` (one value), not the folder listing that `New-Item` prints.",
+          "checks": [
+            {
+              "kind": "defined",
+              "function": "New-Note",
+              "label": "You defined New-Note",
+              "fail": "Define a function named `New-Note` first."
+            },
+            {
+              "kind": "call",
+              "run": "New-Note",
+              "equals": "ok",
+              "label": "Calling it gives only ok",
+              "fail": "Calling `New-Note` should give only `ok`. `New-Item` leaks its result: send it to `Out-Null`, or assign it to `$null`."
+            }
+          ],
+          "hints": [
+            "`New-Item` outputs the folder it made. Throw that away.",
+            "`function New-Note { New-Item C:\\Temp\\notes -ItemType Directory | Out-Null; 'ok' }`"
+          ],
+          "solution": [
+            "function New-Note { New-Item C:\\Temp\\notes -ItemType Directory | Out-Null; 'ok' }"
+          ],
+          "explain": "Everything a function outputs is returned, so the folder object from `New-Item` would come back too. `| Out-Null` (or `$null = New-Item ...`) throws it away, and only `'ok'` is left.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Out-Null.md",
+          "alternatives": [
+            [
+              "function New-Note {\n  $null = New-Item C:\\Temp\\notes -ItemType Directory\n  'ok'\n}"
+            ],
+            [
+              "function New-Note { New-Item -Path C:\\Temp\\notes -ItemType Directory | Out-Null; return 'ok' }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "function New-Note { New-Item C:\\Temp\\notes -ItemType Directory; 'ok' }"
+              ],
+              "says": "should give only `ok`"
+            },
+            {
+              "run": [
+                "function New-Note { New-Item C:\\Temp\\notes -ItemType Directory | Out-Null }"
+              ],
+              "says": "should give only `ok`"
+            },
+            {
+              "run": [
+                "function New-Note { 'done' }"
+              ],
+              "says": "should give only `ok`"
+            }
+          ]
         },
         {
           "type": "code",

@@ -142,6 +142,113 @@
           ]
         },
         {
+          "type": "yourturn",
+          "id": "s05-y2",
+          "title": "Your turn: three levels",
+          "task": "`$free` holds the free disk space in GB. Write an `if` / `elseif` / `else` that prints `Low` when it is **under 10**, `OK` when it is **under 50**, and `Plenty` otherwise.",
+          "setup": {
+            "commands": [
+              "$free = 12"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "syntax",
+              "has": [
+                "If"
+              ],
+              "label": "You used if",
+              "fail": "Use an `if` statement, with `elseif` for the middle case."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$free = 5",
+                  "equals": "Low"
+                }
+              ],
+              "label": "5 gives Low",
+              "fail": "With `$free = 5` it should print `Low`."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$free = 30",
+                  "equals": "OK"
+                }
+              ],
+              "label": "30 gives OK",
+              "fail": "With `$free = 30` it should print `OK`. Check the `elseif` test."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$free = 80",
+                  "equals": "Plenty"
+                }
+              ],
+              "label": "80 gives Plenty",
+              "fail": "With `$free = 80` it should print `Plenty`: that is the `else` part."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$free = 10",
+                  "equals": "OK"
+                },
+                {
+                  "set": "$free = 50",
+                  "equals": "Plenty"
+                }
+              ],
+              "label": "The edges 10 and 50 are right",
+              "fail": "Exactly 10 is **not** under 10 (it is `OK`), and exactly 50 is not under 50 (it is `Plenty`). Use `-lt`, not `-le`."
+            }
+          ],
+          "hints": [
+            "Conditions are checked from the top, and the first true one wins. Put the smallest limit first.",
+            "`if ($free -lt 10) { 'Low' } elseif ($free -lt 50) { 'OK' } else { 'Plenty' }`"
+          ],
+          "solution": [
+            "if ($free -lt 10) { 'Low' } elseif ($free -lt 50) { 'OK' } else { 'Plenty' }"
+          ],
+          "explain": "The first true test wins, so the second test only runs for numbers already known to be 10 or more. `-lt` means *less than*, so the edges 10 and 50 fall into the next group.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_If.md",
+          "alternatives": [
+            [
+              "if ($free -lt 10) {\n  'Low'\n} elseif ($free -lt 50) {\n  'OK'\n} else {\n  'Plenty'\n}"
+            ],
+            [
+              "if ($free -ge 50) { 'Plenty' } elseif ($free -ge 10) { 'OK' } else { 'Low' }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "if ($free -le 10) { 'Low' } elseif ($free -lt 50) { 'OK' } else { 'Plenty' }"
+              ],
+              "says": "Exactly 10 is **not** under 10"
+            },
+            {
+              "run": [
+                "if ($free -lt 10) { 'Low' } else { 'OK' }"
+              ],
+              "says": "it should print `Plenty`"
+            },
+            {
+              "run": [
+                "'OK'"
+              ],
+              "says": "Use an `if` statement"
+            }
+          ]
+        },
+        {
           "type": "idea",
           "title": "What counts as true: an empty box is false",
           "md": "PowerShell doesn't only understand `$true` and `$false`. In a condition, it looks at whatever you gave it and asks, \"is there anything in the box?\" An **empty** box (nothing, `$null`, an empty string, the number 0) counts as false. A box with something in it counts as true.\n\nThe string `'0'` is the surprise. It's a card with the character 0 written on it, so the box isn't empty, and that makes it true. The number `0` is a number with no quantity, which is false. The same goes for the command that found nothing: no results means an empty box, so it's false. That's why `if ($found)` is a natural way to ask \"did it find anything?\".\n\n**Memory trick:** *empty or zero = false, anything with something in it = true.*",
@@ -186,6 +293,87 @@
           "optionsAreOutput": true
         },
         {
+          "type": "yourturn",
+          "id": "s05-y3",
+          "title": "Your turn: ask, do not assign",
+          "task": "`$status` holds a service status text. Print `Start it` when it is `Stopped`, and `Fine` for anything else. Be careful which operator you use.",
+          "setup": {
+            "commands": [
+              "$status = 'Stopped'"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "syntax",
+              "has": [
+                "If"
+              ],
+              "label": "You used if",
+              "fail": "Use an `if` statement."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$status = 'Stopped'",
+                  "equals": "Start it"
+                }
+              ],
+              "label": "Stopped gives Start it",
+              "fail": "With `$status = 'Stopped'` it should print `Start it`."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$status = 'Running'",
+                  "equals": "Fine"
+                }
+              ],
+              "label": "Running gives Fine",
+              "fail": "With `$status = 'Running'` it should print `Fine`. A single `=` stores a value instead of asking: use `-eq`."
+            }
+          ],
+          "hints": [
+            "To ask a question, use the comparison operator, not `=`.",
+            "`if ($status -eq 'Stopped') { 'Start it' } else { 'Fine' }`"
+          ],
+          "solution": [
+            "if ($status -eq 'Stopped') { 'Start it' } else { 'Fine' }"
+          ],
+          "explain": "`=` puts a note in the drawer, `-eq` asks the question. With a single `=` the condition would always be true, and the variable would be changed.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
+          "alternatives": [
+            [
+              "if ($status -ne 'Stopped') { 'Fine' } else { 'Start it' }"
+            ],
+            [
+              "if ($status -eq 'stopped') { 'Start it' } else { 'Fine' }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "if ($status = 'Stopped') { 'Start it' } else { 'Fine' }"
+              ],
+              "says": "it should print `Fine`"
+            },
+            {
+              "run": [
+                "if ($status -eq 'Running') { 'Start it' } else { 'Fine' }"
+              ],
+              "says": "it should print `Start it`"
+            },
+            {
+              "run": [
+                "if ($status -eq 'Stopped') { 'Start it' }"
+              ],
+              "says": "it should print `Fine`"
+            }
+          ]
+        },
+        {
           "type": "predict",
           "title": "Testing for \"nothing found\"",
           "md": "A common check: did the command find anything?",
@@ -200,6 +388,102 @@
           "explain": "No process matched, and `-ErrorAction SilentlyContinue` hid the error, so `$found` is empty, which is false. (Errors are Section 7.)",
           "source": "golden:b05-empty-if",
           "optionsAreOutput": true
+        },
+        {
+          "type": "yourturn",
+          "id": "s05-y4",
+          "title": "Your turn: nothing, or zero?",
+          "task": "`$value` may hold anything. Print `Missing` **only** when it is `$null`, and `Present` for every other value, **including `0`** and an empty text. Put `$null` on the left.",
+          "setup": {
+            "commands": [
+              "$value = $null"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "syntax",
+              "has": [
+                "If"
+              ],
+              "label": "You used if",
+              "fail": "Use an `if` statement."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$value = $null",
+                  "equals": "Missing"
+                }
+              ],
+              "label": "$null gives Missing",
+              "fail": "With `$value = $null` it should print `Missing`."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$value = 'abc'",
+                  "equals": "Present"
+                }
+              ],
+              "label": "Text gives Present",
+              "fail": "With `$value = 'abc'` it should print `Present`."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$value = 0",
+                  "equals": "Present"
+                },
+                {
+                  "set": "$value = ''",
+                  "equals": "Present"
+                }
+              ],
+              "label": "0 and an empty text give Present",
+              "fail": "`0` and an empty text are false in a plain `if ($value)`, but they are **not** `$null`. Compare with `$null` itself."
+            }
+          ],
+          "hints": [
+            "`if ($value)` is false for 0 and ''. You need the exact null test.",
+            "`if ($null -eq $value) { 'Missing' } else { 'Present' }`"
+          ],
+          "solution": [
+            "if ($null -eq $value) { 'Missing' } else { 'Present' }"
+          ],
+          "explain": "A plain `if ($value)` treats `0` and `''` as false too. `$null -eq $value` asks only: is it really nothing? With `$null` on the left it also behaves well when `$value` is a list.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
+          "alternatives": [
+            [
+              "if ($null -ne $value) { 'Present' } else { 'Missing' }"
+            ],
+            [
+              "if ($null -eq $value) {\n  'Missing'\n} else {\n  'Present'\n}"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "if ($value) { 'Present' } else { 'Missing' }"
+              ],
+              "says": "`0` and an empty text"
+            },
+            {
+              "run": [
+                "if (!$value) { 'Missing' } else { 'Present' }"
+              ],
+              "says": "`0` and an empty text"
+            },
+            {
+              "run": [
+                "'Missing'"
+              ],
+              "says": "Use an `if`"
+            }
+          ]
         }
       ]
     },
@@ -227,6 +511,182 @@
           "source": "golden:b05-foreach"
         },
         {
+          "type": "yourturn",
+          "id": "s05-y5",
+          "title": "Your turn: one line per server",
+          "task": "`$servers` holds a list of names. For **each** name, print `Checking ` and the name (for example `Checking FS-01`). Use `foreach`.",
+          "setup": {
+            "commands": [
+              "$servers = 'FS-01','PRN-01','DC-01'"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "syntax",
+              "has": [
+                "Foreach"
+              ],
+              "label": "You used foreach",
+              "fail": "Use a `foreach` loop."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$servers = 'FS-01','PRN-01','DC-01'",
+                  "equals": "Checking FS-01\nChecking PRN-01\nChecking DC-01"
+                }
+              ],
+              "label": "Three servers give three lines",
+              "fail": "It should print `Checking ` and the name, once per server, in order."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$servers = 'A','B'",
+                  "equals": "Checking A\nChecking B"
+                }
+              ],
+              "label": "It works for other lists too",
+              "fail": "Use the loop variable, not fixed text: the list can change."
+            }
+          ],
+          "hints": [
+            "The shape is `foreach ($s in $servers) { ... }`. Use `$s` inside double quotes.",
+            "`foreach ($s in $servers) { \"Checking $s\" }`"
+          ],
+          "solution": [
+            "foreach ($s in $servers) { \"Checking $s\" }"
+          ],
+          "explain": "The loop variable holds the current item on each pass, so the same code works for any list. Double quotes fill in `$s`.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Foreach.md",
+          "alternatives": [
+            [
+              "foreach ($name in $servers) {\n  \"Checking $name\"\n}"
+            ],
+            [
+              "foreach ($x in $servers) { 'Checking ' + $x }"
+            ],
+            [
+              "foreach ($x in $servers) { Write-Output \"Checking $x\" }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "foreach ($s in $servers) { \"Checking $servers\" }"
+              ],
+              "says": "It should print `Checking `"
+            },
+            {
+              "run": [
+                "foreach ($s in $servers) { 'Checking $s' }"
+              ],
+              "says": "It should print `Checking `"
+            },
+            {
+              "run": [
+                "\"Checking FS-01\""
+              ],
+              "says": "Use a `foreach` loop"
+            }
+          ]
+        },
+        {
+          "type": "yourturn",
+          "id": "s05-y6",
+          "title": "Your turn: only some items",
+          "task": "`$servers` holds names. Using `foreach` and an `if`, print only the names that **start with `P`**.",
+          "setup": {
+            "commands": [
+              "$servers = 'FS-01','PRN-01','PC-12','XP-1','DC-01'"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "syntax",
+              "has": [
+                "Foreach"
+              ],
+              "label": "You used foreach",
+              "fail": "Use a `foreach` loop."
+            },
+            {
+              "kind": "syntax",
+              "has": [
+                "If"
+              ],
+              "label": "You used if inside it",
+              "fail": "Use an `if` inside the loop to pick the names."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$servers = 'FS-01','PRN-01','PC-12','XP-1','DC-01'",
+                  "equals": "PRN-01\nPC-12"
+                }
+              ],
+              "label": "It prints only the P names",
+              "fail": "It should print only the names starting with `P`. Test each item inside the loop."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$servers = 'XP-1','QA'",
+                  "equals": ""
+                }
+              ],
+              "label": "Names with no P at the start print nothing",
+              "fail": "`XP-1` does not **start** with P. Test the start of the name, not any P."
+            }
+          ],
+          "hints": [
+            "Inside the loop, decide for each name with `if`. Which test checks the start of text?",
+            "`foreach ($s in $servers) { if ($s -like 'P*') { $s } }`"
+          ],
+          "solution": [
+            "foreach ($s in $servers) { if ($s -like 'P*') { $s } }"
+          ],
+          "explain": "The loop visits every item and the `if` decides which ones to print. `-like 'P*'` means a P followed by anything, so `XP-1` does not match.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Foreach.md",
+          "alternatives": [
+            [
+              "foreach ($s in $servers) { if ($s.StartsWith('P')) { $s } }"
+            ],
+            [
+              "foreach ($s in $servers) { if ($s -match '^P') { $s } }"
+            ],
+            [
+              "foreach ($s in $servers) { if ($s -like 'P*') { Write-Output $s } }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "foreach ($s in $servers) { $s }"
+              ],
+              "says": "Use an `if` inside the loop"
+            },
+            {
+              "run": [
+                "foreach ($s in $servers) { if ($s -like '*P*') { $s } }"
+              ],
+              "says": "It should print only the names starting"
+            },
+            {
+              "run": [
+                "foreach ($s in $servers) { if ($s -like 'F*') { $s } }"
+              ],
+              "says": "It should print only the names starting"
+            }
+          ]
+        },
+        {
           "type": "text",
           "title": "foreach vs ForEach-Object",
           "md": "`foreach ($s in $servers) { }` is a **statement**: it works on a list you already have.\n\n`ForEach-Object` (Section 4) is a **cmdlet** that works on objects coming down the pipeline, using `$_`.\n\nThey do the same kind of job. Scripts use both.",
@@ -244,6 +704,74 @@
           "md": "The `for` loop has three parts: start, condition, step. `$i++` adds 1.",
           "code": "for ($i = 1; $i -le 3; $i++) {\n  \"Attempt $i\"\n}",
           "source": "golden:b05-for"
+        },
+        {
+          "type": "yourturn",
+          "id": "s05-y7",
+          "title": "Your turn: count down",
+          "task": "Use a `for` loop to print **3, 2, 1** (one number per line), counting **down**.",
+          "checks": [
+            {
+              "kind": "syntax",
+              "has": [
+                "For"
+              ],
+              "label": "You used for",
+              "fail": "Use a `for` loop with a start, a condition and a step."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$null = 0",
+                  "equals": "3\n2\n1"
+                }
+              ],
+              "label": "It prints 3, 2, 1",
+              "fail": "It should print `3`, `2`, `1`, one per line. To count down, start at 3 and step with `$i--`."
+            }
+          ],
+          "hints": [
+            "Start at 3. Keep going while `$i` is at least 1. The step subtracts one.",
+            "`for ($i = 3; $i -ge 1; $i--) { $i }`"
+          ],
+          "solution": [
+            "for ($i = 3; $i -ge 1; $i--) { $i }"
+          ],
+          "explain": "The three parts are: start (`$i = 3`), keep-going test (`$i -ge 1`) and step (`$i--`, which subtracts 1).",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_For.md",
+          "alternatives": [
+            [
+              "for ($i = 3; $i -gt 0; $i--) { $i }"
+            ],
+            [
+              "for ($i = 3; $i -ge 1; $i--) {\n  $i\n}"
+            ],
+            [
+              "for ($i = 3; $i -ge 1; $i = $i - 1) { $i }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "for ($i = 1; $i -le 3; $i++) { $i }"
+              ],
+              "says": "It should print `3`, `2`, `1`"
+            },
+            {
+              "run": [
+                "for ($i = 3; $i -gt 1; $i--) { $i }"
+              ],
+              "says": "It should print `3`, `2`, `1`"
+            },
+            {
+              "run": [
+                "3,2,1"
+              ],
+              "says": "Use a `for` loop"
+            }
+          ]
         },
         {
           "type": "idea",
@@ -282,6 +810,76 @@
           "explain": "3 is skipped; the loop carries on with 4 and 5.",
           "source": "golden:b05-continue",
           "optionsAreOutput": true
+        },
+        {
+          "type": "yourturn",
+          "id": "s05-y8",
+          "title": "Your turn: skip some",
+          "task": "Print the numbers **1 to 10**, but **skip the multiples of 3**. Use `foreach`, `if` and `continue`. (`%` gives the remainder after dividing: `7 % 3` is `1`.)",
+          "checks": [
+            {
+              "kind": "syntax",
+              "has": [
+                "Foreach"
+              ],
+              "label": "You used foreach",
+              "fail": "Use a `foreach` loop over `1..10`."
+            },
+            {
+              "kind": "syntax",
+              "has": [
+                "Continue"
+              ],
+              "label": "You used continue",
+              "fail": "Use `continue` to skip a number and move on to the next."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$null = 0",
+                  "equals": "1\n2\n4\n5\n7\n8\n10"
+                }
+              ],
+              "label": "It prints 1 2 4 5 7 8 10",
+              "fail": "It should print `1 2 4 5 7 8 10`: every number except 3, 6 and 9. A multiple of 3 has remainder 0 when divided by 3."
+            }
+          ],
+          "hints": [
+            "Inside the loop, `if ($n % 3 -eq 0) { continue }` skips the rest of that round.",
+            "`foreach ($n in 1..10) { if ($n % 3 -eq 0) { continue }; $n }`"
+          ],
+          "solution": [
+            "foreach ($n in 1..10) { if ($n % 3 -eq 0) { continue }; $n }"
+          ],
+          "explain": "`continue` skips the rest of this round and moves on to the next item. `$n % 3 -eq 0` is true for 3, 6 and 9.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Continue.md",
+          "alternatives": [
+            [
+              "foreach ($n in 1..10) {\n  if ($n % 3 -eq 0) { continue }\n  $n\n}"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "foreach ($n in 1..10) { $n }"
+              ],
+              "says": "Use `continue`"
+            },
+            {
+              "run": [
+                "foreach ($n in 1..10) { if ($n % 3 -eq 0) { break }; $n }"
+              ],
+              "says": "Use `continue`"
+            },
+            {
+              "run": [
+                "foreach ($n in 1..10) { if ($n % 2 -eq 0) { continue }; $n }"
+              ],
+              "says": "It should print `1 2 4 5 7 8 10`"
+            }
+          ]
         }
       ]
     },
@@ -304,6 +902,90 @@
           "after": "If the code inside never changed `$tries`, this would run forever. A stuck loop is stopped with **Ctrl+C**."
         },
         {
+          "type": "yourturn",
+          "id": "s05-y9",
+          "title": "Your turn: double until big",
+          "task": "`$x` holds a number. Use a `while` loop: **while `$x` is under 50**, double it and print the new value. (With `$x = 3` it prints 6, 12, 24, 48, 96.)",
+          "setup": {
+            "commands": [
+              "$x = 3"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "syntax",
+              "has": [
+                "While"
+              ],
+              "label": "You used while",
+              "fail": "Use a `while` loop with the condition `$x -lt 50`."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$x = 3",
+                  "equals": "6\n12\n24\n48\n96"
+                }
+              ],
+              "label": "3 gives 6 12 24 48 96",
+              "fail": "With `$x = 3` it should print `6 12 24 48 96`. Change `$x` **inside** the loop, then print it."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$x = 60",
+                  "equals": ""
+                }
+              ],
+              "label": "60 prints nothing",
+              "fail": "With `$x = 60` the loop must not run at all: the condition is checked **before** each round."
+            }
+          ],
+          "hints": [
+            "Something inside the loop has to change `$x`, or the loop never ends.",
+            "`while ($x -lt 50) { $x = $x * 2; $x }`"
+          ],
+          "solution": [
+            "while ($x -lt 50) { $x = $x * 2; $x }"
+          ],
+          "explain": "A `while` loop checks its condition first, every time. `$x` grows on each round, so the loop stops by itself. With 60 the test fails at once and nothing prints.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_While.md",
+          "alternatives": [
+            [
+              "while ($x -lt 50) {\n  $x = $x * 2\n  $x\n}"
+            ],
+            [
+              "while ($x -lt 50) { $x *= 2; $x }"
+            ],
+            [
+              "while ($x -lt 50) { $x = $x + $x; $x }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "while ($x -lt 100) { $x = $x * 2; $x }"
+              ],
+              "says": "With `$x = 3` it should print"
+            },
+            {
+              "run": [
+                "while ($x -lt 50) { $x = $x * 3; $x }"
+              ],
+              "says": "With `$x = 3` it should print"
+            },
+            {
+              "run": [
+                "if ($x -lt 50) { $x = $x * 2; $x }"
+              ],
+              "says": "Use a `while` loop"
+            }
+          ]
+        },
+        {
           "type": "text",
           "title": "Retry loops",
           "md": "Help desk scripts often use loops to **retry**: try to reach a server, wait, try again, give up after a few tries. Always have a limit.",
@@ -321,6 +1003,99 @@
           "md": "`switch` compares one value with several options. `default` runs when nothing matches.",
           "code": "$code = 5\nswitch ($code) {\n  0 { 'Success' }\n  5 { 'Access denied' }\n  default { 'Other error' }\n}",
           "source": "golden:b05-switch"
+        },
+        {
+          "type": "yourturn",
+          "id": "s05-y10",
+          "title": "Your turn: code to words",
+          "task": "`$code` holds a status number. Use `switch` to print `Low` for **1**, `Medium` for **2**, `High` for **3**, and `Unknown` for anything else.",
+          "setup": {
+            "commands": [
+              "$code = 2"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "syntax",
+              "has": [
+                "Switch"
+              ],
+              "label": "You used switch",
+              "fail": "Use a `switch` statement on `$code`."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$code = 1",
+                  "equals": "Low"
+                },
+                {
+                  "set": "$code = 2",
+                  "equals": "Medium"
+                },
+                {
+                  "set": "$code = 3",
+                  "equals": "High"
+                }
+              ],
+              "label": "1, 2 and 3 give their words",
+              "fail": "1 should print `Low`, 2 `Medium`, 3 `High`."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$code = 9",
+                  "equals": "Unknown"
+                },
+                {
+                  "set": "$code = 0",
+                  "equals": "Unknown"
+                }
+              ],
+              "label": "Anything else gives Unknown",
+              "fail": "Add a `default` block: it runs when nothing else matches."
+            }
+          ],
+          "hints": [
+            "`switch ($code) { 1 { 'Low' } ... }` with one block per value, and `default` at the end.",
+            "`switch ($code) { 1 { 'Low' } 2 { 'Medium' } 3 { 'High' } default { 'Unknown' } }`"
+          ],
+          "solution": [
+            "switch ($code) { 1 { 'Low' } 2 { 'Medium' } 3 { 'High' } default { 'Unknown' } }"
+          ],
+          "explain": "`switch` compares one value with each option and runs the matching block. `default` catches everything else.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Switch.md",
+          "alternatives": [
+            [
+              "switch ($code) {\n  1 { 'Low' }\n  2 { 'Medium' }\n  3 { 'High' }\n  default { 'Unknown' }\n}"
+            ],
+            [
+              "switch ($code) { 1 { \"Low\" } 2 { 'Medium' } 3 { 'High' } default { 'Unknown' } }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "switch ($code) { 1 { 'Low' } 2 { 'Medium' } 3 { 'High' } }"
+              ],
+              "says": "Add a `default`"
+            },
+            {
+              "run": [
+                "switch ($code) { 1 { 'Low' } 2 { 'High' } 3 { 'Medium' } default { 'Unknown' } }"
+              ],
+              "says": "1 should print `Low`"
+            },
+            {
+              "run": [
+                "if ($code -eq 1) { 'Low' }"
+              ],
+              "says": "Use a `switch`"
+            }
+          ]
         },
         {
           "type": "predict",
@@ -370,6 +1145,69 @@
           "code": "$n = 0\nwhile ($n -lt 3) {\n  $n++\n  Start-Sleep -Milliseconds 100\n}\n\"checked $n times\"",
           "source": "golden:s-poll",
           "after": "**checked 3 times**. In a real script the body of the loop would *check something* instead of just counting: is the file there yet? is the service running?"
+        },
+        {
+          "type": "yourturn",
+          "id": "s05-y11",
+          "title": "Your turn: check, wait, check",
+          "task": "Write a loop that **checks 3 times**. Each time it prints `check 1`, `check 2`, `check 3`, then waits **100 milliseconds** with `Start-Sleep`. (On the practice terminal the wait is skipped.)",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Start-Sleep",
+              "label": "You used Start-Sleep",
+              "fail": "Add a `Start-Sleep -Milliseconds 100` inside the loop."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$null = 0",
+                  "equals": "check 1\ncheck 2\ncheck 3"
+                }
+              ],
+              "label": "It prints check 1, check 2, check 3",
+              "fail": "It should print `check 1`, `check 2`, `check 3`, one per line. Count up inside the loop and stop after 3."
+            }
+          ],
+          "hints": [
+            "A counter that starts at 0 and goes up by 1 each round, with a limit of 3.",
+            "`$n = 0; while ($n -lt 3) { $n++; \"check $n\"; Start-Sleep -Milliseconds 100 }`"
+          ],
+          "solution": [
+            "$n = 0; while ($n -lt 3) { $n++; \"check $n\"; Start-Sleep -Milliseconds 100 }"
+          ],
+          "explain": "Check, wait, check again, with a limit so it can never run forever. `$n++` adds 1 to the counter.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Start-Sleep.md",
+          "alternatives": [
+            [
+              "for ($n = 1; $n -le 3; $n++) { \"check $n\"; Start-Sleep -Milliseconds 100 }"
+            ],
+            [
+              "foreach ($n in 1..3) {\n  \"check $n\"\n  Start-Sleep -Milliseconds 100\n}"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "for ($n = 1; $n -le 3; $n++) { \"check $n\" }"
+              ],
+              "says": "Add a `Start-Sleep"
+            },
+            {
+              "run": [
+                "for ($n = 1; $n -le 4; $n++) { \"check $n\"; Start-Sleep -Milliseconds 100 }"
+              ],
+              "says": "It should print `check 1`"
+            },
+            {
+              "run": [
+                "for ($n = 1; $n -le 2; $n++) { \"check $n\"; Start-Sleep -Milliseconds 100 }"
+              ],
+              "says": "It should print `check 1`"
+            }
+          ]
         },
         {
           "type": "text",
