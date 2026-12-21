@@ -34,3 +34,26 @@ test('file content, any output, contains', () => {
   assert.ok(passed(attempt(pbq, ["New-Item C:\\Temp\\n.txt -Value 'PRN-01 offline'", 'Get-Service Spooler', '(Get-Service).Count'])));
   assert.ok(!passed(attempt(pbq, ['Get-Service Spooler', '(Get-Service).Count'])));
 });
+
+// ---- "uses" check: what you typed uses an operator, method or cast ----
+import { syntaxFacts } from '../../src/engine/grader.js';
+
+test('syntaxFacts finds operators, methods and casts (lower case)', () => {
+  const f = syntaxFacts("'.bmp' -in $types\n'A'.ToLower()\n[int]'3'");
+  assert.ok(f.ops.has('-in'));
+  assert.ok(f.methods.has('tolower'));
+  assert.ok(f.casts.has('int'));
+});
+
+test('a "uses" check passes only if you typed the operator, not just the answer', () => {
+  const check = (cmds) => {
+    const sh = newShell();
+    const log = createLog();
+    for (const c of cmds) recordRun(log, sh.run(c), c);
+    return passed(grade({ checks: [{ kind: 'uses', operator: ['-contains', '-in'] }] }, sh, log, () => ''));
+  };
+  assert.equal(check(["'a','b' -contains 'a'"]), true);
+  assert.equal(check(["'a' -in 'a','b'"]), true);
+  assert.equal(check(['$true']), false);
+  assert.equal(check([]), false);
+});

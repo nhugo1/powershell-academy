@@ -6,6 +6,7 @@ import { applySetup } from '../engine/grader.js';
 import { awardLesson } from '../engine/xp.js';
 import { celebrate } from './celebrate.js';
 import { renderStep } from './steps.js';
+import { turnUnlocked } from './yourturn.js';
 import { createDrawer } from './drawer.js';
 
 let drawer = null; // one per lesson visit
@@ -27,6 +28,9 @@ export async function renderLesson(view, ctx, [lessonId]) {
   const env = {
     live: !!section.live,
     toast: ctx.toast,
+    store: ctx.store,
+    setup: lesson.setup,
+    unlock() {},          // set for each step below: turns the Next button on
     async tryIt(code) {
       if (!drawer) {
         const sh = await newSimShell();
@@ -61,6 +65,14 @@ export async function renderLesson(view, ctx, [lessonId]) {
       ctx.navigate(`#/section/${section.id}`);
     };
 
+    // A "Your turn" step keeps Next off until it is passed (or "Show me" was used).
+    const locked = step.type === 'yourturn' && !turnUnlocked(ctx.store, step);
+    const nextBtn = last
+      ? h('button', { class: 'btn primary', onclick: finish, disabled: locked }, 'Finish lesson')
+      : h('button', { class: 'btn primary', onclick: () => go(1), disabled: locked }, 'Next');
+    env.unlock = () => { nextBtn.disabled = false; lockNote.hidden = true; };
+    const lockNote = h('p', { class: 'small muted center', hidden: !locked }, 'Solve it (or use Show me) to continue.');
+
     mount(view,
       h('a', { class: 'back', href: `#/section/${section.id}` }, `‹ ${section.title}`),
       h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': lesson.steps.length, 'aria-valuenow': i + 1 },
@@ -70,9 +82,8 @@ export async function renderLesson(view, ctx, [lessonId]) {
       renderStep(step, env),
       h('div', { class: 'step-nav' },
         h('button', { class: 'btn ghost', disabled: i === 0, onclick: () => go(-1) }, 'Back'),
-        last
-          ? h('button', { class: 'btn primary', onclick: finish }, 'Finish lesson')
-          : h('button', { class: 'btn primary', onclick: () => go(1) }, 'Next')),
+        nextBtn),
+      lockNote,
       env.live && h('p', { class: 'center' }, h('button', { type: 'button', class: 'btn small ghost', onclick: () => env.tryIt() }, 'Open practice terminal')));
   };
   draw();

@@ -52,7 +52,7 @@ export function validateState(s) {
       errs.push(`lesson ${id} is invalid`);
     }
   }
-  for (const group of ['quizzes', 'pbqs', 'bosses', 'danger']) {
+  for (const group of ['quizzes', 'pbqs', 'turns', 'bosses', 'danger']) {
     if (!isObj(s[group])) { errs.push(`${group} must be an object`); continue; }
     for (const [id, r] of Object.entries(s[group])) {
       if (!isObj(r) || !isNum(r.best) || !isNum(r.attempts)) errs.push(`${group}.${id} is invalid`);

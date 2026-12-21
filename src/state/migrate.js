@@ -20,6 +20,8 @@ export function defaultState(nowMs = Date.now()) {
     // quiz/pbq/boss/danger id -> { best: number, attempts: number, doneAt: number|null }
     quizzes: {},
     pbqs: {},
+    // "Your turn" typing steps: stepId -> { best, attempts, doneAt, hints, shown }
+    turns: {},
     bosses: {},
     danger: {},
     xp: 0,

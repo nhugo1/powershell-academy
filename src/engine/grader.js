@@ -19,12 +19,16 @@
 //   { kind: "syntax", has: ["If", "Foreach"] }     -> the script you ran uses these statements
 //                                                     (If Foreach For While Switch Function Try Throw Return)
 //   { kind: "defined", function: "Get-Greeting" }  -> you defined this function
+//   { kind: "uses", operator: ["-contains", "-in"] }  -> what you typed uses ANY of these operators / methods / casts:
+//   { kind: "uses", method: ["ToLower"] }              operator: -eq -in ...; method: .ToLower() ...; cast: [int] ...
+//       (used by "Your turn" steps so a typed answer can't be the bare result, like  $false)
 //   { kind: "call", run: "Get-Greeting Sam", equals: "Hello, Sam" }
 //       -> run this AFTER your script, on your shell (your functions and variables), and compare the output
 //   { kind: "variant", cases: [{ set: "$freeGB = 40", equals: "Disk OK" }, ...] }
 //       -> set a variable, then run your last script again and compare. Checks that your
 //          script works for other values too, not just the example in the ticket.
-// Every check may have "label" (shown to the learner) and "optional".
+// Every check may have "label" (shown to the learner), "fail" (a specific message
+// shown when this check is the one that is wrong, used by "Your turn" steps) and "optional".
 
 import { getNode, fullPath, cloneMachine } from '../ps/machine.js';
 import { parse } from '../ps/parser.js';
@@ -64,6 +68,24 @@ export function statementTypes(line) {
   return found;
 }
 
+/** Operators, method names and casts used in a line (lower case), for "uses" checks. */
+export function syntaxFacts(line) {
+  const ops = new Set();
+  const methods = new Set();
+  const casts = new Set();
+  const walk = (n) => {
+    if (Array.isArray(n)) n.forEach(walk);
+    else if (n && typeof n === 'object') {
+      if (n.type === 'Binary' && typeof n.op === 'string') ops.add(n.op.toLowerCase());
+      if (n.type === 'MethodCall' && typeof n.name === 'string') methods.add(n.name.toLowerCase());
+      if (n.type === 'Cast' && typeof n.typeName === 'string') casts.add(n.typeName.toLowerCase().replace(/^\[|\]$/g, ''));
+      Object.values(n).forEach(walk);
+    }
+  };
+  try { walk(parse(line)); } catch { /* syntax errors are not recorded */ }
+  return { ops, methods, casts };
+}
+
 const CONTROL = ['If', 'Foreach', 'For', 'While', 'Switch', 'Function', 'Try'];
 
 export function recordRun(log, result, line = '') {
@@ -71,7 +93,7 @@ export function recordRun(log, result, line = '') {
   if (!result.hadError && !result.prompt) { log.lastOutput = result.text; log.outputs.push(result.text); }
   // Keep every line that ran without a syntax error, for the script checks.
   if (line && !result.parseError && !result.prompt) {
-    log.scripts.push({ line, types: statementTypes(line), ok: !result.hadError });
+    log.scripts.push({ line, types: statementTypes(line), ...syntaxFacts(line), ok: !result.hadError });
   }
 }
 
@@ -133,6 +155,12 @@ export function grade(pbq, sh, log, reference) {
     } else if (ch.kind === 'syntax') {
       const seen = new Set(log.scripts.flatMap((x) => [...x.types]));
       ok = ch.has.every((t) => seen.has(t));
+    } else if (ch.kind === 'uses') {
+      const seen = (key) => new Set(log.scripts.flatMap((x) => [...x[key]]));
+      const anyOf = (list, set) => (list || []).some((v) => set.has(String(v).toLowerCase().replace(/^\[|\]$/g, '')));
+      ok = (!ch.operator || anyOf(ch.operator, seen('ops')))
+        && (!ch.method || anyOf(ch.method, seen('methods')))
+        && (!ch.cast || anyOf(ch.cast, seen('casts')));
     } else if (ch.kind === 'defined') {
       ok = sh.shell.functions.has(ch.function.toLowerCase());
     } else if (ch.kind === 'call') {
@@ -153,7 +181,7 @@ export function grade(pbq, sh, log, reference) {
       const pool = ch.any ? log.outputs : log.lastOutput === null ? [] : [log.lastOutput];
       ok = pool.some((o) => normalizeOutput(o) === want);
     }
-    return { label: ch.label || describe(ch), ok, optional: !!ch.optional };
+    return { label: ch.label || describe(ch), ok, optional: !!ch.optional, fail: ch.fail };
   });
 }
 
@@ -169,6 +197,7 @@ function describe(ch) {
     return ch.forbid ? `Did not run ${ch.cmdlet} ${p}`.trim() : `Used ${ch.cmdlet} ${p}`.trim();
   }
   if (ch.kind === 'syntax') return `Your script uses ${ch.has.join(' and ')}`;
+  if (ch.kind === 'uses') return `You used ${[...(ch.operator || []), ...(ch.method || []).map((m) => '.' + m + '()'), ...(ch.cast || []).map((c) => '[' + c + ']')].join(' or ')}`;
   if (ch.kind === 'defined') return `You defined ${ch.function}`;
   if (ch.kind === 'call') return `${ch.run} gives the right result`;
   if (ch.kind === 'variant') return 'Your script also works for other values';

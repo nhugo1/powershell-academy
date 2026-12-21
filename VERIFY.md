@@ -173,3 +173,7 @@ New lessons: s02-l8 (copy, move, rename), s04-l6 to s04-l9 (methods, split/join/
 
 - **s12-l3 AzureAD and MSOnline dates:** the lesson said MSOnline would stop "in spring 2025" and AzureAD "after July 1, 2025" (from the build brief). The Learn overview page instead says both were deprecated as of **March 30, 2024** and were to keep working **through March 30, 2025** (MSOnline 1.0.x may be disrupted after June 30, 2024). The lesson now uses the page's wording and tells the learner to check the current page, because those dates have passed.
 - The remaining "Open items" above need a real Windows PC (formatting, error text, regional settings). Microsoft's docs do not say what those look like, so they can't be settled online.
+
+## "Your turn" typing steps (v0.11.0)
+
+A new lesson step type where the learner types the command. Each task's expected result is checked in the simulator against the reference answer, and the tests also run alternative correct answers and common wrong answers (see `tests/content/yourturn.test.js`). Every step cites the docs or a golden case for the behavior it tests; anything not verified is marked `verify` in its own step.

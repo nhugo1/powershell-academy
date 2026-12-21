@@ -353,3 +353,9 @@ table.diff th, table.diff td { padding: 6px 4px; border-bottom: 1px solid var(--
 /* ---------- "Make it stick" steps ---------- */
 .idea { border-left: 4px solid var(--accent); background: var(--bg-2); border-radius: 0 10px 10px 0; padding: 4px 14px 8px; }
 .idea-label { margin: 8px 0 0; font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+
+/* "Your turn": a typing task. Same family as the idea card, in green. */
+.yourturn { border-left: 4px solid var(--ok, #3fb950); background: var(--bg-2); border-radius: 0 10px 10px 0; padding: 4px 14px 12px; }
+.yourturn .idea-label { color: var(--ok, #3fb950); }
+.yourturn .term { margin: 8px 0; }
+.yourturn .btn-row { margin: 8px 0; }

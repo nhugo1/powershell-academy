@@ -47,6 +47,101 @@
           "optionsAreOutput": true
         },
         {
+          "type": "yourturn",
+          "id": "s05-y1",
+          "title": "Your turn: Big or Small",
+          "task": "The variable `$n` holds a number. Write an `if` / `else` that prints `Big` when `$n` is **greater than 100**, and `Small` otherwise. (It is `150` now. Your script will be tried with other numbers too.)",
+          "setup": {
+            "commands": [
+              "$n = 150"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "syntax",
+              "has": [
+                "If"
+              ],
+              "label": "You used if",
+              "fail": "Use an `if` statement to make the decision."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$n = 150",
+                  "equals": "Big"
+                }
+              ],
+              "label": "150 gives Big",
+              "fail": "With `$n = 150` it should print `Big`."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$n = 5",
+                  "equals": "Small"
+                }
+              ],
+              "label": "5 gives Small",
+              "fail": "With `$n = 5` it should print `Small`: check the `else`."
+            },
+            {
+              "kind": "variant",
+              "cases": [
+                {
+                  "set": "$n = 100",
+                  "equals": "Small"
+                }
+              ],
+              "label": "Exactly 100 gives Small",
+              "fail": "Exactly 100 is **not** greater than 100, so it should print `Small`. Check which operator you used (`-gt` or `-ge`)."
+            }
+          ],
+          "hints": [
+            "The shape is `if (condition) { ... } else { ... }`. The condition compares `$n` with 100.",
+            "`if ($n -gt 100) { 'Big' } else { 'Small' }`"
+          ],
+          "solution": [
+            "if ($n -gt 100) { 'Big' } else { 'Small' }"
+          ],
+          "explain": "`-gt` means *greater than*, so exactly 100 is not Big. `-ge` (greater or equal) would call 100 Big: a classic off-by-one.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_If.md",
+          "alternatives": [
+            [
+              "if ($n -gt 100) {\n  \"Big\"\n} else {\n  \"Small\"\n}"
+            ],
+            [
+              "if ($n -le 100) { 'Small' } else { 'Big' }"
+            ],
+            [
+              "if ($n -gt 100) { Write-Output 'Big' } else { Write-Output 'Small' }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "if ($n -ge 100) { 'Big' } else { 'Small' }"
+              ],
+              "says": "Exactly 100"
+            },
+            {
+              "run": [
+                "if ($n -gt 100) { 'Big' }"
+              ],
+              "says": "else"
+            },
+            {
+              "run": [
+                "'Big'"
+              ],
+              "says": "use an `if`"
+            }
+          ]
+        },
+        {
           "type": "idea",
           "title": "What counts as true: an empty box is false",
           "md": "PowerShell doesn't only understand `$true` and `$false`. In a condition, it looks at whatever you gave it and asks, \"is there anything in the box?\" An **empty** box (nothing, `$null`, an empty string, the number 0) counts as false. A box with something in it counts as true.\n\nThe string `'0'` is the surprise. It's a card with the character 0 written on it, so the box isn't empty, and that makes it true. The number `0` is a number with no quantity, which is false. The same goes for the command that found nothing: no results means an empty box, so it's false. That's why `if ($found)` is a natural way to ask \"did it find anything?\".\n\n**Memory trick:** *empty or zero = false, anything with something in it = true.*",

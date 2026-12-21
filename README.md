@@ -40,7 +40,8 @@ No JavaScript changes are needed.
 
 What a section file can hold (see `content/section-01.json` and `PLAN.md`):
 
-- `lessons[].steps[]` of type `text`, `code` (Copy and Try it), `predict` (Predict the output) or `warning`.
+- `lessons[].steps[]` of type `text`, `code` (Copy and Try it), `predict` (Predict the output), `idea` (Make it stick), `warning`, or `yourturn`.
+- `yourturn` is a typing task: the learner types their own command in a terminal and it is graded on the **result** with the same `checks` as help desk tickets (`src/engine/grader.js`), so any correct way of writing it passes. Fields: `id` (starts with the section id), `task`, `checks` (each with a `label` and a specific `fail` message), two `hints`, `solution`, `explain`, `xp`, optional `setup`; plus `alternatives` and `wrong` lists that `tests/content/yourturn.test.js` runs. Next stays off until it is passed or "Show me" was used. Progress is saved in `state.turns`.
   Every step needs `"source"` or `"verify": true`.
 - `quiz` (5 to 8 questions), `pbqs` (help desk tickets) and `boss`. Tickets are graded by `checks`:
   machine state (service status, path exists, file contains text, current folder), commands used (or forbidden),

@@ -161,6 +161,79 @@
           "md": "`-Directory` lists only folders, `-File` only files.",
           "code": "Get-ChildItem C:\\Temp -Directory",
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md"
+        },
+        {
+          "type": "yourturn",
+          "id": "s02-y1",
+          "title": "Your turn: names in every folder",
+          "task": "Show **just the names** of everything in `C:\\Temp`, **including what is inside its subfolders**. Type the command yourself and run it, then press **Check my work**.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Get-ChildItem",
+              "params": {
+                "Recurse": true
+              },
+              "label": "You looked inside the subfolders",
+              "fail": "Nothing looked inside the subfolders. The switch for that is `-Recurse`."
+            },
+            {
+              "kind": "command",
+              "cmdlet": "Get-ChildItem",
+              "params": {
+                "Name": true
+              },
+              "label": "You asked for names only",
+              "fail": "That prints full details. To get only the names, add `-Name`."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Get-ChildItem C:\\Temp -Recurse -Name",
+              "label": "The list is the one asked for",
+              "fail": "The command ran, but the list is not the one asked for. Check the path is `C:\\Temp`."
+            }
+          ],
+          "hints": [
+            "Start with `Get-ChildItem` and the path. Two switches change *what* is listed and *how* it looks.",
+            "`-Recurse` goes into the subfolders. `-Name` prints names only."
+          ],
+          "solution": [
+            "Get-ChildItem C:\\Temp -Recurse -Name"
+          ],
+          "explain": "`-Recurse` makes `Get-ChildItem` go into the subfolders, and `-Name` prints only the names. With both, names inside subfolders show their folder, like `old\\a.tmp`.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
+          "alternatives": [
+            [
+              "gci C:\\Temp -Name -Recurse"
+            ],
+            [
+              "Get-ChildItem -Path 'C:\\Temp' -Recurse -Name"
+            ],
+            [
+              "dir C:\\Temp -r -Name"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-ChildItem C:\\Temp -Name"
+              ],
+              "says": "-Recurse"
+            },
+            {
+              "run": [
+                "Get-ChildItem C:\\Temp -Recurse"
+              ],
+              "says": "-Name"
+            },
+            {
+              "run": [
+                "Get-ChildItem C:\\Logs -Recurse -Name"
+              ],
+              "says": "not the one asked for"
+            }
+          ]
         }
       ]
     },

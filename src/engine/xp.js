@@ -59,6 +59,14 @@ export function noteHint(store, kind, id, n) {
   });
 }
 
+/** The learner used "Show me" on a Your turn step (it unlocks Next, and pays less). */
+export function noteShown(store, kind, id) {
+  store.update((s) => {
+    const r = s[kind][id] ||= { best: 0, attempts: 0, doneAt: null };
+    r.shown = true;
+  });
+}
+
 /** Spot the Danger finished with `earned` XP (already scaled by score). Best only.
  *  `perfect`: every risky line found, no false alarms, every question right. */
 export function awardDanger(store, id, earned, perfect = false) {

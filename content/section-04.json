@@ -375,6 +375,75 @@
           "code": "$ext = '.PNG'\n@('.png','.jpg') -contains $ext.ToLower()",
           "source": "golden:m-ext-lower",
           "after": "**True**. A script uses this to skip files that aren't images."
+        },
+        {
+          "type": "yourturn",
+          "id": "s04-y1",
+          "title": "Your turn: is it on the list?",
+          "task": "The variable `$types` already holds the image types `.png`, `.jpg` and `.gif`. Use **`-contains`** or **`-in`** to ask whether `.bmp` is on the list. It should print `False`.",
+          "setup": {
+            "commands": [
+              "$types = '.png', '.jpg', '.gif'"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "uses",
+              "operator": [
+                "-contains",
+                "-in"
+              ],
+              "label": "You used -contains or -in",
+              "fail": "You typed the answer instead of asking the question. Use `-contains` or `-in` on `$types`."
+            },
+            {
+              "kind": "output",
+              "equals": "False",
+              "label": "It answers False",
+              "fail": "It should print `False`, because `.bmp` is not on the list. Ask about `.bmp`."
+            }
+          ],
+          "hints": [
+            "`-contains` has the **list** on the left. `-in` has the **value** on the left.",
+            "`$types -contains '.bmp'` or `'.bmp' -in $types`"
+          ],
+          "solution": [
+            "$types -contains '.bmp'"
+          ],
+          "explain": "The list and the value switch sides between the two operators, but both ask whether an item **exactly** matches. `.bmp` is not one of the three, so the answer is `False`.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
+          "alternatives": [
+            [
+              "'.bmp' -in $types"
+            ],
+            [
+              "$types -contains \".bmp\""
+            ],
+            [
+              "$types -contains '.bmp'  "
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "$false"
+              ],
+              "says": "asking the question"
+            },
+            {
+              "run": [
+                "$types -contains '.png'"
+              ],
+              "says": ".bmp"
+            },
+            {
+              "run": [
+                "'.bmp' -like $types"
+              ],
+              "says": "-contains"
+            }
+          ]
         }
       ]
     },

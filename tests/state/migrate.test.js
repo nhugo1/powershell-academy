@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { migrate, defaultState, CURRENT_SCHEMA, fillDefaults } from '../../src/state/migrate.js';
+import { validateState } from '../../src/state/backup.js';
 
 test('default state has the current schema', () => {
   assert.equal(defaultState(0).schema, CURRENT_SCHEMA);
@@ -35,4 +36,13 @@ test('migrate does not mutate its input', () => {
   const input = { xp: 1 };
   migrate(input);
   assert.deepEqual(input, { xp: 1 });
+});
+
+test('an older saved state without "turns" (Your turn progress) gets an empty one', () => {
+  const old = defaultState(1000);
+  delete old.turns;
+  const r = migrate(old);
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.state.turns, {});
+  assert.deepEqual(validateState(r.state), []);
 });
