@@ -29,6 +29,78 @@
           "source": "golden:expr-expand"
         },
         {
+          "type": "yourturn",
+          "id": "s04-y2",
+          "title": "Your turn: fill a jar",
+          "task": "Put the text `PRN-02` into a variable named `$printer`. Then print the sentence `Printer: PRN-02` **using the variable** inside double quotes. Use two lines.",
+          "checks": [
+            {
+              "kind": "call",
+              "run": "$printer",
+              "equals": "PRN-02",
+              "label": "$printer holds PRN-02",
+              "fail": "`$printer` does not hold `PRN-02`. Store it with `$printer = ...`."
+            },
+            {
+              "kind": "output",
+              "equals": "Printer: PRN-02",
+              "label": "It prints Printer: PRN-02",
+              "fail": "It should print `Printer: PRN-02`. Variables only fill in inside **double** quotes."
+            },
+            {
+              "kind": "syntax",
+              "has": [
+                "ExpandableString"
+              ],
+              "label": "You used double quotes with the variable",
+              "fail": "Use double quotes and write `$printer` inside them, so PowerShell fills it in."
+            }
+          ],
+          "hints": [
+            "Line 1 sets the variable with `=`. Line 2 is a string in double quotes that contains `$printer`.",
+            "`$printer = 'PRN-02'` then `\"Printer: $printer\"`"
+          ],
+          "solution": [
+            "$printer = 'PRN-02'",
+            "\"Printer: $printer\""
+          ],
+          "explain": "Double quotes fill in the variable's value. Single quotes would have printed `Printer: $printer` exactly as typed.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Quoting_Rules.md",
+          "alternatives": [
+            [
+              "$printer = \"PRN-02\"",
+              "\"Printer: $printer\""
+            ],
+            [
+              "$printer = 'PRN-02'",
+              "\"Printer: ${printer}\""
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "$printer = 'PRN-02'",
+                "'Printer: $printer'"
+              ],
+              "says": "It should print `Printer: PRN-02`"
+            },
+            {
+              "run": [
+                "\"Printer: PRN-02\""
+              ],
+              "says": "does not hold"
+            },
+            {
+              "run": [
+                "$printer = 'PRN-03'",
+                "\"Printer: $printer\""
+              ],
+              "says": "does not hold"
+            }
+          ]
+        },
+        {
           "type": "idea",
           "title": "Single quotes seal it, double quotes fill it in",
           "md": "You may know a mail merge: a letter that says \"Dear <Name>\" gets each person's name filled in before it is printed. **Double quotes** are a mail merge. Any `$variable` inside gets replaced by its value. **Single quotes** are a sealed envelope: what you typed is what you get, `$name` and all.\n\nThat's why `'Service: $name'` prints the dollar sign and the word `$name` literally. It's not a bug. You asked for the text exactly as typed.\n\n**Memory trick:** *double = does the swap, single = stays as typed.* Use single quotes by default, and reach for double quotes only when you want a value dropped in.",
@@ -78,6 +150,71 @@
           "md": "Wrap the expression in `$( )`, the **subexpression** operator:",
           "code": "$s = Get-Service Spooler\n\"Status: $($s.Status)\"",
           "source": "golden:expr-member-subexpr"
+        },
+        {
+          "type": "yourturn",
+          "id": "s04-y3",
+          "title": "Your turn: a property inside quotes",
+          "task": "`$s` holds the Spooler service. Print `Spooler is Running` by pulling the **Name** and **Status** out of `$s` inside one double-quoted string.",
+          "setup": {
+            "commands": [
+              "$s = Get-Service Spooler"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "output",
+              "equals": "Spooler is Running",
+              "label": "It prints Spooler is Running",
+              "fail": "It should print `Spooler is Running`. Remember that `$s.Name` inside quotes needs `$( )`."
+            },
+            {
+              "kind": "syntax",
+              "has": [
+                "SubExpression"
+              ],
+              "label": "You used $( )",
+              "fail": "Typing the text does not count: use `$( )` around each property."
+            }
+          ],
+          "hints": [
+            "Inside double quotes, wrap each property in `$( )`.",
+            "`\"$($s.Name) is $($s.Status)\"`"
+          ],
+          "solution": [
+            "\"$($s.Name) is $($s.Status)\""
+          ],
+          "explain": "Double quotes only fill in the simple name `$s`. The `$( )` makes PowerShell work out `$s.Name` first, then put the result in the text.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Quoting_Rules.md",
+          "alternatives": [
+            [
+              "\"$($s.ServiceName) is $($s.Status)\""
+            ],
+            [
+              "\"$($s.Name) is $($s.Status.ToString())\""
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "\"$s.Name is $s.Status\""
+              ],
+              "says": "It should print `Spooler is Running`"
+            },
+            {
+              "run": [
+                "'$($s.Name) is $($s.Status)'"
+              ],
+              "says": "It should print `Spooler is Running`"
+            },
+            {
+              "run": [
+                "'Spooler is Running'"
+              ],
+              "says": "Typing the text does not count"
+            }
+          ]
         },
         {
           "type": "text",
@@ -144,6 +281,69 @@
           "after": "The first 8 characters. That is the date part of a name like `12-18-26_4`."
         },
         {
+          "type": "yourturn",
+          "id": "s04-y4",
+          "title": "Your turn: the number part",
+          "task": "The text `12-18-26_4` is a date, an underscore and a number. Use `.Substring()` to get just the **date** part: `12-18-26`. Count from 0.",
+          "checks": [
+            {
+              "kind": "uses",
+              "label": "You used Substring",
+              "fail": "Use the `.Substring(start, length)` method.",
+              "method": [
+                "Substring"
+              ]
+            },
+            {
+              "kind": "output",
+              "equals": "12-18-26",
+              "label": "It prints 12-18-26",
+              "fail": "It should print `12-18-26`. The date is the first 8 characters: start at 0."
+            }
+          ],
+          "hints": [
+            "`.Substring(start, length)`: start is 0 because the date is at the beginning.",
+            "`'12-18-26_4'.Substring(0,8)`"
+          ],
+          "solution": [
+            "'12-18-26_4'.Substring(0,8)"
+          ],
+          "explain": "`Substring(0,8)` starts at the first character (0) and takes 8 characters. The `_` is the 9th character, so it is left out.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Methods.md",
+          "alternatives": [
+            [
+              "'12-18-26_4'.Substring(0, 8)"
+            ],
+            [
+              "\"12-18-26_4\".Substring(0,8)"
+            ],
+            [
+              "'12-18-26_4'.Substring(0,8).Trim()"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "'12-18-26'"
+              ],
+              "says": "Use the `.Substring"
+            },
+            {
+              "run": [
+                "'12-18-26_4'.Substring(1,8)"
+              ],
+              "says": "It should print `12-18-26`"
+            },
+            {
+              "run": [
+                "'12-18-26_4'.Substring(0,9)"
+              ],
+              "says": "It should print `12-18-26`"
+            }
+          ]
+        },
+        {
           "type": "code",
           "title": "Does it start or end with...?",
           "md": "`.StartsWith()` and `.EndsWith()` answer True or False, which makes them handy inside an `if`:",
@@ -157,6 +357,71 @@
           "code": "'screenshot.png'.EndsWith('.png')",
           "source": "golden:m-endswith",
           "after": "**True**: a quick way to check a file's type from its name."
+        },
+        {
+          "type": "yourturn",
+          "id": "s04-y5",
+          "title": "Your turn: an image check",
+          "task": "`$file` holds a file name. Ask whether it **ends with `.png`**. It should print `True` for the name in `$file`.",
+          "setup": {
+            "commands": [
+              "$file = 'shot-17.png'"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "uses",
+              "label": "You used EndsWith",
+              "fail": "Use the `.EndsWith()` method (or a pattern).",
+              "method": [
+                "EndsWith"
+              ]
+            },
+            {
+              "kind": "output",
+              "equals": "True",
+              "label": "It prints True",
+              "fail": "It should print `True`: the name in `$file` does end with `.png`."
+            }
+          ],
+          "hints": [
+            "The method is `.EndsWith('...')` on `$file`.",
+            "`$file.EndsWith('.png')`"
+          ],
+          "solution": [
+            "$file.EndsWith('.png')"
+          ],
+          "explain": "`.EndsWith()` answers True or False, which is exactly what an `if` needs. Remember it is case-sensitive: lowercase the name first with `.ToLower()` if the case could vary.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Methods.md",
+          "alternatives": [
+            [
+              "$file.EndsWith(\".png\")"
+            ],
+            [
+              "$file.ToLower().EndsWith('.png')"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "$true"
+              ],
+              "says": "Use the `.EndsWith()`"
+            },
+            {
+              "run": [
+                "$file.EndsWith('.jpg')"
+              ],
+              "says": "It should print `True`"
+            },
+            {
+              "run": [
+                "$file.StartsWith('.png')"
+              ],
+              "says": "Use the `.EndsWith()`"
+            }
+          ]
         },
         {
           "type": "code",
@@ -216,6 +481,66 @@
           "after": "**4**: the number part. `[-1]` works whatever the length of the list."
         },
         {
+          "type": "yourturn",
+          "id": "s04-y6",
+          "title": "Your turn: the date part",
+          "task": "`12-18-26_4` is a date, then `_`, then a number. Use `-split` to print **just the date part**: `12-18-26`.",
+          "checks": [
+            {
+              "kind": "uses",
+              "label": "You used -split",
+              "fail": "Use the `-split` operator to cut at the underscore.",
+              "operator": [
+                "-split"
+              ]
+            },
+            {
+              "kind": "output",
+              "equals": "12-18-26",
+              "label": "It prints 12-18-26",
+              "fail": "It should print `12-18-26`. After the split, the first piece has index `[0]`."
+            }
+          ],
+          "hints": [
+            "Split at `_`, put the split in parentheses, then pick one piece by its index.",
+            "`('12-18-26_4' -split '_')[0]`"
+          ],
+          "solution": [
+            "('12-18-26_4' -split '_')[0]"
+          ],
+          "explain": "`-split` gives a list of pieces. Index `[0]` is the first piece, and `[-1]` is the last. Here the date is the first.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Split.md",
+          "alternatives": [
+            [
+              "('12-18-26_4' -split '_')[-2]"
+            ],
+            [
+              "('12-18-26_4' -split '_')[0].Trim()"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "('12-18-26_4' -split '_')[1]"
+              ],
+              "says": "It should print `12-18-26`"
+            },
+            {
+              "run": [
+                "'12-18-26'"
+              ],
+              "says": "Use the `-split`"
+            },
+            {
+              "run": [
+                "'12-18-26_4' -split '_'"
+              ],
+              "says": "It should print `12-18-26`"
+            }
+          ]
+        },
+        {
           "type": "code",
           "title": "Join a list",
           "md": "`-join` builds one string from a list, with your separator between:",
@@ -229,6 +554,69 @@
           "code": "'old-report.csv' -replace 'old','new'",
           "source": "golden:m-replace-op",
           "after": "`old-report.csv` became `new-report.csv`, same as the method."
+        },
+        {
+          "type": "yourturn",
+          "id": "s04-y7",
+          "title": "Your turn: swap a prefix",
+          "task": "Change `PC-014` into `WS-014` with the **-replace** operator.",
+          "checks": [
+            {
+              "kind": "uses",
+              "label": "You used -replace",
+              "fail": "Use the `-replace` operator.",
+              "operator": [
+                "-replace"
+              ]
+            },
+            {
+              "kind": "output",
+              "equals": "WS-014",
+              "label": "It prints WS-014",
+              "fail": "It should print `WS-014`."
+            }
+          ],
+          "hints": [
+            "`text -replace 'old','new'`",
+            "`'PC-014' -replace 'PC','WS'`"
+          ],
+          "solution": [
+            "'PC-014' -replace 'PC','WS'"
+          ],
+          "explain": "`-replace` swaps the matched text. It ignores letter case unless you use `-creplace`, and its first part is a pattern.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
+          "alternatives": [
+            [
+              "'PC-014' -replace 'pc','WS'"
+            ],
+            [
+              "'PC-014' -replace '^PC','WS'"
+            ],
+            [
+              "\"PC-014\" -replace \"PC\",\"WS\""
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "'PC-014' -replace 'PC'"
+              ],
+              "says": "It should print `WS-014`"
+            },
+            {
+              "run": [
+                "'WS-014'"
+              ],
+              "says": "Use the `-replace`"
+            },
+            {
+              "run": [
+                "'PC-014'.Replace('PC','WS')"
+              ],
+              "says": "Use the `-replace`"
+            }
+          ]
         },
         {
           "type": "code",
@@ -294,6 +682,72 @@
           "after": "**True**: string comparisons ignore case. Add a **c** for case-sensitive: `-ceq`, `-clike`."
         },
         {
+          "type": "yourturn",
+          "id": "s04-y8",
+          "title": "Your turn: at least ten",
+          "task": "`$count` holds a number. Ask whether it is **at least 10** (10 or more). It should print `True`.",
+          "setup": {
+            "commands": [
+              "$count = 10"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "uses",
+              "label": "You used -ge or -le",
+              "fail": "Use `-ge` (greater or equal): 10 should count too.",
+              "operator": [
+                "-ge",
+                "-le"
+              ]
+            },
+            {
+              "kind": "output",
+              "equals": "True",
+              "label": "It prints True",
+              "fail": "It should print `True` for the number in `$count`."
+            }
+          ],
+          "hints": [
+            "\"At least\" means greater than **or equal to**.",
+            "`$count -ge 10`"
+          ],
+          "solution": [
+            "$count -ge 10"
+          ],
+          "explain": "`-ge` includes the number itself. `-gt` would say `False` for exactly 10: a classic off-by-one.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
+          "alternatives": [
+            [
+              "10 -le $count"
+            ],
+            [
+              "$count -ge 9 + 1"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "$count -gt 10"
+              ],
+              "says": "Use `-ge`"
+            },
+            {
+              "run": [
+                "$true"
+              ],
+              "says": "Use `-ge`"
+            },
+            {
+              "run": [
+                "$count -ge 11"
+              ],
+              "says": "It should print `True`"
+            }
+          ]
+        },
+        {
           "type": "code",
           "title": "Wildcards with -like",
           "code": "'Spooler' -like 'spo*'",
@@ -333,6 +787,71 @@
           "title": "Combine with -and, -or, -not",
           "code": "'Spooler' -like 'S*' -and 'Spooler' -match 'pool'",
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md"
+        },
+        {
+          "type": "yourturn",
+          "id": "s04-y9",
+          "title": "Your turn: inside the range",
+          "task": "`$n` holds a number. Ask whether it is **between 1 and 5, both included**. It should print `True` for the number in `$n`. Combine two comparisons with `-and`.",
+          "setup": {
+            "commands": [
+              "$n = 5"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "uses",
+              "label": "You used -and",
+              "fail": "Combine the two comparisons with `-and`.",
+              "operator": [
+                "-and"
+              ]
+            },
+            {
+              "kind": "output",
+              "equals": "True",
+              "label": "It prints True",
+              "fail": "It should print `True`: the number in `$n` is inside the range, and 5 is included."
+            }
+          ],
+          "hints": [
+            "Two questions joined with `-and`: is it at least 1, and is it at most 5?",
+            "`$n -ge 1 -and $n -le 5`"
+          ],
+          "solution": [
+            "$n -ge 1 -and $n -le 5"
+          ],
+          "explain": "`-and` is True only when **both** sides are. Because 5 counts, the upper test is `-le` (less or equal), not `-lt`.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Logical_Operators.md",
+          "alternatives": [
+            [
+              "$n -le 5 -and $n -ge 1"
+            ],
+            [
+              "$n -gt 0 -and $n -lt 6"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "$n -ge 1 -and $n -lt 5"
+              ],
+              "says": "It should print `True`"
+            },
+            {
+              "run": [
+                "$n -ge 1"
+              ],
+              "says": "Combine the two"
+            },
+            {
+              "run": [
+                "$n -ge 1 -and $n -le 4"
+              ],
+              "says": "It should print `True`"
+            }
+          ]
         },
         {
           "type": "text",
@@ -480,6 +999,74 @@
           "after": "**False**. This is how a script avoids a crash when it tries to turn text into a number."
         },
         {
+          "type": "yourturn",
+          "id": "s04-y10",
+          "title": "Your turn: digits only",
+          "task": "`$id` holds a ticket number typed by a user. Ask whether the **whole** text is digits and nothing else. Use `-match` with anchors. It should print `True` for the value in `$id`.",
+          "setup": {
+            "commands": [
+              "$id = '4411'"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "uses",
+              "label": "You used -match",
+              "fail": "Use the `-match` operator.",
+              "operator": [
+                "-match"
+              ]
+            },
+            {
+              "kind": "output",
+              "equals": "True",
+              "label": "It prints True",
+              "fail": "It should print `True`. Make sure your pattern starts with `^` and ends with `$`."
+            }
+          ],
+          "hints": [
+            "`\\d+` is some digits. Pin it to the start and the end of the text.",
+            "`$id -match '^\\d+$'`"
+          ],
+          "solution": [
+            "$id -match '^\\d+$'"
+          ],
+          "explain": "`^` and `$` pin the pattern to the start and end, so the whole text has to be digits. Without them, `a4b` would match, because it *contains* a digit.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Regular_Expressions.md",
+          "alternatives": [
+            [
+              "$id -match '^[0-9]+$'"
+            ],
+            [
+              "$id -match \"^\\d+$\""
+            ],
+            [
+              "$id -match '^\\d{4}$'"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "$id -match '[a-z]'"
+              ],
+              "says": "It should print `True`"
+            },
+            {
+              "run": [
+                "$true"
+              ],
+              "says": "Use the `-match`"
+            },
+            {
+              "run": [
+                "$id -match '^\\d$'"
+              ],
+              "says": "It should print `True`"
+            }
+          ]
+        },
+        {
           "type": "code",
           "title": "Capture the part you want",
           "md": "Match an underscore, then capture the digits before the end of the text. `-match` answers True, then `$Matches[1]` holds the captured part:",
@@ -535,6 +1122,66 @@
           "after": "**2026**, **12**, **Friday**."
         },
         {
+          "type": "yourturn",
+          "id": "s04-y11",
+          "title": "Your turn: the year",
+          "task": "Show only the **year** of the date `2027-03-04`. Convert the text to a date with `[datetime]`, then read its property.",
+          "checks": [
+            {
+              "kind": "uses",
+              "label": "You used [datetime]",
+              "fail": "Convert the text with `[datetime]`.",
+              "cast": [
+                "datetime"
+              ]
+            },
+            {
+              "kind": "output",
+              "equals": "2027",
+              "label": "It prints 2027",
+              "fail": "It should print `2027`."
+            }
+          ],
+          "hints": [
+            "Put `[datetime]'2027-03-04'` in parentheses, then ask for `.Year`.",
+            "`([datetime]'2027-03-04').Year`"
+          ],
+          "solution": [
+            "([datetime]'2027-03-04').Year"
+          ],
+          "explain": "A date is an object with a property for every part. `.Month`, `.Day` and `.DayOfWeek` work the same way.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Date.md",
+          "alternatives": [
+            [
+              "([datetime]\"2027-03-04\").Year"
+            ],
+            [
+              "$d = [datetime]'2027-03-04'; $d.Year"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "[datetime]'2027-03-04'"
+              ],
+              "says": "It should print `2027`"
+            },
+            {
+              "run": [
+                "([datetime]'2027-03-04').Month"
+              ],
+              "says": "It should print `2027`"
+            },
+            {
+              "run": [
+                "'2027'"
+              ],
+              "says": "Convert the text"
+            }
+          ]
+        },
+        {
           "type": "code",
           "title": "Write it your way: MM-dd-yy",
           "md": "`.ToString()` takes a format. **MM** is the month, **dd** the day, **yy** the two-digit year:",
@@ -572,6 +1219,74 @@
           "code": "$d = [datetime]'2026-12-18 10:03:07'\n$d.AddDays(-30).ToString('MM-dd-yy')",
           "source": "golden:d-adddays",
           "after": "**11-18-26**: 30 days before 12-18-26. A cleanup script uses this to find files older than 30 days."
+        },
+        {
+          "type": "yourturn",
+          "id": "s04-y12",
+          "title": "Your turn: a week later",
+          "task": "What is the date **7 days after** `2026-12-18`, written as `MM-dd-yy`? Use `[datetime]`, `.AddDays()` and `.ToString()`. It should print `12-25-26`.",
+          "checks": [
+            {
+              "kind": "uses",
+              "label": "You used .AddDays()",
+              "fail": "Move the date with `.AddDays()`.",
+              "method": [
+                "AddDays"
+              ]
+            },
+            {
+              "kind": "uses",
+              "label": "You used .ToString()",
+              "fail": "Format it with `.ToString()`.",
+              "method": [
+                "ToString"
+              ]
+            },
+            {
+              "kind": "output",
+              "equals": "12-25-26",
+              "label": "It prints 12-25-26",
+              "fail": "It should print `12-25-26`. Capital `MM` is the month and `dd` the day."
+            }
+          ],
+          "hints": [
+            "Three steps in a chain: make the date, add days, format.",
+            "`([datetime]'2026-12-18').AddDays(7).ToString('MM-dd-yy')`"
+          ],
+          "solution": [
+            "([datetime]'2026-12-18').AddDays(7).ToString('MM-dd-yy')"
+          ],
+          "explain": "`AddDays(7)` returns a new date one week later. `MM` is month, `dd` is day, `yy` is the two-digit year: a lowercase `mm` would have meant minutes.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Date.md",
+          "alternatives": [
+            [
+              "([datetime]'2026-12-18').AddDays(7).ToString('MM-dd-yy')"
+            ],
+            [
+              "([datetime]'12/18/2026').AddDays(7).ToString('MM-dd-yy')"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "([datetime]'2026-12-18').AddDays(7)"
+              ],
+              "says": "Format it with"
+            },
+            {
+              "run": [
+                "([datetime]'2026-12-18').AddDays(7).ToString('mm-dd-yy')"
+              ],
+              "says": "It should print `12-25-26`"
+            },
+            {
+              "run": [
+                "([datetime]'2026-12-18').AddDays(6).ToString('MM-dd-yy')"
+              ],
+              "says": "It should print `12-25-26`"
+            }
+          ]
         },
         {
           "type": "code",
@@ -634,6 +1349,70 @@
           "after": "The simplified syntax was introduced in Windows PowerShell 3.0, so it works in 5.1 and 7."
         },
         {
+          "type": "yourturn",
+          "id": "s04-y13",
+          "title": "Your turn: only the running ones",
+          "task": "Show **only the services that are Running**. Use `Where-Object`.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Where-Object",
+              "label": "You used Where-Object",
+              "fail": "Use `Where-Object` to keep only the matching services."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Get-Service | Where-Object Status -eq Running",
+              "label": "The result is the one asked for",
+              "fail": "That list is not only the running services. Test the **Status** property with `-eq Running`."
+            }
+          ],
+          "hints": [
+            "Pipe `Get-Service` into `Where-Object`. Which property tells you if it runs?",
+            "`Get-Service | Where-Object Status -eq Running`"
+          ],
+          "solution": [
+            "Get-Service | Where-Object Status -eq Running"
+          ],
+          "explain": "`Where-Object` is the bouncer: only services whose Status is Running walk through. The script-block form `{ $_.Status -eq 'Running' }` does the same.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Where-Object.md",
+          "alternatives": [
+            [
+              "Get-Service | Where-Object { $_.Status -eq 'Running' }"
+            ],
+            [
+              "Get-Service | where Status -eq Running"
+            ],
+            [
+              "Get-Service | ? Status -eq Running"
+            ],
+            [
+              "Get-Service | Where-Object Status -like Run*"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-Service | Where-Object Status -eq Stopped"
+              ],
+              "says": "not only the running"
+            },
+            {
+              "run": [
+                "Get-Service"
+              ],
+              "says": "Use `Where-Object` to keep"
+            },
+            {
+              "run": [
+                "Get-Service | Where-Object Name -eq Running"
+              ],
+              "says": "not only the running"
+            }
+          ]
+        },
+        {
           "type": "code",
           "title": "Script block syntax",
           "md": "The full syntax uses a **script block** `{ }`. `$_` is the current object passing through the pipeline:",
@@ -654,11 +1433,130 @@
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Where-Object.md"
         },
         {
+          "type": "yourturn",
+          "id": "s04-y14",
+          "title": "Your turn: the big files",
+          "task": "Show only the files in `C:\\Logs` that are **bigger than 200 bytes**.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Where-Object",
+              "label": "You used Where-Object",
+              "fail": "Use `Where-Object` to filter by size."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Get-ChildItem C:\\Logs | Where-Object Length -gt 200",
+              "label": "The result is the one asked for",
+              "fail": "That is not only the files bigger than 200 bytes. The size property is `Length`."
+            }
+          ],
+          "hints": [
+            "Test the **Length** property with a comparison operator.",
+            "`Get-ChildItem C:\\Logs | Where-Object Length -gt 200`"
+          ],
+          "solution": [
+            "Get-ChildItem C:\\Logs | Where-Object Length -gt 200"
+          ],
+          "explain": "`Length` is the size in bytes. `-gt` means greater than, so only files above 200 bytes pass.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Where-Object.md",
+          "alternatives": [
+            [
+              "Get-ChildItem C:\\Logs | Where-Object { $_.Length -gt 200 }"
+            ],
+            [
+              "gci C:\\Logs | where Length -gt 200"
+            ],
+            [
+              "Get-ChildItem C:\\Logs | Where-Object Length -ge 201"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-ChildItem C:\\Logs | Where-Object Length -lt 200"
+              ],
+              "says": "not only the files bigger"
+            },
+            {
+              "run": [
+                "Get-ChildItem C:\\Logs"
+              ],
+              "says": "Use `Where-Object` to filter"
+            },
+            {
+              "run": [
+                "Get-ChildItem C:\\Logs | Where-Object Length -gt 100"
+              ],
+              "says": "not only the files bigger"
+            }
+          ]
+        },
+        {
           "type": "code",
           "title": "Filter lines of text",
           "md": "Each line of a file is a string, so you can filter a log:",
           "code": "Get-Content C:\\Logs\\app.log | Where-Object { $_ -like '*ERROR*' }",
           "source": "golden:gc-where"
+        },
+        {
+          "type": "yourturn",
+          "id": "s04-y15",
+          "title": "Your turn: INFO lines",
+          "task": "Show only the lines of `C:\\Logs\\app.log` that contain the word **INFO**.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Where-Object",
+              "label": "You used Where-Object",
+              "fail": "Use `Where-Object` on the lines."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Get-Content C:\\Logs\\app.log | Where-Object { $_ -like '*INFO*' }",
+              "label": "The result is the one asked for",
+              "fail": "That is not only the INFO lines. Each line is a string: test `$_` with `-like` and wildcards on both sides."
+            }
+          ],
+          "hints": [
+            "Read the file, then keep the lines that look like `*INFO*`.",
+            "`Get-Content C:\\Logs\\app.log | Where-Object { $_ -like '*INFO*' }`"
+          ],
+          "solution": [
+            "Get-Content C:\\Logs\\app.log | Where-Object { $_ -like '*INFO*' }"
+          ],
+          "explain": "Each line is a string, and `$_` is the current line. The `*` on both sides means INFO can be anywhere in the line.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Where-Object.md",
+          "alternatives": [
+            [
+              "Get-Content C:\\Logs\\app.log | Where-Object { $_ -match 'INFO' }"
+            ],
+            [
+              "Get-Content C:\\Logs\\app.log | where { $_ -like '*info*' }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-Content C:\\Logs\\app.log | Where-Object { $_ -like '*ERROR*' }"
+              ],
+              "says": "not only the INFO lines"
+            },
+            {
+              "run": [
+                "Get-Content C:\\Logs\\app.log"
+              ],
+              "says": "Use `Where-Object` on"
+            },
+            {
+              "run": [
+                "Get-Content C:\\Logs\\app.log | Where-Object { $_ -like 'INFO*' }"
+              ],
+              "says": "not only the INFO lines"
+            }
+          ]
         },
         {
           "type": "idea",
@@ -698,10 +1596,126 @@
           "after": "`1..3` makes the numbers 1, 2, 3."
         },
         {
+          "type": "yourturn",
+          "id": "s04-y16",
+          "title": "Your turn: double each",
+          "task": "Print the numbers 1 to 4, **each doubled** (2, 4, 6, 8). Use a range and `ForEach-Object`.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "ForEach-Object",
+              "label": "You used ForEach-Object",
+              "fail": "Use `ForEach-Object` to work on each number."
+            },
+            {
+              "kind": "output",
+              "sameAs": "1..4 | ForEach-Object { $_ * 2 }",
+              "label": "The result is the one asked for",
+              "fail": "It should print 2, 4, 6, 8, one per line."
+            }
+          ],
+          "hints": [
+            "`1..4` makes the numbers. The script block gets each one as `$_`.",
+            "`1..4 | ForEach-Object { $_ * 2 }`"
+          ],
+          "solution": [
+            "1..4 | ForEach-Object { $_ * 2 }"
+          ],
+          "explain": "The block runs once per number, with `$_` set to the current one. `$_ * 2` is the doubled value.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/ForEach-Object.md",
+          "alternatives": [
+            [
+              "1..4 | ForEach-Object { $_ + $_ }"
+            ],
+            [
+              "1..4 | % { $_ * 2 }"
+            ],
+            [
+              "1..4 | ForEach-Object { 2 * $_ }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "1..4 | ForEach-Object { $_ * 3 }"
+              ],
+              "says": "It should print 2, 4, 6, 8"
+            },
+            {
+              "run": [
+                "1..4"
+              ],
+              "says": "Use `ForEach-Object` to work"
+            },
+            {
+              "run": [
+                "1..3 | ForEach-Object { $_ * 2 }"
+              ],
+              "says": "It should print 2, 4, 6, 8"
+            }
+          ]
+        },
+        {
           "type": "code",
           "title": "A method on each",
           "code": "Get-Service -Name s* | ForEach-Object { $_.Name.ToUpper() }",
           "source": "golden:gsv-foreach"
+        },
+        {
+          "type": "yourturn",
+          "id": "s04-y17",
+          "title": "Your turn: lowercase names",
+          "task": "Print the **names** of the services whose name starts with `s`, all in **lowercase**. Use `ForEach-Object` and a method.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "ForEach-Object",
+              "label": "You used ForEach-Object",
+              "fail": "Use `ForEach-Object` on each service."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Get-Service -Name s* | ForEach-Object { $_.Name.ToLower() }",
+              "label": "The result is the one asked for",
+              "fail": "That is not the lowercase names of the `s*` services. Inside the block, take `$_.Name` and call `.ToLower()`."
+            }
+          ],
+          "hints": [
+            "For each service, take its `.Name` and make it lowercase.",
+            "`Get-Service -Name s* | ForEach-Object { $_.Name.ToLower() }`"
+          ],
+          "solution": [
+            "Get-Service -Name s* | ForEach-Object { $_.Name.ToLower() }"
+          ],
+          "explain": "This is the \"method on each\" pattern: `$_` is the service, `.Name` is its property, `.ToLower()` is the action.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/ForEach-Object.md",
+          "alternatives": [
+            [
+              "Get-Service s* | % { $_.Name.ToLower() }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-Service -Name s* | ForEach-Object { $_.Name.ToUpper() }"
+              ],
+              "says": "not the lowercase names"
+            },
+            {
+              "run": [
+                "Get-Service -Name s* | ForEach-Object { $_.Name }"
+              ],
+              "says": "not the lowercase names"
+            },
+            {
+              "run": [
+                "Get-Service -Name w* | ForEach-Object { $_.Name.ToLower() }"
+              ],
+              "says": "not the lowercase names"
+            }
+          ]
         },
         {
           "type": "text",
@@ -742,6 +1756,64 @@
           "md": "Show properties as a list, one per line. Good for reading one object in detail:",
           "code": "Get-Service -Name Spooler | Format-List",
           "source": "golden:gsv-fl"
+        },
+        {
+          "type": "yourturn",
+          "id": "s04-y18",
+          "title": "Your turn: a table you choose",
+          "task": "Show the services whose name starts with `s` as a **table with only Name and StartType**.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Format-Table",
+              "label": "You used Format-Table",
+              "fail": "Use `Format-Table` to choose the columns."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Get-Service -Name s* | Format-Table Name, StartType",
+              "label": "The result is the one asked for",
+              "fail": "That is not a Name and StartType table of the `s*` services."
+            }
+          ],
+          "hints": [
+            "Get the services first, then format at the end.",
+            "`Get-Service -Name s* | Format-Table Name, StartType`"
+          ],
+          "solution": [
+            "Get-Service -Name s* | Format-Table Name, StartType"
+          ],
+          "explain": "Format goes **last**: after `Format-Table` the objects are only formatting instructions.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Format-Table.md",
+          "alternatives": [
+            [
+              "Get-Service -Name s* | Format-Table -Property Name, StartType"
+            ],
+            [
+              "Get-Service s* | ft Name, StartType"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-Service -Name s* | Format-Table Name, Status"
+              ],
+              "says": "not a Name and StartType table"
+            },
+            {
+              "run": [
+                "Get-Service -Name s*"
+              ],
+              "says": "Use `Format-Table` to choose"
+            },
+            {
+              "run": [
+                "Get-Service -Name s* | Format-List Name, StartType"
+              ],
+              "says": "Use `Format-Table` to choose"
+            }
+          ]
         },
         {
           "type": "idea",

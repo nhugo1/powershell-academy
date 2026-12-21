@@ -43,6 +43,61 @@
           "after": "You get just the value, not a table. That is useful when you need one fact."
         },
         {
+          "type": "yourturn",
+          "id": "s03-y1",
+          "title": "Your turn: one property",
+          "task": "Show **only the DisplayName** of the Spooler service, as plain text (no table).",
+          "checks": [
+            {
+              "kind": "output",
+              "sameAs": "(Get-Service -Name Spooler).DisplayName",
+              "label": "The result is the one asked for",
+              "fail": "That is not just the DisplayName value. Put the command in parentheses, then a dot and the property name."
+            }
+          ],
+          "hints": [
+            "Put `Get-Service -Name Spooler` in parentheses.",
+            "`(Get-Service -Name Spooler).DisplayName`"
+          ],
+          "solution": [
+            "(Get-Service -Name Spooler).DisplayName"
+          ],
+          "explain": "The dot means *of*: the DisplayName **of** the Spooler service. You get the value itself, `Print Spooler`, not a table.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Properties.md",
+          "alternatives": [
+            [
+              "(Get-Service Spooler).DisplayName"
+            ],
+            [
+              "Get-Service -Name Spooler | Select-Object -ExpandProperty DisplayName"
+            ],
+            [
+              "$s = Get-Service Spooler; $s.DisplayName"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-Service -Name Spooler"
+              ],
+              "says": "not just the DisplayName"
+            },
+            {
+              "run": [
+                "(Get-Service -Name Spooler).Status"
+              ],
+              "says": "not just the DisplayName"
+            },
+            {
+              "run": [
+                "(Get-Service -Name Spooler).Name"
+              ],
+              "says": "not just the DisplayName"
+            }
+          ]
+        },
+        {
           "type": "code",
           "title": "Store it first",
           "md": "You can also save the object in a **variable** (more on those in Section 4) and read its properties:",
@@ -72,6 +127,61 @@
           "code": "(Get-Service -Name w*).Name",
           "source": "golden:member-enum",
           "note51vs7": "This works in Windows PowerShell 3.0 and later, including 5.1."
+        },
+        {
+          "type": "yourturn",
+          "id": "s03-y2",
+          "title": "Your turn: a property of many",
+          "task": "Show **just the names** of everything in `C:\\Logs`, one per line, by reading the property from the objects. Use `.Name` after parentheses.",
+          "checks": [
+            {
+              "kind": "output",
+              "sameAs": "(Get-ChildItem C:\\Logs).Name",
+              "label": "The result is the one asked for",
+              "fail": "That list is not the names of the items in `C:\\Logs`."
+            }
+          ],
+          "hints": [
+            "Wrap `Get-ChildItem C:\\Logs` in parentheses.",
+            "`(Get-ChildItem C:\\Logs).Name`"
+          ],
+          "solution": [
+            "(Get-ChildItem C:\\Logs).Name"
+          ],
+          "explain": "Asking a **list** of objects for a property gives that property from each one. (`-Name` on `Get-ChildItem` gives the same result.)",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Properties.md",
+          "alternatives": [
+            [
+              "Get-ChildItem C:\\Logs -Name"
+            ],
+            [
+              "(gci C:\\Logs).Name"
+            ],
+            [
+              "Get-ChildItem C:\\Logs | Select-Object -ExpandProperty Name"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-ChildItem C:\\Logs"
+              ],
+              "says": "not the names"
+            },
+            {
+              "run": [
+                "(Get-ChildItem C:\\Logs).Length"
+              ],
+              "says": "not the names"
+            },
+            {
+              "run": [
+                "(Get-ChildItem C:\\Temp).Name"
+              ],
+              "says": "not the names"
+            }
+          ]
         }
       ]
     },
@@ -98,11 +208,140 @@
           "source": "golden:expr-upper"
         },
         {
+          "type": "yourturn",
+          "id": "s03-y3",
+          "title": "Your turn: shout it",
+          "task": "Turn the text `help desk` into capital letters, using a **method**. It should print `HELP DESK`.",
+          "checks": [
+            {
+              "kind": "uses",
+              "label": "You used a method",
+              "fail": "Typing the capitals yourself does not count: use a method on the text.",
+              "method": [
+                "ToUpper",
+                "ToUpperInvariant"
+              ]
+            },
+            {
+              "kind": "output",
+              "equals": "HELP DESK",
+              "label": "It prints HELP DESK",
+              "fail": "It should print `HELP DESK`."
+            }
+          ],
+          "hints": [
+            "The method for capitals is `.ToUpper()`. Do not forget the parentheses.",
+            "`'help desk'.ToUpper()`"
+          ],
+          "solution": [
+            "'help desk'.ToUpper()"
+          ],
+          "explain": "A method is an action the text can do. `.ToUpper()` returns a capital-letters copy and leaves the original alone.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Methods.md",
+          "alternatives": [
+            [
+              "\"help desk\".ToUpper()"
+            ],
+            [
+              "'Help Desk'.ToUpper()"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "'HELP DESK'"
+              ],
+              "says": "Typing the capitals yourself"
+            },
+            {
+              "run": [
+                "'help desk'.ToLower()"
+              ],
+              "says": "It should print `HELP DESK`"
+            },
+            {
+              "run": [
+                "'help desk'.ToUpper"
+              ],
+              "says": "It should print `HELP DESK`"
+            }
+          ]
+        },
+        {
           "type": "code",
           "title": "Clean up text",
           "md": "Methods can be chained. This removes spaces at both ends, then replaces part of the text:",
           "code": "'  Print Spooler  '.Trim().Replace('Print ', '')",
           "source": "golden:string-methods"
+        },
+        {
+          "type": "yourturn",
+          "id": "s03-y4",
+          "title": "Your turn: clean a pasted name",
+          "task": "A pasted name has spaces around it: `'  PC-042  '`. Remove the spaces **and** change `PC` to `WS`. It should print `WS-042`. Chain two methods.",
+          "checks": [
+            {
+              "kind": "uses",
+              "label": "You used Trim and Replace",
+              "fail": "Use `.Trim()` for the spaces and `.Replace()` for the text.",
+              "method": [
+                "Trim"
+              ]
+            },
+            {
+              "kind": "uses",
+              "label": "You used Replace",
+              "fail": "Use `.Replace()` to swap `PC` for `WS`.",
+              "method": [
+                "Replace"
+              ]
+            },
+            {
+              "kind": "output",
+              "equals": "WS-042",
+              "label": "It prints WS-042",
+              "fail": "It should print `WS-042`: no spaces, and `WS` at the start."
+            }
+          ],
+          "hints": [
+            "Two methods, one after the other: first one for the spaces, then one to swap text.",
+            "`'  PC-042  '.Trim().Replace('PC','WS')`"
+          ],
+          "solution": [
+            "'  PC-042  '.Trim().Replace('PC','WS')"
+          ],
+          "explain": "Each method returns a new text, so the next method works on that result. `Replace('old','new')` is case-sensitive: `PC` had to be written in capitals.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Methods.md",
+          "alternatives": [
+            [
+              "'  PC-042  '.Replace('PC','WS').Trim()"
+            ],
+            [
+              "'  PC-042  '.Trim().Replace('PC', 'WS')"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "'  PC-042  '.Trim()"
+              ],
+              "says": "Use `.Replace()`"
+            },
+            {
+              "run": [
+                "'  PC-042  '.Replace('PC','WS')"
+              ],
+              "says": "Use `.Trim()`"
+            },
+            {
+              "run": [
+                "'WS-042'"
+              ],
+              "says": "Use `.Trim()`"
+            }
+          ]
         },
         {
           "type": "predict",
@@ -164,6 +403,64 @@
           "after": "Look for **Status**, **StartType** and **DisplayName** in the Property rows. **Stop** and **Start** are in the Method rows."
         },
         {
+          "type": "yourturn",
+          "id": "s03-y5",
+          "title": "Your turn: only the properties",
+          "task": "List **only the properties** (no methods) of the Spooler service object, with `Get-Member`.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Get-Member",
+              "label": "You used Get-Member",
+              "fail": "Pipe the service into `Get-Member`."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Get-Service -Name Spooler | Get-Member -MemberType Property",
+              "label": "The result is the one asked for",
+              "fail": "That list is not only the properties. Add `-MemberType Property`."
+            }
+          ],
+          "hints": [
+            "Send the service down the pipeline: `Get-Service -Name Spooler | ...`",
+            "`Get-Service -Name Spooler | Get-Member -MemberType Property`"
+          ],
+          "solution": [
+            "Get-Service -Name Spooler | Get-Member -MemberType Property"
+          ],
+          "explain": "`-MemberType Property` hides the methods. This is how you find out which columns you can select or sort by.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Member.md",
+          "alternatives": [
+            [
+              "Get-Service Spooler | Get-Member -MemberType Property"
+            ],
+            [
+              "Get-Service -Name Spooler | gm -MemberType Property"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-Service -Name Spooler | Get-Member"
+              ],
+              "says": "not only the properties"
+            },
+            {
+              "run": [
+                "Get-Service -Name Spooler"
+              ],
+              "says": "Pipe the service"
+            },
+            {
+              "run": [
+                "'abc' | Get-Member -MemberType Property"
+              ],
+              "says": "not only the properties"
+            }
+          ]
+        },
+        {
           "type": "predict",
           "title": "What kind of object?",
           "md": "What TypeName does a plain number have?",
@@ -217,6 +514,67 @@
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Select-Object.md"
         },
         {
+          "type": "yourturn",
+          "id": "s03-y6",
+          "title": "Your turn: three services, two columns",
+          "task": "Show **only the Name and Status** of the **first 3 services**. Use `Select-Object`.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Select-Object",
+              "label": "You used Select-Object",
+              "fail": "Use `Select-Object` to choose the properties."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Get-Service | Select-Object Name, Status -First 3",
+              "label": "The result is the one asked for",
+              "fail": "That is not the Name and Status of the first 3 services."
+            }
+          ],
+          "hints": [
+            "Pipe `Get-Service` into `Select-Object`. Name the properties, and say how many.",
+            "`Get-Service | Select-Object Name, Status -First 3`"
+          ],
+          "solution": [
+            "Get-Service | Select-Object Name, Status -First 3"
+          ],
+          "explain": "`Select-Object` keeps the properties you name, and `-First 3` keeps only the first three objects.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Select-Object.md",
+          "alternatives": [
+            [
+              "Get-Service | Select-Object -First 3 Name, Status"
+            ],
+            [
+              "Get-Service | Select-Object -Property Name, Status -First 3"
+            ],
+            [
+              "Get-Service | select Name, Status -First 3"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-Service | Select-Object Name, Status"
+              ],
+              "says": "not the Name and Status of the first 3"
+            },
+            {
+              "run": [
+                "Get-Service | Select-Object -First 3"
+              ],
+              "says": "not the Name and Status"
+            },
+            {
+              "run": [
+                "Get-Service | Select-Object Name -First 3"
+              ],
+              "says": "not the Name and Status"
+            }
+          ]
+        },
+        {
           "type": "idea",
           "title": "-ExpandProperty: the gift out of the box",
           "md": "When you select `Name` from a list of services, you get a list of little objects that each contain a Name, like gift boxes with one gift each. Often what you really want is the gift itself, the plain text, without the box.\n\n`-ExpandProperty Name` unwraps them: you get the names as plain values. That matters when you pass the result to something that expects plain text, such as a message or another command, rather than an object with a property in it.\n\n**Memory trick:** *Select-Object keeps the box. -ExpandProperty hands you what's in it.*",
@@ -228,6 +586,64 @@
           "md": "**-ExpandProperty** outputs the values themselves instead of objects with one property:",
           "code": "Get-Service -Name s* | Select-Object -ExpandProperty Name",
           "source": "golden:gsv-expand"
+        },
+        {
+          "type": "yourturn",
+          "id": "s03-y7",
+          "title": "Your turn: plain names with Select-Object",
+          "task": "Using `Select-Object`, print the names of the items in `C:\\Logs` as **plain text values**, not as objects with a Name column.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Select-Object",
+              "label": "You used Select-Object",
+              "fail": "Use `Select-Object` for this one."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Get-ChildItem C:\\Logs -Name",
+              "label": "The result is the one asked for",
+              "fail": "That is not a plain list of names. `-ExpandProperty Name` gives the values themselves."
+            }
+          ],
+          "hints": [
+            "The switch that gives the value out of the box is `-ExpandProperty`.",
+            "`Get-ChildItem C:\\Logs | Select-Object -ExpandProperty Name`"
+          ],
+          "solution": [
+            "Get-ChildItem C:\\Logs | Select-Object -ExpandProperty Name"
+          ],
+          "explain": "`Select-Object Name` would still give objects with a Name column. `-ExpandProperty` opens the box and outputs the gift: the names themselves.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Select-Object.md",
+          "alternatives": [
+            [
+              "Get-ChildItem C:\\Logs | Select-Object -ExpandProperty Name"
+            ],
+            [
+              "Get-ChildItem -Path C:\\Logs | select -ExpandProperty Name"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-ChildItem C:\\Logs | Select-Object Name"
+              ],
+              "says": "not a plain list"
+            },
+            {
+              "run": [
+                "Get-ChildItem C:\\Logs -Name"
+              ],
+              "says": "Use `Select-Object`"
+            },
+            {
+              "run": [
+                "Get-ChildItem C:\\Temp | Select-Object -ExpandProperty Name"
+              ],
+              "says": "not a plain list"
+            }
+          ]
         },
         {
           "type": "text",
@@ -270,12 +686,122 @@
           "after": "**-Descending** puts the biggest first. The default is ascending (smallest first)."
         },
         {
+          "type": "yourturn",
+          "id": "s03-y8",
+          "title": "Your turn: smallest first",
+          "task": "Show the files in `C:\\Logs` **sorted by size, smallest first**, with only the **Name** and **Length** columns.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Sort-Object",
+              "label": "You used Sort-Object",
+              "fail": "Use `Sort-Object` to order them."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Get-ChildItem C:\\Logs | Sort-Object Length | Select-Object Name, Length",
+              "label": "The result is the one asked for",
+              "fail": "That is not Name and Length, smallest first. Sort by `Length`, and select the two columns **after** sorting."
+            }
+          ],
+          "hints": [
+            "Sort first, then select the two properties.",
+            "`Get-ChildItem C:\\Logs | Sort-Object Length | Select-Object Name, Length`"
+          ],
+          "solution": [
+            "Get-ChildItem C:\\Logs | Sort-Object Length | Select-Object Name, Length"
+          ],
+          "explain": "Sorting is ascending by default, so no extra switch is needed. Select comes last: sorting needs the Length property, which the selection would keep anyway, but the order of the steps is the habit to learn.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Sort-Object.md",
+          "alternatives": [
+            [
+              "Get-ChildItem C:\\Logs | Sort-Object -Property Length | Select-Object -Property Name, Length"
+            ],
+            [
+              "gci C:\\Logs | sort Length | select Name, Length"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-ChildItem C:\\Logs | Sort-Object Length -Descending | Select-Object Name, Length"
+              ],
+              "says": "not Name and Length, smallest first"
+            },
+            {
+              "run": [
+                "Get-ChildItem C:\\Logs | Select-Object Name, Length"
+              ],
+              "says": "not Name and Length, smallest first"
+            },
+            {
+              "run": [
+                "Get-ChildItem C:\\Logs | Sort-Object Name | Select-Object Name, Length"
+              ],
+              "says": "not Name and Length, smallest first"
+            }
+          ]
+        },
+        {
           "type": "code",
           "title": "Sort, then take the top",
           "md": "Sort, then Select: the classic \"top 5\" pattern.",
           "code": "Get-Process | Sort-Object WS -Descending | Select-Object -First 5",
           "source": "golden:gps-sort-ws",
           "after": "**WS** is the working set, the memory a process is using. This is a quick \"what is eating the RAM?\" check."
+        },
+        {
+          "type": "yourturn",
+          "id": "s03-y9",
+          "title": "Your turn: the two biggest",
+          "task": "Show the **2 biggest files** in `C:\\Logs`: only **Name** and **Length**, biggest first.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Sort-Object",
+              "label": "You used Sort-Object",
+              "fail": "Use `Sort-Object` before you pick the top ones."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Get-ChildItem C:\\Logs | Sort-Object Length -Descending | Select-Object Name, Length -First 2",
+              "label": "The result is the one asked for",
+              "fail": "Not the 2 biggest files. Sort **first** (biggest first), then keep the first 2."
+            }
+          ],
+          "hints": [
+            "Sort, then select. Which direction puts the biggest first?",
+            "`Get-ChildItem C:\\Logs | Sort-Object Length -Descending | Select-Object Name, Length -First 2`"
+          ],
+          "solution": [
+            "Get-ChildItem C:\\Logs | Sort-Object Length -Descending | Select-Object Name, Length -First 2"
+          ],
+          "explain": "Line everyone up by height, then take the first two: sort before select. If you select the first 2 before sorting, you only sort two random files.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Sort-Object.md",
+          "alternatives": [
+            [
+              "Get-ChildItem C:\\Logs | Sort-Object Length -Descending | Select-Object -First 2 -Property Name, Length"
+            ],
+            [
+              "gci C:\\Logs | sort Length -Descending | select -First 2 Name, Length"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-ChildItem C:\\Logs | Sort-Object Length | Select-Object Name, Length -First 2"
+              ],
+              "says": "Not the 2 biggest files"
+            },
+            {
+              "run": [
+                "Get-ChildItem C:\\Logs | Sort-Object Length -Descending | Select-Object Name, Length"
+              ],
+              "says": "Not the 2 biggest files"
+            }
+          ]
         },
         {
           "type": "code",
@@ -325,6 +851,64 @@
           "source": "golden:gsv-measure"
         },
         {
+          "type": "yourturn",
+          "id": "s03-y10",
+          "title": "Your turn: how many files?",
+          "task": "How many items are in `C:\\Logs`? Count them with `Measure-Object`.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Measure-Object",
+              "label": "You used Measure-Object",
+              "fail": "Pipe the items into `Measure-Object` to count them."
+            },
+            {
+              "kind": "output",
+              "contains": "Count             : 4",
+              "label": "It counted 4 items",
+              "fail": "It did not count the 4 items in `C:\\Logs`. List that folder, then pipe it into `Measure-Object`."
+            }
+          ],
+          "hints": [
+            "List the folder, then count what comes out.",
+            "`Get-ChildItem C:\\Logs | Measure-Object`"
+          ],
+          "solution": [
+            "Get-ChildItem C:\\Logs | Measure-Object"
+          ],
+          "explain": "`Measure-Object` counts the objects that arrive. (In a script, `(Get-ChildItem C:\\Logs).Count` gives just the number.)",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Measure-Object.md",
+          "alternatives": [
+            [
+              "Get-ChildItem -Path C:\\Logs | Measure-Object"
+            ],
+            [
+              "gci C:\\Logs | Measure-Object"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-ChildItem C:\\Temp | Measure-Object"
+              ],
+              "says": "did not count the 4"
+            },
+            {
+              "run": [
+                "(Get-ChildItem C:\\Logs).Count"
+              ],
+              "says": "Pipe the items"
+            },
+            {
+              "run": [
+                "Get-ChildItem C:\\Logs"
+              ],
+              "says": "Pipe the items"
+            }
+          ]
+        },
+        {
           "type": "code",
           "title": "Add up a property",
           "md": "With a property and **-Sum**, it adds up values. Total size of the logs:",
@@ -338,6 +922,64 @@
           "code": "Get-Service | Group-Object Status",
           "source": "golden:gsv-group",
           "after": "The **Group** column holds the actual objects in each group."
+        },
+        {
+          "type": "yourturn",
+          "id": "s03-y11",
+          "title": "Your turn: group by type",
+          "task": "Group the items in `C:\\Logs` by their **file extension**, so you see how many of each kind there are.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Group-Object",
+              "label": "You used Group-Object",
+              "fail": "Use `Group-Object` to put matching items together."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Get-ChildItem C:\\Logs | Group-Object Extension",
+              "label": "The result is the one asked for",
+              "fail": "That is not grouped by extension. The property to group on is `Extension`."
+            }
+          ],
+          "hints": [
+            "Pipe the files into `Group-Object` and name the property.",
+            "`Get-ChildItem C:\\Logs | Group-Object Extension`"
+          ],
+          "solution": [
+            "Get-ChildItem C:\\Logs | Group-Object Extension"
+          ],
+          "explain": "`Group-Object` puts the items with the same value together and counts them. Here all 4 are `.log`.",
+          "xp": 5,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Group-Object.md",
+          "alternatives": [
+            [
+              "Get-ChildItem C:\\Logs | Group-Object -Property Extension"
+            ],
+            [
+              "gci C:\\Logs | group Extension"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-ChildItem C:\\Logs | Group-Object Name"
+              ],
+              "says": "not grouped by extension"
+            },
+            {
+              "run": [
+                "Get-ChildItem C:\\Logs | Group-Object"
+              ],
+              "says": "not grouped by extension"
+            },
+            {
+              "run": [
+                "Get-ChildItem C:\\Logs"
+              ],
+              "says": "Use `Group-Object`"
+            }
+          ]
         },
         {
           "type": "predict",
