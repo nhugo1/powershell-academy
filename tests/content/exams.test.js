@@ -72,7 +72,7 @@ for (const sec of sections) {
         const sh = newShell(); applySetup(sh, setup);
         for (const c of cmds) {
           const r = sh.run(c);
-          assert.ok(!r.hadError && !r.parseError, `"${c}" errored: ${r.text}`);
+          assert.ok((q.allowError || !r.hadError) && !r.parseError, `"${c}" errored: ${r.text}`);
           assert.ok(!r.text.includes('[Simulator]') || q.simNote, `"${c}" prints a [Simulator] note`);
         }
       }

@@ -222,8 +222,9 @@ export class Evaluator {
         // -ErrorAction Stop throws: the statement only counts as failed if nothing catches it
         // (the shell marks it then), so a handled error does not make the run look failed.
         if (ea === 'stop') { err.terminating = true; err.scriptTerminating = true; throw err; }
-        ctx.hadError = true;
+        // a hidden error (SilentlyContinue / Ignore) is not a failed run: the rest of the output still counts
         if (ea === 'silentlycontinue' || ea === 'ignore') return;
+        ctx.hadError = true;
         if (captureErr) extraOut.push(err.message);
         else ctx.events.push({ type: 'error', err });
       },

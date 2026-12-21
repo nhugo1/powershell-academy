@@ -869,5 +869,697 @@
       "explain": "`finally` is for clean-up that must happen either way, such as closing a file or removing a temporary folder.",
       "source": "app"
     }
+  ],
+  "examBank": [
+    {
+      "id": "s07-x-l1a",
+      "lesson": "s07-l1",
+      "task": "Read `C:\\ps-test\\missing.txt` (it does not exist) with `Get-Item`, so that the missing file is a **terminating** error, one a `catch` could handle.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Item",
+          "label": "You used Get-Item",
+          "fail": "That does not make the error terminating. Use `Get-Item` on the file."
+        },
+        {
+          "kind": "command",
+          "cmdlet": "Get-Item",
+          "label": "You used Get-Item",
+          "params": {
+            "ErrorAction": "Stop"
+          },
+          "fail": "That does not make the error terminating. Add `-ErrorAction Stop` so the error becomes terminating."
+        }
+      ],
+      "solution": [
+        "Get-Item C:\\ps-test\\missing.txt -ErrorAction Stop"
+      ],
+      "explain": "`-ErrorAction Stop` turns a non-terminating error into a terminating one.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_CommonParameters.md",
+      "alternatives": [
+        [
+          "Get-Item -Path C:\\ps-test\\missing.txt -ErrorAction Stop"
+        ],
+        [
+          "gi C:\\ps-test\\missing.txt -ea Stop"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Item C:\\ps-test\\missing.txt"
+          ],
+          "says": "That does not make the error terminating."
+        },
+        {
+          "run": [
+            "Get-Item C:\\ps-test\\missing.txt -ErrorAction SilentlyContinue"
+          ],
+          "says": "That does not make the error terminating."
+        },
+        {
+          "run": [
+            "Get-Content C:\\ps-test\\missing.txt -ErrorAction Stop"
+          ],
+          "says": "That does not make the error terminating."
+        }
+      ],
+      "allowError": true
+    },
+    {
+      "id": "s07-x-l1b",
+      "lesson": "s07-l1",
+      "task": "Print the current value of the variable that holds the **default error action**. It should print `Continue`.",
+      "checks": [
+        {
+          "kind": "output",
+          "equals": "Continue",
+          "label": "It prints Continue",
+          "fail": "That is not the preference variable's value. It should print `Continue`: the default way commands react to errors."
+        }
+      ],
+      "solution": [
+        "$ErrorActionPreference"
+      ],
+      "explain": "Variables are read with a `$` and their name.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Preference_Variables.md",
+      "alternatives": [
+        [
+          "\"$ErrorActionPreference\""
+        ],
+        [
+          "Write-Output $ErrorActionPreference"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$ErrorAction"
+          ],
+          "says": "That is not the preference variable's value."
+        },
+        {
+          "run": [
+            "$ErrorView"
+          ],
+          "says": "That is not the preference variable's value."
+        },
+        {
+          "run": [
+            "$ErrorActionPreference.Length"
+          ],
+          "says": "That is not the preference variable's value."
+        }
+      ]
+    },
+    {
+      "id": "s07-x-l1c",
+      "lesson": "s07-l1",
+      "task": "Look for the service `NoSuchService` with `Get-Service`, but **hide the error**: nothing at all should be shown.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Service",
+          "label": "You used Get-Service",
+          "fail": "That does not hide the error. Use `Get-Service` with the name."
+        },
+        {
+          "kind": "command",
+          "cmdlet": "Get-Service",
+          "label": "You used Get-Service",
+          "params": {
+            "ErrorAction": "SilentlyContinue"
+          },
+          "fail": "That does not hide the error. Hide the error with `-ErrorAction SilentlyContinue`."
+        }
+      ],
+      "solution": [
+        "Get-Service -Name NoSuchService -ErrorAction SilentlyContinue"
+      ],
+      "explain": "`SilentlyContinue` hides the error and carries on.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_CommonParameters.md",
+      "alternatives": [
+        [
+          "Get-Service NoSuchService -ea SilentlyContinue"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Service -Name NoSuchService"
+          ],
+          "says": "That does not hide the error."
+        },
+        {
+          "run": [
+            "Get-Service -Name NoSuchService -ErrorAction Stop"
+          ],
+          "says": "That does not hide the error."
+        },
+        {
+          "run": [
+            "Get-Service -Name NoSuchService -ErrorAction Continue"
+          ],
+          "says": "That does not hide the error."
+        }
+      ],
+      "allowError": true
+    },
+    {
+      "id": "s07-x-l1d",
+      "lesson": "s07-l1",
+      "task": "Make **every** command in this session treat errors as terminating: set **`$ErrorActionPreference`** to `Stop`, then print it. It should print `Stop`.",
+      "checks": [
+        {
+          "kind": "output",
+          "equals": "Stop",
+          "label": "It prints Stop",
+          "fail": "That did not set the preference to Stop. It should print `Stop`. Set it with `=`, then read it on the next line."
+        }
+      ],
+      "solution": [
+        "$ErrorActionPreference = 'Stop'; $ErrorActionPreference"
+      ],
+      "explain": "The preference variable sets the default for every command; `-ErrorAction` on one command overrides it.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Preference_Variables.md",
+      "alternatives": [
+        [
+          "$ErrorActionPreference = \"Stop\"\n$ErrorActionPreference"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$ErrorActionPreference"
+          ],
+          "says": "That did not set the preference to Stop."
+        },
+        {
+          "run": [
+            "$ErrorActionPreference = 'SilentlyContinue'; $ErrorActionPreference"
+          ],
+          "says": "That did not set the preference to Stop."
+        },
+        {
+          "run": [
+            "$ErrorActionPreference = 'Continue'; $ErrorActionPreference"
+          ],
+          "says": "That did not set the preference to Stop."
+        }
+      ]
+    },
+    {
+      "id": "s07-x-l2a",
+      "lesson": "s07-l2",
+      "task": "`$name` holds a service name. Write a `try` / `catch` that prints the service's **Status**, and prints `No such service` if it does not exist.",
+      "setup": {
+        "commands": [
+          "$name = 'Spooler'"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "syntax",
+          "has": [
+            "Try"
+          ],
+          "label": "You used Try",
+          "fail": "That does not give the right answer for every name. Use `try { }` and `catch { }`."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$name = 'Spooler'",
+              "equals": "Running"
+            },
+            {
+              "set": "$name = 'BITS'",
+              "equals": "Stopped"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not give the right answer for every name. A real service should print its Status, like `Running`."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$name = 'Nope'",
+              "equals": "No such service"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not give the right answer for every name. A missing service should print `No such service`. The error must reach `catch`: add `-ErrorAction Stop`."
+        }
+      ],
+      "solution": [
+        "try { (Get-Service -Name $name -ErrorAction Stop).Status } catch { 'No such service' }"
+      ],
+      "explain": "`catch` only runs for terminating errors, so `-ErrorAction Stop` is what makes it work.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Try_Catch_Finally.md",
+      "alternatives": [
+        [
+          "try {\n  (Get-Service -Name $name -ErrorAction Stop).Status\n} catch {\n  'No such service'\n}"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "try { (Get-Service -Name $name).Status } catch { 'No such service' }"
+          ],
+          "says": "That does not give the right answer for every name."
+        },
+        {
+          "run": [
+            "try { (Get-Service -Name $name -ErrorAction Stop).Status } catch { 'Oops' }"
+          ],
+          "says": "That does not give the right answer for every name."
+        },
+        {
+          "run": [
+            "(Get-Service -Name $name -ErrorAction Stop).Status"
+          ],
+          "says": "That does not give the right answer for every name."
+        }
+      ]
+    },
+    {
+      "id": "s07-x-l2b",
+      "lesson": "s07-l2",
+      "task": "Write a `try` that **throws** the text `Disk full`, and a `catch` that prints `Error: ` followed by the error (`$_`). It should print `Error: Disk full`.",
+      "checks": [
+        {
+          "kind": "syntax",
+          "has": [
+            "Try"
+          ],
+          "label": "You used Try",
+          "fail": "That does not print the caught error. Use `try { }` and `catch { }`."
+        },
+        {
+          "kind": "syntax",
+          "has": [
+            "Throw"
+          ],
+          "label": "You used Throw",
+          "fail": "That does not print the caught error. Use `throw` to make the error."
+        },
+        {
+          "kind": "output",
+          "equals": "Error: Disk full",
+          "label": "It prints Error: Disk full",
+          "fail": "That does not print the caught error. It should print `Error: Disk full`. Inside `catch`, `$_` is the error."
+        }
+      ],
+      "solution": [
+        "try { throw 'Disk full' } catch { \"Error: $_\" }"
+      ],
+      "explain": "`$_` inside `catch` is the error that was thrown.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Throw.md",
+      "alternatives": [
+        [
+          "try { throw \"Disk full\" } catch { \"Error: $($_.Exception.Message)\" }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "try { throw 'Disk full' } catch { 'Error' }"
+          ],
+          "says": "That does not print the caught error."
+        },
+        {
+          "run": [
+            "try { throw 'Disk full' } catch { \"Error: \" }"
+          ],
+          "says": "That does not print the caught error."
+        },
+        {
+          "run": [
+            "try { 'Disk full' } catch { \"Error: $_\" }"
+          ],
+          "says": "That does not print the caught error."
+        }
+      ]
+    },
+    {
+      "id": "s07-x-l2c",
+      "lesson": "s07-l2",
+      "task": "Write a `try` that prints `working`, a `catch` that prints `failed`, and a `finally` that prints `done`. Nothing throws. It should print `working`, then `done`.",
+      "checks": [
+        {
+          "kind": "syntax",
+          "has": [
+            "Try"
+          ],
+          "label": "You used Try",
+          "fail": "That does not print `working` then `done`. Use `try { }`, `catch { }` and `finally { }`."
+        },
+        {
+          "kind": "variant",
+          "cases": [
+            {
+              "set": "$null = 0",
+              "equals": "working\ndone"
+            }
+          ],
+          "label": "It works for other values too",
+          "fail": "That does not print `working` then `done`. It should print `working` then `done`: `catch` is skipped when nothing goes wrong, and `finally` always runs."
+        }
+      ],
+      "solution": [
+        "try { 'working' } catch { 'failed' } finally { 'done' }"
+      ],
+      "explain": "`finally` runs every time, error or not.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Try_Catch_Finally.md",
+      "alternatives": [
+        [
+          "try { \"working\" } catch { \"failed\" } finally { \"done\" }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "try { 'working' } catch { 'failed' }"
+          ],
+          "says": "That does not print `working` then `done`."
+        },
+        {
+          "run": [
+            "try { 'working' } finally { 'done' } ; 'failed'"
+          ],
+          "says": "That does not print `working` then `done`."
+        },
+        {
+          "run": [
+            "try { throw 'x' } catch { 'failed' } finally { 'done' }"
+          ],
+          "says": "That does not print `working` then `done`."
+        }
+      ]
+    },
+    {
+      "id": "s07-x-l2d",
+      "lesson": "s07-l2",
+      "task": "Get the item `C:\\ps-test\\missing.txt` inside a `try`. Use a **typed catch** for `System.Management.Automation.ItemNotFoundException` that prints `Not found`, and a general `catch` that prints `Other`. It should print `Not found`.",
+      "checks": [
+        {
+          "kind": "syntax",
+          "has": [
+            "Try"
+          ],
+          "label": "You used Try",
+          "fail": "That does not use a typed catch for the missing item. Use `try { }`."
+        },
+        {
+          "kind": "output",
+          "equals": "Not found",
+          "label": "It prints Not found",
+          "fail": "That does not use a typed catch for the missing item. It should print `Not found`. The error must reach `catch` (`-ErrorAction Stop`), and the typed catch comes before the general one."
+        }
+      ],
+      "solution": [
+        "try { Get-Item C:\\ps-test\\missing.txt -ErrorAction Stop } catch [System.Management.Automation.ItemNotFoundException] { 'Not found' } catch { 'Other' }"
+      ],
+      "explain": "A typed catch handles one kind of error; the general catch handles the rest.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Try_Catch_Finally.md",
+      "alternatives": [
+        [
+          "try {\n  Get-Item C:\\ps-test\\missing.txt -ErrorAction Stop\n} catch [System.Management.Automation.ItemNotFoundException] {\n  'Not found'\n} catch {\n  'Other'\n}"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "try { Get-Item C:\\ps-test\\missing.txt -ErrorAction Stop } catch { 'Other' }"
+          ],
+          "says": "That does not use a typed catch for the missing item."
+        },
+        {
+          "run": [
+            "try { Get-Item C:\\ps-test\\missing.txt } catch [System.Management.Automation.ItemNotFoundException] { 'Not found' } catch { 'Other' }"
+          ],
+          "says": "That does not use a typed catch for the missing item."
+        },
+        {
+          "run": [
+            "try { Get-Item C:\\ps-test\\notes.txt -ErrorAction Stop | Out-Null } catch [System.Management.Automation.ItemNotFoundException] { 'Not found' } catch { 'Other' }"
+          ],
+          "says": "That does not use a typed catch for the missing item."
+        }
+      ]
+    },
+    {
+      "id": "s07-x-l3a",
+      "lesson": "s07-l3",
+      "task": "Look for the service `NoSuchService` with **no error shown**, but save the error in a variable called **`e1`**. Then print how many errors `$e1` holds.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Service",
+          "label": "You used Get-Service",
+          "fail": "That does not save the error in `e1`. Run `Get-Service` on the missing name."
+        },
+        {
+          "kind": "command",
+          "cmdlet": "Get-Service",
+          "label": "You used Get-Service",
+          "params": {
+            "ErrorVariable": "e1"
+          },
+          "fail": "That does not save the error in `e1`. Add `-ErrorVariable e1` (no `$` in the name)."
+        },
+        {
+          "kind": "output",
+          "equals": "1",
+          "label": "It prints 1",
+          "fail": "That does not save the error in `e1`. It should print `1`: the one error that was saved."
+        }
+      ],
+      "solution": [
+        "Get-Service -Name NoSuchService -ErrorAction SilentlyContinue -ErrorVariable e1",
+        "$e1.Count"
+      ],
+      "explain": "`-ErrorVariable` gets the name **without** the `$`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_CommonParameters.md",
+      "alternatives": [
+        [
+          "Get-Service NoSuchService -ea SilentlyContinue -ev e1",
+          "$e1.Count"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Service -Name NoSuchService -ErrorAction SilentlyContinue",
+            "$e1.Count"
+          ],
+          "says": "That does not save the error in `e1`."
+        },
+        {
+          "run": [
+            "Get-Service -Name Spooler -ErrorVariable e1",
+            "$e1.Count"
+          ],
+          "says": "That does not save the error in `e1`."
+        },
+        {
+          "run": [
+            "Get-Service -Name NoSuchService -ErrorAction SilentlyContinue -ErrorVariable e1"
+          ],
+          "says": "That does not save the error in `e1`."
+        }
+      ],
+      "allowError": true
+    },
+    {
+      "id": "s07-x-l3b",
+      "lesson": "s07-l3",
+      "task": "Run `Get-Item C:\\ps-test\\missing.txt` with errors **ignored** (`-ErrorAction Ignore`). Then print `$Error.Count`. Ignored errors are **not** recorded, so it should print `0`.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Item",
+          "label": "You used Get-Item",
+          "fail": "That does not ignore the error. Run `Get-Item` on the missing file."
+        },
+        {
+          "kind": "command",
+          "cmdlet": "Get-Item",
+          "label": "You used Get-Item",
+          "params": {
+            "ErrorAction": "Ignore"
+          },
+          "fail": "That does not ignore the error. Add `-ErrorAction Ignore`."
+        },
+        {
+          "kind": "output",
+          "equals": "0",
+          "label": "It prints 0",
+          "fail": "That does not ignore the error. It should print `0`: `Ignore` does not add to `$Error`."
+        }
+      ],
+      "solution": [
+        "Get-Item C:\\ps-test\\missing.txt -ErrorAction Ignore",
+        "$Error.Count"
+      ],
+      "explain": "`Ignore` hides the error and leaves no trace; `SilentlyContinue` hides it but still records it.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_CommonParameters.md",
+      "alternatives": [
+        [
+          "Get-Item C:\\ps-test\\missing.txt -ea Ignore",
+          "$Error.Count"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Item C:\\ps-test\\missing.txt -ErrorAction SilentlyContinue",
+            "$Error.Count"
+          ],
+          "says": "That does not ignore the error."
+        },
+        {
+          "run": [
+            "Get-Item C:\\ps-test\\missing.txt -ErrorAction Ignore"
+          ],
+          "says": "That does not ignore the error."
+        },
+        {
+          "run": [
+            "Get-Item C:\\ps-test\\missing.txt",
+            "$Error.Count"
+          ],
+          "says": "That does not ignore the error."
+        }
+      ],
+      "allowError": true
+    },
+    {
+      "id": "s07-x-l3c",
+      "lesson": "s07-l3",
+      "task": "Look for the service `NoSuchService`, hiding the error and saving it in **`probs`**. Then use an `if`: when `$probs.Count` is **greater than 0**, print `Failed`.",
+      "checks": [
+        {
+          "kind": "syntax",
+          "has": [
+            "If"
+          ],
+          "label": "You used If",
+          "fail": "That does not report the failure. Use an `if` statement."
+        },
+        {
+          "kind": "output",
+          "equals": "Failed",
+          "label": "It prints Failed",
+          "fail": "That does not report the failure. It should print `Failed`. Save the error with `-ErrorVariable probs`, then test the count."
+        }
+      ],
+      "solution": [
+        "Get-Service -Name NoSuchService -ErrorAction SilentlyContinue -ErrorVariable probs",
+        "if ($probs.Count -gt 0) { 'Failed' }"
+      ],
+      "explain": "The saved errors tell the script afterwards whether something went wrong.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_CommonParameters.md",
+      "alternatives": [
+        [
+          "Get-Service NoSuchService -ea SilentlyContinue -ev probs",
+          "if ($probs) { \"Failed\" }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Service -Name NoSuchService -ErrorAction SilentlyContinue",
+            "if ($probs.Count -gt 0) { 'Failed' }"
+          ],
+          "says": "That does not report the failure."
+        },
+        {
+          "run": [
+            "Get-Service -Name Spooler -ErrorVariable probs",
+            "if ($probs.Count -gt 0) { 'Failed' }"
+          ],
+          "says": "That does not report the failure."
+        },
+        {
+          "run": [
+            "Get-Service -Name NoSuchService -ErrorAction SilentlyContinue -ErrorVariable probs"
+          ],
+          "says": "That does not report the failure."
+        }
+      ],
+      "allowError": true
+    },
+    {
+      "id": "s07-x-l3d",
+      "lesson": "s07-l3",
+      "task": "Ask `Get-Item` for **two** paths at once: `C:\\ps-test\\notes.txt` and `C:\\ps-test\\missing.txt`. Hide the error, and print **just the name** of the item that exists.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Item",
+          "label": "You used Get-Item",
+          "fail": "That does not show only the name of the item that exists. Use `Get-Item` with both paths."
+        },
+        {
+          "kind": "command",
+          "cmdlet": "Get-Item",
+          "label": "You used Get-Item",
+          "params": {
+            "ErrorAction": "SilentlyContinue"
+          },
+          "fail": "That does not show only the name of the item that exists. Hide the error with `-ErrorAction SilentlyContinue`."
+        },
+        {
+          "kind": "output",
+          "equals": "notes.txt",
+          "label": "It prints notes.txt",
+          "fail": "That does not show only the name of the item that exists. It should print `notes.txt`."
+        }
+      ],
+      "solution": [
+        "Get-Item C:\\ps-test\\notes.txt, C:\\ps-test\\missing.txt -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name"
+      ],
+      "explain": "With the error hidden, the command carries on and returns what it could find.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_CommonParameters.md",
+      "alternatives": [
+        [
+          "(Get-Item C:\\ps-test\\notes.txt, C:\\ps-test\\missing.txt -ErrorAction SilentlyContinue).Name"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Item C:\\ps-test\\notes.txt, C:\\ps-test\\missing.txt | Select-Object -ExpandProperty Name"
+          ],
+          "says": "That does not show only the name of the item that exists."
+        },
+        {
+          "run": [
+            "Get-Item C:\\ps-test\\notes.txt, C:\\ps-test\\missing.txt -ErrorAction SilentlyContinue"
+          ],
+          "says": "That does not show only the name of the item that exists."
+        },
+        {
+          "run": [
+            "Get-Item C:\\ps-test\\missing.txt -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name"
+          ],
+          "says": "That does not show only the name of the item that exists."
+        }
+      ],
+      "allowError": true
+    }
+  ],
+  "exams": [
+    {
+      "id": "s07-final",
+      "kind": "final",
+      "title": "Section exam: errors",
+      "perLesson": 3,
+      "xp": 100
+    }
   ]
 }
