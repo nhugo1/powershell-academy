@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { newShell } from '../ps/load.js';
 import { applySetup, createLog, recordRun, grade, passed } from '../../src/engine/grader.js';
-import { coveredLessons } from '../../src/engine/exams.js';
+import { testedLessons } from '../../src/engine/exams.js';
 
 const dir = new URL('../../content/', import.meta.url).pathname;
 const index = JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8'));
@@ -34,7 +34,9 @@ for (const sec of sections) {
         assert.ok(lessonIds.indexOf(e.after) < lessonIds.length - 1, 'a midterm must leave lessons for the second half');
       }
       const per = e.perLesson || 2;
-      for (const l of coveredLessons(sec, e)) {
+      const asked = testedLessons(sec, e).length * per;
+      assert.ok(asked >= 7, `${e.id} asks only ${asked} questions: with 85% to pass that is too few to be meaningful`);
+      for (const l of testedLessons(sec, e)) {
         const n = sec.examBank.filter((q) => q.lesson === l).length;
         assert.ok(n >= per + 1, `lesson ${l} needs at least ${per + 1} bank questions (has ${n}) so a retake differs`);
       }
@@ -64,6 +66,16 @@ for (const sec of sections) {
       for (const c of q.checks) assert.ok(c.label && c.fail, 'each check needs a label and a fail message');
       assert.ok(!q.task.includes(q.solution[0]), 'the task must not contain the solution');
       assert.ok(q.wrong.length >= 2 && q.alternatives.length >= 1, '2 wrong answers and 1 alternative');
+    });
+    test(`${where}: the solution runs without an error and does not use simulator-only notes`, () => {
+      for (const cmds of [q.solution, ...q.alternatives]) {
+        const sh = newShell(); applySetup(sh, setup);
+        for (const c of cmds) {
+          const r = sh.run(c);
+          assert.ok(!r.hadError && !r.parseError, `"${c}" errored: ${r.text}`);
+          assert.ok(!r.text.includes('[Simulator]') || q.simNote, `"${c}" prints a [Simulator] note`);
+        }
+      }
     });
     test(`${where}: the solution passes, doing nothing fails`, () => {
       assert.ok(passed(attempt(q.solution)), JSON.stringify(attempt(q.solution)));

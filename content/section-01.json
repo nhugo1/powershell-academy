@@ -1162,9 +1162,6 @@
       "alternatives": [
         [
           "get-date"
-        ],
-        [
-          "Get-Date | Out-String"
         ]
       ],
       "wrong": [
@@ -1706,7 +1703,8 @@
           ],
           "says": "The list should include"
         }
-      ]
+      ],
+      "simNote": true
     },
     {
       "id": "s01-x-l4c",

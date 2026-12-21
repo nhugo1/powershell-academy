@@ -21,6 +21,9 @@ export function coveredLessons(sec, exam) {
   return ids;
 }
 
+/** Lessons that are asked about: the covered ones, minus any the exam skips (look-only lessons). */
+export const testedLessons = (sec, exam) => coveredLessons(sec, exam).filter((id) => !(exam.skip || []).includes(id));
+
 /** Passed, or unlocked anyway after repeated fails. */
 export const examPassed = (state, examId) => {
   const r = state.exams?.[examId];
@@ -42,7 +45,7 @@ export function drawQuestions(sec, exam, state, rand = Math.random) {
   const per = exam.perLesson || 2;
   const seen = seenIds(state, sec);
   const out = [];
-  for (const lessonId of coveredLessons(sec, exam)) {
+  for (const lessonId of testedLessons(sec, exam)) {
     const pool = (sec.examBank || []).filter((q) => q.lesson === lessonId);
     // Unseen questions first, each group in random order.
     const shuffle = (a) => a.map((q) => [rand(), q]).sort((x, y) => x[0] - y[0]).map((p) => p[1]);

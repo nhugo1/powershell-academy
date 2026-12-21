@@ -12,7 +12,7 @@ import { newSimShell } from '../engine/sim.js';
 import { applySetup, createLog, recordRun, grade, passed } from '../engine/grader.js';
 import { awardExam, skipExam, saveExamProgress } from '../engine/xp.js';
 import {
-  PASS_PCT, FAILS_BEFORE_SKIP, findExam, examAvailable, coveredLessons, drawQuestions, scoreExam, examPassed, finalOf,
+  PASS_PCT, FAILS_BEFORE_SKIP, findExam, examAvailable, testedLessons, drawQuestions, scoreExam, examPassed, finalOf,
 } from '../engine/exams.js';
 import { createTerminal } from './terminal.js';
 import { strings } from '../ps/strings.js';
@@ -40,7 +40,7 @@ export async function renderExam(view, ctx, [examId]) {
     const avail = examAvailable(store.get(), sec, exam);
     const r = rec();
     const per = exam.perLesson || 2;
-    const n = coveredLessons(sec, exam).length * per;
+    const n = testedLessons(sec, exam).length * per;
     const resume = r.current && r.current.ids?.every(byId);
     mount(view, back,
       h('h1', {}, exam.title),

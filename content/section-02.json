@@ -1566,5 +1566,1153 @@
         }
       ]
     }
+  ],
+  "examBank": [
+    {
+      "id": "s02-x-l1a",
+      "lesson": "s02-l1",
+      "task": "Move into the folder `C:\\Logs`.",
+      "checks": [
+        {
+          "kind": "state",
+          "cwd": "C:\\Logs",
+          "label": "You are in C:\\Logs",
+          "fail": "You are not in `C:\\Logs` yet. Listing a folder does not move you. Use the command that changes location."
+        }
+      ],
+      "solution": [
+        "Set-Location C:\\Logs"
+      ],
+      "explain": "`Set-Location` (alias `cd`) changes the current location.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Set-Location.md",
+      "alternatives": [
+        [
+          "cd C:\\Logs"
+        ],
+        [
+          "Set-Location -Path C:\\Logs"
+        ],
+        [
+          "sl C:\\Logs"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-ChildItem C:\\Logs"
+          ],
+          "says": "You are not in `C:\\Logs` yet."
+        },
+        {
+          "run": [
+            "Get-Location"
+          ],
+          "says": "You are not in `C:\\Logs` yet."
+        },
+        {
+          "run": [
+            "Set-Location C:\\Temp"
+          ],
+          "says": "You are not in `C:\\Logs` yet."
+        }
+      ]
+    },
+    {
+      "id": "s02-x-l1b",
+      "lesson": "s02-l1",
+      "task": "Print **where you are now** (your current location).",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Location",
+          "label": "You used Get-Location",
+          "fail": "That is not your current location. Use `Get-Location`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-Location",
+          "label": "The result is the one asked for",
+          "fail": "That is not your current location. Use `Get-Location` on its own."
+        }
+      ],
+      "solution": [
+        "Get-Location"
+      ],
+      "explain": "`Get-Location` prints the current location, the folder the prompt shows.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Location.md",
+      "alternatives": [
+        [
+          "get-location"
+        ],
+        [
+          "pwd"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-ChildItem"
+          ],
+          "says": "That is not your current location."
+        },
+        {
+          "run": [
+            "Set-Location C:\\Temp"
+          ],
+          "says": "That is not your current location."
+        },
+        {
+          "run": [
+            "Get-Date"
+          ],
+          "says": "That is not your current location."
+        }
+      ]
+    },
+    {
+      "id": "s02-x-l1c",
+      "lesson": "s02-l1",
+      "task": "Move into `C:\\Temp`, then list what is in the folder **you are in**, without typing a path to list.",
+      "checks": [
+        {
+          "kind": "state",
+          "cwd": "C:\\Temp",
+          "label": "You are in C:\\Temp",
+          "fail": "You must be in `C:\\Temp` and list it with no path. Move there first with `Set-Location`."
+        },
+        {
+          "kind": "command",
+          "cmdlet": "Get-ChildItem",
+          "label": "You used Get-ChildItem",
+          "fail": "You must be in `C:\\Temp` and list it with no path. List with `Get-ChildItem`."
+        },
+        {
+          "kind": "output",
+          "contains": "cache.tmp",
+          "label": "The output mentions cache.tmp",
+          "fail": "You must be in `C:\\Temp` and list it with no path. List the current folder: `Get-ChildItem` with no path."
+        }
+      ],
+      "solution": [
+        "Set-Location C:\\Temp",
+        "Get-ChildItem"
+      ],
+      "explain": "With no path, `Get-ChildItem` lists the current location.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
+      "alternatives": [
+        [
+          "cd C:\\Temp",
+          "dir"
+        ],
+        [
+          "Set-Location C:\\Temp",
+          "gci"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-ChildItem C:\\Temp"
+          ],
+          "says": "You must be in `C:\\Temp` and list it with no path."
+        },
+        {
+          "run": [
+            "Set-Location C:\\Temp"
+          ],
+          "says": "You must be in `C:\\Temp` and list it with no path."
+        },
+        {
+          "run": [
+            "Set-Location C:\\Logs",
+            "Get-ChildItem"
+          ],
+          "says": "You must be in `C:\\Temp` and list it with no path."
+        }
+      ]
+    },
+    {
+      "id": "s02-x-l2a",
+      "lesson": "s02-l2",
+      "task": "You are in `C:\\Users\\tech\\Documents`. Move to its **sibling** folder `Downloads`.",
+      "checks": [
+        {
+          "kind": "state",
+          "cwd": "C:\\Users\\tech\\Downloads",
+          "label": "You are in C:\\Users\\tech\\Downloads",
+          "fail": "You are not in `C:\\Users\\tech\\Downloads` yet. Go up one level with `..`, then into `Downloads`."
+        }
+      ],
+      "solution": [
+        "Set-Location ..\\Downloads"
+      ],
+      "explain": "`..` is the parent folder, so `..\\Downloads` is the sibling folder.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Providers.md",
+      "alternatives": [
+        [
+          "cd ..\\Downloads"
+        ],
+        [
+          "Set-Location C:\\Users\\tech\\Downloads"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Set-Location .."
+          ],
+          "says": "You are not in `C:\\Users\\tech\\Downloads` yet."
+        },
+        {
+          "run": [
+            "Set-Location .\\Downloads"
+          ],
+          "says": "You are not in `C:\\Users\\tech\\Downloads` yet."
+        },
+        {
+          "run": [
+            "Get-ChildItem ..\\Downloads"
+          ],
+          "says": "You are not in `C:\\Users\\tech\\Downloads` yet."
+        }
+      ]
+    },
+    {
+      "id": "s02-x-l2b",
+      "lesson": "s02-l2",
+      "task": "From wherever you are, move to your **home folder** with the one-character shortcut.",
+      "checks": [
+        {
+          "kind": "state",
+          "cwd": "C:\\Users\\tech",
+          "label": "You are in C:\\Users\\tech",
+          "fail": "You are not in the home folder (`C:\\Users\\tech`). The shortcut for the home folder is `~`."
+        }
+      ],
+      "solution": [
+        "Set-Location ~"
+      ],
+      "explain": "`~` always means your home folder.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Providers.md",
+      "alternatives": [
+        [
+          "cd ~"
+        ],
+        [
+          "Set-Location C:\\Users\\tech"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Set-Location C:\\Users"
+          ],
+          "says": "You are not in the home folder (`C:\\Users\\tech`)."
+        },
+        {
+          "run": [
+            "Get-ChildItem ~"
+          ],
+          "says": "You are not in the home folder (`C:\\Users\\tech`)."
+        },
+        {
+          "run": [
+            "Set-Location ..\\Desktop"
+          ],
+          "says": "You are not in the home folder (`C:\\Users\\tech`)."
+        }
+      ]
+    },
+    {
+      "id": "s02-x-l2c",
+      "lesson": "s02-l2",
+      "task": "List the **names only** of the folder you are in (no path typed).",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-ChildItem",
+          "label": "You used Get-ChildItem",
+          "fail": "That is not the names of the current folder. Use `Get-ChildItem`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-ChildItem -Name",
+          "label": "The result is the one asked for",
+          "fail": "That is not the names of the current folder. List the current folder with `-Name`."
+        }
+      ],
+      "solution": [
+        "Get-ChildItem -Name"
+      ],
+      "explain": "With no path, `Get-ChildItem` uses the current location. `-Name` prints names only.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
+      "alternatives": [
+        [
+          "gci -Name"
+        ],
+        [
+          "dir -Name"
+        ],
+        [
+          "Get-ChildItem . -Name"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-ChildItem"
+          ],
+          "says": "That is not the names of the current folder."
+        },
+        {
+          "run": [
+            "Get-ChildItem .. -Name"
+          ],
+          "says": "That is not the names of the current folder."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Logs -Name"
+          ],
+          "says": "That is not the names of the current folder."
+        }
+      ]
+    },
+    {
+      "id": "s02-x-l3a",
+      "lesson": "s02-l3",
+      "task": "List **only the folders** directly inside `C:\\Users\\tech`.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-ChildItem",
+          "label": "You used Get-ChildItem",
+          "fail": "That is not only the folders of `C:\\Users\\tech`. Use `Get-ChildItem`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-ChildItem C:\\Users\\tech -Directory",
+          "label": "The result is the one asked for",
+          "fail": "That is not only the folders of `C:\\Users\\tech`. Use the switch that keeps only folders."
+        }
+      ],
+      "solution": [
+        "Get-ChildItem C:\\Users\\tech -Directory"
+      ],
+      "explain": "`-Directory` keeps folders only; `-File` keeps files only.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
+      "alternatives": [
+        [
+          "Get-ChildItem -Path C:\\Users\\tech -Directory"
+        ],
+        [
+          "gci C:\\Users\\tech -Directory"
+        ],
+        [
+          "dir C:\\Users\\tech -ad"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-ChildItem C:\\Users\\tech -File"
+          ],
+          "says": "That is not only the folders of `C:\\Users\\tech`."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Temp -Directory"
+          ],
+          "says": "That is not only the folders of `C:\\Users\\tech`."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Users\\tech -Force"
+          ],
+          "says": "That is not only the folders of `C:\\Users\\tech`."
+        }
+      ]
+    },
+    {
+      "id": "s02-x-l3b",
+      "lesson": "s02-l3",
+      "task": "List `C:\\Users\\tech` **including hidden items**.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-ChildItem",
+          "label": "You used Get-ChildItem",
+          "fail": "That list does not include the hidden items. Use `Get-ChildItem`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-ChildItem C:\\Users\\tech -Force",
+          "label": "The result is the one asked for",
+          "fail": "That list does not include the hidden items. Hidden items need `-Force`."
+        }
+      ],
+      "solution": [
+        "Get-ChildItem C:\\Users\\tech -Force"
+      ],
+      "explain": "Hidden items are skipped unless you add `-Force`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
+      "alternatives": [
+        [
+          "gci C:\\Users\\tech -Force"
+        ],
+        [
+          "Get-ChildItem -Path C:\\Users\\tech -Force"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-ChildItem C:\\Users\\tech"
+          ],
+          "says": "That list does not include the hidden items."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Users\\tech -Hidden:$false"
+          ],
+          "says": "That list does not include the hidden items."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Temp -Force"
+          ],
+          "says": "That list does not include the hidden items."
+        }
+      ]
+    },
+    {
+      "id": "s02-x-l3c",
+      "lesson": "s02-l3",
+      "task": "Show the **names** of every `.tmp` file in `C:\\Temp`, **including the subfolders**.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-ChildItem",
+          "label": "You used Get-ChildItem",
+          "fail": "That is not the names of all the `.tmp` files under `C:\\Temp`. Use `Get-ChildItem`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-ChildItem C:\\Temp -Recurse -Filter *.tmp -Name",
+          "label": "The result is the one asked for",
+          "fail": "That is not the names of all the `.tmp` files under `C:\\Temp`. Combine `-Recurse`, a `*.tmp` filter and `-Name`."
+        }
+      ],
+      "solution": [
+        "Get-ChildItem C:\\Temp -Recurse -Filter *.tmp -Name"
+      ],
+      "explain": "`-Recurse` goes into the subfolders, `-Filter *.tmp` keeps the matching names and `-Name` prints names only.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
+      "alternatives": [
+        [
+          "gci C:\\Temp -r -Filter *.tmp -Name"
+        ],
+        [
+          "Get-ChildItem C:\\Temp -Recurse -Name -Filter *.tmp"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-ChildItem C:\\Temp -Filter *.tmp -Name"
+          ],
+          "says": "That is not the names of all the `.tmp` files under `C:\\Temp`."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Temp -Recurse -Name"
+          ],
+          "says": "That is not the names of all the `.tmp` files under `C:\\Temp`."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Temp -Recurse -Filter *.log -Name"
+          ],
+          "says": "That is not the names of all the `.tmp` files under `C:\\Temp`."
+        }
+      ]
+    },
+    {
+      "id": "s02-x-l4a",
+      "lesson": "s02-l4",
+      "task": "Show the **names** of the files in `C:\\Logs` whose name **starts with `app`**, using a wildcard in the path.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-ChildItem",
+          "label": "You used Get-ChildItem",
+          "fail": "That is not the files starting with `app`. Use `Get-ChildItem`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-ChildItem C:\\Logs\\app* -Name",
+          "label": "The result is the one asked for",
+          "fail": "That is not the files starting with `app`. Put `app*` at the end of the path."
+        }
+      ],
+      "solution": [
+        "Get-ChildItem C:\\Logs\\app* -Name"
+      ],
+      "explain": "`*` matches any number of characters, so `app*` is every name that starts with `app`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Wildcards.md",
+      "alternatives": [
+        [
+          "gci C:\\Logs\\app* -Name"
+        ],
+        [
+          "Get-ChildItem C:\\Logs\\a* -Name"
+        ],
+        [
+          "Get-ChildItem -Path C:\\Logs -Filter app* -Name"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-ChildItem C:\\Logs -Name"
+          ],
+          "says": "That is not the files starting with `app`."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Logs\\error* -Name"
+          ],
+          "says": "That is not the files starting with `app`."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Logs\\*.log -Name"
+          ],
+          "says": "That is not the files starting with `app`."
+        }
+      ]
+    },
+    {
+      "id": "s02-x-l4b",
+      "lesson": "s02-l4",
+      "task": "Show the **names** of the files in `C:\\Logs` that **contain `back`** anywhere in the name.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-ChildItem",
+          "label": "You used Get-ChildItem",
+          "fail": "That is not the files with `back` in the name. Use `Get-ChildItem`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-ChildItem C:\\Logs\\*back* -Name",
+          "label": "The result is the one asked for",
+          "fail": "That is not the files with `back` in the name. A `*` on both sides means \"contains\"."
+        }
+      ],
+      "solution": [
+        "Get-ChildItem C:\\Logs\\*back* -Name"
+      ],
+      "explain": "`*back*` matches `back` anywhere in the name.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Wildcards.md",
+      "alternatives": [
+        [
+          "Get-ChildItem C:\\Logs\\back* -Name"
+        ],
+        [
+          "gci C:\\Logs\\*back* -Name"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-ChildItem C:\\Logs\\*err* -Name"
+          ],
+          "says": "That is not the files with `back` in the name."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Logs -Name"
+          ],
+          "says": "That is not the files with `back` in the name."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Logs\\*app* -Name"
+          ],
+          "says": "That is not the files with `back` in the name."
+        }
+      ]
+    },
+    {
+      "id": "s02-x-l4c",
+      "lesson": "s02-l4",
+      "task": "Show the **names** of the files in `C:\\Logs` that start with **`a` or `e`**, using a character set.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-ChildItem",
+          "label": "You used Get-ChildItem",
+          "fail": "That is not the files starting with a or e. Use `Get-ChildItem`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-ChildItem C:\\Logs\\[ae]* -Name",
+          "label": "The result is the one asked for",
+          "fail": "That is not the files starting with a or e. A set in square brackets matches one of the listed letters."
+        }
+      ],
+      "solution": [
+        "Get-ChildItem C:\\Logs\\[ae]* -Name"
+      ],
+      "explain": "`[ae]*` means: first letter a or e, then anything.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Wildcards.md",
+      "alternatives": [
+        [
+          "gci C:\\Logs\\[ae]* -Name"
+        ],
+        [
+          "Get-ChildItem -Path 'C:\\Logs\\[ae]*' -Name"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-ChildItem C:\\Logs\\[ab]* -Name"
+          ],
+          "says": "That is not the files starting with a or e."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Logs\\a* -Name"
+          ],
+          "says": "That is not the files starting with a or e."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Logs -Name"
+          ],
+          "says": "That is not the files starting with a or e."
+        }
+      ]
+    },
+    {
+      "id": "s02-x-l5a",
+      "lesson": "s02-l5",
+      "task": "Show **only the first 2 lines** of `C:\\Logs\\app.log`.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Content",
+          "label": "You used Get-Content",
+          "fail": "That is not the first 2 lines of `app.log`. Use `Get-Content`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-Content C:\\Logs\\app.log -TotalCount 2",
+          "label": "The result is the one asked for",
+          "fail": "That is not the first 2 lines of `app.log`. `-TotalCount` takes the number of lines from the start."
+        }
+      ],
+      "solution": [
+        "Get-Content C:\\Logs\\app.log -TotalCount 2"
+      ],
+      "explain": "`-TotalCount` shows the first lines; `-Tail` shows the last.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Content.md",
+      "alternatives": [
+        [
+          "gc C:\\Logs\\app.log -TotalCount 2"
+        ],
+        [
+          "Get-Content -Path C:\\Logs\\app.log -TotalCount 2"
+        ],
+        [
+          "Get-Content C:\\Logs\\app.log -Head 2"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Content C:\\Logs\\app.log -Tail 2"
+          ],
+          "says": "That is not the first 2 lines of `app.log`."
+        },
+        {
+          "run": [
+            "Get-Content C:\\Logs\\app.log"
+          ],
+          "says": "That is not the first 2 lines of `app.log`."
+        },
+        {
+          "run": [
+            "Get-Content C:\\Logs\\error.log -TotalCount 2"
+          ],
+          "says": "That is not the first 2 lines of `app.log`."
+        }
+      ]
+    },
+    {
+      "id": "s02-x-l5b",
+      "lesson": "s02-l5",
+      "task": "Create the file `C:\\Temp\\todo.txt` containing the text `call back`.",
+      "checks": [
+        {
+          "kind": "state",
+          "path": "C:\\Temp\\todo.txt",
+          "contains": "call back",
+          "label": "C:\\Temp\\todo.txt contains call back",
+          "fail": "`todo.txt` does not contain `call back`. Create it with `Set-Content` or `New-Item -Value`."
+        }
+      ],
+      "solution": [
+        "Set-Content C:\\Temp\\todo.txt -Value \"call back\""
+      ],
+      "explain": "`Set-Content` creates the file if it is missing and writes the text. `New-Item -ItemType File -Value` does the same.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Set-Content.md",
+      "alternatives": [
+        [
+          "New-Item C:\\Temp\\todo.txt -ItemType File -Value 'call back'"
+        ],
+        [
+          "'call back' | Out-File C:\\Temp\\todo.txt"
+        ],
+        [
+          "Set-Content -Path C:\\Temp\\todo.txt -Value 'call back'"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "New-Item C:\\Temp\\todo.txt -ItemType File"
+          ],
+          "says": "`todo.txt` does not contain `call back`."
+        },
+        {
+          "run": [
+            "Set-Content C:\\Temp\\todo.txt -Value \"call later\""
+          ],
+          "says": "`todo.txt` does not contain `call back`."
+        },
+        {
+          "run": [
+            "Get-Content C:\\Temp\\todo.txt"
+          ],
+          "says": "`todo.txt` does not contain `call back`."
+        }
+      ]
+    },
+    {
+      "id": "s02-x-l5c",
+      "lesson": "s02-l5",
+      "task": "`C:\\ps-test\\notes.txt` already has text. Add the line `Reviewed` at the end and **keep the old text**.",
+      "checks": [
+        {
+          "kind": "state",
+          "path": "C:\\ps-test\\notes.txt",
+          "contains": "Practice",
+          "label": "C:\\ps-test\\notes.txt contains Practice",
+          "fail": "The old text must stay and `Reviewed` must be added. The old text is gone. `Set-Content` replaces; use the command that appends."
+        },
+        {
+          "kind": "state",
+          "path": "C:\\ps-test\\notes.txt",
+          "contains": "Reviewed",
+          "label": "C:\\ps-test\\notes.txt contains Reviewed",
+          "fail": "The old text must stay and `Reviewed` must be added. `Reviewed` is not in the file."
+        }
+      ],
+      "solution": [
+        "Add-Content C:\\ps-test\\notes.txt -Value Reviewed"
+      ],
+      "explain": "`Add-Content` appends. `Set-Content` replaces the whole file.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Add-Content.md",
+      "alternatives": [
+        [
+          "Add-Content C:\\ps-test\\notes.txt 'Reviewed'"
+        ],
+        [
+          "'Reviewed' | Add-Content C:\\ps-test\\notes.txt"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Set-Content C:\\ps-test\\notes.txt -Value Reviewed"
+          ],
+          "says": "The old text must stay and `Reviewed` must be added."
+        },
+        {
+          "run": [
+            "Add-Content C:\\ps-test\\notes.txt -Value Done"
+          ],
+          "says": "The old text must stay and `Reviewed` must be added."
+        },
+        {
+          "run": [
+            "Get-Content C:\\ps-test\\notes.txt"
+          ],
+          "says": "The old text must stay and `Reviewed` must be added."
+        }
+      ]
+    },
+    {
+      "id": "s02-x-l8a",
+      "lesson": "s02-l8",
+      "task": "Make a **copy** of `C:\\Logs\\app.log` in `C:\\Temp`. The original must stay.",
+      "checks": [
+        {
+          "kind": "state",
+          "path": "C:\\Temp\\app.log",
+          "exists": true,
+          "label": "C:\\Temp\\app.log exists",
+          "fail": "The copy must be in `C:\\Temp` and the original must stay. There is no `app.log` in `C:\\Temp` yet. `Copy-Item` takes the source and a destination."
+        },
+        {
+          "kind": "state",
+          "path": "C:\\Logs\\app.log",
+          "exists": true,
+          "label": "C:\\Logs\\app.log exists",
+          "fail": "The copy must be in `C:\\Temp` and the original must stay. The original is gone: that was a move."
+        }
+      ],
+      "solution": [
+        "Copy-Item C:\\Logs\\app.log C:\\Temp\\"
+      ],
+      "explain": "`Copy-Item` leaves the original in place. A destination that is a folder receives the copy.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Copy-Item.md",
+      "alternatives": [
+        [
+          "Copy-Item -Path C:\\Logs\\app.log -Destination C:\\Temp"
+        ],
+        [
+          "cp C:\\Logs\\app.log C:\\Temp\\"
+        ],
+        [
+          "copy C:\\Logs\\app.log C:\\Temp\\app.log"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Move-Item C:\\Logs\\app.log C:\\Temp\\"
+          ],
+          "says": "The copy must be in `C:\\Temp` and the original must stay."
+        },
+        {
+          "run": [
+            "Copy-Item C:\\Logs\\error.log C:\\Temp\\"
+          ],
+          "says": "The copy must be in `C:\\Temp` and the original must stay."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Logs\\app.log"
+          ],
+          "says": "The copy must be in `C:\\Temp` and the original must stay."
+        }
+      ]
+    },
+    {
+      "id": "s02-x-l8b",
+      "lesson": "s02-l8",
+      "task": "**Move** `C:\\Temp\\install.log` into the folder `C:\\ps-test\\archive`.",
+      "checks": [
+        {
+          "kind": "state",
+          "path": "C:\\ps-test\\archive\\install.log",
+          "exists": true,
+          "label": "C:\\ps-test\\archive\\install.log exists",
+          "fail": "The file must be in `C:\\ps-test\\archive` and gone from `C:\\Temp`. The file is not in `archive` yet. Use the command that moves."
+        },
+        {
+          "kind": "state",
+          "path": "C:\\Temp\\install.log",
+          "exists": false,
+          "label": "C:\\Temp\\install.log is gone",
+          "fail": "The file must be in `C:\\ps-test\\archive` and gone from `C:\\Temp`. The file is still in `C:\\Temp`: that was a copy."
+        }
+      ],
+      "solution": [
+        "Move-Item C:\\Temp\\install.log C:\\ps-test\\archive\\"
+      ],
+      "explain": "`Move-Item` removes it from the old place. A destination that is an existing folder receives the item.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Move-Item.md",
+      "alternatives": [
+        [
+          "Move-Item -Path C:\\Temp\\install.log -Destination C:\\ps-test\\archive"
+        ],
+        [
+          "mv C:\\Temp\\install.log C:\\ps-test\\archive\\"
+        ],
+        [
+          "move C:\\Temp\\install.log C:\\ps-test\\archive"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Copy-Item C:\\Temp\\install.log C:\\ps-test\\archive\\"
+          ],
+          "says": "The file must be in `C:\\ps-test\\archive` and gone from `C:\\Temp`."
+        },
+        {
+          "run": [
+            "Move-Item C:\\Temp\\cache.tmp C:\\ps-test\\archive\\"
+          ],
+          "says": "The file must be in `C:\\ps-test\\archive` and gone from `C:\\Temp`."
+        },
+        {
+          "run": [
+            "Move-Item C:\\Temp\\install.log C:\\Logs\\"
+          ],
+          "says": "The file must be in `C:\\ps-test\\archive` and gone from `C:\\Temp`."
+        }
+      ]
+    },
+    {
+      "id": "s02-x-l8c",
+      "lesson": "s02-l8",
+      "task": "**Rename** `C:\\ps-test\\notes.txt` to `notes-old.txt` (same folder).",
+      "checks": [
+        {
+          "kind": "state",
+          "path": "C:\\ps-test\\notes-old.txt",
+          "exists": true,
+          "label": "C:\\ps-test\\notes-old.txt exists",
+          "fail": "The file must be called `notes-old.txt`, and `notes.txt` must be gone. `notes-old.txt` is not there yet. `Rename-Item` takes a `-NewName`."
+        },
+        {
+          "kind": "state",
+          "path": "C:\\ps-test\\notes.txt",
+          "exists": false,
+          "label": "C:\\ps-test\\notes.txt is gone",
+          "fail": "The file must be called `notes-old.txt`, and `notes.txt` must be gone. `notes.txt` is still there: a rename changes the name, a copy keeps both."
+        }
+      ],
+      "solution": [
+        "Rename-Item C:\\ps-test\\notes.txt -NewName notes-old.txt"
+      ],
+      "explain": "`-NewName` is only a name, not a path, so the file stays in the same folder.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Rename-Item.md",
+      "alternatives": [
+        [
+          "Rename-Item -Path C:\\ps-test\\notes.txt -NewName notes-old.txt"
+        ],
+        [
+          "ren C:\\ps-test\\notes.txt notes-old.txt"
+        ],
+        [
+          "Move-Item C:\\ps-test\\notes.txt C:\\ps-test\\notes-old.txt"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Copy-Item C:\\ps-test\\notes.txt C:\\ps-test\\notes-old.txt"
+          ],
+          "says": "The file must be called `notes-old.txt`, and `notes.txt` must be gone."
+        },
+        {
+          "run": [
+            "Rename-Item C:\\ps-test\\date.csv -NewName notes-old.txt"
+          ],
+          "says": "The file must be called `notes-old.txt`, and `notes.txt` must be gone."
+        },
+        {
+          "run": [
+            "Rename-Item C:\\ps-test\\notes.txt -NewName notes2.txt"
+          ],
+          "says": "The file must be called `notes-old.txt`, and `notes.txt` must be gone."
+        }
+      ]
+    },
+    {
+      "id": "s02-x-l6a",
+      "lesson": "s02-l6",
+      "task": "**Preview** deleting the folder `C:\\Temp\\old` and everything inside it. Nothing may be deleted.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Remove-Item",
+          "label": "You used Remove-Item",
+          "params": {
+            "WhatIf": true,
+            "Recurse": true
+          },
+          "fail": "The preview must use -WhatIf and `old` must still be there. Preview with `Remove-Item` and `-WhatIf`."
+        },
+        {
+          "kind": "state",
+          "path": "C:\\Temp\\old",
+          "exists": true,
+          "label": "C:\\Temp\\old exists",
+          "fail": "The preview must use -WhatIf and `old` must still be there. The folder is gone: the delete really ran."
+        }
+      ],
+      "solution": [
+        "Remove-Item C:\\Temp\\old -Recurse -WhatIf"
+      ],
+      "explain": "`-WhatIf` lists the targets and changes nothing. `-Recurse` includes the folder's contents.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Remove-Item.md",
+      "alternatives": [
+        [
+          "Remove-Item -Path C:\\Temp\\old -Recurse -WhatIf"
+        ],
+        [
+          "rm C:\\Temp\\old -r -WhatIf"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Remove-Item C:\\Temp\\old -Recurse"
+          ],
+          "says": "The preview must use -WhatIf and `old` must still be there."
+        },
+        {
+          "run": [
+            "Remove-Item C:\\Temp\\old -WhatIf"
+          ],
+          "says": "The preview must use -WhatIf and `old` must still be there."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Temp\\old"
+          ],
+          "says": "The preview must use -WhatIf and `old` must still be there."
+        }
+      ]
+    },
+    {
+      "id": "s02-x-l6b",
+      "lesson": "s02-l6",
+      "task": "Really delete `C:\\Temp\\cache.tmp`, and nothing else.",
+      "checks": [
+        {
+          "kind": "state",
+          "path": "C:\\Temp\\cache.tmp",
+          "exists": false,
+          "label": "C:\\Temp\\cache.tmp is gone",
+          "fail": "`cache.tmp` must be gone and `install.log` must stay. `cache.tmp` is still there. Without `-WhatIf`, `Remove-Item` really deletes."
+        },
+        {
+          "kind": "state",
+          "path": "C:\\Temp\\install.log",
+          "exists": true,
+          "label": "C:\\Temp\\install.log exists",
+          "fail": "`cache.tmp` must be gone and `install.log` must stay. `install.log` was deleted too. Name only the one file."
+        }
+      ],
+      "solution": [
+        "Remove-Item C:\\Temp\\cache.tmp"
+      ],
+      "explain": "Naming exactly what to delete is the safe way. There is no Recycle Bin.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Remove-Item.md",
+      "alternatives": [
+        [
+          "Remove-Item -Path C:\\Temp\\cache.tmp"
+        ],
+        [
+          "rm C:\\Temp\\cache.tmp"
+        ],
+        [
+          "del C:\\Temp\\cache.tmp"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Remove-Item C:\\Temp\\cache.tmp -WhatIf"
+          ],
+          "says": "`cache.tmp` must be gone and `install.log` must stay."
+        },
+        {
+          "run": [
+            "Remove-Item C:\\Temp\\* -Recurse"
+          ],
+          "says": "`cache.tmp` must be gone and `install.log` must stay."
+        },
+        {
+          "run": [
+            "Remove-Item C:\\Temp\\install.log"
+          ],
+          "says": "`cache.tmp` must be gone and `install.log` must stay."
+        }
+      ]
+    },
+    {
+      "id": "s02-x-l6c",
+      "lesson": "s02-l6",
+      "task": "Delete the folder `C:\\Temp\\old` **and everything inside it**, with no question asked. `C:\\Temp` itself must stay.",
+      "checks": [
+        {
+          "kind": "state",
+          "path": "C:\\Temp\\old",
+          "exists": false,
+          "label": "C:\\Temp\\old is gone",
+          "fail": "`old` must be gone and `C:\\Temp` must stay. `old` is still there. A folder with files in it needs `-Recurse`."
+        },
+        {
+          "kind": "state",
+          "path": "C:\\Temp",
+          "exists": true,
+          "label": "C:\\Temp exists",
+          "fail": "`old` must be gone and `C:\\Temp` must stay. `C:\\Temp` itself is gone. Point at `C:\\Temp\\old`."
+        }
+      ],
+      "solution": [
+        "Remove-Item C:\\Temp\\old -Recurse"
+      ],
+      "explain": "`-Recurse` says yes to the question about the folder's contents. Preview with `-WhatIf` first in real life.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Remove-Item.md",
+      "alternatives": [
+        [
+          "Remove-Item -Path C:\\Temp\\old -Recurse"
+        ],
+        [
+          "rm C:\\Temp\\old -Recurse -Force"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Remove-Item C:\\Temp\\old -Recurse -WhatIf"
+          ],
+          "says": "`old` must be gone and `C:\\Temp` must stay."
+        },
+        {
+          "run": [
+            "Remove-Item C:\\Temp -Recurse"
+          ],
+          "says": "`old` must be gone and `C:\\Temp` must stay."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Temp\\old"
+          ],
+          "says": "`old` must be gone and `C:\\Temp` must stay."
+        }
+      ]
+    }
+  ],
+  "exams": [
+    {
+      "id": "s02-mid",
+      "kind": "midterm",
+      "title": "Midterm: moving around, listing and reading",
+      "after": "s02-l5",
+      "perLesson": 2,
+      "xp": 50
+    },
+    {
+      "id": "s02-final",
+      "kind": "final",
+      "title": "Section exam: files and folders",
+      "perLesson": 2,
+      "skip": [
+        "s02-l7"
+      ],
+      "xp": 100
+    }
   ]
 }
