@@ -8,6 +8,7 @@ export const XP = {
   quizCorrect: 5,    // per correct answer, only above your previous best
   hintCost: 10,      // each PBQ hint used lowers that PBQ's reward
   review: 2,         // per correct Review answer
+  drill: 3,          // per correct Daily drill answer (typed, from lessons you finished)
   retryCost: 5,      // each wrong check on an Order/Fix exercise
 };
 
@@ -130,6 +131,19 @@ export function awardDanger(store, id, earned, perfect = false) {
 }
 
 /** A Review answer. Returns { got, outcome } (outcome from reviewAnswer). */
+/** Daily drill answer: right = XP and the item rests; wrong = it joins the Review queue. */
+export function awardDrill(store, id, right) {
+  let got = 0;
+  store.update((s) => {
+    markActive(s, Date.now());
+    s.drill = s.drill || {};
+    s.drill[id] = Date.now();
+    if (right) { got = XP.drill; s.xp += got; s.stats.drilled = (s.stats.drilled || 0) + 1; }
+    else scheduleMiss(s, id, Date.now());
+  });
+  return { got };
+}
+
 export function awardReview(store, id, right) {
   let got = 0;
   let outcome = null;

@@ -33,6 +33,8 @@ export function defaultState(nowMs = Date.now()) {
     badges: {},
     // questionId -> { box: 1|2|3, due: timestamp }
     review: {},
+    // Daily drill: itemId -> timestamp it was last drilled
+    drill: {},
     // counters for badges
     stats: { reviewCorrect: 0 },
     // highest rank index already announced (so rank-ups are shown once)

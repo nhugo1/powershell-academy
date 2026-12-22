@@ -112,3 +112,6 @@ An audit against a real "file screenshots by ticket" script found gaps, now fill
 ## Project section: build your screenshot filer (v0.18.0)
 Section 14 (listed after section 8, unlocked when section 8's exam is passed) builds a real "file screenshots by ticket" script one tested function at a time: settings and `$DryRun`, ticket check and folder, finding finished files, next-number naming (`12-18-26_1`), move and rename with `try/catch` and a count, deciding what a typed line means, and one full loop cycle. 8 Your turn steps, a midterm and a final (22-question bank, mostly typed).
 `tests/golden/project/screenshot-filer.ps1` is the full script; the simulator's output for it is compared with real PowerShell 7.7.1's (`tests/content/project.test.js`).
+
+## Daily drill (v0.19.0)
+`#/drill` (the "Daily drill" pill on Learn): 6 typed questions drawn from lessons you have finished, across sections, least recently practised first, skipping anything already waiting in Review. Right = 3 XP; wrong = the item joins Review (back tomorrow). 30 right answers earn a badge. Drill timestamps are kept in `state.drill`.

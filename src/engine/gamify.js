@@ -105,6 +105,34 @@ export function reviewAnswer(s, id, right, now) {
   return 'promoted';
 }
 
+/**
+ * The Daily drill: typed items (exam-bank questions and Your turn steps) from lessons
+ * you have finished, that are not already waiting in Review. Least recently drilled
+ * first, spread across sections so one drill mixes old and new topics.
+ * `rnd` is injectable so the choice can be tested.
+ */
+export function pickDrill(s, sections, n = 6, rnd = Math.random) {
+  const groups = [];
+  for (const sec of sections) {
+    if (!sec.live) continue;
+    const ok = (lessonId) => !!s.lessons[lessonId]?.done;
+    const ids = [
+      ...(sec.examBank || []).filter((t) => t.checks && ok(t.lesson)).map((t) => t.id),
+      ...sec.lessons.filter((l) => ok(l.id)).flatMap((l) => l.steps.filter((st) => st.type === 'yourturn').map((st) => st.id)),
+    ].filter((id) => !s.review[id]);
+    if (!ids.length) continue;
+    // never drilled first (0), then the oldest; random order among equals
+    ids.sort((a, b) => ((s.drill?.[a] || 0) - (s.drill?.[b] || 0)) || (rnd() - 0.5));
+    groups.push(ids);
+  }
+  const picked = [];
+  while (picked.length < n && groups.some((g) => g.length)) {
+    const live = groups.filter((g) => g.length).sort(() => rnd() - 0.5);
+    for (const g of live) { if (picked.length < n) picked.push(g.shift()); }
+  }
+  return picked;
+}
+
 /** Ids due now, oldest due first. */
 export function dueReviews(s, now) {
   return Object.entries(s.review).filter(([, r]) => r.due <= now).sort((a, b) => a[1].due - b[1].due).map(([id]) => id);
@@ -184,6 +212,8 @@ export const BADGES = [
     test: (s) => (s.stats.reviewCorrect || 0) >= 10 },
   { id: 'review-25', icon: '🎓', name: 'It stuck', desc: 'Graduate 25 questions out of Review.',
     test: (s) => (s.stats.reviewGraduated || 0) >= 25 },
+  { id: 'drill-30', icon: '🏋️', name: 'Daily grind', desc: 'Answer 30 Daily drill questions correctly.',
+    test: (s) => (s.stats.drilled || 0) >= 30 },
   { id: 'tier-2', icon: '🎖️', name: 'Tier 2', desc: 'Reach the rank Tier 2 Tech.',
     test: (s) => s.xp >= RANKS[2].xp },
 ];

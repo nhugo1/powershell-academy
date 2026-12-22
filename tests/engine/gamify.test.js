@@ -134,3 +134,18 @@ test('badges: ids are unique, perfect quiz needs a first attempt, mastery stars'
   assert.equal(stars(st({ passedAt: 1, best: 92, first: 92 }), sec), 3);
   assert.equal(stars(st({ passedAt: 1, best: 92, first: 92 }, { y1: { shown: true } }), sec), 2);
 });
+
+// ---- Daily drill
+import { pickDrill } from '../../src/engine/gamify.js';
+test('pickDrill: only finished lessons, not already in Review, least recently drilled first, mixed sections', () => {
+  const mk = (id, n) => ({ id, live: true, examBank: Array.from({ length: n }, (_, i) => ({ id: `${id}-x${i}`, lesson: `${id}-l1`, checks: [{}] })), lessons: [{ id: `${id}-l1`, steps: [{ type: 'yourturn', id: `${id}-y1` }] }] });
+  const secs = [mk('s01', 5), mk('s02', 5), { id: 's03', live: false, examBank: [{ id: 's03-x', lesson: 's03-l1', checks: [{}] }], lessons: [{ id: 's03-l1', steps: [] }] }];
+  const s = { lessons: { 's01-l1': { done: true }, 's02-l1': { done: true }, 's03-l1': { done: true } }, review: { 's01-x0': {} }, drill: { 's01-x1': 100 } };
+  const ids = pickDrill(s, secs, 6, () => 0.5);
+  assert.equal(ids.length, 6);
+  assert.ok(!ids.includes('s01-x0'), 'items waiting in Review are skipped');
+  assert.ok(!ids.includes('s03-x'), 'non-live sections are skipped');
+  assert.ok(ids.some((i) => i.startsWith('s01')) && ids.some((i) => i.startsWith('s02')), 'mixes sections');
+  assert.ok(!ids.includes('s01-x1'), 'recently drilled comes last');
+  assert.deepEqual(pickDrill({ lessons: {}, review: {} }, secs, 6), [], 'nothing finished, nothing to drill');
+});

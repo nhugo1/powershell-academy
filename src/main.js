@@ -8,7 +8,7 @@ import { renderSection } from './ui/section.js';
 import { renderLesson } from './ui/lesson.js';
 import { renderProfile } from './ui/profile.js';
 import { renderFirstRun } from './ui/firstrun.js';
-import { renderReview } from './ui/review.js';
+import { renderReview, renderDrill } from './ui/review.js';
 import { celebrate } from './ui/celebrate.js';
 import { loadAllSections } from './engine/content.js';
 import { newBadges, BADGES, rankFor, dueReviews } from './engine/gamify.js';
@@ -91,6 +91,7 @@ const ROUTES = [
   [/^#\/ex\/([\w-]+)$/, renderExercise, 'learn'],
   [/^#\/terminal$/, renderTerminal, 'terminal'],
   [/^#\/review$/, renderReview, 'review'],
+  [/^#\/drill$/, renderDrill, 'review'],
   [/^#\/profile(?:\/(\w+))?$/, renderProfile, 'profile'],
 ];
 
