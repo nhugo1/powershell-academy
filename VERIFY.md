@@ -205,3 +205,7 @@ A new lesson step type where the learner types the command. Each task's expected
 ## Choice exams, sections 9-13 (v0.16.0)
 
 - 58 multiple-choice questions (12 each for sections 9-12, 10 for section 13). Every fact comes from the lesson text and its cited Learn page or golden case; none is new. They cannot be run in the simulator, so there is no automatic check of the PowerShell facts beyond the structure test: re-read them when the lessons change. Expected checks: Level numbers (Get-WinEvent docs), 4 default pings and 5.1 vs 7 parameters (Test-Connection docs), ports 5985/5986 and the encryption statement (WinRM security page), `$Using:` and snapshot output (about_Remote_Variables / about_Remote_Output).
+
+## v0.17.0
+- New code steps carry golden cases (`g-shortfn`, `g-parencall`, `g-fileprops`, `g-imagetypes`, `g-fileage`, `g-newname`, `g-nonewline`, `g-underscore`, `arr-keep`, `ts-set`), captured in PowerShell 7.7.1 on Linux. Windows-only items (scheduling, execution policy) remain docs-based multiple choice.
+- The unparenthesised call `$total + Get-Double 4` is a parse error in real PowerShell 7.7.1 (checked).

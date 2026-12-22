@@ -61,7 +61,7 @@
             "Import-Csv C:\\ps-test\\users.csv | Where-Object Dept -eq IT | Select-Object -ExpandProperty Name"
           ],
           "explain": "Every row is an object with a property per column. `Where-Object` filters on `Dept`, and `-ExpandProperty Name` outputs the plain values.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Import-Csv.md",
           "alternatives": [
             [
@@ -166,7 +166,7 @@
             "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Locked -eq 'True' } | Select-Object Name, Dept"
           ],
           "explain": "A CSV has no types: `False` is the **word** False, and any non-empty word counts as true in a condition. Comparing with `-eq 'True'` asks the real question.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Import-Csv.md",
           "alternatives": [
             [
@@ -242,7 +242,7 @@
             "Import-Csv C:\\ps-test\\users.csv | Where-Object Dept -eq IT | Export-Csv C:\\ps-test\\it.csv"
           ],
           "explain": "`Export-Csv` writes the objects it receives, one row each. In PowerShell 7 there is no extra type line. In Windows PowerShell 5.1 the first line of the file is `#TYPE ...` unless you add `-NoTypeInformation` (in PowerShell 7 that switch is accepted but obsolete and prints a warning).",
-          "xp": 5,
+          "xp": 10,
           "source": "golden:yt-csv-export",
           "alternatives": [
             [
@@ -325,7 +325,7 @@
             "[pscustomobject]@{ Name = 'WS-07'; Status = 'Online' }"
           ],
           "explain": "`[pscustomobject]` in front turns the hashtable into a real object, which displays as a table and pipes like any other.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_PSCustomObject.md",
           "alternatives": [
             [
@@ -396,7 +396,7 @@
             "$f | Select-Object Name, @{ Name = 'SizeKB'; Expression = { $_.Length / 1KB } }"
           ],
           "explain": "The `Expression` runs once for each object, with `$_` as the current one. `1KB` is 1024, so 2048 bytes is 2 KB.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Select-Object.md",
           "alternatives": [
             [
@@ -475,7 +475,7 @@
             "Get-ChildItem @params"
           ],
           "explain": "Splatting hands the whole hashtable over as named parameters: `@params` is like typing `-Path C:\\Logs -Name`. Long commands become readable.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Splatting.md",
           "alternatives": [
             [
@@ -590,7 +590,7 @@
             "if (Test-Path $path) { 'Found' } else { 'Missing' }"
           ],
           "explain": "`Test-Path` is the knock on the door. Its True or False answer goes straight into the `if` condition.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Test-Path.md",
           "alternatives": [
             [
@@ -658,7 +658,7 @@
             "Join-Path -Path C:\\Logs -ChildPath report.txt"
           ],
           "explain": "`Join-Path` adds exactly one `\\` between the parts, so you never miss one or double one.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Join-Path.md",
           "alternatives": [
             [
@@ -742,7 +742,7 @@
             "'done' | Out-File C:\\ps-test\\log.txt -Append"
           ],
           "explain": "`Out-File` replaces the file unless you add `-Append`. That is the whiteboard and the notebook again.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Out-File.md",
           "alternatives": [
             [
@@ -816,7 +816,7 @@
             "[pscustomobject]@{ Name = 'WS-07'; Floor = 3 } | ConvertTo-Json -Compress"
           ],
           "explain": "`ConvertTo-Json` packs the object. Text gets quotes and the number does not. `-Compress` removes the spaces and line breaks.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/ConvertTo-Json.md",
           "alternatives": [
             [
@@ -895,7 +895,7 @@
             "($j | ConvertFrom-Json).Floor + 10"
           ],
           "explain": "`ConvertFrom-Json` makes an object. The number 2 stayed a number, so adding 10 gives 12 instead of gluing the text `210`.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/ConvertFrom-Json.md",
           "alternatives": [
             [
@@ -953,6 +953,364 @@
           "type": "text",
           "title": "Recap",
           "md": "- `Import-Csv` makes objects; every value is a string\n- Compare CSV values explicitly: `-eq 'True'`\n- `Export-Csv`: 5.1 needs -NoTypeInformation\n- `@{ }` hashtables, `[pscustomobject]`, calculated properties, splatting\n- `Test-Path`, `Join-Path`, `Add-Content`, `Out-File`\n- `ConvertTo-Json` default depth is 2",
+          "source": "app"
+        }
+      ]
+    },
+    {
+      "id": "s08-l5",
+      "title": "Files in scripts: tags, ages and names",
+      "setup": {
+        "commands": [
+          "New-Item C:\\ps-test\\inbox -ItemType Directory -Force | Out-Null",
+          "Set-Content C:\\ps-test\\inbox\\shot-a.png -Value 'a'",
+          "Set-Content C:\\ps-test\\inbox\\shot-b.PNG -Value 'b'",
+          "Set-Content C:\\ps-test\\inbox\\notes.txt -Value 'c'",
+          "Set-Content C:\\ps-test\\inbox\\shot-c.png -Value 'd'",
+          "(Get-Item C:\\ps-test\\inbox\\shot-a.png).LastWriteTime = [datetime]'2026-12-18 09:00'",
+          "(Get-Item C:\\ps-test\\inbox\\shot-b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'",
+          "(Get-Item C:\\ps-test\\inbox\\notes.txt).LastWriteTime = [datetime]'2026-12-18 09:10'"
+        ]
+      },
+      "steps": [
+        {
+          "type": "text",
+          "title": "A file is an object with a luggage tag",
+          "md": "`Get-ChildItem` gives you **objects**, and each file object carries its details as properties: **Name** (`shot-a.png`), **BaseName** (the name without the extension: `shot-a`), **Extension** (with the dot: `.png`), **FullName** (the whole path), **Length** (size in bytes) and **LastWriteTime** (when it was last changed).\n\nA script that files screenshots never looks at the picture. It looks at the luggage tag: *is this an image? how old is it? what is it called?* Add **-File** to `Get-ChildItem` to skip folders.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md"
+        },
+        {
+          "type": "idea",
+          "title": "Read the tag, not the picture",
+          "md": "A post office sorts parcels by the label, not by opening them. File-handling scripts work the same way. The **Extension** tells you the type, **LastWriteTime** tells you whether the file is finished being written (a screenshot saved one second ago may still be saving), and **BaseName** lets you rebuild a new name without the old ending.\n\nTwo habits make these tags easy to use. First, remember that `-eq`, `-contains` and `-like` **ignore letter case**, so `.PNG` and `.png` match without any extra work (you only need `.ToLower()` for methods like `.EndsWith()`, or to be tidy). Second, keep your list of wanted types in an **array** (`@('.png', '.jpg')`) and ask `-contains`: it reads like a sentence, *the list contains this extension*.\n\n**Memory trick:** *tag first (Extension, LastWriteTime), then act.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Look at the tags",
+          "md": "Name, BaseName and Extension side by side:",
+          "code": "Get-ChildItem C:\\ps-test\\inbox -File | Select-Object Name, BaseName, Extension",
+          "source": "golden:g-fileprops"
+        },
+        {
+          "type": "code",
+          "title": "Only the wanted types",
+          "md": "A list of image extensions, tested with `-contains`. Letter case does not matter (`.PNG` matches `.png`), and the `.txt` file is left out:",
+          "code": "$types = @('.png', '.jpg')\nGet-ChildItem C:\\ps-test\\inbox -File | Where-Object { $types -contains $_.Extension } | Select-Object -ExpandProperty Name",
+          "source": "golden:g-imagetypes"
+        },
+        {
+          "type": "yourturn",
+          "id": "s08-y13",
+          "title": "Your turn: only the PNG names",
+          "task": "List the **BaseName** (name without the extension) of every file in `C:\\ps-test\\inbox` whose extension is `.png`. One per line.",
+          "setup": {
+            "commands": [
+              "New-Item C:\\ps-test\\inbox -ItemType Directory -Force | Out-Null",
+              "Set-Content C:\\ps-test\\inbox\\shot-a.png -Value 'a'",
+              "Set-Content C:\\ps-test\\inbox\\shot-b.PNG -Value 'b'",
+              "Set-Content C:\\ps-test\\inbox\\notes.txt -Value 'c'",
+              "Set-Content C:\\ps-test\\inbox\\shot-c.png -Value 'd'",
+              "(Get-Item C:\\ps-test\\inbox\\shot-a.png).LastWriteTime = [datetime]'2026-12-18 09:00'",
+              "(Get-Item C:\\ps-test\\inbox\\shot-b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'",
+              "(Get-Item C:\\ps-test\\inbox\\notes.txt).LastWriteTime = [datetime]'2026-12-18 09:10'"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Get-ChildItem",
+              "label": "You used Get-ChildItem",
+              "fail": "Use `Get-ChildItem` on the folder."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Get-ChildItem C:\\ps-test\\inbox -File | Where-Object { $_.Extension.ToLower() -eq '.png' } | Select-Object -ExpandProperty BaseName",
+              "label": "The result is the one asked for",
+              "fail": "It should list `shot-a`, `shot-b` and `shot-c`: three files, including the one ending in `.PNG`. Filter on `Extension`, then take just `BaseName`."
+            }
+          ],
+          "hints": [
+            "Filter on `Extension`, then pick one property. Does letter case matter to `-eq`?",
+            "`Get-ChildItem C:\\ps-test\\inbox -File | Where-Object { $_.Extension -eq '.png' } | Select-Object -ExpandProperty BaseName`"
+          ],
+          "solution": [
+            "Get-ChildItem C:\\ps-test\\inbox -File | Where-Object { $_.Extension -eq '.png' } | Select-Object -ExpandProperty BaseName"
+          ],
+          "explain": "`-eq` ignores letter case, so `.PNG` and `.png` both match; `-ExpandProperty` gives plain text values instead of objects.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
+          "alternatives": [
+            [
+              "(Get-ChildItem C:\\ps-test\\inbox -File | Where-Object { $_.Extension.ToLower() -eq '.png' }).BaseName"
+            ],
+            [
+              "Get-ChildItem C:\\ps-test\\inbox -File -Filter *.png | ForEach-Object { $_.BaseName }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-ChildItem C:\\ps-test\\inbox -File | Where-Object { $_.Extension -ceq '.png' } | Select-Object -ExpandProperty BaseName"
+              ],
+              "says": "It should list"
+            },
+            {
+              "run": [
+                "Get-ChildItem C:\\ps-test\\inbox -File | Select-Object -ExpandProperty BaseName"
+              ],
+              "says": "It should list"
+            },
+            {
+              "run": [
+                "Get-ChildItem C:\\ps-test\\inbox -File | Where-Object { $_.Extension -eq '.png' } | Select-Object -ExpandProperty Name"
+              ],
+              "says": "It should list"
+            }
+          ]
+        },
+        {
+          "type": "code",
+          "title": "Only files that are old enough",
+          "md": "Files changed in the last 10 minutes might still be saving. Keep only the older ones, oldest first. (`shot-c.png` was just created, so it is left out.)",
+          "code": "$cutoff = (Get-Date).AddMinutes(-10)\nGet-ChildItem C:\\ps-test\\inbox -File | Where-Object { $_.LastWriteTime -lt $cutoff } | Sort-Object LastWriteTime | Select-Object -ExpandProperty Name",
+          "source": "golden:g-fileage"
+        },
+        {
+          "type": "yourturn",
+          "id": "s08-y14",
+          "title": "Your turn: old enough to file",
+          "task": "List the **names** of the files in `C:\\ps-test\\inbox` that were last changed **more than 10 minutes ago**, **oldest first**. (One file was just created: leave it out.)",
+          "setup": {
+            "commands": [
+              "New-Item C:\\ps-test\\inbox -ItemType Directory -Force | Out-Null",
+              "Set-Content C:\\ps-test\\inbox\\shot-a.png -Value 'a'",
+              "Set-Content C:\\ps-test\\inbox\\shot-b.PNG -Value 'b'",
+              "Set-Content C:\\ps-test\\inbox\\notes.txt -Value 'c'",
+              "Set-Content C:\\ps-test\\inbox\\shot-c.png -Value 'd'",
+              "(Get-Item C:\\ps-test\\inbox\\shot-a.png).LastWriteTime = [datetime]'2026-12-18 09:00'",
+              "(Get-Item C:\\ps-test\\inbox\\shot-b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'",
+              "(Get-Item C:\\ps-test\\inbox\\notes.txt).LastWriteTime = [datetime]'2026-12-18 09:10'"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Get-ChildItem",
+              "label": "You used Get-ChildItem",
+              "fail": "Use `Get-ChildItem` on the folder."
+            },
+            {
+              "kind": "command",
+              "cmdlet": "Sort-Object",
+              "label": "You used Sort-Object",
+              "fail": "Sort the files by `LastWriteTime`."
+            },
+            {
+              "kind": "output",
+              "sameAs": "Get-ChildItem C:\\ps-test\\inbox -File | Where-Object { $_.LastWriteTime -lt (Get-Date).AddMinutes(-10) } | Sort-Object LastWriteTime | Select-Object -ExpandProperty Name",
+              "label": "The result is the one asked for",
+              "fail": "It should list `shot-a.png`, `shot-b.PNG`, `notes.txt`, oldest first, without the file created just now. Compare `LastWriteTime` with `(Get-Date).AddMinutes(-10)` using `-lt`."
+            }
+          ],
+          "hints": [
+            "Work out the cutoff time first, then keep files whose LastWriteTime is **less than** it.",
+            "`Get-ChildItem C:\\ps-test\\inbox -File | Where-Object { $_.LastWriteTime -lt (Get-Date).AddMinutes(-10) } | Sort-Object LastWriteTime | Select-Object -ExpandProperty Name`"
+          ],
+          "solution": [
+            "$cutoff = (Get-Date).AddMinutes(-10)",
+            "Get-ChildItem C:\\ps-test\\inbox -File | Where-Object { $_.LastWriteTime -lt $cutoff } | Sort-Object LastWriteTime | Select-Object -ExpandProperty Name"
+          ],
+          "explain": "Older means an earlier time, so `-lt` (less than) the cutoff. `Sort-Object LastWriteTime` puts the oldest first.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Date.md",
+          "alternatives": [
+            [
+              "Get-ChildItem C:\\ps-test\\inbox -File | Where-Object { $_.LastWriteTime -lt (Get-Date).AddMinutes(-10) } | Sort-Object LastWriteTime | ForEach-Object { $_.Name }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "$cutoff = (Get-Date).AddMinutes(-10)",
+                "Get-ChildItem C:\\ps-test\\inbox -File | Where-Object { $_.LastWriteTime -gt $cutoff } | Sort-Object LastWriteTime | Select-Object -ExpandProperty Name"
+              ],
+              "says": "It should list"
+            },
+            {
+              "run": [
+                "Get-ChildItem C:\\ps-test\\inbox -File | Sort-Object LastWriteTime | Select-Object -ExpandProperty Name"
+              ],
+              "says": "It should list"
+            },
+            {
+              "run": [
+                "$cutoff = (Get-Date).AddMinutes(-10)",
+                "Get-ChildItem C:\\ps-test\\inbox -File | Where-Object { $_.LastWriteTime -lt $cutoff } | Sort-Object LastWriteTime -Descending | Select-Object -ExpandProperty Name"
+              ],
+              "says": "It should list"
+            }
+          ]
+        },
+        {
+          "type": "idea",
+          "title": "Why braces in \"${date}_${n}\"",
+          "md": "Inside double quotes PowerShell reads a variable name as far as it can: letters, numbers and **underscores**. So `\"$date_$n\"` looks for a variable called `date_` (which does not exist) and prints nothing in its place. Braces mark exactly where the name ends: `\"${date}_${n}\"`. They are the *fence around the name*.\n\n**Memory trick:** *an underscore after a variable needs braces.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Build a name",
+          "md": "Date, underscore, number, then the extension:",
+          "code": "$date = '12-18-26'\n$n = 3\n$ext = '.png'\n\"${date}_${n}$ext\"",
+          "source": "golden:g-newname"
+        },
+        {
+          "type": "predict",
+          "title": "The underscore trap",
+          "md": "`$date` holds `12-18-26` and `$n` holds `3`. What does this print?",
+          "code": "\"$date_$n\"",
+          "options": [
+            "`3`",
+            "`12-18-26_3`",
+            "`12-18-26`"
+          ],
+          "answer": 0,
+          "explain": "PowerShell reads `$date_` as one variable name. That variable does not exist, so it prints nothing there, and only `3` is left. Write `\"${date}_$n\"` to get `12-18-26_3`.",
+          "source": "golden:g-underscore"
+        },
+        {
+          "type": "yourturn",
+          "id": "s08-y15",
+          "title": "Your turn: build the new name",
+          "task": "Define **`Get-NewName`** with three parameters, **`$Date`**, **`$Number`** and **`$Extension`**. It gives the date, an underscore, the number and the extension (for example `12-18-26_3.png`).",
+          "checks": [
+            {
+              "kind": "defined",
+              "function": "Get-NewName",
+              "label": "You defined Get-NewName",
+              "fail": "Define a function named `Get-NewName`."
+            },
+            {
+              "kind": "call",
+              "run": "Get-NewName '12-18-26' 3 '.png'",
+              "equals": "12-18-26_3.png",
+              "label": "Get-NewName '12-18-26' 3 '.png' gives 12-18-26_3.png",
+              "fail": "`Get-NewName '12-18-26' 3 '.png'` should give `12-18-26_3.png`."
+            },
+            {
+              "kind": "call",
+              "run": "Get-NewName '01-02-27' 12 '.jpg'",
+              "equals": "01-02-27_12.jpg",
+              "label": "Get-NewName '01-02-27' 12 '.jpg' gives 01-02-27_12.jpg",
+              "fail": "Use the parameters, not fixed text. Remember `${Date}_${Number}`: the braces stop PowerShell reading `$Date_` as one variable name."
+            }
+          ],
+          "hints": [
+            "Use double quotes with the three variables. Which one needs braces?",
+            "`function Get-NewName($Date, $Number, $Extension) { \"${Date}_${Number}${Extension}\" }`"
+          ],
+          "solution": [
+            "function Get-NewName($Date, $Number, $Extension) { \"${Date}_${Number}${Extension}\" }"
+          ],
+          "explain": "`${Date}` marks where the variable name ends, so the underscore is just an underscore.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Quoting_Rules.md",
+          "alternatives": [
+            [
+              "function Get-NewName { param($Date, $Number, $Extension) $Date + \"_\" + $Number + $Extension }"
+            ],
+            [
+              "function Get-NewName($Date, $Number, $Extension) { \"$($Date)_$($Number)$($Extension)\" }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "function Get-NewName($Date, $Number, $Extension) { \"$Date_$Number$Extension\" }"
+              ],
+              "says": "should give `12-18-26_3.png`"
+            },
+            {
+              "run": [
+                "function Get-NewName($Date, $Number, $Extension) { \"$Date$Number$Extension\" }"
+              ],
+              "says": "should give `12-18-26_3.png`"
+            },
+            {
+              "run": [
+                "function Get-NewName($Date, $Number, $Extension) { '${Date}_${Number}${Extension}' }"
+              ],
+              "says": "should give `12-18-26_3.png`"
+            }
+          ]
+        },
+        {
+          "type": "code",
+          "title": "Print without a new line",
+          "md": "`-NoNewline` keeps the next text on the same line. A script that echoes what you type uses it to print one character at a time:",
+          "code": "Write-Host -NoNewline 'Ticket: '\nWrite-Host 'INC-1042'",
+          "source": "golden:g-nonewline"
+        },
+        {
+          "type": "yourturn",
+          "id": "s08-y16",
+          "title": "Your turn: say it on one line",
+          "task": "Print `Ticket: ` followed by `INC-1042` so the text appears on **one line**, with two `Write-Host` commands in one line of code, separated by a semicolon. (Real scripts do this to echo what you type.)",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Write-Host",
+              "label": "You used Write-Host",
+              "fail": "Use `Write-Host`."
+            },
+            {
+              "kind": "output",
+              "equals": "Ticket: INC-1042",
+              "label": "It prints Ticket: INC-1042",
+              "fail": "It should print `Ticket: INC-1042` on a single line. Add `-NoNewline` to the first `Write-Host`."
+            }
+          ],
+          "hints": [
+            "The first command must not end the line.",
+            "`Write-Host -NoNewline 'Ticket: '; Write-Host 'INC-1042'`"
+          ],
+          "solution": [
+            "Write-Host -NoNewline 'Ticket: '; Write-Host 'INC-1042'"
+          ],
+          "explain": "`-NoNewline` leaves the cursor where it is, so the next text continues on the same line.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Write-Host.md",
+          "alternatives": [
+            [
+              "Write-Host 'Ticket: ' -NoNewline; Write-Host 'INC-1042'"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Write-Host 'Ticket: '; Write-Host 'INC-1042'"
+              ],
+              "says": "on a single line"
+            },
+            {
+              "run": [
+                "Write-Host -NoNewline 'Ticket: '"
+              ],
+              "says": "on a single line"
+            },
+            {
+              "run": [
+                "Write-Host -NoNewline 'Ticket: '; Write-Host 'INC-1043'"
+              ],
+              "says": "on a single line"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- File objects carry **Name, BaseName, Extension, FullName, Length, LastWriteTime**; `-File` skips folders\n- Keep wanted types in an array and test with `-contains` after `.ToLower()`\n- \"Old enough\" means `LastWriteTime -lt (Get-Date).AddMinutes(-10)`\n- Use `\"${a}_${b}\"` when an underscore follows a variable name\n- `Write-Host -NoNewline` keeps the cursor on the same line",
           "source": "app"
         }
       ]
@@ -2053,6 +2411,251 @@
             "($j | ConvertFrom-Json)[0].N"
           ],
           "says": "That is not the N of every item."
+        }
+      ]
+    },
+    {
+      "id": "s08-x-l5a",
+      "lesson": "s08-l5",
+      "task": "List the **Extension** of every file in `C:\\ps-test\\inbox`, **oldest file first**. One per line.",
+      "setup": {
+        "commands": [
+          "New-Item C:\\ps-test\\inbox -ItemType Directory -Force | Out-Null",
+          "Set-Content C:\\ps-test\\inbox\\shot-a.png -Value 'a'",
+          "Set-Content C:\\ps-test\\inbox\\shot-b.PNG -Value 'b'",
+          "Set-Content C:\\ps-test\\inbox\\notes.txt -Value 'c'",
+          "Set-Content C:\\ps-test\\inbox\\shot-c.png -Value 'd'",
+          "(Get-Item C:\\ps-test\\inbox\\shot-a.png).LastWriteTime = [datetime]'2026-12-18 09:00'",
+          "(Get-Item C:\\ps-test\\inbox\\shot-b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'",
+          "(Get-Item C:\\ps-test\\inbox\\notes.txt).LastWriteTime = [datetime]'2026-12-18 09:10'"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Sort-Object",
+          "label": "You used Sort-Object",
+          "fail": "That is not the extensions, oldest file first. Sort the files by `LastWriteTime`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-ChildItem C:\\ps-test\\inbox -File | Sort-Object LastWriteTime | Select-Object -ExpandProperty Extension",
+          "label": "The result is the one asked for",
+          "fail": "That is not the extensions, oldest file first. It should list `.png`, `.PNG`, `.txt`, `.png`: oldest file first. Sort by `LastWriteTime`, then take `Extension`."
+        }
+      ],
+      "solution": [
+        "Get-ChildItem C:\\ps-test\\inbox -File | Sort-Object LastWriteTime | Select-Object -ExpandProperty Extension"
+      ],
+      "explain": "Sort first, then pick the property you want to see.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
+      "alternatives": [
+        [
+          "(Get-ChildItem C:\\ps-test\\inbox -File | Sort-Object LastWriteTime).Extension"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-ChildItem C:\\ps-test\\inbox -File | Select-Object -ExpandProperty Extension"
+          ],
+          "says": "That is not the extensions, oldest file first."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\ps-test\\inbox -File | Sort-Object LastWriteTime | Select-Object -ExpandProperty Name"
+          ],
+          "says": "That is not the extensions, oldest file first."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\ps-test\\inbox -File | Sort-Object LastWriteTime -Descending | Select-Object -ExpandProperty Extension"
+          ],
+          "says": "That is not the extensions, oldest file first."
+        }
+      ]
+    },
+    {
+      "id": "s08-x-l5b",
+      "lesson": "s08-l5",
+      "task": "Keep a list `@('.png', '.jpg')`. Show the **names** of the files in `C:\\ps-test\\inbox` whose extension is **not** in that list.",
+      "setup": {
+        "commands": [
+          "New-Item C:\\ps-test\\inbox -ItemType Directory -Force | Out-Null",
+          "Set-Content C:\\ps-test\\inbox\\shot-a.png -Value 'a'",
+          "Set-Content C:\\ps-test\\inbox\\shot-b.PNG -Value 'b'",
+          "Set-Content C:\\ps-test\\inbox\\notes.txt -Value 'c'",
+          "Set-Content C:\\ps-test\\inbox\\shot-c.png -Value 'd'",
+          "(Get-Item C:\\ps-test\\inbox\\shot-a.png).LastWriteTime = [datetime]'2026-12-18 09:00'",
+          "(Get-Item C:\\ps-test\\inbox\\shot-b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'",
+          "(Get-Item C:\\ps-test\\inbox\\notes.txt).LastWriteTime = [datetime]'2026-12-18 09:10'"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Where-Object",
+          "label": "You used Where-Object",
+          "fail": "That is not just the files that are not images. Filter with `Where-Object`."
+        },
+        {
+          "kind": "output",
+          "sameAs": "$types = @('.png', '.jpg')\nGet-ChildItem C:\\ps-test\\inbox -File | Where-Object { $types -notcontains $_.Extension } | Select-Object -ExpandProperty Name",
+          "label": "The result is the one asked for",
+          "fail": "That is not just the files that are not images. It should list only `notes.txt`. Test each file's `Extension` against the list with `-notcontains`."
+        }
+      ],
+      "solution": [
+        "$types = @('.png', '.jpg')",
+        "Get-ChildItem C:\\ps-test\\inbox -File | Where-Object { $types -notcontains $_.Extension } | Select-Object -ExpandProperty Name"
+      ],
+      "explain": "The array holds the wanted types; `-notcontains` asks whether an item is missing from it.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
+      "alternatives": [
+        [
+          "$types = '.png', '.jpg'",
+          "Get-ChildItem C:\\ps-test\\inbox -File | Where-Object { -not ($types -contains $_.Extension) } | Select-Object -ExpandProperty Name"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$types = @('.png', '.jpg')",
+            "Get-ChildItem C:\\ps-test\\inbox -File | Where-Object { $types -contains $_.Extension } | Select-Object -ExpandProperty Name"
+          ],
+          "says": "That is not just the files that are not images."
+        },
+        {
+          "run": [
+            "$types = @('.png', '.jpg')",
+            "Get-ChildItem C:\\ps-test\\inbox -File | Select-Object -ExpandProperty Name"
+          ],
+          "says": "That is not just the files that are not images."
+        },
+        {
+          "run": [
+            "$types = @('.png', '.jpg')",
+            "Get-ChildItem C:\\ps-test\\inbox -File | Where-Object { $types -notcontains $_.BaseName } | Select-Object -ExpandProperty Name"
+          ],
+          "says": "That is not just the files that are not images."
+        }
+      ]
+    },
+    {
+      "id": "s08-x-l5c",
+      "lesson": "s08-l5",
+      "task": "List the **names** of the files in `C:\\ps-test\\inbox` last changed **before 9:07 on 2026-12-18**, oldest first.",
+      "setup": {
+        "commands": [
+          "New-Item C:\\ps-test\\inbox -ItemType Directory -Force | Out-Null",
+          "Set-Content C:\\ps-test\\inbox\\shot-a.png -Value 'a'",
+          "Set-Content C:\\ps-test\\inbox\\shot-b.PNG -Value 'b'",
+          "Set-Content C:\\ps-test\\inbox\\notes.txt -Value 'c'",
+          "Set-Content C:\\ps-test\\inbox\\shot-c.png -Value 'd'",
+          "(Get-Item C:\\ps-test\\inbox\\shot-a.png).LastWriteTime = [datetime]'2026-12-18 09:00'",
+          "(Get-Item C:\\ps-test\\inbox\\shot-b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'",
+          "(Get-Item C:\\ps-test\\inbox\\notes.txt).LastWriteTime = [datetime]'2026-12-18 09:10'"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-ChildItem",
+          "label": "You used Get-ChildItem",
+          "fail": "That is not the files changed before 9:07. Use `Get-ChildItem` on the folder."
+        },
+        {
+          "kind": "output",
+          "sameAs": "Get-ChildItem C:\\ps-test\\inbox -File | Where-Object { $_.LastWriteTime -lt [datetime]'2026-12-18 09:07' } | Sort-Object LastWriteTime | Select-Object -ExpandProperty Name",
+          "label": "The result is the one asked for",
+          "fail": "That is not the files changed before 9:07. It should list `shot-a.png` then `shot-b.PNG`. Compare `LastWriteTime` with `[datetime]'2026-12-18 09:07'` using `-lt`."
+        }
+      ],
+      "solution": [
+        "Get-ChildItem C:\\ps-test\\inbox -File | Where-Object { $_.LastWriteTime -lt [datetime]'2026-12-18 09:07' } | Sort-Object LastWriteTime | Select-Object -ExpandProperty Name"
+      ],
+      "explain": "Earlier means less than, so `-lt`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Date.md",
+      "alternatives": [
+        [
+          "Get-ChildItem C:\\ps-test\\inbox -File | Sort-Object LastWriteTime | Where-Object { $_.LastWriteTime -lt [datetime]'2026-12-18 09:07' } | Select-Object -ExpandProperty Name"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-ChildItem C:\\ps-test\\inbox -File | Where-Object { $_.LastWriteTime -gt [datetime]'2026-12-18 09:07' } | Sort-Object LastWriteTime | Select-Object -ExpandProperty Name"
+          ],
+          "says": "That is not the files changed before 9:07."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\ps-test\\inbox -File | Sort-Object LastWriteTime | Select-Object -ExpandProperty Name"
+          ],
+          "says": "That is not the files changed before 9:07."
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\ps-test\\inbox -File | Where-Object { $_.LastWriteTime -lt [datetime]'2026-12-18 09:07' } | Select-Object -ExpandProperty BaseName"
+          ],
+          "says": "That is not the files changed before 9:07."
+        }
+      ]
+    },
+    {
+      "id": "s08-x-l5d",
+      "lesson": "s08-l5",
+      "task": "Define **`Get-FileLabel`** with parameters **`$Name`** and **`$Number`**. It gives the name, an underscore, then the number (like `shot_2`).",
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Get-FileLabel",
+          "label": "You defined Get-FileLabel",
+          "fail": "That function does not build `name_number`. Define a function named `Get-FileLabel`."
+        },
+        {
+          "kind": "call",
+          "run": "Get-FileLabel 'shot' 2",
+          "equals": "shot_2",
+          "label": "Get-FileLabel 'shot' 2 gives shot_2",
+          "fail": "That function does not build `name_number`. `Get-FileLabel 'shot' 2` should give `shot_2`."
+        },
+        {
+          "kind": "call",
+          "run": "Get-FileLabel 'a' 10",
+          "equals": "a_10",
+          "label": "Get-FileLabel 'a' 10 gives a_10",
+          "fail": "That function does not build `name_number`. Remember the underscore trap: `\"$Name_$Number\"` looks for a variable called `Name_`. Use `${Name}_${Number}`."
+        }
+      ],
+      "solution": [
+        "function Get-FileLabel($Name, $Number) { \"${Name}_${Number}\" }"
+      ],
+      "explain": "Braces mark where the variable name ends.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Quoting_Rules.md",
+      "alternatives": [
+        [
+          "function Get-FileLabel { param($Name, $Number) \"$($Name)_$($Number)\" }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Get-FileLabel($Name, $Number) { \"$Name_$Number\" }"
+          ],
+          "says": "That function does not build `name_number`."
+        },
+        {
+          "run": [
+            "function Get-FileLabel($Name, $Number) { \"$Name$Number\" }"
+          ],
+          "says": "That function does not build `name_number`."
+        },
+        {
+          "run": [
+            "function Get-FileLabel($Name, $Number) { \"${Number}_${Name}\" }"
+          ],
+          "says": "That function does not build `name_number`."
         }
       ]
     }

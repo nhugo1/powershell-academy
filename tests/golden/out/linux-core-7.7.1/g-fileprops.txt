@@ -1,0 +1,11 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-fileprops
+# cmd: Get-ChildItem C:\ps-test\inbox -File | Select-Object Name, BaseName, Extension
+
+
+Name       BaseName Extension
+----       -------- ---------
+notes.txt  notes    .txt
+shot-a.png shot-a   .png
+shot-b.PNG shot-b   .PNG
+shot-c.png shot-c   .png
+

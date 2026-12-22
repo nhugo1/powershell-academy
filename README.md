@@ -100,3 +100,11 @@ A section may add `exams` and an `examBank` to its JSON (no code change):
 ## Exams for the look-only sections (v0.16.0)
 
 Sections 9 to 13 cannot be practiced in the app, so their section exams are **multiple choice**: an `examBank` entry with `options` and `answer` instead of `checks` (fields `id`, `lesson`, `q`, `code?`, `options`, `answer`, `explain`, `source`). The same rules apply (85%, one right answer per lesson, a retake draws different questions, Unlock anyway after 3 fails), and missed ones come back in Review like quiz questions. Typed questions are not allowed in a `labOnly` section (a test checks this).
+
+## Script-writing readiness (v0.17.0)
+An audit against a real "file screenshots by ticket" script found gaps, now filled:
+- **s06-l8 "The short function form"**: `function Name($x) { }`, calling without commas, a call inside a sum needs parentheses. 3 Your turn steps, 4 exam questions.
+- **s08-l5 "Files in scripts"**: file properties (Name, BaseName, Extension, LastWriteTime), age filters, `-contains` with an array, `"${a}_${b}"`, `Write-Host -NoNewline`. 4 Your turn steps, 4 exam questions.
+- **Look-only s06 lessons are examined now** (execution policy, key-reading loop, scheduling) with multiple-choice questions mixed into the s06 exams.
+- **Simulator**: setting a file's `LastWriteTime` works; `$x = 'a' -split '_'` and `('a' -split '_')[-1]` keep arrays as arrays like real PowerShell; `Write-Host -NoNewline` joins lines.
+- Every Your turn is worth 10 XP now (some were 5).

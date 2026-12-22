@@ -1,0 +1,8 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=arr-keep
+# cmd: $p = 'plain' -split '_'\n$p.Count\n$p[-1]\n('plain' -split '_')[-1]\n$e = @()\n$e.Count\n$e += 5\n$e.GetType().Name
+
+1
+plain
+plain
+0
+Object[]

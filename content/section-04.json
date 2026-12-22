@@ -65,7 +65,7 @@
             "\"Printer: $printer\""
           ],
           "explain": "Double quotes fill in the variable's value. Single quotes would have printed `Printer: $printer` exactly as typed.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Quoting_Rules.md",
           "alternatives": [
             [
@@ -185,7 +185,7 @@
             "\"$($s.Name) is $($s.Status)\""
           ],
           "explain": "Double quotes only fill in the simple name `$s`. The `$( )` makes PowerShell work out `$s.Name` first, then put the result in the text.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Quoting_Rules.md",
           "alternatives": [
             [
@@ -309,7 +309,7 @@
             "'12-18-26_4'.Substring(0,8)"
           ],
           "explain": "`Substring(0,8)` starts at the first character (0) and takes 8 characters. The `_` is the 9th character, so it is left out.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Methods.md",
           "alternatives": [
             [
@@ -392,7 +392,7 @@
             "$file.EndsWith('.png')"
           ],
           "explain": "`.EndsWith()` answers True or False, which is exactly what an `if` needs. Remember it is case-sensitive: lowercase the name first with `.ToLower()` if the case could vary.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Methods.md",
           "alternatives": [
             [
@@ -509,7 +509,7 @@
             "('12-18-26_4' -split '_')[0]"
           ],
           "explain": "`-split` gives a list of pieces. Index `[0]` is the first piece, and `[-1]` is the last. Here the date is the first.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Split.md",
           "alternatives": [
             [
@@ -584,7 +584,7 @@
             "'PC-014' -replace 'PC','WS'"
           ],
           "explain": "`-replace` swaps the matched text. It ignores letter case unless you use `-creplace`, and its first part is a pattern.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
           "alternatives": [
             [
@@ -716,7 +716,7 @@
             "$count -ge 10"
           ],
           "explain": "`-ge` includes the number itself. `-gt` would say `False` for exactly 10: a classic off-by-one.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
           "alternatives": [
             [
@@ -822,7 +822,7 @@
             "$n -ge 1 -and $n -le 5"
           ],
           "explain": "`-and` is True only when **both** sides are. Because 5 counts, the upper test is `-le` (less or equal), not `-lt`.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Logical_Operators.md",
           "alternatives": [
             [
@@ -930,7 +930,7 @@
             "$types -contains '.bmp'"
           ],
           "explain": "The list and the value switch sides between the two operators, but both ask whether an item **exactly** matches. `.bmp` is not one of the three, so the answer is `False`.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
           "alternatives": [
             [
@@ -1032,7 +1032,7 @@
             "$id -match '^\\d+$'"
           ],
           "explain": "`^` and `$` pin the pattern to the start and end, so the whole text has to be digits. Without them, `a4b` would match, because it *contains* a digit.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Regular_Expressions.md",
           "alternatives": [
             [
@@ -1150,7 +1150,7 @@
             "([datetime]'2027-03-04').Year"
           ],
           "explain": "A date is an object with a property for every part. `.Month`, `.Day` and `.DayOfWeek` work the same way.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Date.md",
           "alternatives": [
             [
@@ -1257,7 +1257,7 @@
             "([datetime]'2026-12-18').AddDays(7).ToString('MM-dd-yy')"
           ],
           "explain": "`AddDays(7)` returns a new date one week later. `MM` is month, `dd` is day, `yy` is the two-digit year: a lowercase `mm` would have meant minutes.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Date.md",
           "alternatives": [
             [
@@ -1375,7 +1375,7 @@
             "Get-Service | Where-Object Status -eq Running"
           ],
           "explain": "`Where-Object` is the bouncer: only services whose Status is Running walk through. The script-block form `{ $_.Status -eq 'Running' }` does the same.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Where-Object.md",
           "alternatives": [
             [
@@ -1459,7 +1459,7 @@
             "Get-ChildItem C:\\Logs | Where-Object Length -gt 200"
           ],
           "explain": "`Length` is the size in bytes. `-gt` means greater than, so only files above 200 bytes pass.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Where-Object.md",
           "alternatives": [
             [
@@ -1527,7 +1527,7 @@
             "Get-Content C:\\Logs\\app.log | Where-Object { $_ -like '*INFO*' }"
           ],
           "explain": "Each line is a string, and `$_` is the current line. The `*` on both sides means INFO can be anywhere in the line.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Where-Object.md",
           "alternatives": [
             [
@@ -1622,7 +1622,7 @@
             "1..4 | ForEach-Object { $_ * 2 }"
           ],
           "explain": "The block runs once per number, with `$_` set to the current one. `$_ * 2` is the doubled value.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/ForEach-Object.md",
           "alternatives": [
             [
@@ -1689,7 +1689,7 @@
             "Get-Service -Name s* | ForEach-Object { $_.Name.ToLower() }"
           ],
           "explain": "This is the \"method on each\" pattern: `$_` is the service, `.Name` is its property, `.ToLower()` is the action.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/ForEach-Object.md",
           "alternatives": [
             [
@@ -1784,7 +1784,7 @@
             "Get-Service -Name s* | Format-Table Name, StartType"
           ],
           "explain": "Format goes **last**: after `Format-Table` the objects are only formatting instructions.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Format-Table.md",
           "alternatives": [
             [

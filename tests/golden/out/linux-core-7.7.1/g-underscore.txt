@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-underscore
+# cmd: $date = '12-18-26'\n$n = 3\n"$date_$n"
+
+3

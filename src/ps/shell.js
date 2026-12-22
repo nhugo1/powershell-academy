@@ -247,9 +247,14 @@ export function createShell(data) {
 
   function render(events, source = '') {
     const out = [];
+    let glue = false;   // the last Write-Host used -NoNewline: the next host text continues its line
     for (const e of events) {
+      const was = glue; glue = false;
       if (e.type === 'output') pushAll(out, e.lines);
-      else if (e.type === 'host') out.push(e.text);
+      else if (e.type === 'host') {
+        if (was && out.length) out[out.length - 1] += e.text; else out.push(e.text);
+        glue = !!e.noNewline;
+      }
       else if (e.type === 'error') out.push(renderError(withLine(e.err, source)));
       else if (e.type === 'prompt' && e.kind === 'text') out.push('', ...e.lines, e.label + e.answer);
       else if (e.type === 'prompt') out.push('', e.caption, e.message, `${strings.promptChoices} ${e.answer}`);

@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-newname
+# cmd: $date = '12-18-26'\n$n = 3\n$ext = '.png'\n"${date}_${n}$ext"
+
+12-18-26_3.png

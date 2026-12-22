@@ -1,0 +1,6 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-fileage
+# cmd: $cutoff = (Get-Date).AddMinutes(-10)\nGet-ChildItem C:\ps-test\inbox -File | Where-Object { $_.LastWriteTime -lt $cutoff } | Sort-Object LastWriteTime | Select-Object -ExpandProperty Name
+
+shot-a.png
+shot-b.PNG
+notes.txt

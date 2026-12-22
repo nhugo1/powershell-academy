@@ -57,7 +57,7 @@
             "Set-Location C:\\Temp"
           ],
           "explain": "`Set-Location` changes the current location, and the prompt follows. `cd` and `sl` are aliases for it.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Set-Location.md",
           "alternatives": [
             [
@@ -187,7 +187,7 @@
             "Set-Location .."
           ],
           "explain": "`..` always means the parent folder. It saved typing the whole address, and it works from any folder.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Providers.md",
           "alternatives": [
             [
@@ -290,7 +290,7 @@
             "Get-ChildItem C:\\Temp -Filter *.tmp"
           ],
           "explain": "`*.tmp` means any name that ends in `.tmp`. `-Filter` hands the pattern to the file system, which is fast. A wildcard in the path works too.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
           "alternatives": [
             [
@@ -384,7 +384,7 @@
             "Get-ChildItem C:\\Temp -Recurse -Name"
           ],
           "explain": "`-Recurse` makes `Get-ChildItem` go into the subfolders, and `-Name` prints only the names. With both, names inside subfolders show their folder, like `old\\a.tmp`.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
           "alternatives": [
             [
@@ -476,7 +476,7 @@
             "Get-ChildItem C:\\Logs\\[be]* -Name"
           ],
           "explain": "`[be]*` means: first letter b or e, then anything. That finds `backup.log` and `error.log`, and skips `app.log`. `-Name` keeps the output short.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Wildcards.md",
           "alternatives": [
             [
@@ -591,7 +591,7 @@
             "Get-Content C:\\Logs\\app.log -Tail 3"
           ],
           "explain": "`-Tail` shows the last lines. In a log the newest entries are at the bottom, so this is the first thing to look at.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Content.md",
           "alternatives": [
             [
@@ -665,7 +665,7 @@
             "Set-Content C:\\Temp\\2026\\log.txt -Value ok"
           ],
           "explain": "The folder has to exist before a file can go in it. `Set-Content` creates the file if it is not there. `New-Item -ItemType File -Value ok` would do the same in one step.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/New-Item.md + docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Set-Content.md",
           "alternatives": [
             [
@@ -749,7 +749,7 @@
             "Add-Content C:\\ps-test\\notes.txt -Value Closed"
           ],
           "explain": "`Add-Content` writes on the next free line and keeps the old text. `Set-Content` would have replaced everything.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Add-Content.md",
           "alternatives": [
             [
@@ -856,7 +856,7 @@
             "Rename-Item C:\\Temp\\cache.tmp -NewName cache.old"
           ],
           "explain": "`-NewName` is only a name, not a path: the file stays in `C:\\Temp`. `Move-Item` with the new full path would also work.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Rename-Item.md",
           "alternatives": [
             [
@@ -947,7 +947,7 @@
             "Copy-Item C:\\Temp\\install.log C:\\Temp\\install.bak"
           ],
           "explain": "`Copy-Item` leaves the original in place. The destination is not an existing folder, so it is used as the new full path, which gives the copy its new name.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Copy-Item.md",
           "alternatives": [
             [
@@ -1072,7 +1072,7 @@
             "Remove-Item C:\\Temp\\cache.tmp, C:\\Temp\\install.log"
           ],
           "explain": "Naming exactly what to delete is the safe way. In real life you would run it with `-WhatIf` first, and there is no Recycle Bin to undo it.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Remove-Item.md",
           "alternatives": [
             [
@@ -1164,7 +1164,7 @@
             "Remove-Item C:\\Temp\\old -Recurse"
           ],
           "explain": "`-Recurse` says yes to the question about the folder's contents. In real life, preview with `-WhatIf` first, and read the target it lists.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Remove-Item.md",
           "alternatives": [
             [

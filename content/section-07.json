@@ -84,7 +84,7 @@
             "Get-Content C:\\ps-test\\nope.txt -ErrorAction Stop"
           ],
           "explain": "`-ErrorAction Stop` escalates a non-terminating error to a terminating one. Without it, the error is shown and the script carries on.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_CommonParameters.md",
           "alternatives": [
             [
@@ -234,7 +234,7 @@
             "try { Get-Content $path -ErrorAction Stop } catch { 'Missing file' }"
           ],
           "explain": "`catch` only runs for terminating errors, so `-ErrorAction Stop` is what makes it work. When the file exists, nothing goes wrong and `catch` is skipped.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Try_Catch_Finally.md",
           "alternatives": [
             [
@@ -315,7 +315,7 @@
             "try { throw 'boom' } catch { 'caught' } finally { 'cleanup' }"
           ],
           "explain": "`throw` makes a terminating error, so `catch` runs. `finally` runs every time, error or not, so it is the right place for cleanup.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Try_Catch_Finally.md",
           "alternatives": [
             [
@@ -431,7 +431,7 @@
             "$myErr.Count"
           ],
           "explain": "`-ErrorVariable` gets the name **without** the `$`. The error is hidden from the screen, but not gone: it is in your variable (and in `$Error`).",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_CommonParameters.md",
           "alternatives": [
             [

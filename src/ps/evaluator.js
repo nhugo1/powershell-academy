@@ -9,8 +9,9 @@ import { pushAll } from './util.js';
 import {
   PSDouble, PSEnum, PSDate, PSHashtable, ScriptBlock, METHODS, TYPES, isPSObject, isNumber,
   toStr, toBool, toNumber, enumerate, num, psObject, makeEnum, formatDateCustom, shortDate,
-  longDate, shortTime, dayName, typeNamesOf,
+  longDate, shortTime, dayName, typeNamesOf, HIDDEN,
 } from './values.js';
+import { getNode } from './machine.js';
 import { compareOp, arith } from './compare.js';
 import { PSError, NeedsPrompt, MSG } from './errors.js';
 import { bindParameters } from './binder.js';
@@ -113,8 +114,17 @@ export class Evaluator {
   }
 
   assign(st) {
-    const items = this.runPipeline(st.value, false);
-    let value = items.length === 0 ? null : items.length === 1 ? items[0] : items;
+    let value;
+    const only = st.value.elements.length === 1 && st.value.elements[0].type === 'ExprElement' ? st.value.elements[0] : null;
+    if (only) {
+      // `$x = <expression>` keeps an array as an array, even with 0 or 1 items (real PowerShell:
+      // `$p = 'a' -split '_'` is a String[]). Only command output is unrolled and collapsed.
+      const v = this.evalExpr(only.expr);
+      value = v === NO_OUTPUT ? null : v;
+    } else {
+      const items = this.runPipeline(st.value, false);
+      value = items.length === 0 ? null : items.length === 1 ? items[0] : items;
+    }
     if (st.op !== '=') {
       const cur = this.evalExpr(st.target);
       value = arith(st.op[0], cur, value);
@@ -126,6 +136,16 @@ export class Evaluator {
       if (isPSObject(obj)) {
         const key = Object.keys(obj).find((k) => k.toLowerCase() === t.name.toLowerCase()) || t.name;
         obj[key] = value;
+        // A file's timestamps are written back to the file itself (like real FileInfo objects)
+        const hid = obj[HIDDEN];
+        if (hid?.kind === 'fs' && /^(LastWriteTime|CreationTime|LastAccessTime)$/i.test(key)) {
+          const when = value instanceof PSDate ? value.d : new Date(toStr(value));
+          const node = getNode(this.shell.machine, hid.path);
+          if (node && !isNaN(when)) {
+            if (/^LastWriteTime$/i.test(key)) node.lastWrite = when.toISOString();
+            obj.LastWriteTime = obj.LastWriteTime instanceof PSDate && /^LastWriteTime$/i.test(key) ? new PSDate(when) : obj.LastWriteTime;
+          }
+        }
       } else if (obj instanceof PSHashtable) obj.set(t.name, value);
       else throw new PSError(`The property '${t.name}' cannot be found on this object. Verify that the property exists and can be set.`, { category: 'InvalidOperation' });
     } else if (t.type === 'Index') {
@@ -213,7 +233,7 @@ export class Evaluator {
       input,
       hasInput: input !== null,
       name: impl.name,
-      writeHost: (text) => { if (captureHost) extraOut.push(text); else ctx.events.push({ type: 'host', text }); },
+      writeHost: (text, noNewline = false) => { if (captureHost) extraOut.push(text); else ctx.events.push({ type: 'host', text, noNewline }); },
       writeError: (err) => {
         err.command ||= impl.name;
         err.span ||= { start: node.start, end: node.end };
@@ -349,6 +369,11 @@ export class Evaluator {
       case 'Paren': {
         const st = node.statement;
         if (st.type === 'Assignment') return this.assign(st);
+        // ( expression ) keeps an array an array: ('a' -split '_')[-1] is 'a', not its last letter
+        if (st.type === 'Pipeline' && st.elements.length === 1 && st.elements[0].type === 'ExprElement') {
+          const v = this.evalExpr(st.elements[0].expr);
+          return v === NO_OUTPUT ? null : v;
+        }
         return collapse(this.runPipeline(st, false));
       }
       case 'SubExpression': return collapse(this.runStatements(node.statements));

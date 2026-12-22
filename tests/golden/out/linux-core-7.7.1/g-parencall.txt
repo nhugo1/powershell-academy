@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-parencall
+# cmd: function Get-Double($n) { $n * 2 }\n$total = 5\n$total = $total + (Get-Double 4)\n$total
+
+13

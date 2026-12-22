@@ -107,7 +107,7 @@
             "if ($n -gt 100) { 'Big' } else { 'Small' }"
           ],
           "explain": "`-gt` means *greater than*, so exactly 100 is not Big. `-ge` (greater or equal) would call 100 Big: a classic off-by-one.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_If.md",
           "alternatives": [
             [
@@ -217,7 +217,7 @@
             "if ($free -lt 10) { 'Low' } elseif ($free -lt 50) { 'OK' } else { 'Plenty' }"
           ],
           "explain": "The first true test wins, so the second test only runs for numbers already known to be 10 or more. `-lt` means *less than*, so the edges 10 and 50 fall into the next group.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_If.md",
           "alternatives": [
             [
@@ -342,7 +342,7 @@
             "if ($status -eq 'Stopped') { 'Start it' } else { 'Fine' }"
           ],
           "explain": "`=` puts a note in the drawer, `-eq` asks the question. With a single `=` the condition would always be true, and the variable would be changed.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
           "alternatives": [
             [
@@ -454,7 +454,7 @@
             "if ($null -eq $value) { 'Missing' } else { 'Present' }"
           ],
           "explain": "A plain `if ($value)` treats `0` and `''` as false too. `$null -eq $value` asks only: is it really nothing? With `$null` on the left it also behaves well when `$value` is a list.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
           "alternatives": [
             [
@@ -560,7 +560,7 @@
             "foreach ($s in $servers) { \"Checking $s\" }"
           ],
           "explain": "The loop variable holds the current item on each pass, so the same code works for any list. Double quotes fill in `$s`.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Foreach.md",
           "alternatives": [
             [
@@ -652,7 +652,7 @@
             "foreach ($s in $servers) { if ($s -like 'P*') { $s } }"
           ],
           "explain": "The loop visits every item and the `if` decides which ones to print. `-like 'P*'` means a P followed by anything, so `XP-1` does not match.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Foreach.md",
           "alternatives": [
             [
@@ -739,7 +739,7 @@
             "for ($i = 3; $i -ge 1; $i--) { $i }"
           ],
           "explain": "The three parts are: start (`$i = 3`), keep-going test (`$i -ge 1`) and step (`$i--`, which subtracts 1).",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_For.md",
           "alternatives": [
             [
@@ -853,7 +853,7 @@
             "foreach ($n in 1..10) { if ($n % 3 -eq 0) { continue }; $n }"
           ],
           "explain": "`continue` skips the rest of this round and moves on to the next item. `$n % 3 -eq 0` is true for 3, 6 and 9.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Continue.md",
           "alternatives": [
             [
@@ -951,7 +951,7 @@
             "while ($x -lt 50) { $x = $x * 2; $x }"
           ],
           "explain": "A `while` loop checks its condition first, every time. `$x` grows on each round, so the loop stops by itself. With 60 the test fails at once and nothing prints.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_While.md",
           "alternatives": [
             [
@@ -1066,7 +1066,7 @@
             "switch ($code) { 1 { 'Low' } 2 { 'Medium' } 3 { 'High' } default { 'Unknown' } }"
           ],
           "explain": "`switch` compares one value with each option and runs the matching block. `default` catches everything else.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Switch.md",
           "alternatives": [
             [
@@ -1178,7 +1178,7 @@
             "$n = 0; while ($n -lt 3) { $n++; \"check $n\"; Start-Sleep -Milliseconds 100 }"
           ],
           "explain": "Check, wait, check again, with a limit so it can never run forever. `$n++` adds 1 to the counter.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Start-Sleep.md",
           "alternatives": [
             [

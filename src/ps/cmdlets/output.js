@@ -116,7 +116,7 @@ export default [
     run(api, p) {
       const sep = p.Separator !== undefined ? toStr(p.Separator) : ' ';
       const values = [...(p.Object !== undefined ? enumerate(p.Object) : []), ...(api.input || [])];
-      api.writeHost(values.map(toStr).join(sep));
+      api.writeHost(values.map(toStr).join(sep), !!p.NoNewline);
       return [];
     },
   },

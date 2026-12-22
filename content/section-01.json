@@ -155,7 +155,7 @@
             "Get-Service -Name W*"
           ],
           "explain": "`W*` means a W followed by anything, so it matches `W32Time`, `WinDefend`, `WinRM`, `WSearch` and `wuauserv`. Names are not case-sensitive, so the lower-case `w` in `wuauserv` matches too.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Service.md",
           "alternatives": [
             [
@@ -273,7 +273,7 @@
             "Get-ChildItem C:\\Users\\tech\\Documents -Name"
           ],
           "explain": "`-Name` is a **switch**: it takes no value, it just turns names-only on. The path goes first and is positional, so you don't need to type `-Path`.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
           "alternatives": [
             [
@@ -364,7 +364,7 @@
             "Get-Date -Date '2026-12-25 08:30'"
           ],
           "explain": "`-Date` tells `Get-Date` which moment to show instead of now. Year-month-day order is understood the same way on every PC, so it is a safe way to write dates.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Date.md",
           "alternatives": [
             [
@@ -489,7 +489,7 @@
             "Get-Command gsv"
           ],
           "explain": "`Get-Command` looks the name up and shows the alias and the cmdlet it points to: `gsv` is a nickname for `Get-Service`.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Command.md",
           "alternatives": [
             [
@@ -598,7 +598,7 @@
             "Get-Help Get-Process -Examples"
           ],
           "explain": "`-Examples` trims the help down to the examples. You are not expected to remember them: you are expected to know how to look them up.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Help.md",
           "alternatives": [
             [
@@ -704,7 +704,7 @@
             "Remove-Item C:\\Temp\\cache.tmp -WhatIf"
           ],
           "explain": "`-WhatIf` printed *what if* the delete ran, and left the file alone. Read the target it names. If it is the right one, run the command again without `-WhatIf`.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Remove-Item.md",
           "alternatives": [
             [
@@ -856,7 +856,7 @@
             "Get-Service -Name Spooler"
           ],
           "explain": "The missing `i` made a name that does not exist. Reading the first words of the error ('not recognized') points you straight at the spelling.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Service.md",
           "alternatives": [
             [

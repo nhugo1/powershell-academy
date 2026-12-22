@@ -64,7 +64,7 @@
             "Get-Double -Number 4"
           ],
           "explain": "The result of `$Number * 2` is output without any `return`. In PowerShell, every value a function does not store comes back to the caller.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions.md",
           "alternatives": [
             [
@@ -179,7 +179,7 @@
             "function Test-Even { param([int]$Number) $Number % 2 -eq 0 }"
           ],
           "explain": "`$Number % 2 -eq 0` is itself a True/False value, and it is output. You do not need an `if`.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions.md",
           "alternatives": [
             [
@@ -316,7 +316,7 @@
             "function Get-Hello { param($Name = 'friend') \"Hello, $Name\" }"
           ],
           "explain": "The default is used only when the caller leaves the parameter out. A name given by the caller replaces it.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions_Advanced_Parameters.md",
           "alternatives": [
             [
@@ -466,7 +466,7 @@
             "function New-Note { New-Item C:\\Temp\\notes -ItemType Directory | Out-Null; 'ok' }"
           ],
           "explain": "Everything a function outputs is returned, so the folder object from `New-Item` would come back too. `| Out-Null` (or `$null = New-Item ...`) throws it away, and only `'ok'` is left.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Out-Null.md",
           "alternatives": [
             [
@@ -717,6 +717,277 @@
           "title": "Recap",
           "md": "- Task Scheduler starts a command at a time or on an event, with nobody present\n- ScheduledTasks module: `New-ScheduledTaskAction` (what), `New-ScheduledTaskTrigger` (when), `Register-ScheduledTask` (save)\n- Run a script with `powershell.exe` or `pwsh.exe` and `-File <path>`\n- `-User` sets the account the task runs as; test as that account\n- `Register-ScheduledTask` does not check that what you point it at will actually run on this version of Windows\n- Remove a test task afterwards with `Unregister-ScheduledTask` (it supports `-WhatIf` and `-Confirm`)",
           "source": "docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask | Register-ScheduledTask (Microsoft Learn) + docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/unregister-scheduledtask | Unregister-ScheduledTask (Microsoft Learn)"
+        }
+      ]
+    },
+    {
+      "id": "s06-l8",
+      "title": "The short function form",
+      "steps": [
+        {
+          "type": "text",
+          "title": "A shorter way to write parameters",
+          "md": "You have written parameters inside the body: `function Get-Double { param($Number) $Number * 2 }`. PowerShell also accepts the **short form**, with the parameters in parentheses right after the name:\n\n```\nfunction Get-Double($Number) { $Number * 2 }\n```\n\nBoth do the same job. The short form is what you will see in many real scripts, so you need to read it and write it. You call it **without commas** between the values: `Get-Double 4`, or with two parameters `Join-Name 'Sam' 'Ng'`. (Commas are for building lists, so `Join-Name 'Sam', 'Ng'` would send *one* list.)",
+          "source": "app"
+        },
+        {
+          "type": "idea",
+          "title": "The same vending machine, two front panels",
+          "md": "A vending machine can have its coin slot printed on the front, or tucked inside a flap. The machine behaves the same either way. `param($x)` inside the braces is the flap, and `function Name($x)` is the coin slot on the front: easier to see at a glance, which is why short functions use it.\n\nThere is one habit to learn alongside it. When you want to use a function's **result** inside a bigger expression, wrap the call in **parentheses**: `$total = $total + (Get-Double 4)`. Without them, PowerShell reads `Get-Double 4` as part of the arithmetic and gets confused. The parentheses mean *\"run this first, then use the answer\"*.\n\n**Memory trick:** *no commas when you call, and parentheses around a call inside a sum.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "The short form",
+          "md": "A check you will meet in real scripts: is this text only letters, numbers and dashes? The function returns `$true` or `$false`.",
+          "code": "function Test-Ticket($text) {\n  if ($text -match '^[A-Za-z0-9-]+$') { return $true }\n  return $false\n}\nTest-Ticket 'INC-1042'\nTest-Ticket 'bad name'",
+          "source": "golden:g-shortfn"
+        },
+        {
+          "type": "code",
+          "title": "A call inside a sum",
+          "md": "Wrap a call in parentheses when you use its result in arithmetic:",
+          "code": "function Get-Double($n) { $n * 2 }\n$total = 5\n$total = $total + (Get-Double 4)\n$total",
+          "source": "golden:g-parencall"
+        },
+        {
+          "type": "predict",
+          "title": "Spot the working call",
+          "md": "`Get-Double` doubles a number. Which line adds the doubled `4` to `$total`?",
+          "code": "function Get-Double($n) { $n * 2 }\n$total = 5",
+          "options": [
+            "`$total + (Get-Double 4)`",
+            "`$total + Get-Double 4`",
+            "`$total + Get-Double, 4`"
+          ],
+          "answer": 0,
+          "explain": "Parentheses run the call first, then the sum uses the answer (13). Without them real PowerShell stops with a parse error (\"You must provide a value expression following the '+' operator\"). The same call in parentheses works (checked in PowerShell 7.7.1).",
+          "source": "golden:g-parencall"
+        },
+        {
+          "type": "yourturn",
+          "id": "s06-y5",
+          "title": "Your turn: a ticket number check",
+          "task": "Define **`Test-TicketNumber`** with one parameter, **`$text`**. It gives `True` when the text is made only of letters, numbers and dashes (at least one character), and `False` otherwise.",
+          "checks": [
+            {
+              "kind": "defined",
+              "function": "Test-TicketNumber",
+              "label": "You defined Test-TicketNumber",
+              "fail": "Define a function named `Test-TicketNumber`."
+            },
+            {
+              "kind": "call",
+              "run": "Test-TicketNumber 'INC-1042'",
+              "equals": "True",
+              "label": "Test-TicketNumber 'INC-1042' gives True",
+              "fail": "`Test-TicketNumber 'INC-1042'` should give `True`."
+            },
+            {
+              "kind": "call",
+              "run": "Test-TicketNumber 'bad name'",
+              "equals": "False",
+              "label": "Test-TicketNumber 'bad name' gives False",
+              "fail": "A space is not allowed, so `bad name` should give `False`."
+            },
+            {
+              "kind": "call",
+              "run": "Test-TicketNumber ''",
+              "equals": "False",
+              "label": "Test-TicketNumber '' gives False",
+              "fail": "An empty text is not a ticket number: use `+` (one or more), not `*`."
+            },
+            {
+              "kind": "call",
+              "run": "Test-TicketNumber 'ab_1'",
+              "equals": "False",
+              "label": "Test-TicketNumber 'ab_1' gives False",
+              "fail": "An underscore is not allowed either."
+            }
+          ],
+          "hints": [
+            "Use `-match` with a pattern pinned at both ends: start with `^`, end with `$`.",
+            "`function Test-TicketNumber($text) { $text -match '^[A-Za-z0-9-]+$' }`"
+          ],
+          "solution": [
+            "function Test-TicketNumber($text) { $text -match '^[A-Za-z0-9-]+$' }"
+          ],
+          "explain": "`^` and `$` pin the pattern to the whole text, `+` means one or more, and `-match` already gives `True` or `False`, so the function can simply output it.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Regular_Expressions.md",
+          "alternatives": [
+            [
+              "function Test-TicketNumber($text) {\n  if ($text -match '^[A-Za-z0-9-]+$') { return $true }\n  return $false\n}"
+            ],
+            [
+              "function Test-TicketNumber { param($text) $text -match '^[A-Za-z0-9\\-]+$' }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "function Test-TicketNumber($text) { $text -match '^[A-Za-z0-9-]*$' }"
+              ],
+              "says": "An empty text"
+            },
+            {
+              "run": [
+                "function Test-TicketNumber($text) { $text -match '[A-Za-z0-9-]+' }"
+              ],
+              "says": "A space is not allowed"
+            },
+            {
+              "run": [
+                "function Test-TicketNumber($text) { $true }"
+              ],
+              "says": "A space is not allowed"
+            }
+          ]
+        },
+        {
+          "type": "yourturn",
+          "id": "s06-y6",
+          "title": "Your turn: the last part of a name",
+          "task": "Define **`Get-LastPart`** with one parameter **`$name`**. It gives the text **after the last underscore** (`12-18-26_4` gives `4`). A name with no underscore gives the whole name back.",
+          "checks": [
+            {
+              "kind": "defined",
+              "function": "Get-LastPart",
+              "label": "You defined Get-LastPart",
+              "fail": "Define a function named `Get-LastPart`."
+            },
+            {
+              "kind": "call",
+              "run": "Get-LastPart '12-18-26_4'",
+              "equals": "4",
+              "label": "Get-LastPart '12-18-26_4' gives 4",
+              "fail": "`Get-LastPart '12-18-26_4'` should give `4`."
+            },
+            {
+              "kind": "call",
+              "run": "Get-LastPart 'a_b_notes'",
+              "equals": "notes",
+              "label": "Get-LastPart 'a_b_notes' gives notes",
+              "fail": "With several underscores, take what follows the **last** one."
+            },
+            {
+              "kind": "call",
+              "run": "Get-LastPart 'plain'",
+              "equals": "plain",
+              "label": "Get-LastPart 'plain' gives plain",
+              "fail": "With no underscore the whole name comes back."
+            }
+          ],
+          "hints": [
+            "Cut the text at the underscores with `-split`, then take the last piece with the index `[-1]`.",
+            "`function Get-LastPart($name) { ($name -split '_')[-1] }`"
+          ],
+          "solution": [
+            "function Get-LastPart($name) { ($name -split '_')[-1] }"
+          ],
+          "explain": "`-split '_'` makes a list, and `[-1]` is the last item of any list. The parentheses make the split happen before the index.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Split.md",
+          "alternatives": [
+            [
+              "function Get-LastPart { param($name) $parts = $name -split '_'; $parts[$parts.Count - 1] }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "function Get-LastPart($name) { ($name -split '_')[0] }"
+              ],
+              "says": "should give `4`"
+            },
+            {
+              "run": [
+                "function Get-LastPart($name) { $name -split '_' }"
+              ],
+              "says": "should give `4`"
+            },
+            {
+              "run": [
+                "function Get-LastPart($name) { ($name -split '-')[-1] }"
+              ],
+              "says": "should give `4`"
+            }
+          ]
+        },
+        {
+          "type": "yourturn",
+          "id": "s06-y7",
+          "title": "Your turn: a call inside a sum",
+          "task": "`Get-Double` doubles a number, and `$total` holds `5`. Add the doubled `4` to `$total` and print the new total (it should print `13`).",
+          "setup": {
+            "commands": [
+              "function Get-Double($n) { $n * 2 }",
+              "$total = 5"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Get-Double",
+              "label": "You used Get-Double",
+              "fail": "Use `Get-Double` in the sum."
+            },
+            {
+              "kind": "output",
+              "equals": "13",
+              "label": "It prints 13",
+              "fail": "It should print `13`. Wrap the call in parentheses: `(Get-Double 4)`."
+            }
+          ],
+          "hints": [
+            "Run the call first, inside parentheses, then add.",
+            "`$total = $total + (Get-Double 4)` then `$total`"
+          ],
+          "solution": [
+            "$total = $total + (Get-Double 4)",
+            "$total"
+          ],
+          "explain": "The parentheses mean *run this first, then use the answer*.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions.md",
+          "alternatives": [
+            [
+              "$total = (Get-Double 4) + $total",
+              "$total"
+            ],
+            [
+              "$total += (Get-Double 4)",
+              "$total"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "$total = $total + (Get-Double 3)",
+                "$total"
+              ],
+              "says": "It should print `13`"
+            },
+            {
+              "run": [
+                "$total"
+              ],
+              "says": "Use `Get-Double`"
+            },
+            {
+              "run": [
+                "$total = $total + 4",
+                "$total"
+              ],
+              "says": "Use `Get-Double`"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- Short form: `function Name($a, $b) { ... }`; call it with spaces, no commas: `Name 1 2`\n- Put a call in parentheses when you use its answer in a sum: `$x + (Name 1)`\n- `-match` already returns `True` or `False`\n- `($text -split '_')[-1]` is the last piece",
+          "source": "app"
         }
       ]
     }
@@ -2021,6 +2292,411 @@
           "says": "That function does not support `-WhatIf` the way asked."
         }
       ]
+    },
+    {
+      "id": "s06-x-l8a",
+      "lesson": "s06-l8",
+      "task": "Define **`Get-Half`** using the **short form** with a parameter **`$n`**. It gives the number divided by 2.",
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Get-Half",
+          "label": "You defined Get-Half",
+          "fail": "That function does not halve the number. Define a function named `Get-Half`."
+        },
+        {
+          "kind": "call",
+          "run": "Get-Half 10",
+          "equals": "5",
+          "label": "Get-Half 10 gives 5",
+          "fail": "That function does not halve the number. `Get-Half 10` should give `5`."
+        },
+        {
+          "kind": "call",
+          "run": "Get-Half 3",
+          "equals": "1.5",
+          "label": "Get-Half 3 gives 1.5",
+          "fail": "That function does not halve the number. `Get-Half 3` should give `1.5`."
+        }
+      ],
+      "solution": [
+        "function Get-Half($n) { $n / 2 }"
+      ],
+      "explain": "The short form puts the parameters in parentheses after the name.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions.md",
+      "alternatives": [
+        [
+          "function Get-Half { param($n) $n / 2 }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Get-Half($n) { $n * 2 }"
+          ],
+          "says": "That function does not halve the number."
+        },
+        {
+          "run": [
+            "function Get-Half($n) { $n }"
+          ],
+          "says": "That function does not halve the number."
+        },
+        {
+          "run": [
+            "function Get-Third($n) { $n / 2 }"
+          ],
+          "says": "That function does not halve the number."
+        }
+      ]
+    },
+    {
+      "id": "s06-x-l8b",
+      "lesson": "s06-l8",
+      "task": "Define **`Join-Pair`** with two parameters, **`$a`** and **`$b`**, using the short form. It gives the two texts joined with a dash (`x-y`).",
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Join-Pair",
+          "label": "You defined Join-Pair",
+          "fail": "That function does not join the pair with a dash. Define a function named `Join-Pair`."
+        },
+        {
+          "kind": "call",
+          "run": "Join-Pair 'x' 'y'",
+          "equals": "x-y",
+          "label": "Join-Pair 'x' 'y' gives x-y",
+          "fail": "That function does not join the pair with a dash. `Join-Pair 'x' 'y'` should give `x-y`."
+        },
+        {
+          "kind": "call",
+          "run": "Join-Pair 'ab' 'cd'",
+          "equals": "ab-cd",
+          "label": "Join-Pair 'ab' 'cd' gives ab-cd",
+          "fail": "That function does not join the pair with a dash. Use the parameters, not fixed text."
+        }
+      ],
+      "solution": [
+        "function Join-Pair($a, $b) { \"$a-$b\" }"
+      ],
+      "explain": "Two parameters are separated by a comma in the definition, but **not** when you call the function.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions.md",
+      "alternatives": [
+        [
+          "function Join-Pair($a, $b) { $a + \"-\" + $b }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Join-Pair($a, $b) { \"$a$b\" }"
+          ],
+          "says": "That function does not join the pair with a dash."
+        },
+        {
+          "run": [
+            "function Join-Pair($a, $b) { \"$b-$a\" }"
+          ],
+          "says": "That function does not join the pair with a dash."
+        },
+        {
+          "run": [
+            "function Join-Pair($a, $b) { \"a-b\" }"
+          ],
+          "says": "That function does not join the pair with a dash."
+        }
+      ]
+    },
+    {
+      "id": "s06-x-l8c",
+      "lesson": "s06-l8",
+      "task": "Define **`Test-Short`** with a parameter **`$text`** (short form). It gives `True` when the text has **fewer than 5 characters**, and `False` otherwise.",
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Test-Short",
+          "label": "You defined Test-Short",
+          "fail": "That function does not test for fewer than 5 characters. Define a function named `Test-Short`."
+        },
+        {
+          "kind": "call",
+          "run": "Test-Short 'abc'",
+          "equals": "True",
+          "label": "Test-Short 'abc' gives True",
+          "fail": "That function does not test for fewer than 5 characters. `Test-Short 'abc'` should give `True`."
+        },
+        {
+          "kind": "call",
+          "run": "Test-Short 'abcde'",
+          "equals": "False",
+          "label": "Test-Short 'abcde' gives False",
+          "fail": "That function does not test for fewer than 5 characters. Exactly 5 characters is **not** fewer than 5: use `-lt`."
+        },
+        {
+          "kind": "call",
+          "run": "Test-Short 'abcdefg'",
+          "equals": "False",
+          "label": "Test-Short 'abcdefg' gives False",
+          "fail": "That function does not test for fewer than 5 characters. `Test-Short 'abcdefg'` should give `False`."
+        }
+      ],
+      "solution": [
+        "function Test-Short($text) { $text.Length -lt 5 }"
+      ],
+      "explain": "`.Length` counts characters; `-lt` is strictly less than.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions.md",
+      "alternatives": [
+        [
+          "function Test-Short($text) {\n  if ($text.Length -lt 5) { return $true }\n  return $false\n}"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Test-Short($text) { $text.Length -le 5 }"
+          ],
+          "says": "That function does not test for fewer than 5 characters."
+        },
+        {
+          "run": [
+            "function Test-Short($text) { $text.Length -gt 5 }"
+          ],
+          "says": "That function does not test for fewer than 5 characters."
+        },
+        {
+          "run": [
+            "function Test-Short($text) { $true }"
+          ],
+          "says": "That function does not test for fewer than 5 characters."
+        }
+      ]
+    },
+    {
+      "id": "s06-x-l8d",
+      "lesson": "s06-l8",
+      "task": "`Get-Triple` triples a number and `$sum` holds `10`. Add the tripled `4` to `$sum` and print the new total (`22`).",
+      "setup": {
+        "commands": [
+          "function Get-Triple($n) { $n * 3 }",
+          "$sum = 10"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Triple",
+          "label": "You used Get-Triple",
+          "fail": "That is not the new total. Use `Get-Triple` in the sum."
+        },
+        {
+          "kind": "output",
+          "equals": "22",
+          "label": "It prints 22",
+          "fail": "That is not the new total. It should print `22`. Wrap the call in parentheses: `(Get-Triple 4)`."
+        }
+      ],
+      "solution": [
+        "$sum = $sum + (Get-Triple 4)",
+        "$sum"
+      ],
+      "explain": "The parentheses mean: run the call first, then use its answer.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions.md",
+      "alternatives": [
+        [
+          "$sum += (Get-Triple 4)",
+          "$sum"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$sum = $sum + (Get-Triple 2)",
+            "$sum"
+          ],
+          "says": "That is not the new total."
+        },
+        {
+          "run": [
+            "$sum"
+          ],
+          "says": "That is not the new total."
+        },
+        {
+          "run": [
+            "$sum = $sum + 4",
+            "$sum"
+          ],
+          "says": "That is not the new total."
+        }
+      ]
+    },
+    {
+      "id": "s06-x-l3a",
+      "lesson": "s06-l3",
+      "q": "A script `Get-ServiceLog.ps1` is in the current folder, but typing `Get-ServiceLog.ps1` does not run it. What do you type?",
+      "options": [
+        "`.\\Get-ServiceLog.ps1`",
+        "`run Get-ServiceLog.ps1`",
+        "`Get-ServiceLog`",
+        "`./Get-ServiceLog` only works on Linux, so you must move the file"
+      ],
+      "answer": 0,
+      "explain": "PowerShell does not run scripts from the current folder by name alone: give the path, `.\\` for this folder.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scripts.md"
+    },
+    {
+      "id": "s06-x-l3b",
+      "lesson": "s06-l3",
+      "q": "How does Microsoft describe the execution policy?",
+      "options": [
+        "Defense in depth that helps stop scripts running by accident, not a security boundary",
+        "A firewall that blocks all malicious scripts",
+        "A password that protects every script",
+        "A setting that only matters on servers"
+      ],
+      "answer": 0,
+      "explain": "Think of it as a wet-floor sign, not a wall: it does not make a script trustworthy.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md"
+    },
+    {
+      "id": "s06-x-l3c",
+      "lesson": "s06-l3",
+      "q": "You must change the execution policy for one task. Which scope is the smallest change?",
+      "options": [
+        "`Process`: only the current session",
+        "`LocalMachine`: all users",
+        "`CurrentUser`, and also `LocalMachine`",
+        "`Bypass` at any scope"
+      ],
+      "answer": 0,
+      "explain": "Process lasts until you close the window. `LocalMachine` is the default and the widest.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md"
+    },
+    {
+      "id": "s06-x-l3d",
+      "lesson": "s06-l3",
+      "q": "Which command shows the execution policy at every scope, including any set by Group Policy?",
+      "options": [
+        "`Get-ExecutionPolicy -List`",
+        "`Get-ExecutionPolicy -Scope Bypass`",
+        "`Show-ExecutionPolicy`",
+        "`Get-Policy -All`"
+      ],
+      "answer": 0,
+      "explain": "Never assume the default: check with `Get-ExecutionPolicy -List`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md"
+    },
+    {
+      "id": "s06-x-l6a",
+      "lesson": "s06-l6",
+      "q": "A script must keep working while it also listens for typing. Which returns **at once**, whether or not a key was pressed?",
+      "options": [
+        "`[Console]::KeyAvailable`",
+        "`Read-Host`",
+        "`[Console]::ReadKey($true)`",
+        "`[Console]::ReadLine()`"
+      ],
+      "answer": 0,
+      "explain": "`Read-Host` waits until Enter. `KeyAvailable` is the doorbell light: a quick glance.",
+      "source": "docs:dotnet/dotnet-api-docs/xml/System/Console.xml | System.Console (.NET API reference)"
+    },
+    {
+      "id": "s06-x-l6b",
+      "lesson": "s06-l6",
+      "q": "What does the `$true` in `[Console]::ReadKey($true)` do?",
+      "options": [
+        "It does not print the key on the screen",
+        "It waits for Enter",
+        "It reads a whole line",
+        "It makes the key upper case"
+      ],
+      "answer": 0,
+      "explain": "A script that builds a typed line must print each character itself.",
+      "source": "docs:dotnet/dotnet-api-docs/xml/System/Console.xml | System.Console (.NET API reference)"
+    },
+    {
+      "id": "s06-x-l6c",
+      "lesson": "s06-l6",
+      "q": "Which describes the loop pattern for a script that files screenshots and listens for typing?",
+      "options": [
+        "If a key is available, read it; do the other work; `Start-Sleep` a moment; repeat",
+        "`Read-Host` first, then do the work",
+        "Sleep for a minute, then read all keys at once",
+        "`ReadKey` first, because it never waits"
+      ],
+      "answer": 0,
+      "explain": "Glance at the doorbell, carry on, sleep briefly, go round again.",
+      "source": "docs:dotnet/dotnet-api-docs/xml/System/Console.xml | System.Console (.NET API reference)"
+    },
+    {
+      "id": "s06-x-l6d",
+      "lesson": "s06-l6",
+      "q": "`ReadKey` returns an object. Which property tells you the user pressed Enter or Backspace?",
+      "options": [
+        "`Key`",
+        "`KeyChar`",
+        "`Text`",
+        "`Length`"
+      ],
+      "answer": 0,
+      "explain": "`KeyChar` is the printable character; `Key` names the key itself, so compare `$key.Key -eq 'Enter'`.",
+      "source": "docs:dotnet/dotnet-api-docs/xml/System/ConsoleKeyInfo.xml | System.ConsoleKeyInfo (.NET API reference)"
+    },
+    {
+      "id": "s06-x-l7a",
+      "lesson": "s06-l7",
+      "q": "Which cmdlet says **what to run** in a scheduled task?",
+      "options": [
+        "`New-ScheduledTaskAction`",
+        "`New-ScheduledTaskTrigger`",
+        "`Register-ScheduledTask`",
+        "`Start-ScheduledTask`"
+      ],
+      "answer": 0,
+      "explain": "Action = what, trigger = when, Register = save them together as a named task.",
+      "source": "docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskaction | New-ScheduledTaskAction (Microsoft Learn)"
+    },
+    {
+      "id": "s06-x-l7b",
+      "lesson": "s06-l7",
+      "q": "Which cmdlet takes `-Daily -At 9am`?",
+      "options": [
+        "`New-ScheduledTaskTrigger`",
+        "`New-ScheduledTaskAction`",
+        "`Register-ScheduledTask`",
+        "`Set-Date`"
+      ],
+      "answer": 0,
+      "explain": "The trigger says **when**: `-Once`, `-Daily`, `-Weekly`, `-AtStartup` or `-AtLogOn`.",
+      "source": "docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtasktrigger | New-ScheduledTaskTrigger (Microsoft Learn)"
+    },
+    {
+      "id": "s06-x-l7c",
+      "lesson": "s06-l7",
+      "q": "A scheduled task should run a script file with Windows PowerShell 5.1. What should the action run?",
+      "options": [
+        "`powershell.exe` with `-File` and the script's path",
+        "`pwsh.exe` with `-Daily`",
+        "`ScheduledTask.exe` with the script name",
+        "Only the script's file name"
+      ],
+      "answer": 0,
+      "explain": "`powershell.exe` is 5.1 and `pwsh.exe` is 7; `-File` gives the script's path.",
+      "source": "docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskaction | New-ScheduledTaskAction (Microsoft Learn)"
+    },
+    {
+      "id": "s06-x-l7d",
+      "lesson": "s06-l7",
+      "q": "A script will run on a schedule with nobody at the PC. Which is the better design?",
+      "options": [
+        "No prompts, every value given as a setting, and a log of what happened",
+        "Ask for a ticket number with `Read-Host`",
+        "Wait for a key press before starting",
+        "Show results only on the screen"
+      ],
+      "answer": 0,
+      "explain": "Build it for the night shift: no questions, a log, and the right account.",
+      "source": "docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask | Register-ScheduledTask (Microsoft Learn)"
     }
   ],
   "exams": [
@@ -2030,22 +2706,14 @@
       "title": "Midterm: your first functions",
       "after": "s06-l5",
       "perLesson": 3,
-      "xp": 50,
-      "skip": [
-        "s06-l3"
-      ]
+      "xp": 50
     },
     {
       "id": "s06-final",
       "kind": "final",
       "title": "Section exam: functions and -WhatIf",
-      "perLesson": 3,
-      "xp": 100,
-      "skip": [
-        "s06-l3",
-        "s06-l6",
-        "s06-l7"
-      ]
+      "perLesson": 2,
+      "xp": 100
     }
   ]
 }

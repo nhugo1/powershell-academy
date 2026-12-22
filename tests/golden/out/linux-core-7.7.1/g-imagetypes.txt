@@ -1,0 +1,6 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-imagetypes
+# cmd: $types = @('.png', '.jpg')\nGet-ChildItem C:\ps-test\inbox -File | Where-Object { $types -contains $_.Extension } | Select-Object -ExpandProperty Name
+
+shot-a.png
+shot-b.PNG
+shot-c.png

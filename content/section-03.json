@@ -63,7 +63,7 @@
             "(Get-Service -Name Spooler).DisplayName"
           ],
           "explain": "The dot means *of*: the DisplayName **of** the Spooler service. You get the value itself, `Print Spooler`, not a table.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Properties.md",
           "alternatives": [
             [
@@ -149,7 +149,7 @@
             "(Get-ChildItem C:\\Logs).Name"
           ],
           "explain": "Asking a **list** of objects for a property gives that property from each one. (`-Name` on `Get-ChildItem` gives the same result.)",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Properties.md",
           "alternatives": [
             [
@@ -237,7 +237,7 @@
             "'help desk'.ToUpper()"
           ],
           "explain": "A method is an action the text can do. `.ToUpper()` returns a capital-letters copy and leaves the original alone.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Methods.md",
           "alternatives": [
             [
@@ -312,7 +312,7 @@
             "'  PC-042  '.Trim().Replace('PC','WS')"
           ],
           "explain": "Each method returns a new text, so the next method works on that result. `Replace('old','new')` is case-sensitive: `PC` had to be written in capitals.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Methods.md",
           "alternatives": [
             [
@@ -429,7 +429,7 @@
             "Get-Service -Name Spooler | Get-Member -MemberType Property"
           ],
           "explain": "`-MemberType Property` hides the methods. This is how you find out which columns you can select or sort by.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Member.md",
           "alternatives": [
             [
@@ -540,7 +540,7 @@
             "Get-Service | Select-Object Name, Status -First 3"
           ],
           "explain": "`Select-Object` keeps the properties you name, and `-First 3` keeps only the first three objects.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Select-Object.md",
           "alternatives": [
             [
@@ -614,7 +614,7 @@
             "Get-ChildItem C:\\Logs | Select-Object -ExpandProperty Name"
           ],
           "explain": "`Select-Object Name` would still give objects with a Name column. `-ExpandProperty` opens the box and outputs the gift: the names themselves.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Select-Object.md",
           "alternatives": [
             [
@@ -712,7 +712,7 @@
             "Get-ChildItem C:\\Logs | Sort-Object Length | Select-Object Name, Length"
           ],
           "explain": "Sorting is ascending by default, so no extra switch is needed. Select comes last: sorting needs the Length property, which the selection would keep anyway, but the order of the steps is the habit to learn.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Sort-Object.md",
           "alternatives": [
             [
@@ -778,7 +778,7 @@
             "Get-ChildItem C:\\Logs | Sort-Object Length -Descending | Select-Object Name, Length -First 2"
           ],
           "explain": "Line everyone up by height, then take the first two: sort before select. If you select the first 2 before sorting, you only sort two random files.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Sort-Object.md",
           "alternatives": [
             [
@@ -877,7 +877,7 @@
             "Get-ChildItem C:\\Logs | Measure-Object"
           ],
           "explain": "`Measure-Object` counts the objects that arrive. (In a script, `(Get-ChildItem C:\\Logs).Count` gives just the number.)",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Measure-Object.md",
           "alternatives": [
             [
@@ -950,7 +950,7 @@
             "Get-ChildItem C:\\Logs | Group-Object Extension"
           ],
           "explain": "`Group-Object` puts the items with the same value together and counts them. Here all 4 are `.log`.",
-          "xp": 5,
+          "xp": 10,
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Group-Object.md",
           "alternatives": [
             [

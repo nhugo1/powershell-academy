@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-nonewline
+# cmd: Write-Host -NoNewline 'Ticket: '\nWrite-Host 'INC-1042'
+
+Ticket: INC-1042

@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=ts-set
+# cmd: 'a' | Set-Content C:\ps-test\q.png\n$f = Get-Item C:\ps-test\q.png\n$f.LastWriteTime = [datetime]'2026-12-01 10:00'\n(Get-Item C:\ps-test\q.png).LastWriteTime.ToString('MM-dd-yy HH:mm')\n(Get-ChildItem C:\ps-test -File | Where-Object { $_.LastWriteTime -lt [datetime]'2026-12-02' }).Name
+
+12-01-26 10:00
+q.png
