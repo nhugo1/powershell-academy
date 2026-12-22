@@ -1245,6 +1245,69 @@
           "source": "app"
         }
       ]
+    },
+    {
+      "id": "s02-l9",
+      "title": "Redirection and path pieces",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Sending output to a file",
+          "md": "Instead of showing results on screen you can send them to a file. The **redirection operators** do it in one character: `>` **writes** the output to a file (replacing what was there), `>>` **adds to the end** of the file, and `2>` sends the **error** messages to a file. Microsoft's docs say `>` is the same as piping to `Out-File` with no extra parameters. Use `Out-File` itself when you need its options such as `-Encoding`, `-Append` or `-NoClobber`.\n\nPowerShell has numbered **streams**: **1** = normal output, **2** = errors, **3** = warnings, **4** = verbose, **5** = debug, **6** = information (`Write-Host` writes here). `2>` means *stream 2 into a file*, and `*>` means *all streams*. `2>&1` merges errors into normal output so both go the same way.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Redirection.md"
+        },
+        {
+          "type": "idea",
+          "title": "The tape recorder",
+          "md": "`>` is **record over the tape**: whatever was on it is gone. `>>` is **press record at the end of the tape**: the old recording stays and the new one follows. People lose logs by using `>` when they meant `>>`.\n\n`2>` is a **second tape just for complaints**: errors go to their own file so the main log stays clean. A script that runs overnight often does both: results to one file, errors to another.\n\n**Memory trick:** *one arrow replaces, two arrows add, the 2 means errors.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Write, then add",
+          "md": "First line replaces the file, second adds to it. (Real PowerShell 7.7.1; the practice terminal does not run `>` yet.)",
+          "code": "'first' > C:\\ps-test\\log.txt\n'second' >> C:\\ps-test\\log.txt\nGet-Content C:\\ps-test\\log.txt",
+          "source": "golden:g-redir-append",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\nfirst\nsecond\n```"
+        },
+        {
+          "type": "code",
+          "title": "Errors to their own file",
+          "md": "`2>` catches the error text. The file gets the error message and the screen stays quiet:",
+          "code": "Get-Item C:\\ps-test\\missing.txt 2> C:\\ps-test\\err.txt\nGet-Content C:\\ps-test\\err.txt",
+          "source": "golden:g-redir-err",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\nGet-Item: Cannot find path 'C:\\ps-test\\missing.txt' because it does not exist.\n```"
+        },
+        {
+          "type": "text",
+          "title": "Pieces of a path",
+          "md": "`Split-Path` cuts a path into pieces and gives back **text**. With no switch it returns the **parent** folder. `-Leaf` returns the last part (the file name), `-Qualifier` returns the drive (`C:`), `-NoQualifier` returns everything after the drive, and `-IsAbsolute` says whether the path starts at a drive. In PowerShell 7 only, `-Extension` and `-LeafBase` also exist; Windows PowerShell 5.1 does not have them, so on a 5.1 machine use `[System.IO.Path]` or the `.Extension` and `.BaseName` properties of the file object.\n\nThe cousin you know is `Join-Path`, which glues pieces together. `Split-Path` is the opposite: **`Join-Path` builds, `Split-Path` takes apart.**",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Split-Path.md"
+        },
+        {
+          "type": "code",
+          "title": "Cut a path apart",
+          "md": "Four cuts of the same path (Windows paths; the practice terminal does not run `Split-Path` yet):",
+          "code": "Split-Path 'C:\\Logs\\app.log'\nSplit-Path 'C:\\Logs\\app.log' -Leaf\nSplit-Path 'C:\\Logs\\app.log' -Qualifier\nSplit-Path 'C:\\Logs\\app.log' -IsAbsolute",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Split-Path.md",
+          "tryIt": false,
+          "after": "On Windows these give **C:\\Logs**, **app.log**, **C:** and **True**."
+        },
+        {
+          "type": "text",
+          "title": "Absolute, relative and UNC paths",
+          "md": "An **absolute** path starts at the top: a drive (`C:\\Logs\\app.log`) or a network share. A **relative** path starts from where you are now: `.\\app.log` is *here*, `..\\app.log` is *one folder up*. A **UNC** path names a file on another computer: `\\\\server\\share\\folder\\file.txt` (two backslashes, the server, the share). Scripts that must work from any folder use absolute paths or build them with `Join-Path`; scripts you run in your own folder can use relative ones.\n\nIn a script, `$PSScriptRoot` is the folder the script itself lives in, which gives you a reliable starting point. You will meet it again in the automatic variables lesson.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Redirection.md"
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `>` replaces a file, `>>` appends, `2>` writes errors, `*>` writes every stream, `2>&1` merges errors into the output\n- `>` is the same as `Out-File` with no extra parameters\n- `Split-Path`: parent by default, `-Leaf` (name), `-Qualifier` (drive), `-IsAbsolute`\n- `-Extension` and `-LeafBase` are PowerShell 7 only\n- `Join-Path` builds a path, `Split-Path` takes it apart\n- UNC: `\\\\server\\share`; absolute starts at a drive, relative starts here",
+          "source": "app"
+        }
+      ]
     }
   ],
   "quiz": [
@@ -2693,6 +2756,76 @@
           "says": "`old` must be gone and `C:\\Temp` must stay."
         }
       ]
+    },
+    {
+      "id": "s02-x-l9a",
+      "lesson": "s02-l9",
+      "q": "`'new' > log.txt` runs on a file that already has three lines. What does the file hold afterwards?",
+      "options": [
+        "Only `new`",
+        "The three lines, then `new`",
+        "`new`, then the three lines",
+        "Nothing: `>` cannot write to an existing file"
+      ],
+      "answer": 0,
+      "explain": "`>` replaces the file's contents. `>>` would add `new` to the end.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Redirection.md"
+    },
+    {
+      "id": "s02-x-l9b",
+      "lesson": "s02-l9",
+      "q": "Which operator adds output to the end of a file without removing what is there?",
+      "options": [
+        "`>>`",
+        "`>`",
+        "`2>`",
+        "`|>`"
+      ],
+      "answer": 0,
+      "explain": "One arrow replaces, two arrows add.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Redirection.md"
+    },
+    {
+      "id": "s02-x-l9c",
+      "lesson": "s02-l9",
+      "q": "What does `2>` send to a file?",
+      "options": [
+        "The error messages",
+        "The normal output",
+        "Everything the command prints",
+        "The last two lines of output"
+      ],
+      "answer": 0,
+      "explain": "Stream 2 is the error stream. `*>` sends every stream.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Redirection.md"
+    },
+    {
+      "id": "s02-x-l9d",
+      "lesson": "s02-l9",
+      "q": "`Split-Path 'C:\\Logs\\app.log' -Leaf` gives:",
+      "options": [
+        "`app.log`",
+        "`C:\\Logs`",
+        "`C:`",
+        "`.log`"
+      ],
+      "answer": 0,
+      "explain": "-Leaf is the last part of the path. With no switch you get the parent, `C:\\Logs`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Split-Path.md"
+    },
+    {
+      "id": "s02-x-l9e",
+      "lesson": "s02-l9",
+      "q": "A script must run on a PC that has only Windows PowerShell 5.1. Which `Split-Path` switch is **not** available there?",
+      "options": [
+        "`-Extension`",
+        "`-Leaf`",
+        "`-Qualifier`",
+        "`-IsAbsolute`"
+      ],
+      "answer": 0,
+      "explain": "`-Extension` and `-LeafBase` were added in PowerShell 7. On 5.1 use the file object's `.Extension` and `.BaseName`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Split-Path.md"
     }
   ],
   "exams": [

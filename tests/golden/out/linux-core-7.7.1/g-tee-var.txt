@@ -1,0 +1,13 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-tee-var
+# cmd: 1,2,3,4 | Tee-Object -Variable all | Measure-Object -Sum\n$all.Count
+
+
+Count             : 4
+Average           : 
+Sum               : 10
+Maximum           : 
+Minimum           : 
+StandardDeviation : 
+Property          : 
+
+4

@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-redir-err
+# cmd: Get-Item C:\ps-test\missing.txt 2> C:\ps-test\err.txt\nGet-Content C:\ps-test\err.txt
+
+Get-Item: Cannot find path 'C:\ps-test\missing.txt' because it does not exist.

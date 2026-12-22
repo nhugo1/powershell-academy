@@ -115,3 +115,6 @@ Section 14 (listed after section 8, unlocked when section 8's exam is passed) bu
 
 ## Daily drill (v0.19.0)
 `#/drill` (the "Daily drill" pill on Learn): 6 typed questions drawn from lessons you have finished, across sections, least recently practised first, skipping anything already waiting in Review. Right = 3 XP; wrong = the item joins Review (back tomorrow). 30 right answers earn a badge. Drill timestamps are kept in `state.drill`.
+
+## Skills-list coverage, Part A (v0.20.0)
+Added from a "beginner to intermediate" skills list: s01-l8 aliases, approved verbs and history; s02-l9 redirection and `Split-Path`; s03-l7 `-First/-Last/-Skip/-Unique`, `Tee-Object`, `Out-GridView`; s04-l10 escapes, line breaks, here-strings; s04-l11 the `-f` operator and `-is`/`-as`; s04-l12 environment and automatic variables. Each has multiple-choice exam questions. Examples the practice terminal cannot run yet are shown for reading, with real PowerShell 7.7.1 output where it runs on Linux (golden cases `g-getalias` ... `g-autovars`).

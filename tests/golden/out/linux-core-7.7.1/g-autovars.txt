@@ -1,0 +1,7 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-autovars
+# cmd: $env:USERNAME\n$env:COMPUTERNAME\nGet-Date | Out-Null\n$?\n1,2,3 | ForEach-Object { $PSItem * 2 }
+
+True
+2
+4
+6

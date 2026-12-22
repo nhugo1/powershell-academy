@@ -1,0 +1,8 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-format
+# cmd: '{0} has {1} files' -f 'Logs', 4\n'{0:N2}' -f 3.14159\n'{0:P0}' -f 0.256\n'{0:N1} GB' -f (5368709120 / 1GB)\n'{0,-8}|{1,6}' -f 'Name', 'Size'
+
+Logs has 4 files
+3.14
+26%
+5.0 GB
+Name    |  Size

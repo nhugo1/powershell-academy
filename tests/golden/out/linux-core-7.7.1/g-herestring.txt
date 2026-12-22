@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-herestring
+# cmd: $name = 'Sam'\n$msg = @"\nHi $name,\nyour ticket is 'resolved'.\n"@\n$msg
+
+Hi Sam,
+your ticket is 'resolved'.

@@ -1,0 +1,10 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-getverb
+# cmd: Get-Verb Get, Set, Test
+
+
+Verb AliasPrefix Group      Description
+---- ----------- -----      -----------
+Get  g           Common     Specifies an action that retrieves a resource
+Set  s           Common     Replaces data on an existing resource or creates a resource that contains some data
+Test t           Diagnostic Verifies the operation or consistency of a resource
+

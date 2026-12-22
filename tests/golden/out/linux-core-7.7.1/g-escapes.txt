@@ -1,0 +1,6 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-escapes
+# cmd: $site = 'HQ'\n"Site:`t$site`nCost: `$5"\n'Site:`t$site'
+
+Site:	HQ
+Cost: $5
+Site:`t$site

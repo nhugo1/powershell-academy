@@ -1,0 +1,7 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-isas
+# cmd: 5 -is [int]\n'5' -is [int]\n'5' -as [int]\n'abc' -as [int]\n($null -eq ('abc' -as [int]))
+
+True
+False
+5
+True

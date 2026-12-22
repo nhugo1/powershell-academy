@@ -1,0 +1,13 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-trim-list
+# cmd: 1..10 | Select-Object -First 3\n1..10 | Select-Object -Last 2\n1..10 | Select-Object -Skip 8\n'b','a','b','c','a' | Select-Object -Unique
+
+1
+2
+3
+9
+10
+9
+10
+b
+a
+c

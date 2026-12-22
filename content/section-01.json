@@ -882,6 +882,69 @@
           ]
         }
       ]
+    },
+    {
+      "id": "s01-l8",
+      "title": "Aliases, approved verbs and history",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Nicknames for commands",
+          "md": "An **alias** is a nickname for a command. You already used some without knowing: `ls` and `dir` run `Get-ChildItem`, `cd` runs `Set-Location`, `cat` runs `Get-Content`, `cp` runs `Copy-Item`, `mv` runs `Move-Item`, `rm` runs `Remove-Item`. Two odd-looking ones are used constantly in scripts you will read: **`?`** is `Where-Object` and **`%`** is `ForEach-Object`.\n\nMicrosoft's docs say the built-in aliases include `cd` and `chdir` for `Set-Location`, and `ls` and `dir` for `Get-ChildItem` on Windows. **Not every alias exists everywhere**: on Linux and macOS some nicknames such as `ls` are left out so they can run the system's own tools. Never assume; ask PowerShell.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Aliases.md"
+        },
+        {
+          "type": "idea",
+          "title": "Nicknames at a party",
+          "md": "At a party you call your friend *Sam* instead of *Samantha Rodriguez-Wells*. Quick, friendly, and everyone present understands. But in a **formal letter** you write the full name, because the reader may not know the nickname.\n\nAliases work the same way. At the console, nicknames save typing. In a **script** other people (and future you) will read, write the full command name, so nobody has to guess what `%` means. Script checkers such as PSScriptAnalyzer even have a rule that warns about aliases in scripts.\n\n**Memory trick:** *nicknames to talk, full names to write.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Ask what a nickname means",
+          "md": "`Get-Alias` turns a nickname into the real command. (This is real PowerShell 7.7.1 on Linux, where `gci` exists; on Windows `ls` and `dir` work too.)",
+          "code": "Get-Alias gci",
+          "source": "golden:g-getalias",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\nCommandType     Name                                               Version    Source\n-----------     ----                                               -------    ------\nAlias           gci -> Get-ChildItem                                          \n```"
+        },
+        {
+          "type": "code",
+          "title": "Ask for all nicknames of a command",
+          "md": "The other direction: *which nicknames does this command have?* Use `-Definition`. On Windows the list for `Get-ChildItem` includes `dir`, `gci` and `ls`.",
+          "code": "Get-Alias -Definition Get-ChildItem",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Alias.md",
+          "tryIt": false,
+          "after": "On Windows PowerShell 5.1 and PowerShell 7 this lists **dir**, **gci** and **ls**. (The practice terminal does not run `Get-Alias`.)"
+        },
+        {
+          "type": "text",
+          "title": "Approved verbs",
+          "md": "Every cmdlet is `Verb-Noun`, and the verb comes from a list of **approved verbs**. `Get-Verb` shows the list, with a *group* for each (Common, Data, Lifecycle, Diagnostic, Communications, Security, Other). Microsoft recommends function names use an approved verb: commands with an unapproved verb still run, but importing a module that has one shows a warning.\n\nWhy it matters to you: when you name your own functions (`Get-ReadyFiles`, `Move-Screenshots`), pick the verb that matches what it does: **Get** reads, **Set** changes, **New** creates, **Remove** deletes, **Test** returns true or false, **Move**, **Copy**, **Start**, **Stop**. If you can't find a verb, run `Get-Verb`.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Verb.md"
+        },
+        {
+          "type": "code",
+          "title": "The verb list",
+          "md": "Ask for a few verbs and see their group:",
+          "code": "Get-Verb Get, Set, Test",
+          "source": "golden:g-getverb",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\nVerb AliasPrefix Group      Description\n---- ----------- -----      -----------\nGet  g           Common     Specifies an action that retrieves a resource\nSet  s           Common     Replaces data on an existing resource or creates a resource that contains some data\nTest t           Diagnostic Verifies the operation or consistency of a resource\n```"
+        },
+        {
+          "type": "text",
+          "title": "History: what did I type?",
+          "md": "PowerShell remembers what you typed in two ways. The **session history** (`Get-History`) lists the commands from **this window only** and is gone when you close it. The **PSReadLine history** is a file shared by all your sessions: it is what the **Up arrow** and **Ctrl+R** search use, and it stays after you close the window.\n\nFor a help desk tech this is a lifesaver: *\"what exactly did I run an hour ago?\"* Press **Up** to bring a command back, edit it and run it again. And **Tab** completes command names, parameter names and paths, so you rarely type a long name in full.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_History.md"
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- An alias is a nickname: `ls`, `dir` (Get-ChildItem), `cd`, `cat`, `cp`, `mv`, `rm`, `?` (Where-Object), `%` (ForEach-Object)\n- `Get-Alias gci` shows the real command; `Get-Alias -Definition Get-ChildItem` shows its nicknames\n- Aliases differ by platform: check before relying on one\n- In scripts write full names\n- Approved verbs: `Get-Verb`; Get reads, Set changes, New creates, Remove deletes, Test checks\n- `Get-History` is this window; Up arrow and Ctrl+R use the saved PSReadLine history; Tab completes",
+          "source": "app"
+        }
+      ]
     }
   ],
   "quiz": [
@@ -2240,6 +2303,76 @@
           "says": "Use `Get-Content`"
         }
       ]
+    },
+    {
+      "id": "s01-x-l8a",
+      "lesson": "s01-l8",
+      "q": "In a script that other people will read, which is the better choice?",
+      "options": [
+        "Write `Where-Object` in full",
+        "Write `?` because it is shorter",
+        "Write `wo` because it is unique",
+        "Either; aliases are always identical everywhere"
+      ],
+      "answer": 0,
+      "explain": "Aliases are nicknames for typing at the console. Full names make a script readable, and some aliases do not exist on every platform.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Aliases.md"
+    },
+    {
+      "id": "s01-x-l8b",
+      "lesson": "s01-l8",
+      "q": "Which alias runs `ForEach-Object`?",
+      "options": [
+        "`%`",
+        "`?`",
+        "`&`",
+        "`$_`"
+      ],
+      "answer": 0,
+      "explain": "`%` is `ForEach-Object` and `?` is `Where-Object`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Aliases.md"
+    },
+    {
+      "id": "s01-x-l8c",
+      "lesson": "s01-l8",
+      "q": "Which command lists the nicknames of `Get-ChildItem`?",
+      "options": [
+        "`Get-Alias -Definition Get-ChildItem`",
+        "`Get-Verb Get-ChildItem`",
+        "`Get-Command -Alias`",
+        "`Get-History Get-ChildItem`"
+      ],
+      "answer": 0,
+      "explain": "`-Definition` asks the question in reverse: which aliases point at this command?",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Alias.md"
+    },
+    {
+      "id": "s01-x-l8d",
+      "lesson": "s01-l8",
+      "q": "You are writing a function that gives back `True` or `False`. Which verb fits best?",
+      "options": [
+        "`Test`",
+        "`Return`",
+        "`Make`",
+        "`Check`"
+      ],
+      "answer": 0,
+      "explain": "`Test` is the approved verb for checks that give true or false. Run `Get-Verb` to see the list.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Verb.md"
+    },
+    {
+      "id": "s01-x-l8e",
+      "lesson": "s01-l8",
+      "q": "What does `Get-History` show?",
+      "options": [
+        "The commands typed in the current PowerShell session",
+        "Every command ever typed on the PC",
+        "Only commands that failed",
+        "Only the commands in the current folder"
+      ],
+      "answer": 0,
+      "explain": "The session history is gone when you close the window. The Up arrow uses the longer PSReadLine history.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_History.md"
     }
   ],
   "exams": [

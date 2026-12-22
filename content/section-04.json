@@ -1848,6 +1848,165 @@
           "source": "app"
         }
       ]
+    },
+    {
+      "id": "s04-l10",
+      "title": "Escapes, line breaks and here-strings",
+      "steps": [
+        {
+          "type": "text",
+          "title": "The backtick: PowerShell's escape character",
+          "md": "Inside **double quotes** the backtick (`` ` ``, the key above Tab) turns the next letter into a special character: `` `n `` is a **new line**, `` `t `` a **tab**, `` `r `` a carriage return, and `` `` `` (two backticks) a real backtick. Put it before a **dollar sign** (`` `$ ``) and the dollar is printed as text instead of starting a variable, which is how you write a price like `$5` in a double-quoted string. In **single quotes** nothing is interpreted, so `'a`nb'` prints exactly those characters.\n\nThe backtick is *not* a backslash. Backslash is just a character in PowerShell, which is why Windows paths such as `C:\\Logs` need no escaping.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Special_Characters.md"
+        },
+        {
+          "type": "code",
+          "title": "Escapes in action",
+          "md": "Tabs, new lines and a literal dollar sign (real PowerShell 7.7.1):",
+          "code": "$site = 'HQ'\n\"Site:`t$site`nCost: `$5\"\n'Site:`t$site'",
+          "source": "golden:g-escapes",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\nSite:\tHQ\nCost: $5\nSite:`t$site\n```"
+        },
+        {
+          "type": "text",
+          "title": "Long commands: where can I break the line?",
+          "md": "A long command is hard to read. You may break the line **right after** a pipe (`|`), a comma, an opening brace `{` or an opening parenthesis `(`, because PowerShell can see the command is not finished. You can also end a line with a backtick (`` ` ``) to say *\"this command continues\"*, but the backtick must be the **very last character** on the line (a space after it breaks it) and it is easy to miss, so most scripts prefer breaking after a pipe or using **splatting** (a hashtable of parameters, in the next sections).",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Special_Characters.md"
+        },
+        {
+          "type": "code",
+          "title": "Breaking a pipeline",
+          "md": "The breaks after each `|` need no backtick. The result is one command:",
+          "code": "Get-ChildItem C:\\ps-test |\n  Where-Object { $_.Length -gt 0 } |\n  Sort-Object Length -Descending |\n  Select-Object -First 1 -ExpandProperty Name",
+          "source": "golden:g-break-pipe",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\ndate.csv\n```"
+        },
+        {
+          "type": "text",
+          "title": "Here-strings: a block of text",
+          "md": "A **here-string** holds several lines in one string, and quotes inside it are literal, so you never escape them. It starts with `@\"` (or `@'`) **followed by a new line**, and ends with a new line and `\"@` (or `'@`) **at the start of its line**. The double-quoted kind replaces `$variables`; the single-quoted kind prints everything exactly as typed. People use them for help text, HTML or XML blocks, SQL, and messages that contain quotes.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Quoting_Rules.md"
+        },
+        {
+          "type": "idea",
+          "title": "The sealed envelope",
+          "md": "A normal string is a **sticky note**: one line, quotes mark each end. A here-string is a **sealed envelope**: everything between the flaps is the message, however many lines and quotes. The rule that trips beginners: the **closing `\"@` must be the first thing on its line**. Indent it and PowerShell never finds the end.\n\n**Memory trick:** *`@\"` opens on its own line, `\"@` closes at the left edge.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "A multi-line message",
+          "md": "The double-quoted here-string fills in `$name`; single quotes inside need no escape:",
+          "code": "$name = 'Sam'\n$msg = @\"\nHi $name,\nyour ticket is 'resolved'.\n\"@\n$msg",
+          "source": "golden:g-herestring",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\nHi Sam,\nyour ticket is 'resolved'.\n```"
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- Backtick escapes (double quotes only): `` `n `` new line, `` `t `` tab, `` `$ `` literal dollar, ` `` ` literal backtick\n- Single quotes print everything literally\n- Break long lines after `|`, `,`, `{` or `(`; a backtick at the very end of a line also works\n- Here-strings: `@\"` + new line ... new line + `\"@` at the left edge; `@'...'@` does not replace variables",
+          "source": "app"
+        }
+      ]
+    },
+    {
+      "id": "s04-l11",
+      "title": "Fill-in text with -f, and type checks",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Fill-in-the-blanks text: the -f operator",
+          "md": "The **format operator** `-f` fills numbered blanks in a template: `'{0} has {1} files' -f 'Logs', 4` gives `Logs has 4 files`. The blanks are `{0}`, `{1}` and so on, numbered from **zero**, and the values after `-f` are separated by commas. You can add a format after a colon: `{0:N2}` is a number with two decimals and thousands separators, `{0:P0}` a percentage, `{0:yyyy-MM-dd}` a date. A number after a comma sets the **width**: `{0,-10}` pads to 10 characters, left-aligned, which lines up columns in a report.\n\nWhy use it instead of `\"$a has $b\"`? When you need **rounding, padding or dates**, `-f` is cleaner than building the text by hand.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Operators.md"
+        },
+        {
+          "type": "idea",
+          "title": "A form letter",
+          "md": "A **form letter** says *\"Dear {0}, your balance is {1}\"* and the clerk fills in each blank. The letter never changes, only the details. `-f` is the clerk: template on the left, details on the right, in blank-number order.\n\n**Memory trick:** *counting starts at zero; a colon adds a format; a comma adds width.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Fill in the blanks",
+          "md": "Text, number and percentage formats, and a size converted with `1GB` (PowerShell understands `1KB`, `1MB`, `1GB`):",
+          "code": "'{0} has {1} files' -f 'Logs', 4\n'{0:N2}' -f 3.14159\n'{0:P0}' -f 0.256\n'{0:N1} GB' -f (5368709120 / 1GB)\n'{0,-8}|{1,6}' -f 'Name', 'Size'",
+          "source": "golden:g-format",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\nLogs has 4 files\n3.14\n26%\n5.0 GB\nName    |  Size\n```"
+        },
+        {
+          "type": "text",
+          "title": "Is it this type? Can I convert it?",
+          "md": "`-is` asks *\"is this value of that type?\"* and answers `True` or `False`: `5 -is [int]`, `'5' -is [string]`. `-isnot` is the opposite. `-as` **tries to convert** and gives `$null` when it cannot, instead of an error: `'5' -as [int]` is the number 5, and `'abc' -as [int]` is `$null`. Compare with the cast `[int]'abc'`, which stops with an error. That makes `-as` useful for checking input: *if the conversion gives `$null`, the text was not a number.*",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Operators.md"
+        },
+        {
+          "type": "code",
+          "title": "Test and convert",
+          "md": "Type checks and a safe conversion:",
+          "code": "5 -is [int]\n'5' -is [int]\n'5' -as [int]\n'abc' -as [int]\n($null -eq ('abc' -as [int]))",
+          "source": "golden:g-isas",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\nTrue\nFalse\n5\nTrue\n```"
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `'{0} {1}' -f a, b` fills numbered blanks (from 0)\n- `{0:N2}` number, `{0:P0}` percent, `{0:yyyy-MM-dd}` date, `{0,-10}` width\n- `1KB`, `1MB`, `1GB` are built-in sizes\n- `-is` / `-isnot` test a type; `-as` converts or gives `$null`; `[int]'abc'` is an error",
+          "source": "app"
+        }
+      ]
+    },
+    {
+      "id": "s04-l12",
+      "title": "Environment and automatic variables",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Variables that already exist",
+          "md": "PowerShell sets up variables for you. **Environment variables** describe the Windows session and live in the `Env:` drive: `$env:USERNAME` (who is signed in), `$env:COMPUTERNAME` (this PC), `$env:TEMP` (the temp folder), `$env:USERPROFILE` (the user's folder) and `$env:Path` (folders searched for programs, separated by semicolons on Windows). `Get-ChildItem Env:` lists them all. A script that uses `$env:COMPUTERNAME` in a report works on every PC without being edited.\n\n**Automatic variables** are set by PowerShell itself while it runs, and you can read them but should not change them.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Environment_Variables.md"
+        },
+        {
+          "type": "text",
+          "title": "The automatic variables worth knowing",
+          "md": "- **`$_`** and **`$PSItem`**: the current item in `Where-Object` and `ForEach-Object` (two names for the same thing).\n- **`$?`**: `True` if the last command succeeded, `False` if it failed.\n- **`$LASTEXITCODE`**: the exit code of the last **program** (not cmdlet) you ran, such as `ping` or `ipconfig`. `0` usually means success.\n- **`$Error`**: a list of recent errors, newest first, so `$Error[0]` is the last one.\n- **`$args`**: the unnamed values passed to a script or function.\n- **`$PSScriptRoot`**: the folder the running script is in. Empty at the console.\n- **`$PSCommandPath`**: the full path of the running script.\n- **`$PWD`** and **`$HOME`**: the current folder and your home folder.\n- **`$PROFILE`**: the path of your PowerShell startup file.\n- **`$Matches`**: the result of the last `-match`.\n- **`$null`**, **`$true`**, **`$false`**: the built-in values.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Automatic_Variables.md"
+        },
+        {
+          "type": "idea",
+          "title": "The dashboard of a car",
+          "md": "You do not build a car's dashboard: the speed, fuel and warning lights are **already wired up**, you just read them. Automatic variables are the dashboard of PowerShell. `$?` is the warning light that says *the last command failed*. `$PSScriptRoot` is the GPS that says *this script lives here*. `$env:COMPUTERNAME` is the number plate.\n\nOne rule: **read the dashboard, do not rewire it.** Do not assign to `$PSItem`, `$args` or `$Matches`; PowerShell owns them.\n\n**Memory trick:** *`$?` did it work, `$_` this one, `$args` what was handed in, `$PSScriptRoot` where am I.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Read the dashboard",
+          "md": "The user, the computer, and whether the last command worked:",
+          "code": "$env:USERNAME\n$env:COMPUTERNAME\nGet-Date | Out-Null\n$?\n1,2,3 | ForEach-Object { $PSItem * 2 }",
+          "source": "golden:g-autovars",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\nTrue\n2\n4\n6\n```"
+        },
+        {
+          "type": "code",
+          "title": "Exit codes of programs",
+          "md": "`$LASTEXITCODE` is for programs. `ping` returns `0` when it got an answer. (Windows example; the practice terminal does not run it.)",
+          "code": "ping -n 1 localhost | Out-Null\n$LASTEXITCODE",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Automatic_Variables.md",
+          "tryIt": false,
+          "after": "`0` means the last program reported success; `$?` is `True`."
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `$env:USERNAME`, `$env:COMPUTERNAME`, `$env:TEMP`, `$env:Path`; `Get-ChildItem Env:` lists all\n- `$_` = `$PSItem` = the current item\n- `$?` last command worked? `$LASTEXITCODE` last program's code\n- `$Error[0]` last error; `$args` handed-in values; `$PSScriptRoot` script folder\n- Read automatic variables; do not assign to them",
+          "source": "app"
+        }
+      ]
     }
   ],
   "quiz": [
@@ -3607,6 +3766,216 @@
           "says": "That is not the sorted Name and Status table."
         }
       ]
+    },
+    {
+      "id": "s04-x-l10a",
+      "lesson": "s04-l10",
+      "q": "What does `\"Name:`tSam\"` print?",
+      "options": [
+        "`Name:` then a tab, then `Sam`",
+        "`Name:`tSam`, exactly as typed",
+        "`Name:` on one line and `Sam` on the next",
+        "An error"
+      ],
+      "answer": 0,
+      "explain": "In double quotes `` `t `` is a tab.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Special_Characters.md"
+    },
+    {
+      "id": "s04-x-l10b",
+      "lesson": "s04-l10",
+      "q": "How do you print the text `$5` inside a double-quoted string?",
+      "options": [
+        "`\"Cost: `$5\"`",
+        "`\"Cost: $5\"`",
+        "`\"Cost: \\$5\"`",
+        "`\"Cost: %5\"`"
+      ],
+      "answer": 0,
+      "explain": "A backtick before the dollar sign stops PowerShell reading `$5` as a variable. Backslash is not an escape character in PowerShell.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Special_Characters.md"
+    },
+    {
+      "id": "s04-x-l10c",
+      "lesson": "s04-l10",
+      "q": "Where may a long command be broken onto the next line without a backtick?",
+      "options": [
+        "Right after a pipe `|`",
+        "In the middle of a parameter name",
+        "Right after a variable name",
+        "Anywhere, PowerShell ignores line breaks"
+      ],
+      "answer": 0,
+      "explain": "After `|`, `,`, `{` or `(` PowerShell can see the command is unfinished.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Special_Characters.md"
+    },
+    {
+      "id": "s04-x-l10d",
+      "lesson": "s04-l10",
+      "q": "A here-string will not close. What is the most likely cause?",
+      "options": [
+        "The closing `\"@` is not at the very start of its line",
+        "It has more than two lines",
+        "It contains a quotation mark",
+        "It uses a variable"
+      ],
+      "answer": 0,
+      "explain": "The closing mark must be the first thing on its line. Quotes and variables inside are fine.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Quoting_Rules.md"
+    },
+    {
+      "id": "s04-x-l10e",
+      "lesson": "s04-l10",
+      "q": "What is the difference between `@\"...\"@` and `@'...'@`?",
+      "options": [
+        "The double-quoted one replaces `$variables`; the single-quoted one does not",
+        "The single-quoted one allows several lines",
+        "The double-quoted one cannot contain quotes",
+        "There is no difference"
+      ],
+      "answer": 0,
+      "explain": "Like ordinary strings, double quotes expand variables and single quotes do not.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Quoting_Rules.md"
+    },
+    {
+      "id": "s04-x-l11a",
+      "lesson": "s04-l11",
+      "q": "What does `'{1} then {0}' -f 'A', 'B'` give?",
+      "options": [
+        "`B then A`",
+        "`A then B`",
+        "`{1} then {0}`",
+        "An error"
+      ],
+      "answer": 0,
+      "explain": "The blank numbers choose which value goes where; counting starts at zero.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Operators.md"
+    },
+    {
+      "id": "s04-x-l11b",
+      "lesson": "s04-l11",
+      "q": "Which format shows `3.14159` as `3.14`?",
+      "options": [
+        "`'{0:N2}' -f 3.14159`",
+        "`'{0:P2}' -f 3.14159`",
+        "`'{2}' -f 3.14159`",
+        "`'{0:D2}' -f 3.14159`"
+      ],
+      "answer": 0,
+      "explain": "N2 is a number with two decimals. P is a percentage.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Operators.md"
+    },
+    {
+      "id": "s04-x-l11c",
+      "lesson": "s04-l11",
+      "q": "`'abc' -as [int]` gives:",
+      "options": [
+        "`$null`",
+        "An error",
+        "`0`",
+        "`'abc'`"
+      ],
+      "answer": 0,
+      "explain": "-as returns `$null` when the conversion fails. The cast `[int]'abc'` is the one that errors.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Operators.md"
+    },
+    {
+      "id": "s04-x-l11d",
+      "lesson": "s04-l11",
+      "q": "How many bytes is `1GB` in PowerShell?",
+      "options": [
+        "`1073741824`",
+        "`1000000000`",
+        "`1048576`",
+        "`1024`"
+      ],
+      "answer": 0,
+      "explain": "PowerShell's size suffixes are powers of 1024.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Operators.md"
+    },
+    {
+      "id": "s04-x-l11e",
+      "lesson": "s04-l11",
+      "q": "Which tests whether `$x` is a number of type `[int]`?",
+      "options": [
+        "`$x -is [int]`",
+        "`$x -as [int]`",
+        "`$x -f [int]`",
+        "`[int] -is $x`"
+      ],
+      "answer": 0,
+      "explain": "-is answers True or False. -as converts.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Operators.md"
+    },
+    {
+      "id": "s04-x-l12a",
+      "lesson": "s04-l12",
+      "q": "Which variable holds the name of the computer the script is running on?",
+      "options": [
+        "`$env:COMPUTERNAME`",
+        "`$PSScriptRoot`",
+        "`$args`",
+        "`$HOME`"
+      ],
+      "answer": 0,
+      "explain": "Environment variables live in the `Env:` drive.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Environment_Variables.md"
+    },
+    {
+      "id": "s04-x-l12b",
+      "lesson": "s04-l12",
+      "q": "What does `$?` tell you?",
+      "options": [
+        "Whether the last command succeeded",
+        "The current folder",
+        "The last error message",
+        "The number of arguments"
+      ],
+      "answer": 0,
+      "explain": "`$?` is `True` or `False`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Automatic_Variables.md"
+    },
+    {
+      "id": "s04-x-l12c",
+      "lesson": "s04-l12",
+      "q": "Which holds the folder that the running script file is in?",
+      "options": [
+        "`$PSScriptRoot`",
+        "`$PWD`",
+        "`$PROFILE`",
+        "`$args`"
+      ],
+      "answer": 0,
+      "explain": "`$PWD` is the folder you are in; `$PSScriptRoot` is where the script lives.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Automatic_Variables.md"
+    },
+    {
+      "id": "s04-x-l12d",
+      "lesson": "s04-l12",
+      "q": "After running the program `ping`, where do you find its exit code?",
+      "options": [
+        "`$LASTEXITCODE`",
+        "`$?`",
+        "`$Error[0]`",
+        "`$Matches`"
+      ],
+      "answer": 0,
+      "explain": "`$LASTEXITCODE` is for programs. `$?` is for the last command of any kind.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Automatic_Variables.md"
+    },
+    {
+      "id": "s04-x-l12e",
+      "lesson": "s04-l12",
+      "q": "Which is **true** of automatic variables such as `$args` and `$PSItem`?",
+      "options": [
+        "PowerShell sets them; you read them rather than assign to them",
+        "You must create them first",
+        "They only exist on Linux",
+        "They are deleted after one command"
+      ],
+      "answer": 0,
+      "explain": "Treat them as read-only dashboard readings.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Automatic_Variables.md"
     }
   ],
   "exams": [

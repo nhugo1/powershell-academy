@@ -1004,6 +1004,60 @@
           "source": "app"
         }
       ]
+    },
+    {
+      "id": "s03-l7",
+      "title": "Trimming lists and Tee-Object",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Trimming a list",
+          "md": "Pipelines often give you more than you want. `Select-Object` has switches that trim the list: **`-First 3`** keeps the first three items, **`-Last 3`** the last three, **`-Skip 2`** throws away the first two, and **`-Unique`** keeps one of each value. `Sort-Object -Unique` sorts and removes repeats in one go. Because they act on the **objects** in the pipeline, they work on files, processes and services just as on numbers.\n\nA typical help desk use: *which different error IDs appeared in this log?* Pick the property, then `-Unique`. Put **`Select-Object -First`** early when you only want a peek, and the pipeline stops sooner.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Select-Object.md"
+        },
+        {
+          "type": "idea",
+          "title": "The guest list",
+          "md": "A **guest list** may have the same person twice because two people invited them. `-Unique` is the doorman crossing out repeats so each guest enters once. `-First 10` is *\"let the first ten in\"*, `-Skip 2` is *\"ignore the first two in the queue\"*.\n\nOrder matters: sort **first**, then take `-First` or `-Last`. *The biggest three* means `Sort-Object ... -Descending | Select-Object -First 3`.\n\n**Memory trick:** *sort, then trim; unique removes repeats.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "First, last, skip, unique",
+          "md": "Four ways to trim a list of numbers and words:",
+          "code": "1..10 | Select-Object -First 3\n1..10 | Select-Object -Last 2\n1..10 | Select-Object -Skip 8\n'b','a','b','c','a' | Select-Object -Unique",
+          "source": "golden:g-trim-list",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\n1\n2\n3\n9\n10\n9\n10\nb\na\nc\n```"
+        },
+        {
+          "type": "text",
+          "title": "Peek in the middle of a pipeline",
+          "md": "`Tee-Object` is a **T-junction** in a pipe: the output goes **two ways at once**, into a file (`-FilePath`) or a variable (`-Variable`) *and* onwards down the pipeline. If it is the last command, the output is shown on screen as usual. Use it to save a copy of the results while the pipeline carries on, for example to log what a script found and still filter it afterwards. It does not support `-WhatIf`, so be careful which file you name.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Tee-Object.md"
+        },
+        {
+          "type": "code",
+          "title": "Keep a copy as you go",
+          "md": "The variable `$all` receives every item, and the pipeline still counts them:",
+          "code": "1,2,3,4 | Tee-Object -Variable all | Measure-Object -Sum\n$all.Count",
+          "source": "golden:g-tee-var",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\nCount             : 4\nAverage           : \nSum               : 10\nMaximum           : \nMinimum           : \nStandardDeviation : \nProperty          : \n\n4\n```"
+        },
+        {
+          "type": "text",
+          "title": "Out-GridView: a table you can click",
+          "md": "`Out-GridView` shows results in a **separate window** you can sort and filter with the mouse. It only exists on **Windows** (it was missing from early PowerShell 7 and came back in PowerShell 7), and it is for a person at a screen, never for a script that runs unattended or over remoting. For files and tickets, `Export-Csv` or `Format-Table` is the dependable choice.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Out-GridView.md"
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `Select-Object -First n`, `-Last n`, `-Skip n`, `-Unique`\n- Sort first, then take the first or last few\n- `Tee-Object -Variable x` / `-FilePath f` saves a copy and passes the items on\n- `Out-GridView` is a Windows-only window for people, not for scripts",
+          "source": "app"
+        }
+      ]
     }
   ],
   "quiz": [
@@ -2453,6 +2507,76 @@
           "says": "That is not the Documents files grouped by Extension."
         }
       ]
+    },
+    {
+      "id": "s03-x-l7a",
+      "lesson": "s03-l7",
+      "q": "Which gives the three **largest** files in a folder?",
+      "options": [
+        "`Get-ChildItem | Sort-Object Length -Descending | Select-Object -First 3`",
+        "`Get-ChildItem | Select-Object -First 3 | Sort-Object Length`",
+        "`Get-ChildItem | Select-Object -Last 3`",
+        "`Get-ChildItem | Sort-Object Length | Select-Object -Skip 3`"
+      ],
+      "answer": 0,
+      "explain": "Sort first, biggest at the top, then take the first three.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Select-Object.md"
+    },
+    {
+      "id": "s03-x-l7b",
+      "lesson": "s03-l7",
+      "q": "`'a','b','a','c' | Select-Object -Unique` gives:",
+      "options": [
+        "`a`, `b`, `c`",
+        "`a`, `a`",
+        "`b`, `c`",
+        "`a`, `b`, `a`, `c`"
+      ],
+      "answer": 0,
+      "explain": "-Unique keeps one of each value.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Select-Object.md"
+    },
+    {
+      "id": "s03-x-l7c",
+      "lesson": "s03-l7",
+      "q": "What does `Tee-Object -FilePath out.txt` do in the middle of a pipeline?",
+      "options": [
+        "Saves a copy to the file and passes the items on",
+        "Stops the pipeline after writing the file",
+        "Sends the items only to the file",
+        "Deletes the file when the pipeline ends"
+      ],
+      "answer": 0,
+      "explain": "The output goes two ways: into the file and onward.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Tee-Object.md"
+    },
+    {
+      "id": "s03-x-l7d",
+      "lesson": "s03-l7",
+      "q": "`1..10 | Select-Object -Skip 8` gives:",
+      "options": [
+        "`9` and `10`",
+        "`1` and `2`",
+        "`8`, `9` and `10`",
+        "`1` to `8`"
+      ],
+      "answer": 0,
+      "explain": "-Skip 8 throws away the first eight items.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Select-Object.md"
+    },
+    {
+      "id": "s03-x-l7e",
+      "lesson": "s03-l7",
+      "q": "Why should a scheduled, unattended script not use `Out-GridView`?",
+      "options": [
+        "It opens a window for a person, and it only exists on Windows",
+        "It is slower than `Format-Table`",
+        "It deletes the results",
+        "It only works with text"
+      ],
+      "answer": 0,
+      "explain": "Use `Export-Csv` or a log file for scripts.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Out-GridView.md"
     }
   ],
   "exams": [

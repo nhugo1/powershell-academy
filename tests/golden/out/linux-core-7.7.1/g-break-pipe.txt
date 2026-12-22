@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-break-pipe
+# cmd: Get-ChildItem C:\ps-test |\n  Where-Object { $_.Length -gt 0 } |\n  Sort-Object Length -Descending |\n  Select-Object -First 1 -ExpandProperty Name
+
+date.csv

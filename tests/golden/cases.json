@@ -1360,5 +1360,66 @@
  {
   "id": "g-underscore",
   "cmd": "$date = '12-18-26'\n$n = 3\n\"$date_$n\""
+ },
+ {
+  "id": "g-getalias",
+  "cmd": "Get-Alias gci",
+  "sim": false
+ },
+ {
+  "id": "g-getverb",
+  "cmd": "Get-Verb Get, Set, Test",
+  "sim": false
+ },
+ {
+  "id": "g-redir-append",
+  "cmd": "'first' > C:\\ps-test\\log.txt\n'second' >> C:\\ps-test\\log.txt\nGet-Content C:\\ps-test\\log.txt",
+  "sim": false,
+  "real": true
+ },
+ {
+  "id": "g-redir-err",
+  "cmd": "Get-Item C:\\ps-test\\missing.txt 2> C:\\ps-test\\err.txt\nGet-Content C:\\ps-test\\err.txt",
+  "sim": false,
+  "real": true
+ },
+ {
+  "id": "g-trim-list",
+  "cmd": "1..10 | Select-Object -First 3\n1..10 | Select-Object -Last 2\n1..10 | Select-Object -Skip 8\n'b','a','b','c','a' | Select-Object -Unique"
+ },
+ {
+  "id": "g-tee-var",
+  "cmd": "1,2,3,4 | Tee-Object -Variable all | Measure-Object -Sum\n$all.Count",
+  "sim": false
+ },
+ {
+  "id": "g-escapes",
+  "cmd": "$site = 'HQ'\n\"Site:`t$site`nCost: `$5\"\n'Site:`t$site'"
+ },
+ {
+  "id": "g-break-pipe",
+  "cmd": "Get-ChildItem C:\\ps-test |\n  Where-Object { $_.Length -gt 0 } |\n  Sort-Object Length -Descending |\n  Select-Object -First 1 -ExpandProperty Name",
+  "real": true,
+ "sim": false
+ },
+ {
+  "id": "g-herestring",
+  "cmd": "$name = 'Sam'\n$msg = @\"\nHi $name,\nyour ticket is 'resolved'.\n\"@\n$msg",
+  "sim": false
+ },
+ {
+  "id": "g-format",
+  "cmd": "'{0} has {1} files' -f 'Logs', 4\n'{0:N2}' -f 3.14159\n'{0:P0}' -f 0.256\n'{0:N1} GB' -f (5368709120 / 1GB)\n'{0,-8}|{1,6}' -f 'Name', 'Size'",
+  "sim": false
+ },
+ {
+  "id": "g-isas",
+  "cmd": "5 -is [int]\n'5' -is [int]\n'5' -as [int]\n'abc' -as [int]\n($null -eq ('abc' -as [int]))",
+  "sim": false
+ },
+ {
+  "id": "g-autovars",
+  "cmd": "$env:USERNAME\n$env:COMPUTERNAME\nGet-Date | Out-Null\n$?\n1,2,3 | ForEach-Object { $PSItem * 2 }",
+  "sim": false
  }
 ]

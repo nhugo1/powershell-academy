@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-redir-append
+# cmd: 'first' > C:\ps-test\log.txt\n'second' >> C:\ps-test\log.txt\nGet-Content C:\ps-test\log.txt
+
+first
+second
