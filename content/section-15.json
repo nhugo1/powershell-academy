@@ -1,0 +1,1860 @@
+{
+  "id": "s15",
+  "number": 15,
+  "part": "B",
+  "live": true,
+  "title": "Reliable scripts",
+  "summary": "Turn functions into scripts you can trust: run them safely, choose the right output, add housekeeping, log what happened, make them safe to run twice, split them into files and modules, and see how keys and schedules work.",
+  "lessons": [
+    {
+      "id": "s06-l3",
+      "title": "Scripts and execution policy",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Script files",
+          "md": "A **script** is a text file ending in `.ps1`. To run one in the current folder, type `.\\` before its name:\n\n```\n.\\Get-ServiceLog.ps1\n```\n\nPowerShell does not run scripts from the current folder by name alone; you must give the path.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scripts.md"
+        },
+        {
+          "type": "idea",
+          "title": "Execution policy is a wet-floor sign",
+          "md": "A wet-floor sign is a good thing to have. It stops most people slipping by accident. But it isn't a locked door: someone who really wants to cross can still do it. Microsoft describes execution policy in nearly the same terms: it's **defense in depth**, not a security boundary. It helps stop scripts running *by accident*.\n\nThat tells you how to think about it. Don't treat \"policy allows it\" as proof a script is safe, and don't treat the policy as the thing that protects a client's PC from a determined attacker. It's one layer among several, and a useful one.\n\n**Memory trick:** *a sign, not a wall.* It prevents accidents. It does not make a script trustworthy.",
+          "source": "app"
+        },
+        {
+          "type": "text",
+          "title": "Execution policy",
+          "md": "The **execution policy** controls whether PowerShell runs scripts, and whether they must be signed. `Get-ExecutionPolicy` shows it.\n\nMicrosoft says it is **not a security boundary** but defense in depth: it helps stop scripts from running by accident.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md"
+        },
+        {
+          "type": "text",
+          "title": "What is the default?",
+          "md": "On Windows, Microsoft's docs say:\n\n- **Windows PowerShell 5.1**: **Restricted** on Windows clients, **RemoteSigned** on Windows Server.\n- **PowerShell 7**: the page isn't consistent. Its list of policies says **RemoteSigned** for Windows clients and servers; another part says that with no policy set, a Windows client is **Restricted**.\n\nOn Linux and macOS it is **Unrestricted** and can't be changed. A policy can also come from **Group Policy**. So never assume: check with `Get-ExecutionPolicy -List`.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md + MicrosoftDocs/PowerShell-Docs/reference/5.1/Microsoft.PowerShell.Core/About/about_Execution_Policies.md | about_Execution_Policies (5.1)"
+        },
+        {
+          "type": "idea",
+          "title": "Scopes: sticky note, drawer or building rule",
+          "md": "If you must change the policy, **scope** is how wide the change reaches. Think of three places you could leave a note. `Process` is a **sticky note on your monitor**: it lasts until you close this PowerShell window and affects nothing else. `CurrentUser` is a note in **your own drawer**: it stays, but only for you. `LocalMachine` is a **rule on the building notice board**: it applies to everyone who uses the PC.\n\nThe principle is to make the smallest change that does the job. If one task needs it, use `Process`, and when the window closes the old rule is back. Be suspicious of any instruction that goes straight to the widest scope, or to **Bypass**, which allows everything with no warnings.\n\n**Memory trick:** *smallest scope that works: Process, then CurrentUser, and LocalMachine last.*",
+          "source": "app"
+        },
+        {
+          "type": "text",
+          "title": "Scopes",
+          "md": "`Set-ExecutionPolicy` has a **-Scope**:\n\n- `Process`: only the current PowerShell session, gone when you close it\n- `CurrentUser`: only the current user\n- `LocalMachine` (the default scope): all users of the computer\n\nIf you must change it for one task, **Process** is the smallest change.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md"
+        },
+        {
+          "type": "text",
+          "title": "Bypass",
+          "md": "With the **Bypass** policy, \"nothing is blocked and there are no warnings or prompts\". Scripts from the internet that start with `Set-ExecutionPolicy Bypass` are switching off that layer of protection.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md"
+        },
+        {
+          "type": "text",
+          "title": "Help in your own scripts",
+          "md": "A comment block at the top of a function or script with `.SYNOPSIS`, `.DESCRIPTION` and `.EXAMPLE` becomes its help: `Get-Help` shows it.\n\n```\n<#\n.SYNOPSIS\nRestarts the print spooler.\n#>\n```",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comment_Based_Help.md"
+        },
+        {
+          "type": "yourturn",
+          "id": "s15-yt-l3a",
+          "title": "Type it: Show the execution policy of **every scope",
+          "task": "Show the execution policy of **every scope**.\n\n*The practice terminal cannot run this, so your answer is checked by its text.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You typed the right command",
+              "fail": "Use `Get-ExecutionPolicy -List`.",
+              "cmd": "Get-ExecutionPolicy",
+              "params": {
+                "List": true
+              }
+            }
+          ],
+          "hints": [
+            "Reading uses `Get-`.",
+            "`Get-ExecutionPolicy -List`"
+          ],
+          "solution": [
+            "Get-ExecutionPolicy -List"
+          ],
+          "explain": "-List shows each scope and its setting.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Security/Get-ExecutionPolicy.md",
+          "alternatives": [
+            [
+              "get-executionpolicy -list"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-ExecutionPolicy"
+              ],
+              "says": "use `get-executionpolicy -list`."
+            },
+            {
+              "run": [
+                "Set-ExecutionPolicy -List"
+              ],
+              "says": "use `get-executionpolicy -list`."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
+        }
+      ]
+    },
+    {
+      "id": "s06-l10",
+      "title": "Talking to the user: output, host, warning, verbose",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Six ways to say something",
+          "md": "PowerShell has separate **streams**, and each `Write-` command uses one. **`Write-Output`** puts a value on the **success stream**: it is the function's *result*, it flows down the pipeline and can be saved in a variable. **`Write-Host`** prints to the screen (it uses the information stream) and is *not* part of the result. **`Write-Warning`** prints `WARNING: ...` for something the reader should notice but that is not fatal. **`Write-Verbose`** prints `VERBOSE: ...` **only when the caller asks** with `-Verbose` (your function needs `[CmdletBinding()]`). **`Write-Error`** reports a non-terminating error. **`Read-Host`** asks the person for typed input.\n\nRule of thumb: **results go out with `Write-Output` (or just by naming the value); messages for the person go through `Write-Host`, `Write-Warning` or `Write-Verbose`.** Mixing them up is why a function's result suddenly contains extra lines.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Redirection.md"
+        },
+        {
+          "type": "idea",
+          "title": "Result versus chatter",
+          "md": "A chef hands the waiter **the dish** (the result) and also **talks to colleagues in the kitchen** (messages). The customer must only receive the dish. `Write-Output` is the dish on the pass; `Write-Host`, `Write-Warning` and `Write-Verbose` are kitchen chatter that the customer never receives, even though everyone in the room hears it.\n\n`-Verbose` is the **kitchen speaker**: switched off normally, switched on when someone wants to know what the chef is doing.\n\n**Memory trick:** *Output is the result; Host, Warning and Verbose are messages.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "What gets captured?",
+          "md": "`$r` receives only what went down the success stream. The warning and the verbose line show on screen. (Real PowerShell 7.7.1.)",
+          "code": "function Show-Streams {\n  [CmdletBinding()]\n  param()\n  Write-Output 'to the pipeline'\n  Write-Host 'to the screen'\n  Write-Warning 'careful'\n  Write-Verbose 'detail'\n}\n$r = Show-Streams\n\"captured: $r\"\nShow-Streams -Verbose",
+          "source": "golden:g-streams",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\nto the screen\nWARNING: careful\ncaptured: to the pipeline\nto the pipeline\nto the screen\nWARNING: careful\nVERBOSE: detail\n```"
+        },
+        {
+          "type": "yourturn",
+          "id": "s15-yt-l10a",
+          "title": "Type it: Print a warning that says `careful`",
+          "task": "Print a warning that says `careful`.",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You used Write-Warning",
+              "fail": "Use `Write-Warning` with the message.",
+              "cmd": "Write-Warning",
+              "has": [
+                "careful"
+              ]
+            }
+          ],
+          "hints": [
+            "The cmdlet name starts with `Write-` and ends with the word for a caution.",
+            "`Write-Warning 'text'`"
+          ],
+          "solution": [
+            "Write-Warning 'careful'"
+          ],
+          "explain": "Write-Warning prints WARNING: and the text.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Write-Warning.md",
+          "alternatives": [
+            [
+              "Write-Warning -Message careful"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Write-Host 'careful'"
+              ],
+              "says": "use `write-warning` with the message."
+            },
+            {
+              "run": [
+                "Write-Output 'careful'"
+              ],
+              "says": "use `write-warning` with the message."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `Write-Output` = the result (success stream)\n- `Write-Host` = a message on screen, not part of the result\n- `Write-Warning` prints WARNING:\n- `Write-Verbose` prints VERBOSE: only with `-Verbose` (needs `[CmdletBinding()]`)\n- `Write-Error` = a non-terminating error; `Read-Host` = ask for input",
+          "source": "app"
+        }
+      ]
+    },
+    {
+      "id": "s06-l11",
+      "title": "Script housekeeping: #Requires, transcripts, profiles, debugging",
+      "steps": [
+        {
+          "type": "text",
+          "title": "#Requires: check before you start",
+          "md": "A line at the top of a script such as **`#Requires -Version 7`** or **`#Requires -RunAsAdministrator`** or **`#Requires -Modules ActiveDirectory`** stops the script *before it runs* if the machine does not meet the need. Microsoft's docs say all `#Requires` lines apply globally and are checked first, wherever they sit in the file. It beats discovering halfway through that a command does not exist. It is also **documentation**: anyone opening the script sees what it needs.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Requires.md"
+        },
+        {
+          "type": "text",
+          "title": "Keep a record: Start-Transcript",
+          "md": "`Start-Transcript` records **everything typed and everything shown** in the session into a text file; `Stop-Transcript` ends it. By default the file is named `PowerShell_transcript.<computer>.<random>.<timestamp>.txt` and saved in the Documents folder on Windows, or use `-Path` to choose. Ideal when you are changing things on a PC and want proof of exactly what you did.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Host/Start-Transcript.md"
+        },
+        {
+          "type": "text",
+          "title": "Your startup file: the profile",
+          "md": "A **profile** is a script that runs **every time** a PowerShell window opens, for your aliases, functions and settings. `$PROFILE` holds its path. It does not exist until you create it, and Windows PowerShell 5.1 and PowerShell 7 use **different** profile files. Never put anything in it you would not want running at every start, and remember that **scheduled tasks and other people's PCs do not have your profile**, so a script that relies on it will break there.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Profiles.md"
+        },
+        {
+          "type": "text",
+          "title": "Finding bugs: breakpoints",
+          "md": "A **breakpoint** pauses a script at a line so you can look at the variables and step forward one line at a time. In the command line you set one with `Set-PSBreakpoint -Script .\\file.ps1 -Line 12`. In **Visual Studio Code** with the PowerShell extension you select a line and press **F9** to set a breakpoint (a red dot appears in the margin), then press **F5** to start debugging. Stepping through a script is the quickest way to see *which line* is wrong, far better than guessing.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/docs-conceptual/dev-cross-plat/vscode/using-vscode.md"
+        },
+        {
+          "type": "code",
+          "title": "A script header",
+          "md": "The top of a well-behaved script. (Reading only: `#Requires` applies to script files.)",
+          "code": "#Requires -Version 5.1\n#Requires -RunAsAdministrator\n\nStart-Transcript -Path \"$PSScriptRoot\\run.log\"\n# ... the script's work ...\nStop-Transcript",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Requires.md",
+          "tryIt": false,
+          "after": "Windows PowerShell 5.1 and PowerShell 7 both accept `#Requires -Version 5.1`. `-RunAsAdministrator` is Windows only."
+        },
+        {
+          "type": "yourturn",
+          "id": "s15-yt-l11a",
+          "title": "Type it: Write the line that stops a script from ru",
+          "task": "Write the line that stops a script from running unless PowerShell is elevated.\n\n*The practice terminal cannot run this, so your answer is checked by its text.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You wrote #Requires -RunAsAdministrator",
+              "fail": "Write `#Requires -RunAsAdministrator`.",
+              "cmd": "#Requires",
+              "tokens": [
+                "-RunAsAdministrator"
+              ]
+            }
+          ],
+          "hints": [
+            "The line starts with `#Requires`.",
+            "`#Requires -RunAsAdministrator`"
+          ],
+          "solution": [
+            "#Requires -RunAsAdministrator"
+          ],
+          "explain": "#Requires lines are checked before the script runs.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Requires.md",
+          "alternatives": [
+            [
+              "#requires -runasadministrator"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "#Requires -Version 7"
+              ],
+              "says": "write `#requires -runasadministrator`."
+            },
+            {
+              "run": [
+                "#Requires"
+              ],
+              "says": "write `#requires -runasadministrator`."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `#Requires -Version`, `-Modules`, `-RunAsAdministrator` stop a script that cannot work, before it starts\n- `Start-Transcript -Path file` ... `Stop-Transcript` records a session\n- `$PROFILE` is your startup script; scheduled tasks do not load yours\n- `Set-PSBreakpoint` or a VS Code breakpoint pauses a script so you can step through it",
+          "source": "app"
+        }
+      ]
+    },
+    {
+      "id": "s06-l12",
+      "title": "Reliable scripts: logging, running twice, credentials",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Scripts that behave when nobody is watching",
+          "md": "A script you run once at your desk can be sloppy. A script that runs **overnight, on a schedule, or on someone else's PC** needs four habits. **Validate input first**: check the ticket number, the folder, the file type before touching anything. **Log what you do**, with the time, so you can answer *\"what happened at 2 a.m.?\"*. **Rehearse** with a dry-run switch. And make it **safe to run twice**: running it again must not break anything or duplicate work (this is called *idempotent*).\n\nSafe to run twice usually means *check before you create or change*: `if (-not (Test-Path $folder)) { New-Item ... }`, not just `New-Item`. Without the check, the second run errors or damages what the first run made.",
+          "source": "app"
+        },
+        {
+          "type": "idea",
+          "title": "The light switch versus the toggle",
+          "md": "A **toggle** flips the light each time you press it: press twice and you are back where you started, a disaster for a script that runs twice. A **proper switch** says *\"set the light to ON\"*: press it ten times and it is still just on. Write scripts like the proper switch: *make sure the folder exists*, not *create the folder*.\n\n**Memory trick:** *state the end result, not the action.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Safe to run twice",
+          "md": "Two runs of the same code. The folder is only created once:",
+          "code": "$p = 'C:\\ps-test\\reports'\nforeach ($i in 1..2) {\n  if (-not (Test-Path $p)) { New-Item $p -ItemType Directory | Out-Null; 'created' }\n  else { 'already there' }\n}",
+          "source": "golden:g-twice",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\ncreated\nalready there\n```"
+        },
+        {
+          "type": "text",
+          "title": "A log line with a timestamp",
+          "md": "A log is just a text file where each line starts with the time. Format the time with `-f`, and append with `Add-Content` (never `Set-Content`, which would replace the file each time). A small function keeps every log line the same shape: `Write-Log 'Moved 3 files'`. Put the time **first** so the file sorts by time.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Date.md"
+        },
+        {
+          "type": "code",
+          "title": "A tiny logger",
+          "md": "One line per event (a fixed date is used here so the output is predictable; a real logger uses `Get-Date`):",
+          "code": "function Write-Log($Message, $When = (Get-Date '2026-12-18 09:05:00')) {\n  '{0:yyyy-MM-dd HH:mm:ss}  {1}' -f $When, $Message\n}\nWrite-Log 'Started'\nWrite-Log 'Moved 3 files'",
+          "source": "golden:g-log",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\n2026-12-18 09:05:00  Started\n2026-12-18 09:05:00  Moved 3 files\n```"
+        },
+        {
+          "type": "text",
+          "title": "Never put a password in a script",
+          "md": "A script is a text file that gets copied, emailed and saved in backups. **A password typed into it is a password everyone who sees the file has.** Instead, ask for it when the script runs: **`Get-Credential`** prompts for a user name and password and gives back a **credential object** whose password is protected (a *SecureString*), which commands that take `-Credential` accept. In Windows PowerShell 5.1 it opens a dialog box; in PowerShell 7 it prompts in the console. `Read-Host -AsSecureString` asks for just a password without showing it.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Security/Get-Credential.md"
+        },
+        {
+          "type": "code",
+          "title": "Ask for credentials at run time",
+          "md": "The credential is used for one command and never written in the file. (Reading only: it needs a person to type.)",
+          "code": "$cred = Get-Credential -Message 'Account that can unlock users'\nInvoke-Command -ComputerName PC01 -Credential $cred -ScriptBlock { hostname }",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Security/Get-Credential.md",
+          "tryIt": false,
+          "after": "PowerShell asks for the user name and password, then runs the command on PC01 as that account."
+        },
+        {
+          "type": "yourturn",
+          "id": "s15-yt-l12a",
+          "title": "Type it: Create the folder `C:\\Temp\\reports` **only",
+          "task": "Create the folder `C:\\Temp\\reports` **only if it does not already exist** (so the script is safe to run twice).",
+          "checks": [
+            {
+              "kind": "state",
+              "path": "C:\\Temp\\reports",
+              "exists": true,
+              "label": "The folder exists",
+              "fail": "The folder `C:\\Temp\\reports` should exist afterwards."
+            },
+            {
+              "kind": "command",
+              "cmdlet": "Test-Path",
+              "label": "You used Test-Path",
+              "fail": "Check with `Test-Path` before creating it."
+            },
+            {
+              "kind": "syntax",
+              "has": [
+                "If"
+              ],
+              "label": "You used an if",
+              "fail": "Use an `if` so the folder is only created when it is missing."
+            }
+          ],
+          "hints": [
+            "Check first with `Test-Path`, and create only when it is missing.",
+            "`if (-not (Test-Path $p)) { New-Item $p -ItemType Directory }`"
+          ],
+          "solution": [
+            "if (-not (Test-Path C:\\Temp\\reports)) { New-Item C:\\Temp\\reports -ItemType Directory | Out-Null }"
+          ],
+          "explain": "State the end result: make sure the folder exists.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Test-Path.md",
+          "alternatives": [
+            [
+              "if (-not (Test-Path C:\\Temp\\reports)) { New-Item -Path C:\\Temp\\reports -ItemType Directory | Out-Null }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "New-Item C:\\Temp\\reports -ItemType Directory"
+              ],
+              "says": "check with `test-path` before creating it."
+            },
+            {
+              "run": [
+                "if (-not (Test-Path C:\\Temp\\reports)) { 'missing' }"
+              ],
+              "says": "the folder `c:\\temp\\reports` should exist afterwards."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- Validate input first, log with timestamps, rehearse with a dry run, make it safe to run twice\n- Check before you create: `if (-not (Test-Path ...)) { ... }`\n- Append logs with `Add-Content`; start each line with the time\n- Never store a password in a script: `Get-Credential` or `Read-Host -AsSecureString`",
+          "source": "app"
+        }
+      ]
+    },
+    {
+      "id": "s06-l13",
+      "title": "Modules, dot-sourcing and scope",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Modules: toolboxes of commands",
+          "md": "A **module** is a package of commands. `Get-Module` lists the modules loaded in this session, and `Get-Module -ListAvailable` lists everything installed that *could* be loaded. `Import-Module Name` loads one. You often do not need to: **module autoloading** means that when you use a command from an installed module, PowerShell imports the module for you (Microsoft's docs describe this). `Install-Module Name` downloads a module from the **PowerShell Gallery**; it needs internet, may ask you to trust the repository, and installing for **all users** needs administrator rights (`-Scope CurrentUser` does not).\n\nOnly install modules you trust. A module is code that runs with your rights.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Modules.md"
+        },
+        {
+          "type": "text",
+          "title": "Dot-sourcing: borrow a script's functions",
+          "md": "When you **run** a script file, its variables and functions disappear when it ends. When you **dot-source** it, you type a **dot, a space, then the path**: `. .\\helpers.ps1`. The script runs *in your current scope*, so its functions and variables stay afterwards. That is how you keep a library of helper functions in one file and use them from other scripts.\n\nThis connects to **scope**: a function has its own scope, so a variable set inside it is not visible outside. The scopes are *local* (where you are), *script* (the file) and *global* (the whole session). Prefer **passing values in as parameters and returning results**, and avoid reaching for `$global:` variables.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scopes.md"
+        },
+        {
+          "type": "code",
+          "title": "Load helpers, then use them",
+          "md": "One file holds the functions; the main script borrows them. (Reading only: needs script files.)",
+          "code": "# helpers.ps1 contains: function Write-Log { ... }\n. \"$PSScriptRoot\\helpers.ps1\"\nWrite-Log 'Started'",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scopes.md",
+          "tryIt": false,
+          "after": "The leading `. ` (dot and space) is what makes the functions available afterwards."
+        },
+        {
+          "type": "yourturn",
+          "id": "s15-yt-l13a",
+          "title": "Type it: Load the functions from the script file `h",
+          "task": "Load the functions from the script file `helpers.ps1` into your session (dot-source it).\n\n*The practice terminal cannot run this, so your answer is checked by its text.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You dot-sourced helpers.ps1",
+              "fail": "Start the line with a dot and a space, then the path of `helpers.ps1`.",
+              "cmd": ".",
+              "has": [
+                "helpers.ps1"
+              ]
+            }
+          ],
+          "hints": [
+            "Dot-sourcing starts with a dot and a space.",
+            "`. .\\helpers.ps1`"
+          ],
+          "solution": [
+            ". \"$PSScriptRoot\\helpers.ps1\""
+          ],
+          "explain": "Dot-sourcing keeps the functions and variables.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scopes.md",
+          "alternatives": [
+            [
+              ". .\\helpers.ps1"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "& \"$PSScriptRoot\\helpers.ps1\""
+              ],
+              "says": "start the line with a dot and a space, then the path of `helpers.ps1`."
+            },
+            {
+              "run": [
+                ". .\\other.ps1"
+              ],
+              "says": "start the line with a dot and a space, then the path of `helpers.ps1`."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `Get-Module` (loaded), `Get-Module -ListAvailable` (installed), `Import-Module`, `Install-Module` (PowerShell Gallery)\n- Autoloading imports a module when you use its command\n- Dot-source with `. .\\file.ps1` (dot, space, path) to keep a script's functions\n- Pass values as parameters; avoid `$global:`",
+          "source": "app"
+        }
+      ]
+    },
+    {
+      "id": "s06-l6",
+      "title": "Reading keys without waiting (look only)",
+      "steps": [
+        {
+          "type": "warning",
+          "title": "Look only",
+          "md": "**This cannot be run in the practice terminal.** It needs a real console window and a keyboard. Try it only in a normal PowerShell window on your own PC, never on a client's machine.",
+          "source": "app"
+        },
+        {
+          "type": "text",
+          "title": "Read-Host stops everything",
+          "md": "`Read-Host` waits for you to type and press Enter, and **nothing else happens** until you do. A script that must keep working *and* listen for typing (for example: keep filing screenshots while you type the next ticket number) needs a different approach: check whether a key was pressed, **without waiting**.\n\nIn .NET's `Console` class:\n\n- `[Console]::KeyAvailable` is `$true` if a key press is waiting. It returns **immediately**.\n- `[Console]::ReadKey($true)` reads **one** key press. The `$true` means *don't print it on screen*. It waits until a key is pressed, which is safe after `KeyAvailable` said there is one.\n\nMicrosoft says to use `KeyAvailable` together with `ReadKey` only, not with `Read` or `ReadLine`. If standard input is **redirected** instead of the keyboard, `KeyAvailable` throws an error: that is why this only works in a real console.",
+          "source": "docs:dotnet/dotnet-api-docs/xml/System/Console.xml | System.Console (.NET API reference)"
+        },
+        {
+          "type": "idea",
+          "title": "The doorbell and the person at the door",
+          "md": "`Read-Host` is **standing at the front door and staring through the peephole** until someone knocks. You can't do anything else, because you're waiting.\n\n`KeyAvailable` is a **doorbell light** in the kitchen. You carry on cooking, and every so often you glance at the light. Lit? Go to the door and open it (`ReadKey`). Not lit? Back to the pot.\n\nThat glance-and-carry-on rhythm is the whole trick: the loop does its other work, then looks at the doorbell, then sleeps for a moment, and goes round again.\n\n**Memory trick:** *KeyAvailable asks \"did anyone knock?\" ReadKey opens the door.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "A loop that listens",
+          "md": "Run this in a real PowerShell window. It prints each key you press, and stops when you press **q**. (`break` leaves the loop.)",
+          "code": "Write-Host 'Press q to quit.'\nwhile ($true) {\n  if ([Console]::KeyAvailable) {\n    $key = [Console]::ReadKey($true)\n    if ($key.KeyChar -eq 'q') { break }\n    Write-Host \"You pressed: $($key.KeyChar)\"\n  }\n  Start-Sleep -Milliseconds 200\n}\n'stopped'",
+          "source": "golden:key-loop",
+          "after": "Pressing `a`, `b`, `q` printed **You pressed: a**, **You pressed: b**, then **stopped**. Checked in real PowerShell 7.7.1 in a terminal.",
+          "tryIt": false
+        },
+        {
+          "type": "text",
+          "title": "What a key press contains",
+          "md": "`ReadKey` returns a **ConsoleKeyInfo** object. Its **KeyChar** property is the character (`'a'`, `'5'`), and its **Key** property names the key itself, such as `Enter` or `Backspace`. Compare `$key.Key -eq 'Enter'` to react to those, since they have no printable character.\n\nBecause `ReadKey($true)` doesn't print anything, a script that builds up a typed line must **print each character itself** and keep the line in a variable.",
+          "source": "docs:dotnet/dotnet-api-docs/xml/System/ConsoleKeyInfo.xml | System.ConsoleKeyInfo (.NET API reference)"
+        },
+        {
+          "type": "yourturn",
+          "id": "s15-yt-l6a",
+          "title": "Type it: Write the expression that is `True` when a",
+          "task": "Write the expression that is `True` when a key is waiting to be read (so the script does not stop and wait).\n\n*The practice terminal cannot run this, so your answer is checked by its text.* (Look only.)",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You used [Console]::KeyAvailable",
+              "fail": "Use `[Console]::KeyAvailable`.",
+              "has": [
+                "[Console]::KeyAvailable"
+              ]
+            }
+          ],
+          "hints": [
+            "It is a static property of the Console class.",
+            "`[Console]::KeyAvailable`"
+          ],
+          "solution": [
+            "[Console]::KeyAvailable"
+          ],
+          "explain": "KeyAvailable does not wait; ReadKey does.",
+          "xp": 10,
+          "source": "docs:dotnet/dotnet-api-docs/xml/System/Console.xml",
+          "alternatives": [
+            [
+              "[console]::keyavailable"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "[Console]::ReadKey()"
+              ],
+              "says": "use `[console]::keyavailable`."
+            },
+            {
+              "run": [
+                "Read-Host"
+              ],
+              "says": "use `[console]::keyavailable`."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `Read-Host` blocks; `[Console]::KeyAvailable` returns at once\n- `ReadKey($true)` reads one key without showing it\n- The loop pattern: if a key is available, read it; do the other work; `Start-Sleep`; repeat\n- Needs a real console: it fails when input is redirected\n- `$key.KeyChar` is the character, `$key.Key` is the key",
+          "source": "docs:dotnet/dotnet-api-docs/xml/System/Console.xml | System.Console (.NET API reference)"
+        }
+      ]
+    },
+    {
+      "id": "s06-l7",
+      "title": "Running a script on a schedule (look only)",
+      "steps": [
+        {
+          "type": "warning",
+          "title": "Look only",
+          "md": "**This cannot be run in the practice terminal.** Scheduling changes your PC. Try it only on a PC you own, and never on a client's machine, and remove any test task when you finish.",
+          "source": "app"
+        },
+        {
+          "type": "text",
+          "title": "Task Scheduler runs things for you",
+          "md": "Windows has a built-in **Task Scheduler** that runs a command when you tell it to: at a set time, or when something happens (such as the system starting or a user logging on). PowerShell talks to it with the **ScheduledTasks** module, and three commands cover the basics:\n\n- `New-ScheduledTaskAction` says **what to run**: `-Execute` is the program, `-Argument` its arguments.\n- `New-ScheduledTaskTrigger` says **when**: `-Once`, `-Daily` or `-Weekly` with `-At` a time, or `-AtStartup` / `-AtLogOn`.\n- `Register-ScheduledTask` saves them together as a named task (`-TaskName`, `-Action`, `-Trigger`).\n\nA task can have one or more triggers, and the task starts when **any** of them occurs.\n\nTo run a script, the action starts PowerShell with `-File` and the script's path: `powershell.exe` is Windows PowerShell 5.1 and `pwsh.exe` is PowerShell 7.",
+          "source": "docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskaction | New-ScheduledTaskAction (Microsoft Learn) + docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtasktrigger | New-ScheduledTaskTrigger (Microsoft Learn) + docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask | Register-ScheduledTask (Microsoft Learn) + docs:MicrosoftDocs/PowerShell-Docs/reference/5.1/Microsoft.PowerShell.Core/About/about_PowerShell_exe.md | about_PowerShell_exe (5.1) + docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Pwsh.md | about_Pwsh (7.5)"
+        },
+        {
+          "type": "idea",
+          "title": "An alarm clock for your script",
+          "md": "A script you run by hand is a **chore you do when you remember**. Scheduling turns it into an **alarm clock**: you set it once, and it goes off by itself.\n\nTwo things follow. First, the script has to be fit to run **with nobody there**: no prompts, no \"press any key\", everything it needs given as parameters or settings, and a **log** so you can see later what happened. Second, it runs as whichever account you register it under, with that account's permissions, so test it as that account.\n\n**Memory trick:** *build it for the night shift: no questions, a log, and the right account.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Sketch of a daily task",
+          "md": "This is the shape: *what*, *when*, *save it*. `-At 9am` is the same style the docs use (`-Daily -At 3am`):",
+          "code": "$action  = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-File C:\\Scripts\\Watch-Screenshots.ps1'\n$trigger = New-ScheduledTaskTrigger -Daily -At 9am\nRegister-ScheduledTask -TaskName 'Screenshot filer' -Action $action -Trigger $trigger",
+          "tryIt": false,
+          "source": "docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskaction | New-ScheduledTaskAction (Microsoft Learn) + docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtasktrigger | New-ScheduledTaskTrigger (Microsoft Learn) + docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask | Register-ScheduledTask (Microsoft Learn)",
+          "after": "Nothing prints on the practice terminal, because this can't run here. On a real PC `Register-ScheduledTask` saves the task, and it runs as the user you give with **-User** (and **-RunLevel Highest** asks for elevated rights)."
+        },
+        {
+          "type": "code",
+          "title": "Clean up a test task",
+          "md": "Always remove a task you made for practice. `Unregister-ScheduledTask` supports `-WhatIf`, so preview first:",
+          "code": "Unregister-ScheduledTask -TaskName 'Screenshot filer' -WhatIf",
+          "tryIt": false,
+          "source": "docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/unregister-scheduledtask | Unregister-ScheduledTask (Microsoft Learn)"
+        },
+        {
+          "type": "yourturn",
+          "id": "s15-yt-l7a",
+          "title": "Type it: Make a trigger that fires **daily at 9am**",
+          "task": "Make a trigger that fires **daily at 9am**.\n\n*The practice terminal cannot run this, so your answer is checked by its text.* (Look only.)",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You typed the right command",
+              "fail": "Use `New-ScheduledTaskTrigger -Daily -At 9am`.",
+              "cmd": "New-ScheduledTaskTrigger",
+              "params": {
+                "Daily": true,
+                "At": "9am"
+              }
+            }
+          ],
+          "hints": [
+            "It creates a task *trigger*.",
+            "`-Daily -At 9am`"
+          ],
+          "solution": [
+            "New-ScheduledTaskTrigger -Daily -At 9am"
+          ],
+          "explain": "A trigger says when; an action says what.",
+          "xp": 10,
+          "source": "https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtasktrigger",
+          "alternatives": [
+            [
+              "new-scheduledtasktrigger -daily -at 9am"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "New-ScheduledTaskTrigger -Daily"
+              ],
+              "says": "use `new-scheduledtasktrigger -daily -at 9am`."
+            },
+            {
+              "run": [
+                "New-ScheduledTaskTrigger -Once -At 9am"
+              ],
+              "says": "use `new-scheduledtasktrigger -daily -at 9am`."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- Task Scheduler starts a command at a time or on an event, with nobody present\n- ScheduledTasks module: `New-ScheduledTaskAction` (what), `New-ScheduledTaskTrigger` (when), `Register-ScheduledTask` (save)\n- Run a script with `powershell.exe` or `pwsh.exe` and `-File <path>`\n- `-User` sets the account the task runs as; test as that account\n- `Register-ScheduledTask` does not check that what you point it at will actually run on this version of Windows\n- Remove a test task afterwards with `Unregister-ScheduledTask` (it supports `-WhatIf` and `-Confirm`)",
+          "source": "docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask | Register-ScheduledTask (Microsoft Learn) + docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/unregister-scheduledtask | Unregister-ScheduledTask (Microsoft Learn)"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "s15-q1",
+      "q": "How do you run `Fix-Printer.ps1` from the current folder?",
+      "options": [
+        "`.\\Fix-Printer.ps1`",
+        "`Fix-Printer.ps1`",
+        "`run Fix-Printer.ps1`"
+      ],
+      "answer": 0,
+      "explain": "Give the path; `.\\` is the current folder.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scripts.md"
+    },
+    {
+      "id": "s15-q2",
+      "q": "Which execution policy scope affects only the current PowerShell session?",
+      "options": [
+        "Process",
+        "CurrentUser",
+        "LocalMachine"
+      ],
+      "answer": 0,
+      "explain": "Process is gone when the session closes.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md"
+    },
+    {
+      "id": "s15-q3",
+      "q": "What does Microsoft say the execution policy is?",
+      "options": [
+        "Not a security boundary; defense in depth",
+        "A full security system that blocks malware",
+        "Only a setting for signed drivers"
+      ],
+      "answer": 0,
+      "explain": "It helps prevent running scripts by accident.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md"
+    },
+    {
+      "id": "s15-q4",
+      "q": "What does `Start-Transcript` do?",
+      "options": [
+        "Records the commands and output of your session to a text file",
+        "Turns a script into a scheduled task",
+        "Hides the output of every command"
+      ],
+      "answer": 0,
+      "explain": "`Stop-Transcript` ends the recording.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Host/Start-Transcript.md"
+    },
+    {
+      "id": "s15-q5",
+      "q": "A script starts with `#Requires -Version 5.1`. It is run on PowerShell 4. What happens?",
+      "options": [
+        "It does not run, and PowerShell says why",
+        "It installs PowerShell 5.1 first",
+        "It runs, and ignores the line"
+      ],
+      "answer": 0,
+      "explain": "A `#Requires` line is checked before the script starts.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Requires.md"
+    }
+  ],
+  "exercises": [],
+  "pbqs": [],
+  "danger": [
+    {
+      "id": "s15-d1",
+      "title": "One-line installer",
+      "xp": 40,
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Invoke-Expression.md",
+      "intro": "A \"quick fix\" from a website. The user pasted it into a ticket. Which lines are risky?",
+      "takeaway": "Never run a script that downloads and runs code. Download it, read it, and test it on a lab PC first.",
+      "lines": [
+        {
+          "code": "Set-ExecutionPolicy Bypass -Scope LocalMachine -Force",
+          "risk": "high",
+          "why": "**Bypass** means \"nothing is blocked and there are no warnings or prompts\", and **LocalMachine** applies it to all users of the computer.",
+          "q": {
+            "q": "What does this change?",
+            "options": [
+              "Script checks are switched off for every user of the PC",
+              "Only this one script is allowed to run",
+              "Nothing until the PC restarts"
+            ],
+            "answer": 0
+          }
+        },
+        {
+          "code": "$code = Invoke-RestMethod 'https://example.com/fix.ps1'",
+          "risk": "high",
+          "why": "Downloads code from a website. Whatever the site serves today, good or bad, is what runs next.",
+          "q": {
+            "q": "What is in `$code` after this line?",
+            "options": [
+              "Whatever text the website returned",
+              "A verified, signed script",
+              "Nothing until you approve it"
+            ],
+            "answer": 0
+          }
+        },
+        {
+          "code": "Invoke-Expression $code",
+          "risk": "high",
+          "why": "`Invoke-Expression` runs a string as PowerShell code. Microsoft warns to take precautions with it. Here it runs downloaded code without anyone reading it.",
+          "q": {
+            "q": "What does Invoke-Expression do?",
+            "options": [
+              "Runs the text in $code as PowerShell commands",
+              "Checks $code for viruses",
+              "Saves $code to a file"
+            ],
+            "answer": 0
+          }
+        },
+        {
+          "code": "Write-Host 'Fix applied'",
+          "why": "Only prints a message."
+        }
+      ]
+    },
+    {
+      "id": "s15-d2",
+      "title": "Map the drive for everyone",
+      "xp": 40,
+      "source": "brief",
+      "intro": "An AI-written function to map a network drive. Which lines are risky?",
+      "takeaway": "No passwords in scripts. Ask for credentials when the script runs (Get-Credential), or use the method your company approves.",
+      "lines": [
+        {
+          "code": "function Connect-Share {"
+        },
+        {
+          "code": "  $user = 'CONTOSO\\svc-admin'",
+          "why": "A user name alone is not a secret."
+        },
+        {
+          "code": "  $password = 'Summer2026!'",
+          "risk": "high",
+          "why": "A **password in plain text**. Anyone who can open the script, or a copy of it in email or a shared drive, now has an admin password.",
+          "q": {
+            "q": "Who can read this password?",
+            "options": [
+              "Anyone who can open the script file or any copy of it",
+              "Only the person who runs it",
+              "No one: PowerShell hides it"
+            ],
+            "answer": 0
+          }
+        },
+        {
+          "code": "  $secure = ConvertTo-SecureString $password -AsPlainText -Force",
+          "risk": "medium",
+          "why": "Converting it to a secure string does not help: the plain-text password is still on the line above.",
+          "q": {
+            "q": "Does this line protect the password?",
+            "options": [
+              "No, the plain password is still in the script",
+              "Yes, it encrypts the file",
+              "Yes, it deletes the line above"
+            ],
+            "answer": 0
+          }
+        },
+        {
+          "code": "  New-PSDrive -Name S -PSProvider FileSystem -Root '\\\\FS-01\\Shared'",
+          "why": "Maps a drive. Not risky by itself."
+        },
+        {
+          "code": "}"
+        }
+      ]
+    }
+  ],
+  "examBank": [
+    {
+      "id": "s15-x-l3a",
+      "lesson": "s06-l3",
+      "q": "A script `Get-ServiceLog.ps1` is in the current folder, but typing `Get-ServiceLog.ps1` does not run it. What do you type?",
+      "options": [
+        "`.\\Get-ServiceLog.ps1`",
+        "`run Get-ServiceLog.ps1`",
+        "`Get-ServiceLog`",
+        "`./Get-ServiceLog` only works on Linux, so you must move the file"
+      ],
+      "answer": 0,
+      "explain": "PowerShell does not run scripts from the current folder by name alone: give the path, `.\\` for this folder.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scripts.md"
+    },
+    {
+      "id": "s15-x-l3b",
+      "lesson": "s06-l3",
+      "q": "How does Microsoft describe the execution policy?",
+      "options": [
+        "Defense in depth that helps stop scripts running by accident, not a security boundary",
+        "A firewall that blocks all malicious scripts",
+        "A password that protects every script",
+        "A setting that only matters on servers"
+      ],
+      "answer": 0,
+      "explain": "Think of it as a wet-floor sign, not a wall: it does not make a script trustworthy.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md"
+    },
+    {
+      "id": "s15-x-l3c",
+      "lesson": "s06-l3",
+      "q": "You must change the execution policy for one task. Which scope is the smallest change?",
+      "options": [
+        "`Process`: only the current session",
+        "`LocalMachine`: all users",
+        "`CurrentUser`, and also `LocalMachine`",
+        "`Bypass` at any scope"
+      ],
+      "answer": 0,
+      "explain": "Process lasts until you close the window. `LocalMachine` is the default and the widest.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md"
+    },
+    {
+      "id": "s15-x-l3d",
+      "lesson": "s06-l3",
+      "q": "Which command shows the execution policy at every scope, including any set by Group Policy?",
+      "options": [
+        "`Get-ExecutionPolicy -List`",
+        "`Get-ExecutionPolicy -Scope Bypass`",
+        "`Show-ExecutionPolicy`",
+        "`Get-Policy -All`"
+      ],
+      "answer": 0,
+      "explain": "Never assume the default: check with `Get-ExecutionPolicy -List`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Execution_Policies.md"
+    },
+    {
+      "id": "s15-x-l6a",
+      "lesson": "s06-l6",
+      "q": "A script must keep working while it also listens for typing. Which returns **at once**, whether or not a key was pressed?",
+      "options": [
+        "`[Console]::KeyAvailable`",
+        "`Read-Host`",
+        "`[Console]::ReadKey($true)`",
+        "`[Console]::ReadLine()`"
+      ],
+      "answer": 0,
+      "explain": "`Read-Host` waits until Enter. `KeyAvailable` is the doorbell light: a quick glance.",
+      "source": "docs:dotnet/dotnet-api-docs/xml/System/Console.xml | System.Console (.NET API reference)"
+    },
+    {
+      "id": "s15-x-l6b",
+      "lesson": "s06-l6",
+      "q": "What does the `$true` in `[Console]::ReadKey($true)` do?",
+      "options": [
+        "It does not print the key on the screen",
+        "It waits for Enter",
+        "It reads a whole line",
+        "It makes the key upper case"
+      ],
+      "answer": 0,
+      "explain": "A script that builds a typed line must print each character itself.",
+      "source": "docs:dotnet/dotnet-api-docs/xml/System/Console.xml | System.Console (.NET API reference)"
+    },
+    {
+      "id": "s15-x-l6c",
+      "lesson": "s06-l6",
+      "q": "Which describes the loop pattern for a script that files screenshots and listens for typing?",
+      "options": [
+        "If a key is available, read it; do the other work; `Start-Sleep` a moment; repeat",
+        "`Read-Host` first, then do the work",
+        "Sleep for a minute, then read all keys at once",
+        "`ReadKey` first, because it never waits"
+      ],
+      "answer": 0,
+      "explain": "Glance at the doorbell, carry on, sleep briefly, go round again.",
+      "source": "docs:dotnet/dotnet-api-docs/xml/System/Console.xml | System.Console (.NET API reference)"
+    },
+    {
+      "id": "s15-x-l6d",
+      "lesson": "s06-l6",
+      "q": "`ReadKey` returns an object. Which property tells you the user pressed Enter or Backspace?",
+      "options": [
+        "`Key`",
+        "`KeyChar`",
+        "`Text`",
+        "`Length`"
+      ],
+      "answer": 0,
+      "explain": "`KeyChar` is the printable character; `Key` names the key itself, so compare `$key.Key -eq 'Enter'`.",
+      "source": "docs:dotnet/dotnet-api-docs/xml/System/ConsoleKeyInfo.xml | System.ConsoleKeyInfo (.NET API reference)"
+    },
+    {
+      "id": "s15-x-l7a",
+      "lesson": "s06-l7",
+      "q": "Which cmdlet says **what to run** in a scheduled task?",
+      "options": [
+        "`New-ScheduledTaskAction`",
+        "`New-ScheduledTaskTrigger`",
+        "`Register-ScheduledTask`",
+        "`Start-ScheduledTask`"
+      ],
+      "answer": 0,
+      "explain": "Action = what, trigger = when, Register = save them together as a named task.",
+      "source": "docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskaction | New-ScheduledTaskAction (Microsoft Learn)"
+    },
+    {
+      "id": "s15-x-l7b",
+      "lesson": "s06-l7",
+      "q": "Which cmdlet takes `-Daily -At 9am`?",
+      "options": [
+        "`New-ScheduledTaskTrigger`",
+        "`New-ScheduledTaskAction`",
+        "`Register-ScheduledTask`",
+        "`Set-Date`"
+      ],
+      "answer": 0,
+      "explain": "The trigger says **when**: `-Once`, `-Daily`, `-Weekly`, `-AtStartup` or `-AtLogOn`.",
+      "source": "docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtasktrigger | New-ScheduledTaskTrigger (Microsoft Learn)"
+    },
+    {
+      "id": "s15-x-l7c",
+      "lesson": "s06-l7",
+      "q": "A scheduled task should run a script file with Windows PowerShell 5.1. What should the action run?",
+      "options": [
+        "`powershell.exe` with `-File` and the script's path",
+        "`pwsh.exe` with `-Daily`",
+        "`ScheduledTask.exe` with the script name",
+        "Only the script's file name"
+      ],
+      "answer": 0,
+      "explain": "`powershell.exe` is 5.1 and `pwsh.exe` is 7; `-File` gives the script's path.",
+      "source": "docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskaction | New-ScheduledTaskAction (Microsoft Learn)"
+    },
+    {
+      "id": "s15-x-l7d",
+      "lesson": "s06-l7",
+      "q": "A script will run on a schedule with nobody at the PC. Which is the better design?",
+      "options": [
+        "No prompts, every value given as a setting, and a log of what happened",
+        "Ask for a ticket number with `Read-Host`",
+        "Wait for a key press before starting",
+        "Show results only on the screen"
+      ],
+      "answer": 0,
+      "explain": "Build it for the night shift: no questions, a log, and the right account.",
+      "source": "docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask | Register-ScheduledTask (Microsoft Learn)"
+    },
+    {
+      "id": "s15-x-l10a",
+      "lesson": "s06-l10",
+      "q": "Which command makes a value part of a function's **result**?",
+      "options": [
+        "`Write-Output`",
+        "`Write-Host`",
+        "`Write-Warning`",
+        "`Write-Verbose`"
+      ],
+      "answer": 0,
+      "explain": "Write-Output uses the success stream, which is the result. Write-Host only prints.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Redirection.md"
+    },
+    {
+      "id": "s15-x-l10b",
+      "lesson": "s06-l10",
+      "q": "`$r = Show-Streams` where the function uses `Write-Output 'a'` and `Write-Host 'b'`. What is in `$r`?",
+      "options": [
+        "Only `a`",
+        "`a` and `b`",
+        "Only `b`",
+        "Nothing"
+      ],
+      "answer": 0,
+      "explain": "Write-Host is a screen message, not part of the result.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Redirection.md"
+    },
+    {
+      "id": "s15-x-l10c",
+      "lesson": "s06-l10",
+      "q": "When does `Write-Verbose 'detail'` print?",
+      "options": [
+        "Only when the caller uses `-Verbose`",
+        "Always",
+        "Never",
+        "Only when there is an error"
+      ],
+      "answer": 0,
+      "explain": "It is a switchable commentary. The function needs `[CmdletBinding()]` to accept -Verbose.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Redirection.md"
+    },
+    {
+      "id": "s15-x-l10d",
+      "lesson": "s06-l10",
+      "q": "Which is the right command for something the reader should notice but that is not fatal?",
+      "options": [
+        "`Write-Warning`",
+        "`Write-Output`",
+        "`Read-Host`",
+        "`Write-Verbose`"
+      ],
+      "answer": 0,
+      "explain": "Write-Warning prints `WARNING:` plus your text.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Redirection.md"
+    },
+    {
+      "id": "s15-x-l10e",
+      "lesson": "s06-l10",
+      "q": "A function's output has unexpected extra lines in it. What is the likely cause?",
+      "options": [
+        "Something inside the function wrote to the success stream, for example a forgotten `Write-Output` or a command whose output was not hidden",
+        "Write-Host was used",
+        "The function has too many parameters",
+        "PowerShell adds blank lines"
+      ],
+      "answer": 0,
+      "explain": "Everything on the success stream is the result. Hide what you do not want with `$null =` or `Out-Null`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Redirection.md"
+    },
+    {
+      "id": "s15-x-l11a",
+      "lesson": "s06-l11",
+      "q": "What does `#Requires -RunAsAdministrator` do?",
+      "options": [
+        "Stops the script before it runs if PowerShell is not elevated",
+        "Makes the script run as administrator automatically",
+        "Asks for a password",
+        "Hides the script from other users"
+      ],
+      "answer": 0,
+      "explain": "It cannot elevate for you; it refuses to run without elevation.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Requires.md"
+    },
+    {
+      "id": "s15-x-l11b",
+      "lesson": "s06-l11",
+      "q": "Where may a `#Requires` line appear, and when is it checked?",
+      "options": [
+        "Anywhere in the file, and it is checked before the script runs",
+        "Only on the first line, and checked as it is reached",
+        "Only inside functions",
+        "Only at the end of the file"
+      ],
+      "answer": 0,
+      "explain": "All `#Requires` statements are applied globally, before execution.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Requires.md"
+    },
+    {
+      "id": "s15-x-l11c",
+      "lesson": "s06-l11",
+      "q": "Which command records everything you type and see into a text file?",
+      "options": [
+        "`Start-Transcript`",
+        "`Get-History`",
+        "`Tee-Object`",
+        "`Out-File`"
+      ],
+      "answer": 0,
+      "explain": "Stop-Transcript ends the recording.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Host/Start-Transcript.md"
+    },
+    {
+      "id": "s15-x-l11d",
+      "lesson": "s06-l11",
+      "q": "Why might a script that works on your PC fail as a scheduled task?",
+      "options": [
+        "It relied on something in your profile, which the task does not load",
+        "Scheduled tasks cannot run scripts",
+        "Profiles only work on Linux",
+        "Scripts cannot use functions"
+      ],
+      "answer": 0,
+      "explain": "Do not depend on your profile inside scripts that others or other accounts will run.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Profiles.md"
+    },
+    {
+      "id": "s15-x-l11e",
+      "lesson": "s06-l11",
+      "q": "What is a breakpoint?",
+      "options": [
+        "A marker that pauses a script at a line so you can inspect it",
+        "A line that stops a script permanently",
+        "An error caught by try/catch",
+        "A place to save a transcript"
+      ],
+      "answer": 0,
+      "explain": "Breakpoints let you step through a script line by line.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Set-PSBreakpoint.md"
+    },
+    {
+      "id": "s15-x-l12a",
+      "lesson": "s06-l12",
+      "q": "What does it mean for a script to be safe to run twice?",
+      "options": [
+        "Running it again does not break anything or repeat work",
+        "It runs twice as fast",
+        "It asks for confirmation twice",
+        "It only works once"
+      ],
+      "answer": 0,
+      "explain": "The second run should leave things in the same end state.",
+      "source": "app"
+    },
+    {
+      "id": "s15-x-l12b",
+      "lesson": "s06-l12",
+      "q": "Which cmdlet adds a log line to the end of a file without erasing it?",
+      "options": [
+        "`Add-Content`",
+        "`Set-Content`",
+        "`New-Item`",
+        "`Out-Null`"
+      ],
+      "answer": 0,
+      "explain": "Set-Content replaces the file's contents each time.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Add-Content.md"
+    },
+    {
+      "id": "s15-x-l12c",
+      "lesson": "s06-l12",
+      "q": "Where should a password come from in a script?",
+      "options": [
+        "It should be asked for when the script runs, for example with `Get-Credential`",
+        "Typed into the script as plain text",
+        "Stored in a comment at the top",
+        "Hidden in a variable with a long name"
+      ],
+      "answer": 0,
+      "explain": "Anything written in a script is visible to everyone who gets the file.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Security/Get-Credential.md"
+    },
+    {
+      "id": "s15-x-l12d",
+      "lesson": "s06-l12",
+      "q": "Which line makes a folder creation safe to run twice?",
+      "options": [
+        "`if (-not (Test-Path $p)) { New-Item $p -ItemType Directory }`",
+        "`New-Item $p -ItemType Directory`",
+        "`Remove-Item $p; New-Item $p -ItemType Directory`",
+        "`Set-Content $p 'x'`"
+      ],
+      "answer": 0,
+      "explain": "Check whether it already exists before creating it.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/New-Item.md"
+    },
+    {
+      "id": "s15-x-l12e",
+      "lesson": "s06-l12",
+      "q": "Why put the time at the **start** of each log line?",
+      "options": [
+        "So the log is easy to read and sorts by time",
+        "Because PowerShell requires it",
+        "To hide the message",
+        "To make the file smaller"
+      ],
+      "answer": 0,
+      "explain": "A timestamp lets you answer what happened and when.",
+      "source": "app"
+    },
+    {
+      "id": "s15-x-l13a",
+      "lesson": "s06-l13",
+      "q": "Which command lists modules that are installed but not yet loaded?",
+      "options": [
+        "`Get-Module -ListAvailable`",
+        "`Get-Module`",
+        "`Import-Module`",
+        "`Find-Command`"
+      ],
+      "answer": 0,
+      "explain": "Plain `Get-Module` lists only the modules loaded in this session.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Modules.md"
+    },
+    {
+      "id": "s15-x-l13b",
+      "lesson": "s06-l13",
+      "q": "What does `. .\\helpers.ps1` (with the first dot) do?",
+      "options": [
+        "Runs the script in the current scope, so its functions stay available",
+        "Runs the script and discards its functions",
+        "Opens the script in an editor",
+        "Deletes the script"
+      ],
+      "answer": 0,
+      "explain": "Dot-sourcing keeps the script's functions and variables.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scopes.md"
+    },
+    {
+      "id": "s15-x-l13c",
+      "lesson": "s06-l13",
+      "q": "Where does `Install-Module` download modules from by default?",
+      "options": [
+        "The PowerShell Gallery",
+        "The Microsoft Store",
+        "Windows Update",
+        "The local C: drive"
+      ],
+      "answer": 0,
+      "explain": "It needs internet access and may ask you to trust the repository.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Modules.md"
+    },
+    {
+      "id": "s15-x-l13d",
+      "lesson": "s06-l13",
+      "q": "A variable set inside a function is not visible after it ends. Why?",
+      "options": [
+        "A function has its own scope",
+        "Variables expire after one second",
+        "PowerShell deletes variables on error",
+        "The variable was global"
+      ],
+      "answer": 0,
+      "explain": "Return values or pass parameters rather than relying on shared variables.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scopes.md"
+    },
+    {
+      "id": "s15-x-l10at",
+      "lesson": "s06-l10",
+      "task": "Print a warning that says `careful`.",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You used Write-Warning",
+          "fail": "Use `Write-Warning` with the message.",
+          "cmd": "Write-Warning",
+          "has": [
+            "careful"
+          ]
+        }
+      ],
+      "solution": [
+        "Write-Warning 'careful'"
+      ],
+      "explain": "Write-Warning prints WARNING: and the text.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Write-Warning.md",
+      "alternatives": [
+        [
+          "Write-Warning -Message careful"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Write-Host 'careful'"
+          ],
+          "says": "use `write-warning` with the message."
+        },
+        {
+          "run": [
+            "Write-Output 'careful'"
+          ],
+          "says": "use `write-warning` with the message."
+        }
+      ]
+    },
+    {
+      "id": "s15-x-l10bt",
+      "lesson": "s06-l10",
+      "task": "Show the message `detail`, but only because `-Verbose` is added to the command itself.",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You used Write-Verbose with -Verbose",
+          "fail": "Use `Write-Verbose` and add the `-Verbose` switch.",
+          "cmd": "Write-Verbose",
+          "params": {
+            "Verbose": true
+          },
+          "has": [
+            "detail"
+          ]
+        }
+      ],
+      "solution": [
+        "Write-Verbose 'detail' -Verbose"
+      ],
+      "explain": "Without -Verbose nothing is shown.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Write-Verbose.md",
+      "alternatives": [
+        [
+          "Write-Verbose -Message detail -Verbose"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Write-Verbose 'detail'"
+          ],
+          "says": "use `write-verbose` and add the `-verbose` switch."
+        },
+        {
+          "run": [
+            "Write-Host 'detail'"
+          ],
+          "says": "use `write-verbose` and add the `-verbose` switch."
+        }
+      ]
+    },
+    {
+      "id": "s15-x-l11at",
+      "lesson": "s06-l11",
+      "task": "Write the line that stops a script from running unless PowerShell is elevated.\n\n*The practice terminal cannot run this, so your answer is checked by its text.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You wrote #Requires -RunAsAdministrator",
+          "fail": "Write `#Requires -RunAsAdministrator`.",
+          "cmd": "#Requires",
+          "tokens": [
+            "-RunAsAdministrator"
+          ]
+        }
+      ],
+      "solution": [
+        "#Requires -RunAsAdministrator"
+      ],
+      "explain": "#Requires lines are checked before the script runs.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Requires.md",
+      "alternatives": [
+        [
+          "#requires -runasadministrator"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "#Requires -Version 7"
+          ],
+          "says": "write `#requires -runasadministrator`."
+        },
+        {
+          "run": [
+            "#Requires"
+          ],
+          "says": "write `#requires -runasadministrator`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s15-x-l11bt",
+      "lesson": "s06-l11",
+      "task": "Record everything in your session to the file `C:\\Logs\\run.log`.\n\n*The practice terminal cannot run this, so your answer is checked by its text.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You used Start-Transcript with the path",
+          "fail": "Use `Start-Transcript` and give the file path.",
+          "cmd": "Start-Transcript",
+          "params": {
+            "Path": "C:\\Logs\\run.log"
+          }
+        }
+      ],
+      "solution": [
+        "Start-Transcript -Path C:\\Logs\\run.log"
+      ],
+      "explain": "Stop-Transcript ends the recording.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Host/Start-Transcript.md",
+      "alternatives": [
+        [
+          "Start-Transcript C:\\Logs\\run.log"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Stop-Transcript"
+          ],
+          "says": "use `start-transcript` and give the file path."
+        },
+        {
+          "run": [
+            "Start-Transcript"
+          ],
+          "says": "use `start-transcript` and give the file path."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s15-x-l12at",
+      "lesson": "s06-l12",
+      "task": "Create the folder `C:\\Temp\\reports` **only if it does not already exist** (so the script is safe to run twice).",
+      "checks": [
+        {
+          "kind": "state",
+          "path": "C:\\Temp\\reports",
+          "exists": true,
+          "label": "The folder exists",
+          "fail": "The folder `C:\\Temp\\reports` should exist afterwards."
+        },
+        {
+          "kind": "command",
+          "cmdlet": "Test-Path",
+          "label": "You used Test-Path",
+          "fail": "Check with `Test-Path` before creating it."
+        },
+        {
+          "kind": "syntax",
+          "has": [
+            "If"
+          ],
+          "label": "You used an if",
+          "fail": "Use an `if` so the folder is only created when it is missing."
+        }
+      ],
+      "solution": [
+        "if (-not (Test-Path C:\\Temp\\reports)) { New-Item C:\\Temp\\reports -ItemType Directory | Out-Null }"
+      ],
+      "explain": "State the end result: make sure the folder exists.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Test-Path.md",
+      "alternatives": [
+        [
+          "if (-not (Test-Path C:\\Temp\\reports)) { New-Item -Path C:\\Temp\\reports -ItemType Directory | Out-Null }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "New-Item C:\\Temp\\reports -ItemType Directory"
+          ],
+          "says": "check with `test-path` before creating it."
+        },
+        {
+          "run": [
+            "if (-not (Test-Path C:\\Temp\\reports)) { 'missing' }"
+          ],
+          "says": "the folder `c:\\temp\\reports` should exist afterwards."
+        }
+      ]
+    },
+    {
+      "id": "s15-x-l12bt",
+      "lesson": "s06-l12",
+      "task": "Add the line `Started` to the **end** of `C:\\Temp\\run.log` without erasing the file.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Add-Content",
+          "label": "You used Add-Content",
+          "fail": "Use `Add-Content`, which adds to the end of the file."
+        },
+        {
+          "kind": "state",
+          "path": "C:\\Temp\\run.log",
+          "contains": "Started",
+          "label": "The file contains Started",
+          "fail": "The file should contain `Started`."
+        }
+      ],
+      "solution": [
+        "Add-Content C:\\Temp\\run.log 'Started'"
+      ],
+      "explain": "Add-Content appends; Set-Content replaces.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Add-Content.md",
+      "alternatives": [
+        [
+          "Add-Content -Path C:\\Temp\\run.log -Value Started"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Set-Content C:\\Temp\\run.log 'Started'"
+          ],
+          "says": "use `add-content`, which adds to the end of the file."
+        },
+        {
+          "run": [
+            "Add-Content C:\\Temp\\run.log 'Begun'"
+          ],
+          "says": "the file should contain `started`."
+        }
+      ]
+    },
+    {
+      "id": "s15-x-l13at",
+      "lesson": "s06-l13",
+      "task": "Load the functions from the script file `helpers.ps1` into your session (dot-source it).\n\n*The practice terminal cannot run this, so your answer is checked by its text.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You dot-sourced helpers.ps1",
+          "fail": "Start the line with a dot and a space, then the path of `helpers.ps1`.",
+          "cmd": ".",
+          "has": [
+            "helpers.ps1"
+          ]
+        }
+      ],
+      "solution": [
+        ". \"$PSScriptRoot\\helpers.ps1\""
+      ],
+      "explain": "Dot-sourcing keeps the functions and variables.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scopes.md",
+      "alternatives": [
+        [
+          ". .\\helpers.ps1"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "& \"$PSScriptRoot\\helpers.ps1\""
+          ],
+          "says": "start the line with a dot and a space, then the path of `helpers.ps1`."
+        },
+        {
+          "run": [
+            ". .\\other.ps1"
+          ],
+          "says": "start the line with a dot and a space, then the path of `helpers.ps1`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s15-x-l13bt",
+      "lesson": "s06-l13",
+      "task": "Install the module `ImportExcel` for the **current user only**.\n\n*The practice terminal cannot run this, so your answer is checked by its text.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You used Install-Module with -Scope CurrentUser",
+          "fail": "Use `Install-Module` with the name and `-Scope CurrentUser`.",
+          "cmd": "Install-Module",
+          "params": {
+            "Name": "ImportExcel",
+            "Scope": "CurrentUser"
+          }
+        }
+      ],
+      "solution": [
+        "Install-Module -Name ImportExcel -Scope CurrentUser"
+      ],
+      "explain": "-Scope CurrentUser needs no administrator rights.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Modules.md",
+      "alternatives": [
+        [
+          "Install-Module ImportExcel -Scope CurrentUser"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Install-Module ImportExcel"
+          ],
+          "says": "use `install-module` with the name and `-scope currentuser`."
+        },
+        {
+          "run": [
+            "Import-Module ImportExcel -Scope CurrentUser"
+          ],
+          "says": "use `install-module` with the name and `-scope currentuser`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s15-x-l3at",
+      "lesson": "s06-l3",
+      "task": "Show the execution policy of **every scope**.\n\n*The practice terminal cannot run this, so your answer is checked by its text.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Get-ExecutionPolicy -List`.",
+          "cmd": "Get-ExecutionPolicy",
+          "params": {
+            "List": true
+          }
+        }
+      ],
+      "solution": [
+        "Get-ExecutionPolicy -List"
+      ],
+      "explain": "-List shows each scope and its setting.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Security/Get-ExecutionPolicy.md",
+      "alternatives": [
+        [
+          "get-executionpolicy -list"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-ExecutionPolicy"
+          ],
+          "says": "use `get-executionpolicy -list`."
+        },
+        {
+          "run": [
+            "Set-ExecutionPolicy -List"
+          ],
+          "says": "use `get-executionpolicy -list`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s15-x-l6at",
+      "lesson": "s06-l6",
+      "task": "Write the expression that is `True` when a key is waiting to be read (so the script does not stop and wait).\n\n*The practice terminal cannot run this, so your answer is checked by its text.* (Look only.)",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You used [Console]::KeyAvailable",
+          "fail": "Use `[Console]::KeyAvailable`.",
+          "has": [
+            "[Console]::KeyAvailable"
+          ]
+        }
+      ],
+      "solution": [
+        "[Console]::KeyAvailable"
+      ],
+      "explain": "KeyAvailable does not wait; ReadKey does.",
+      "source": "docs:dotnet/dotnet-api-docs/xml/System/Console.xml",
+      "alternatives": [
+        [
+          "[console]::keyavailable"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "[Console]::ReadKey()"
+          ],
+          "says": "use `[console]::keyavailable`."
+        },
+        {
+          "run": [
+            "Read-Host"
+          ],
+          "says": "use `[console]::keyavailable`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s15-x-l6bt",
+      "lesson": "s06-l6",
+      "task": "Read the pressed key **without showing it** on screen.\n\n*The practice terminal cannot run this, so your answer is checked by its text.* (Look only.)",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You used ReadKey($true)",
+          "fail": "Use `[Console]::ReadKey($true)`: `$true` hides the key.",
+          "has": [
+            "[Console]::ReadKey($true)"
+          ]
+        }
+      ],
+      "solution": [
+        "[Console]::ReadKey($true)"
+      ],
+      "explain": "ReadKey($true) does not echo the key.",
+      "source": "docs:dotnet/dotnet-api-docs/xml/System/Console.xml",
+      "alternatives": [
+        [
+          "[console]::readkey($true)"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "[Console]::ReadKey()"
+          ],
+          "says": "use `[console]::readkey($true)`: `$true` hides the key."
+        },
+        {
+          "run": [
+            "Read-Host"
+          ],
+          "says": "use `[console]::readkey($true)`: `$true` hides the key."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s15-x-l7at",
+      "lesson": "s06-l7",
+      "task": "Make a trigger that fires **daily at 9am**.\n\n*The practice terminal cannot run this, so your answer is checked by its text.* (Look only.)",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `New-ScheduledTaskTrigger -Daily -At 9am`.",
+          "cmd": "New-ScheduledTaskTrigger",
+          "params": {
+            "Daily": true,
+            "At": "9am"
+          }
+        }
+      ],
+      "solution": [
+        "New-ScheduledTaskTrigger -Daily -At 9am"
+      ],
+      "explain": "A trigger says when; an action says what.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtasktrigger",
+      "alternatives": [
+        [
+          "new-scheduledtasktrigger -daily -at 9am"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "New-ScheduledTaskTrigger -Daily"
+          ],
+          "says": "use `new-scheduledtasktrigger -daily -at 9am`."
+        },
+        {
+          "run": [
+            "New-ScheduledTaskTrigger -Once -At 9am"
+          ],
+          "says": "use `new-scheduledtasktrigger -daily -at 9am`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s15-x-l7bt",
+      "lesson": "s06-l7",
+      "task": "Preview removing the scheduled task `Screenshot filer`, without removing it.\n\n*The practice terminal cannot run this, so your answer is checked by its text.* (Look only.)",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Unregister-ScheduledTask -TaskName 'Screenshot filer' -WhatIf`.",
+          "cmd": "Unregister-ScheduledTask",
+          "params": {
+            "TaskName": "Screenshot filer",
+            "WhatIf": true
+          }
+        }
+      ],
+      "solution": [
+        "Unregister-ScheduledTask -TaskName 'Screenshot filer' -WhatIf"
+      ],
+      "explain": "-WhatIf previews the removal.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/unregister-scheduledtask",
+      "alternatives": [
+        [
+          "Unregister-ScheduledTask 'Screenshot filer' -WhatIf"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Unregister-ScheduledTask -TaskName 'Screenshot filer'"
+          ],
+          "says": "use `unregister-scheduledtask -taskname 'screenshot filer' -whatif`."
+        },
+        {
+          "run": [
+            "Unregister-ScheduledTask -WhatIf"
+          ],
+          "says": "use `unregister-scheduledtask -taskname 'screenshot filer' -whatif`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    }
+  ],
+  "exams": [
+    {
+      "id": "s15-mid",
+      "kind": "midterm",
+      "title": "Midterm: running scripts and talking to the user",
+      "after": "s06-l11",
+      "perLesson": 3,
+      "xp": 50
+    },
+    {
+      "id": "s15-final",
+      "kind": "final",
+      "title": "Section exam: reliable scripts",
+      "perLesson": 2,
+      "xp": 100
+    }
+  ],
+  "display": "6b"
+}

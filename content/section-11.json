@@ -251,6 +251,55 @@
           "source": "app"
         },
         {
+          "type": "yourturn",
+          "id": "s11-yt-l3a",
+          "title": "Type it: Make `Get-Item C:\\nofile` stop with an **e",
+          "task": "Make `Get-Item C:\\nofile` stop with an **error that try/catch can catch** (as an RMM script should).\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You typed the right command",
+              "fail": "Add `-ErrorAction Stop`.",
+              "cmd": "Get-Item",
+              "params": {
+                "Path": "C:\\nofile",
+                "ErrorAction": "Stop"
+              }
+            }
+          ],
+          "hints": [
+            "The parameter's name has *Action* in it.",
+            "`-ErrorAction Stop`"
+          ],
+          "solution": [
+            "Get-Item C:\\nofile -ErrorAction Stop"
+          ],
+          "explain": "Stop makes every error terminating, so catch works.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_CommonParameters.md",
+          "alternatives": [
+            [
+              "Get-Item -Path C:\\nofile -ErrorAction Stop"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-Item C:\\nofile"
+              ],
+              "says": "add `-erroraction stop`."
+            },
+            {
+              "run": [
+                "Get-Item C:\\nofile -ErrorAction SilentlyContinue"
+              ],
+              "says": "add `-erroraction stop`."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
+        },
+        {
           "type": "text",
           "title": "Recap",
           "md": "- Remoting uses WS-Management, ports 5985/5986; Administrators by default\n- `Invoke-Command` (one or many, 32 at a time), `Enter-PSSession` (interactive), `New-PSSession` (persistent)\n- `$Using:` for local variables; remote output has no methods\n- RMM: check the account, the PowerShell version and prompts",
@@ -1105,6 +1154,49 @@
             "Enter-PSSession"
           ],
           "says": "use `enter-pssession` with the computer name."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s11-x-l3at",
+      "lesson": "s11-l3",
+      "task": "Make `Get-Item C:\\nofile` stop with an **error that try/catch can catch** (as an RMM script should).\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Add `-ErrorAction Stop`.",
+          "cmd": "Get-Item",
+          "params": {
+            "Path": "C:\\nofile",
+            "ErrorAction": "Stop"
+          }
+        }
+      ],
+      "solution": [
+        "Get-Item C:\\nofile -ErrorAction Stop"
+      ],
+      "explain": "Stop makes every error terminating, so catch works.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_CommonParameters.md",
+      "alternatives": [
+        [
+          "Get-Item -Path C:\\nofile -ErrorAction Stop"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Item C:\\nofile"
+          ],
+          "says": "add `-erroraction stop`."
+        },
+        {
+          "run": [
+            "Get-Item C:\\nofile -ErrorAction SilentlyContinue"
+          ],
+          "says": "add `-erroraction stop`."
         }
       ],
       "allowError": true,

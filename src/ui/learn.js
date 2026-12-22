@@ -27,7 +27,7 @@ export async function renderLearn(view, ctx) {
           const inner = [
             h('span', { class: 'node-icon', 'aria-hidden': 'true' }, STATUS_ICON[st]),
             h('span', { class: 'node-text' },
-              h('span', { class: 'node-title' }, `${sec.number}. ${sec.title}`),
+              h('span', { class: 'node-title' }, `${sec.display || sec.number}. ${sec.title}`),
               h('span', { class: 'node-sub' }, `${STATUS_LABEL[st]} · ${done}/${n} lessons`)),
           ];
           return h('li', { class: `node ${st}` },

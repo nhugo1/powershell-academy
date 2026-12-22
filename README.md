@@ -95,6 +95,11 @@ A section may add `exams` and an `examBank` to its JSON (no code change):
 - **Daily drill** now includes the look-only sections.
 - **Simulator additions:** `-f`, `-is`/`-isnot`/`-as`, `[Math]::` and other static members, here-strings, `>`, `>>`, `2>` redirection, `Get-Alias`, `Get-Verb`, `Split-Path`, `Tee-Object`, `Write-Warning`, `Write-Verbose`.
 
+## v0.24.0: section 6 split, practice for every lesson, online checks
+- **Section 6 is now two sections.** "6. Functions" (functions, parameters, return, -WhatIf, short form, validation) and "6b. Reliable scripts" (id `s15`, shown as 6b: scripts and execution policy, output streams, housekeeping, logging and running twice, modules and scope, keys, schedules). Lesson ids are unchanged so saved progress stays valid; exam and quiz ids moved to `s15-`. Each has its own midterm and final. A section may set an optional `display` label.
+- **Every lesson now has a Your turn step** (typed where the simulator cannot run the command).
+- Items flagged "verify" were checked against Microsoft's docs; see VERIFY.md.
+
 ## XP, levels and badges (v0.15.0)
 
 - Skills pay more than reading: a lesson 5 XP, a Your turn step 10 XP first try with no hints (a hint costs 10, never below 5; Show me pays 1), tickets and bosses as before, midterm 50 and section exam 100 XP scaled by the score (best only). Quizzes are an optional warm-up (5 per right answer).

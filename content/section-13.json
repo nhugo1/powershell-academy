@@ -47,6 +47,54 @@
           "answer": 0,
           "explain": "Get- cmdlets read. Select-Object, Sort-Object and Format- only shape output. Look for the other verbs.",
           "source": "app"
+        },
+        {
+          "type": "yourturn",
+          "id": "s13-yt-l1a",
+          "title": "Type it: Print the text of `C:\\Scripts\\fix",
+          "task": "Print the text of `C:\\Scripts\\fix.ps1` so you can **read** it before running it.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You typed the right command",
+              "fail": "Use `Get-Content C:\\Scripts\\fix.ps1`. Do not run it.",
+              "cmd": "Get-Content",
+              "params": {
+                "Path": "C:\\Scripts\\fix.ps1"
+              }
+            }
+          ],
+          "hints": [
+            "Reading a file's text uses `Get-Content`.",
+            "`Get-Content <path>`"
+          ],
+          "solution": [
+            "Get-Content C:\\Scripts\\fix.ps1"
+          ],
+          "explain": "Reading is safe; running is not.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Content.md",
+          "alternatives": [
+            [
+              "Get-Content -Path C:\\Scripts\\fix.ps1"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "& C:\\Scripts\\fix.ps1"
+              ],
+              "says": "use `get-content c:\\scripts\\fix.ps1`. do not run it."
+            },
+            {
+              "run": [
+                "Get-Content C:\\Scripts\\other.ps1"
+              ],
+              "says": "use `get-content c:\\scripts\\fix.ps1`. do not run it."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
         }
       ]
     },
@@ -77,6 +125,53 @@
           "title": "Course recap",
           "md": "- Part A: cmdlets, help, -WhatIf, the file system, objects and the pipeline, filtering and formatting\n- Part B: logic, loops, functions, errors, files and data\n- Part C: event logs and CIM, networking, remoting and RMM, AD and Microsoft 365\n- Always: read it, preview it, test it on a lab PC",
           "source": "app"
+        },
+        {
+          "type": "yourturn",
+          "id": "s13-yt-l2a",
+          "title": "Type it: Show the PowerShell **version** you are ru",
+          "task": "Show the PowerShell **version** you are running, using the automatic variable.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You used $PSVersionTable",
+              "fail": "Use the automatic variable `$PSVersionTable`.",
+              "has": [
+                "$PSVersionTable"
+              ]
+            }
+          ],
+          "hints": [
+            "The variable's name starts with `$PSVersion`.",
+            "`$PSVersionTable.PSVersion`"
+          ],
+          "solution": [
+            "$PSVersionTable.PSVersion"
+          ],
+          "explain": "5.1 shows 5.1.x; PowerShell 7 shows 7.x.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Automatic_Variables.md",
+          "alternatives": [
+            [
+              "$PSVersionTable"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "$PSVersion"
+              ],
+              "says": "use the automatic variable `$psversiontable`."
+            },
+            {
+              "run": [
+                "Get-Command"
+              ],
+              "says": "use the automatic variable `$psversiontable`."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
         }
       ]
     },
@@ -985,6 +1080,89 @@
             "Get-Service | Out-File C:\\Temp\\svc.csv"
           ],
           "says": "pipe `get-service` into `export-csv` and add `-notypeinformation`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s13-x-l1at",
+      "lesson": "s13-l1",
+      "task": "Print the text of `C:\\Scripts\\fix.ps1` so you can **read** it before running it.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Get-Content C:\\Scripts\\fix.ps1`. Do not run it.",
+          "cmd": "Get-Content",
+          "params": {
+            "Path": "C:\\Scripts\\fix.ps1"
+          }
+        }
+      ],
+      "solution": [
+        "Get-Content C:\\Scripts\\fix.ps1"
+      ],
+      "explain": "Reading is safe; running is not.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Content.md",
+      "alternatives": [
+        [
+          "Get-Content -Path C:\\Scripts\\fix.ps1"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "& C:\\Scripts\\fix.ps1"
+          ],
+          "says": "use `get-content c:\\scripts\\fix.ps1`. do not run it."
+        },
+        {
+          "run": [
+            "Get-Content C:\\Scripts\\other.ps1"
+          ],
+          "says": "use `get-content c:\\scripts\\fix.ps1`. do not run it."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s13-x-l2at",
+      "lesson": "s13-l2",
+      "task": "Show the PowerShell **version** you are running, using the automatic variable.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You used $PSVersionTable",
+          "fail": "Use the automatic variable `$PSVersionTable`.",
+          "has": [
+            "$PSVersionTable"
+          ]
+        }
+      ],
+      "solution": [
+        "$PSVersionTable.PSVersion"
+      ],
+      "explain": "5.1 shows 5.1.x; PowerShell 7 shows 7.x.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Automatic_Variables.md",
+      "alternatives": [
+        [
+          "$PSVersionTable"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$PSVersion"
+          ],
+          "says": "use the automatic variable `$psversiontable`."
+        },
+        {
+          "run": [
+            "Get-Command"
+          ],
+          "says": "use the automatic variable `$psversiontable`."
         }
       ],
       "allowError": true,

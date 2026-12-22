@@ -215,7 +215,7 @@ A new lesson step type where the learner types the command. Each task's expected
 - Individual code steps in section 14 use `source: "app"` rather than a golden case, because their `C:\` paths cannot run unchanged on Linux. The cross-check above is the evidence.
 
 ## v0.20.0-v0.21.0 (skills-list lessons)
-- The VS Code breakpoint wording in s06-l11 ("click in the left margin, Run menu") was not checked against a docs page (the Learn page is script-rendered). It is flagged `verify: true`. The `Set-PSBreakpoint` command-line form is from the docs.
+- The VS Code breakpoint wording in s06-l11 was checked against `using-vscode.md` in PowerShell-Docs (select a line, press F9; F5 starts debugging). **Resolved in v0.23.0**; the flag is removed.
 - Lessons that show Windows-only commands (`Out-GridView`, `Split-Path` on `C:\` paths, `[System.IO.File]::Exists` on a Windows path, `ping`/`$LASTEXITCODE`) give the expected output from the docs, not from a Windows run.
 - Real PowerShell 7.7.1 output (Linux) is used where the command runs there (golden cases); error text for `[ValidateSet]` and `[ValidateRange]` is from that run and matches the 7.x wording only.
 
@@ -228,3 +228,10 @@ A new lesson step type where the learner types the command. Each task's expected
 ## v0.23.0
 - `-f` percent spacing (`26%` vs `26 %`) depends on regional settings; the golden file shows `26%` (PowerShell 7.7.1, Linux). The lesson says so.
 - Typed answers are checked by their text only. A correct command written in a very different way may be marked wrong; each question lists alternatives.
+
+## Online check of earlier doubts (v0.23.0)
+Checked against MicrosoftDocs/PowerShell-Docs (`main`):
+- **`New-PSDrive -Persist`** makes a real Windows mapped drive (needs a drive-letter name and a remote path; saved in Windows, shown by File Explorer and `net use`). Inside a script it only lasts if you add `-Scope Global` or dot-source the script. Lesson text now says so. Confirmed.
+- **`Start-Job`** runs in a **separate process** and does not share the parent's variables (`about_Jobs.md`: results are serialized between sessions). Confirmed.
+- **`Split-Path` `-Extension` / `-LeafBase`**: present in the 7.5 docs, absent from the 5.1 docs. The lesson's 5.1 versus 7 note is correct. Confirmed.
+- **LocalAccounts in PowerShell 7**: the 7.5 docs folder has no page for this module (404), only the 5.1 pages exist. Not confirmed either way, so the lesson keeps its wording "check whether it is available in your PowerShell 7 before relying on it."

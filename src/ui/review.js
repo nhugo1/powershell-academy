@@ -104,7 +104,7 @@ async function run(view, ctx, ids, drill) {
     mount(view,
       h('h1', {}, title),
       h('div', { class: 'progress' }, h('div', { class: 'progress-fill', style: `width:${(k / items.length) * 100}%` })),
-      h('p', { class: 'muted small' }, `${k + 1} of ${items.length} · typed · from Section ${sec.number}: ${sec.title}`),
+      h('p', { class: 'muted small' }, `${k + 1} of ${items.length} · typed · from Section ${sec.display || sec.number}: ${sec.title}`),
       mdBlock(q.task),
       h('div', { class: 'terminal-banner' }, strings.banner),
       term.el, h('div', { class: 'btn-row' }, check), fb, sourceLine(q), next);
@@ -134,7 +134,7 @@ async function run(view, ctx, ids, drill) {
     mount(view,
       h('h1', {}, title),
       h('div', { class: 'progress' }, h('div', { class: 'progress-fill', style: `width:${(k / items.length) * 100}%` })),
-      h('p', { class: 'muted small' }, `${k + 1} of ${items.length} · from Section ${sec.number}: ${sec.title}`),
+      h('p', { class: 'muted small' }, `${k + 1} of ${items.length} · from Section ${sec.display || sec.number}: ${sec.title}`),
       mdBlock(q.q),
       q.code && h('div', { class: 'code-block' }, h('pre', { class: 'mono' }, q.code)),
       h('div', { class: 'options' }, buttons),

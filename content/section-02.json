@@ -1239,6 +1239,54 @@
           "after": "In Microsoft's example this prints `RPCSS` and `http`: the services the Spooler depends on."
         },
         {
+          "type": "yourturn",
+          "id": "s02-yt-l7a",
+          "title": "Type it: List the keys directly under `HKLM:\\SOFTWA",
+          "task": "List the keys directly under `HKLM:\\SOFTWARE` (look only: the registry is not in the practice machine).\n\n*The practice terminal cannot run this, so your answer is checked by its text.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You typed the right command",
+              "fail": "Use `Get-ChildItem HKLM:\\SOFTWARE`: the registry is a drive.",
+              "cmd": "Get-ChildItem",
+              "params": {
+                "Path": "HKLM:\\SOFTWARE"
+              }
+            }
+          ],
+          "hints": [
+            "HKLM: is a drive, so the folder commands work on it.",
+            "`Get-ChildItem HKLM:\\SOFTWARE`"
+          ],
+          "solution": [
+            "Get-ChildItem HKLM:\\SOFTWARE"
+          ],
+          "explain": "A registry key is listed like a folder.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
+          "alternatives": [
+            [
+              "Get-ChildItem -Path HKLM:\\SOFTWARE"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-ChildItem C:\\SOFTWARE"
+              ],
+              "says": "use `get-childitem hklm:\\software`: the registry is a drive."
+            },
+            {
+              "run": [
+                "Get-ChildItem HKCU:\\SOFTWARE"
+              ],
+              "says": "use `get-childitem hklm:\\software`: the registry is a drive."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
+        },
+        {
           "type": "text",
           "title": "Recap",
           "md": "- `Get-Location`, `Set-Location`, full and relative paths (`.` `..` `~`)\n- `Get-ChildItem` with -Filter, -Recurse, -Force, -File, -Directory\n- Wildcards `*` `?` `[ ]`; quotes around paths with spaces\n- `Get-Content`, `New-Item`, `Set-Content`\n- `Remove-Item`: -WhatIf first; -Recurse deletes everything inside; -Force does not stop the question",
@@ -2969,6 +3017,90 @@
           "says": "use `split-path`."
         }
       ]
+    },
+    {
+      "id": "s02-x-l7at",
+      "lesson": "s02-l7",
+      "task": "List the keys directly under `HKLM:\\SOFTWARE` (look only: the registry is not in the practice machine).\n\n*The practice terminal cannot run this, so your answer is checked by its text.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Get-ChildItem HKLM:\\SOFTWARE`: the registry is a drive.",
+          "cmd": "Get-ChildItem",
+          "params": {
+            "Path": "HKLM:\\SOFTWARE"
+          }
+        }
+      ],
+      "solution": [
+        "Get-ChildItem HKLM:\\SOFTWARE"
+      ],
+      "explain": "A registry key is listed like a folder.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
+      "alternatives": [
+        [
+          "Get-ChildItem -Path HKLM:\\SOFTWARE"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-ChildItem C:\\SOFTWARE"
+          ],
+          "says": "use `get-childitem hklm:\\software`: the registry is a drive."
+        },
+        {
+          "run": [
+            "Get-ChildItem HKCU:\\SOFTWARE"
+          ],
+          "says": "use `get-childitem hklm:\\software`: the registry is a drive."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s02-x-l7bt",
+      "lesson": "s02-l7",
+      "task": "Read the values of the key `HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Spooler` (look only).\n\n*The practice terminal cannot run this, so your answer is checked by its text.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Get-ItemProperty` with the key path.",
+          "cmd": "Get-ItemProperty",
+          "params": {
+            "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Spooler"
+          }
+        }
+      ],
+      "solution": [
+        "Get-ItemProperty -Path HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Spooler"
+      ],
+      "explain": "Get-ChildItem lists subkeys; Get-ItemProperty reads values.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ItemProperty.md",
+      "alternatives": [
+        [
+          "Get-ItemProperty HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Spooler"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-ChildItem HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Spooler"
+          ],
+          "says": "use `get-itemproperty` with the key path."
+        },
+        {
+          "run": [
+            "Get-ItemProperty"
+          ],
+          "says": "use `get-itemproperty` with the key path."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
     }
   ],
   "exams": [

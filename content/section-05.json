@@ -1277,6 +1277,62 @@
           "optionsAreOutput": true
         },
         {
+          "type": "yourturn",
+          "id": "s05-yt-l4a",
+          "title": "Type it: `$list` holds `'a','b'`",
+          "task": "`$list` holds `'a','b'`. Write the **safe** test for whether `$list` is `$null`, with `$null` on the left.",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You put $null on the left",
+              "fail": "Put `$null` on the **left**: `$null -eq $list`.",
+              "has": [
+                "$null -eq $list"
+              ]
+            },
+            {
+              "kind": "output",
+              "equals": "False",
+              "label": "It prints False",
+              "fail": "It should print `False`."
+            }
+          ],
+          "hints": [
+            "With `$null` on the left, an array is compared as a whole.",
+            "`$null -eq $list`"
+          ],
+          "solution": [
+            "$null -eq $list"
+          ],
+          "explain": "`$list -eq $null` on an array filters it instead of answering.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
+          "alternatives": [
+            [
+              "$null -eq $list | Write-Output"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "$list -eq $null"
+              ],
+              "says": "put `$null` on the **left**: `$null -eq $list`."
+            },
+            {
+              "run": [
+                "$list -eq 'a'"
+              ],
+              "says": "put `$null` on the **left**: `$null -eq $list`."
+            }
+          ],
+          "setup": {
+            "commands": [
+              "$list = 'a', 'b'"
+            ]
+          }
+        },
+        {
           "type": "text",
           "title": "Recap",
           "md": "- `if` / `elseif` / `else`; compare with `-eq`, never `=`\n- 0, empty strings, `$null` and empty results are false\n- `foreach` over a list; `for` to count; `while` to repeat with a limit\n- `break` leaves a loop; `continue` skips to the next round\n- `switch` for several options; `default` when nothing matches\n- `$null -eq $x`, with `$null` on the left",
@@ -3352,6 +3408,56 @@
       "setup": {
         "commands": [
           "$n = 10"
+        ]
+      }
+    },
+    {
+      "id": "s05-x-l4at",
+      "lesson": "s05-l4",
+      "task": "`$list` holds `'a','b'`. Write the **safe** test for whether `$list` is `$null`, with `$null` on the left.",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You put $null on the left",
+          "fail": "Put `$null` on the **left**: `$null -eq $list`.",
+          "has": [
+            "$null -eq $list"
+          ]
+        },
+        {
+          "kind": "output",
+          "equals": "False",
+          "label": "It prints False",
+          "fail": "It should print `False`."
+        }
+      ],
+      "solution": [
+        "$null -eq $list"
+      ],
+      "explain": "`$list -eq $null` on an array filters it instead of answering.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
+      "alternatives": [
+        [
+          "$null -eq $list | Write-Output"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$list -eq $null"
+          ],
+          "says": "put `$null` on the **left**: `$null -eq $list`."
+        },
+        {
+          "run": [
+            "$list -eq 'a'"
+          ],
+          "says": "put `$null` on the **left**: `$null -eq $list`."
+        }
+      ],
+      "setup": {
+        "commands": [
+          "$list = 'a', 'b'"
         ]
       }
     }

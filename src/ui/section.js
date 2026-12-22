@@ -32,7 +32,7 @@ export async function renderSection(view, ctx, [sectionId]) {
 
   mount(view,
     h('a', { class: 'back', href: '#/learn' }, '‹ Learn'),
-    h('h1', {}, `${sec.number}. ${sec.title}`),
+    h('h1', {}, `${sec.display || sec.number}. ${sec.title}`),
     stars(state, sec) > 0 && h('p', { class: 'stars', title: 'Mastery: pass = 1 star, 90%+ = 2, 90%+ on the first try with no Show me = 3' }, '★'.repeat(stars(state, sec)) + '☆'.repeat(3 - stars(state, sec)) + ' mastery'),
     sec.summary && h('p', { class: 'muted' }, sec.summary),
     h('h2', {}, 'Lessons'),

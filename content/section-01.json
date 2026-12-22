@@ -69,6 +69,49 @@
           "source": "golden:date-fixed",
           "simulated": true,
           "optionsAreOutput": true
+        },
+        {
+          "type": "yourturn",
+          "id": "s01-yt-l1a",
+          "title": "Type it: Show today's date and time",
+          "task": "Show today's date and time.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Get-Date",
+              "label": "You used Get-Date",
+              "fail": "Use `Get-Date`."
+            }
+          ],
+          "hints": [
+            "The cmdlet is named after the thing it shows.",
+            "`Get-Date`"
+          ],
+          "solution": [
+            "Get-Date"
+          ],
+          "explain": "Get-Date returns the current date and time.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Date.md",
+          "alternatives": [
+            [
+              "get-date"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-Time"
+              ],
+              "says": "use `get-date`."
+            },
+            {
+              "run": [
+                "date2"
+              ],
+              "says": "use `get-date`."
+            }
+          ]
         }
       ]
     },
@@ -2486,6 +2529,43 @@
             "Get-Verb Set"
           ],
           "says": "that is not the approved verb `test`."
+        }
+      ]
+    },
+    {
+      "id": "s01-x-l1at",
+      "lesson": "s01-l1",
+      "task": "Show today's date and time.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Get-Date",
+          "label": "You used Get-Date",
+          "fail": "Use `Get-Date`."
+        }
+      ],
+      "solution": [
+        "Get-Date"
+      ],
+      "explain": "Get-Date returns the current date and time.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Date.md",
+      "alternatives": [
+        [
+          "get-date"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Time"
+          ],
+          "says": "use `get-date`."
+        },
+        {
+          "run": [
+            "date2"
+          ],
+          "says": "use `get-date`."
         }
       ]
     }
