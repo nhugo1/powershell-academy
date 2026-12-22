@@ -169,9 +169,11 @@ export function stars(s, sec) {
   return r.best >= 90 ? 2 : 1;
 }
 
+// Sections added later by splitting an older one are shown as 3b and 6b in the app; badges use the same label.
+const LABEL = { 15: '6b', 16: '3b' };
 const sectionBadge = (n) => ({
-  id: `section-${n}`, icon: '✅', name: `Section ${n} complete`,
-  desc: `Finish every lesson, the quiz, all tickets and exercises, the boss and the section exam of Section ${n}.`,
+  id: `section-${n}`, icon: '✅', name: `Section ${LABEL[n] || n} complete`,
+  desc: `Finish every lesson, the quiz, all tickets and exercises, the boss and the section exam of Section ${LABEL[n] || n}.`,
   test: (s, secs) => secs.some((sec) => sec.number === n && sectionComplete(s, sec)),
 });
 
