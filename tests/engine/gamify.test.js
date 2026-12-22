@@ -144,7 +144,7 @@ test('pickDrill: only finished lessons, not already in Review, least recently dr
   const ids = pickDrill(s, secs, 6, () => 0.5);
   assert.equal(ids.length, 6);
   assert.ok(!ids.includes('s01-x0'), 'items waiting in Review are skipped');
-  assert.ok(!ids.includes('s03-x'), 'non-live sections are skipped');
+  assert.ok(pickDrill(s, [secs[2]], 6, () => 0.5).includes('s03-x'), 'look-only sections are included (text-graded items)');
   assert.ok(ids.some((i) => i.startsWith('s01')) && ids.some((i) => i.startsWith('s02')), 'mixes sections');
   assert.ok(!ids.includes('s01-x1'), 'recently drilled comes last');
   assert.deepEqual(pickDrill({ lessons: {}, review: {} }, secs, 6), [], 'nothing finished, nothing to drill');

@@ -224,3 +224,7 @@ A new lesson step type where the learner types the command. Each task's expected
 - The `net use` Learn page returned 404 when fetched, so `net use` is mentioned as "the classic equivalent" without a quoted example.
 - Whether the LocalAccounts module is available in PowerShell 7 was not verified; the lesson tells the learner to check.
 - Behaviours stated without a docs quote: `Start-Job` runs in a separate process and does not share session variables; `-Persist` on `New-PSDrive` maps a lasting drive when the name is a drive letter (the docs list -Persist for mapped network drives).
+
+## v0.23.0
+- `-f` percent spacing (`26%` vs `26 %`) depends on regional settings; the golden file shows `26%` (PowerShell 7.7.1, Linux). The lesson says so.
+- Typed answers are checked by their text only. A correct command written in a very different way may be marked wrong; each question lists alternatives.

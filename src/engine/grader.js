@@ -55,7 +55,7 @@ export function applySetup(sh, setup = {}) {
 
 /** A log of one PBQ attempt: every command, its parsed structure, and outputs. */
 export function createLog() {
-  return { commands: [], lastOutput: null, outputs: [], scripts: [] };
+  return { commands: [], lastOutput: null, outputs: [], scripts: [], lines: [] };
 }
 
 /** Statement types used in a script: a deep walk of the syntax tree. */
@@ -93,6 +93,7 @@ export function syntaxFacts(line) {
 const CONTROL = ['If', 'Foreach', 'For', 'While', 'Switch', 'Function', 'Try'];
 
 export function recordRun(log, result, line = '') {
+  if (line && !result.prompt) (log.lines ||= []).push(line);   // every typed line, even one the simulator cannot parse (for "typed" checks)
   for (const c of result.commands) log.commands.push(c);
   if (!result.hadError && !result.prompt) { log.lastOutput = result.text; log.outputs.push(result.text); }
   // Keep every line that ran without a syntax error, for the script checks.
@@ -141,22 +142,27 @@ function words(line) {
 }
 
 /** Does one typed line satisfy a "typed" check? Case never matters. */
-export function typedMatches(line, ch) {
-  line = line.replace(/^\s*\$\w+\s*=\s*/, '');   // `$job = Start-Job ...`
+export function typedMatches(original, ch) {
+  const line = original.replace(/^\s*\$\w+\s*=\s*/, '');   // `$job = Start-Job ...`
   const w = words(line.trim());
-  if (!w.length || w[0].toLowerCase() !== ch.cmd.toLowerCase()) return false;
-  const rest = w.slice(1).map((x) => x.toLowerCase());
-  const text = line.replace(/["']/g, '').replace(/\s+/g, ' ').toLowerCase();
+  if (!w.length) return false;
+  if (ch.cmd && w[0].toLowerCase() !== ch.cmd.toLowerCase()) return false;
+  const rest = (ch.cmd ? w.slice(1) : w).map((x) => x.toLowerCase());
+  const squash = (t) => t.replace(/["']/g, '').replace(/\s+/g, '').toLowerCase();
+  const switches = new Set(Object.entries(ch.params || {}).filter(([, v]) => v === true).map(([k]) => '-' + k.toLowerCase()));
+  // Words that are not the value of a "-name value" pair: positional values.
+  const bare = rest.filter((x, j) => !x.startsWith('-') && !(j > 0 && rest[j - 1].startsWith('-') && !switches.has(rest[j - 1])));
   for (const [k, v] of Object.entries(ch.params || {})) {
     const i = rest.indexOf('-' + k.toLowerCase());
     if (v === true) { if (i < 0) return false; continue; }
     const want = String(v).toLowerCase();
     const named = i >= 0 && rest[i + 1] === want;
-    const positional = !(ch.named || []).includes(k) && rest.some((x) => !x.startsWith('-') && x === want);
+    const positional = !(ch.named || []).includes(k) && bare.includes(want);
     if (!named && !positional) return false;
   }
   for (const t of ch.tokens || []) if (!rest.includes(t.toLowerCase())) return false;
-  for (const h of ch.has || []) if (!text.includes(h.replace(/["']/g, '').replace(/\s+/g, ' ').toLowerCase())) return false;
+  const flat = squash(original);
+  for (const h of ch.has || []) if (!flat.includes(squash(h))) return false;
   return true;
 }
 
@@ -187,7 +193,7 @@ export function grade(pbq, sh, log, reference) {
       const used = runs.some((c) => commandMatches(c, ch));
       ok = ch.forbid ? !used : used;
     } else if (ch.kind === 'typed') {
-      ok = log.scripts.some((x) => typedMatches(x.line, ch));
+      ok = (log.lines || []).some((l) => typedMatches(l, ch));
     } else if (ch.kind === 'syntax') {
       const seen = new Set(log.scripts.flatMap((x) => [...x.types]));
       ok = ch.has.every((t) => seen.has(t));

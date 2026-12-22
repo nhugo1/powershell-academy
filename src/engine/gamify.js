@@ -108,13 +108,12 @@ export function reviewAnswer(s, id, right, now) {
 /**
  * The Daily drill: typed items (exam-bank questions and Your turn steps) from lessons
  * you have finished, that are not already waiting in Review. Least recently drilled
- * first, spread across sections so one drill mixes old and new topics.
+ * first (look-only sections only have text-graded typed items), spread across sections so one drill mixes old and new topics.
  * `rnd` is injectable so the choice can be tested.
  */
 export function pickDrill(s, sections, n = 6, rnd = Math.random) {
   const groups = [];
   for (const sec of sections) {
-    if (!sec.live) continue;
     const ok = (lessonId) => !!s.lessons[lessonId]?.done;
     const ids = [
       ...(sec.examBank || []).filter((t) => t.checks && ok(t.lesson)).map((t) => t.id),

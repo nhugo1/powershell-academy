@@ -4093,6 +4093,419 @@
    ],
    "pipelineByName": []
   },
+  "Get-Alias": {
+   "source": "golden:pwsh-7.7.1-Linux",
+   "module": "Microsoft.PowerShell.Utility",
+   "version": "7.0.0.0",
+   "params": [
+    {
+     "name": "Name",
+     "aliases": [],
+     "type": "String[]",
+     "switch": false
+    },
+    {
+     "name": "Exclude",
+     "aliases": [],
+     "type": "String[]",
+     "switch": false
+    },
+    {
+     "name": "Scope",
+     "aliases": [],
+     "type": "String",
+     "switch": false
+    },
+    {
+     "name": "Definition",
+     "aliases": [],
+     "type": "String[]",
+     "switch": false
+    }
+   ],
+   "positional": [
+    [
+     {
+      "name": "Name",
+      "type": "String[]"
+     }
+    ]
+   ],
+   "order": [
+    "Name",
+    "Exclude",
+    "Scope",
+    "Definition",
+    "Verbose",
+    "Debug",
+    "ErrorAction",
+    "WarningAction",
+    "InformationAction",
+    "ProgressAction",
+    "ErrorVariable",
+    "WarningVariable",
+    "InformationVariable",
+    "OutVariable",
+    "OutBuffer",
+    "PipelineVariable"
+   ],
+   "shouldProcess": false,
+   "pipelineByValue": [
+    "Name"
+   ],
+   "pipelineByName": [
+    "Name"
+   ]
+  },
+  "Get-Verb": {
+   "source": "golden:pwsh-7.7.1-Linux",
+   "module": "Microsoft.PowerShell.Utility",
+   "version": "7.0.0.0",
+   "params": [
+    {
+     "name": "Verb",
+     "aliases": [],
+     "type": "String[]",
+     "switch": false
+    },
+    {
+     "name": "Group",
+     "aliases": [],
+     "type": "String[]",
+     "switch": false
+    }
+   ],
+   "positional": [
+    [
+     {
+      "name": "Verb",
+      "type": "String[]"
+     }
+    ],
+    [
+     {
+      "name": "Group",
+      "type": "String[]"
+     }
+    ]
+   ],
+   "order": [
+    "Verb",
+    "Group",
+    "Verbose",
+    "Debug",
+    "ErrorAction",
+    "WarningAction",
+    "InformationAction",
+    "ProgressAction",
+    "ErrorVariable",
+    "WarningVariable",
+    "InformationVariable",
+    "OutVariable",
+    "OutBuffer",
+    "PipelineVariable"
+   ],
+   "shouldProcess": false,
+   "pipelineByValue": [
+    "Verb",
+    "Group"
+   ],
+   "pipelineByName": [
+    "Verb",
+    "Group"
+   ]
+  },
+  "Split-Path": {
+   "source": "golden:pwsh-7.7.1-Linux",
+   "module": "Microsoft.PowerShell.Management",
+   "version": "7.0.0.0",
+   "params": [
+    {
+     "name": "Path",
+     "aliases": [],
+     "type": "String[]",
+     "switch": false
+    },
+    {
+     "name": "LiteralPath",
+     "aliases": [
+      "PSPath",
+      "LP"
+     ],
+     "type": "String[]",
+     "switch": false
+    },
+    {
+     "name": "Qualifier",
+     "aliases": [],
+     "type": "SwitchParameter",
+     "switch": true
+    },
+    {
+     "name": "NoQualifier",
+     "aliases": [],
+     "type": "SwitchParameter",
+     "switch": true
+    },
+    {
+     "name": "Parent",
+     "aliases": [],
+     "type": "SwitchParameter",
+     "switch": true
+    },
+    {
+     "name": "Leaf",
+     "aliases": [],
+     "type": "SwitchParameter",
+     "switch": true
+    },
+    {
+     "name": "LeafBase",
+     "aliases": [],
+     "type": "SwitchParameter",
+     "switch": true
+    },
+    {
+     "name": "Extension",
+     "aliases": [],
+     "type": "SwitchParameter",
+     "switch": true
+    },
+    {
+     "name": "Resolve",
+     "aliases": [],
+     "type": "SwitchParameter",
+     "switch": true
+    },
+    {
+     "name": "IsAbsolute",
+     "aliases": [],
+     "type": "SwitchParameter",
+     "switch": true
+    },
+    {
+     "name": "Credential",
+     "aliases": [],
+     "type": "PSCredential",
+     "switch": false
+    }
+   ],
+   "positional": [
+    [
+     {
+      "name": "Path",
+      "type": "String[]"
+     }
+    ]
+   ],
+   "order": [
+    "Path",
+    "LiteralPath",
+    "Qualifier",
+    "NoQualifier",
+    "Parent",
+    "Leaf",
+    "LeafBase",
+    "Extension",
+    "Resolve",
+    "IsAbsolute",
+    "Credential",
+    "Verbose",
+    "Debug",
+    "ErrorAction",
+    "WarningAction",
+    "InformationAction",
+    "ProgressAction",
+    "ErrorVariable",
+    "WarningVariable",
+    "InformationVariable",
+    "OutVariable",
+    "OutBuffer",
+    "PipelineVariable"
+   ],
+   "shouldProcess": false,
+   "pipelineByValue": [
+    "Path"
+   ],
+   "pipelineByName": [
+    "Path",
+    "LiteralPath",
+    "Qualifier",
+    "NoQualifier",
+    "Parent",
+    "Leaf",
+    "LeafBase",
+    "Extension",
+    "Credential"
+   ]
+  },
+  "Tee-Object": {
+   "source": "golden:pwsh-7.7.1-Linux",
+   "module": "Microsoft.PowerShell.Utility",
+   "version": "7.0.0.0",
+   "params": [
+    {
+     "name": "InputObject",
+     "aliases": [],
+     "type": "PSObject",
+     "switch": false
+    },
+    {
+     "name": "FilePath",
+     "aliases": [
+      "Path"
+     ],
+     "type": "String",
+     "switch": false
+    },
+    {
+     "name": "LiteralPath",
+     "aliases": [
+      "PSPath",
+      "LP"
+     ],
+     "type": "String",
+     "switch": false
+    },
+    {
+     "name": "Append",
+     "aliases": [],
+     "type": "SwitchParameter",
+     "switch": true
+    },
+    {
+     "name": "Encoding",
+     "aliases": [],
+     "type": "Encoding",
+     "switch": false
+    },
+    {
+     "name": "Variable",
+     "aliases": [],
+     "type": "String",
+     "switch": false
+    }
+   ],
+   "positional": [
+    [
+     {
+      "name": "FilePath",
+      "type": "String"
+     }
+    ]
+   ],
+   "order": [
+    "InputObject",
+    "FilePath",
+    "LiteralPath",
+    "Append",
+    "Encoding",
+    "Variable",
+    "Verbose",
+    "Debug",
+    "ErrorAction",
+    "WarningAction",
+    "InformationAction",
+    "ProgressAction",
+    "ErrorVariable",
+    "WarningVariable",
+    "InformationVariable",
+    "OutVariable",
+    "OutBuffer",
+    "PipelineVariable"
+   ],
+   "shouldProcess": false,
+   "pipelineByValue": [
+    "InputObject"
+   ],
+   "pipelineByName": []
+  },
+  "Write-Warning": {
+   "source": "golden:pwsh-7.7.1-Linux",
+   "module": "Microsoft.PowerShell.Utility",
+   "version": "7.0.0.0",
+   "params": [
+    {
+     "name": "Message",
+     "aliases": [
+      "Msg"
+     ],
+     "type": "String",
+     "switch": false
+    }
+   ],
+   "positional": [
+    [
+     {
+      "name": "Message",
+      "type": "String"
+     }
+    ]
+   ],
+   "order": [
+    "Message",
+    "Verbose",
+    "Debug",
+    "ErrorAction",
+    "WarningAction",
+    "InformationAction",
+    "ProgressAction",
+    "ErrorVariable",
+    "WarningVariable",
+    "InformationVariable",
+    "OutVariable",
+    "OutBuffer",
+    "PipelineVariable"
+   ],
+   "shouldProcess": false,
+   "pipelineByValue": [
+    "Message"
+   ],
+   "pipelineByName": []
+  },
+  "Write-Verbose": {
+   "source": "golden:pwsh-7.7.1-Linux",
+   "module": "Microsoft.PowerShell.Utility",
+   "version": "7.0.0.0",
+   "params": [
+    {
+     "name": "Message",
+     "aliases": [
+      "Msg"
+     ],
+     "type": "String",
+     "switch": false
+    }
+   ],
+   "positional": [
+    [
+     {
+      "name": "Message",
+      "type": "String"
+     }
+    ]
+   ],
+   "order": [
+    "Message",
+    "Verbose",
+    "Debug",
+    "ErrorAction",
+    "WarningAction",
+    "InformationAction",
+    "ProgressAction",
+    "ErrorVariable",
+    "WarningVariable",
+    "InformationVariable",
+    "OutVariable",
+    "OutBuffer",
+    "PipelineVariable"
+   ],
+   "shouldProcess": false,
+   "pipelineByValue": [
+    "Message"
+   ],
+   "pipelineByName": []
+  },
   "Get-Service": {
    "source": "docs:MicrosoftDocs/PowerShell-Docs main, reference/7.5/Microsoft.PowerShell.Management",
    "orderVerify": true,

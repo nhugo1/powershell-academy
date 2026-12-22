@@ -4,9 +4,12 @@
 // questions, each tagged with the lesson it tests. An attempt draws
 // `perLesson` questions for every covered lesson, preferring ones the learner
 // has not seen yet, so a retake is not the same paper.
-// PASS: at least 85% right AND at least one right for every covered lesson.
+// A paper is capped at MAX_QUESTIONS so a long section is not an endless exam on a phone: every lesson gets
+// one question and the spare places go to random lessons (up to `perLesson` each).
+// PASS: at least 85% right AND, for every lesson that was asked two or more questions, at least one right.
 
 export const PASS_PCT = 85;
+export const MAX_QUESTIONS = 15;
 export const FAILS_BEFORE_SKIP = 3; // after this many failed attempts in a row, "unlock anyway" is offered
 
 export const examsOf = (sec) => sec.exams || [];
@@ -37,20 +40,38 @@ export function seenIds(state, sec) {
   return out;
 }
 
+/** How many questions each tested lesson gets on one paper: { lessonId: count }. */
+export function examPlan(sec, exam, rand = Math.random) {
+  const lessons = testedLessons(sec, exam);
+  const per = exam.perLesson || 2;
+  const plan = Object.fromEntries(lessons.map((id) => [id, per]));
+  if (lessons.length * per <= MAX_QUESTIONS) return plan;
+  for (const id of lessons) plan[id] = 1;
+  let spare = MAX_QUESTIONS - lessons.length;
+  const order = lessons.map((id) => [rand(), id]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  for (let round = 1; round < per && spare > 0; round++) {
+    for (const id of order) { if (spare <= 0) break; plan[id]++; spare--; }
+  }
+  return plan;
+}
+
+/** How many questions a paper has (for the intro screen and the tests). */
+export const examSize = (sec, exam) => Object.values(examPlan(sec, exam)).reduce((a, b) => a + b, 0);
+
 /**
  * Choose the questions for one attempt, in lesson order.
  * `rand` returns a number in [0, 1) (injectable for tests).
  */
 export function drawQuestions(sec, exam, state, rand = Math.random) {
-  const per = exam.perLesson || 2;
   const seen = seenIds(state, sec);
+  const plan = examPlan(sec, exam, rand);
   const out = [];
   for (const lessonId of testedLessons(sec, exam)) {
     const pool = (sec.examBank || []).filter((q) => q.lesson === lessonId);
     // Unseen questions first, each group in random order.
     const shuffle = (a) => a.map((q) => [rand(), q]).sort((x, y) => x[0] - y[0]).map((p) => p[1]);
     const ordered = shuffle(pool.filter((q) => !seen.has(q.id))).concat(shuffle(pool.filter((q) => seen.has(q.id))));
-    out.push(...ordered.slice(0, per));
+    out.push(...ordered.slice(0, plan[lessonId]));
   }
   return out;
 }
@@ -66,7 +87,8 @@ export function scoreExam(questions, results) {
     l.total++;
     if (results[q.id]) l.right++;
   }
-  const missedLessons = Object.entries(lessons).filter(([, v]) => v.right === 0).map(([k]) => k);
+  // A lesson asked only one question cannot fail the paper on its own: the 85% mark covers it.
+  const missedLessons = Object.entries(lessons).filter(([, v]) => v.right === 0 && v.total >= 2).map(([k]) => k);
   const weakLessons = Object.entries(lessons).filter(([, v]) => v.right < v.total).map(([k]) => k);
   return { total, right, pct, lessons, missedLessons, weakLessons, passed: total > 0 && pct >= PASS_PCT && missedLessons.length === 0 };
 }

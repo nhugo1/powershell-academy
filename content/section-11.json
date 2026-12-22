@@ -46,6 +46,54 @@
           "title": "-ComputerName is not always remoting",
           "md": "Some cmdlets have their own **-ComputerName** parameter that uses RPC, not PowerShell remoting. They need different firewall rules.",
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/docs-conceptual/security/remoting/WinRM-Security.md"
+        },
+        {
+          "type": "yourturn",
+          "id": "s11-yt-l1a",
+          "title": "Type it: Test whether `PC01` accepts remoting (WS-M",
+          "task": "Test whether `PC01` accepts remoting (WS-Management) connections.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You typed the right command",
+              "fail": "Use `Test-WSMan` with the computer name.",
+              "cmd": "Test-WSMan",
+              "params": {
+                "ComputerName": "PC01"
+              }
+            }
+          ],
+          "hints": [
+            "WS-Management is the protocol remoting uses.",
+            "`Test-WSMan <name>`"
+          ],
+          "solution": [
+            "Test-WSMan -ComputerName PC01"
+          ],
+          "explain": "Test-WSMan checks the remoting service.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.WSMan.Management/Test-WSMan.md",
+          "alternatives": [
+            [
+              "Test-WSMan PC01"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Test-Connection PC01"
+              ],
+              "says": "use `test-wsman` with the computer name."
+            },
+            {
+              "run": [
+                "Test-WSMan"
+              ],
+              "says": "use `test-wsman` with the computer name."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
         }
       ]
     },
@@ -120,6 +168,57 @@
           "answer": 0,
           "explain": "\"The deserialized object includes properties but no methods.\" Do the change inside the script block instead.",
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Remote_Output.md"
+        },
+        {
+          "type": "yourturn",
+          "id": "s11-yt-l2a",
+          "title": "Type it: Run `hostname` on `PC01` from here",
+          "task": "Run `hostname` on `PC01` from here.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You typed the right command",
+              "fail": "Use `Invoke-Command -ComputerName PC01 -ScriptBlock { hostname }`.",
+              "cmd": "Invoke-Command",
+              "params": {
+                "ComputerName": "PC01"
+              },
+              "has": [
+                "hostname"
+              ]
+            }
+          ],
+          "hints": [
+            "The command to run goes in a script block.",
+            "`-ScriptBlock { hostname }`"
+          ],
+          "solution": [
+            "Invoke-Command -ComputerName PC01 -ScriptBlock { hostname }"
+          ],
+          "explain": "Invoke-Command runs a script block remotely.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Invoke-Command.md",
+          "alternatives": [
+            [
+              "Invoke-Command PC01 { hostname }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Invoke-Command -ScriptBlock { hostname }"
+              ],
+              "says": "use `invoke-command -computername pc01 -scriptblock { hostname }`."
+            },
+            {
+              "run": [
+                "Invoke-Command -ComputerName PC01"
+              ],
+              "says": "use `invoke-command -computername pc01 -scriptblock { hostname }`."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
         }
       ]
     },
@@ -835,6 +934,177 @@
             "Wait-Job -Job $job"
           ],
           "says": "receive-job collects the job's output"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s11-x-l1at",
+      "lesson": "s11-l1",
+      "task": "Test whether `PC01` accepts remoting (WS-Management) connections.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Test-WSMan` with the computer name.",
+          "cmd": "Test-WSMan",
+          "params": {
+            "ComputerName": "PC01"
+          }
+        }
+      ],
+      "solution": [
+        "Test-WSMan -ComputerName PC01"
+      ],
+      "explain": "Test-WSMan checks the remoting service.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.WSMan.Management/Test-WSMan.md",
+      "alternatives": [
+        [
+          "Test-WSMan PC01"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Test-Connection PC01"
+          ],
+          "says": "use `test-wsman` with the computer name."
+        },
+        {
+          "run": [
+            "Test-WSMan"
+          ],
+          "says": "use `test-wsman` with the computer name."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s11-x-l1bt",
+      "lesson": "s11-l1",
+      "task": "Turn on PowerShell remoting on this PC without being asked questions.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Enable-PSRemoting -Force`.",
+          "cmd": "Enable-PSRemoting",
+          "params": {
+            "Force": true
+          }
+        }
+      ],
+      "solution": [
+        "Enable-PSRemoting -Force"
+      ],
+      "explain": "-Force turns it on without prompts.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Enable-PSRemoting.md",
+      "alternatives": [
+        [
+          "enable-psremoting -force"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Enable-PSRemoting"
+          ],
+          "says": "use `enable-psremoting -force`."
+        },
+        {
+          "run": [
+            "Enable-WSMan -Force"
+          ],
+          "says": "use `enable-psremoting -force`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s11-x-l2at",
+      "lesson": "s11-l2",
+      "task": "Run `hostname` on `PC01` from here.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Invoke-Command -ComputerName PC01 -ScriptBlock { hostname }`.",
+          "cmd": "Invoke-Command",
+          "params": {
+            "ComputerName": "PC01"
+          },
+          "has": [
+            "hostname"
+          ]
+        }
+      ],
+      "solution": [
+        "Invoke-Command -ComputerName PC01 -ScriptBlock { hostname }"
+      ],
+      "explain": "Invoke-Command runs a script block remotely.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Invoke-Command.md",
+      "alternatives": [
+        [
+          "Invoke-Command PC01 { hostname }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Invoke-Command -ScriptBlock { hostname }"
+          ],
+          "says": "use `invoke-command -computername pc01 -scriptblock { hostname }`."
+        },
+        {
+          "run": [
+            "Invoke-Command -ComputerName PC01"
+          ],
+          "says": "use `invoke-command -computername pc01 -scriptblock { hostname }`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s11-x-l2bt",
+      "lesson": "s11-l2",
+      "task": "Open an interactive session on `PC01`.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Enter-PSSession` with the computer name.",
+          "cmd": "Enter-PSSession",
+          "params": {
+            "ComputerName": "PC01"
+          }
+        }
+      ],
+      "solution": [
+        "Enter-PSSession -ComputerName PC01"
+      ],
+      "explain": "Exit-PSSession leaves the session.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Enter-PSSession.md",
+      "alternatives": [
+        [
+          "Enter-PSSession PC01"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "New-PSSession -ComputerName PC01"
+          ],
+          "says": "use `enter-pssession` with the computer name."
+        },
+        {
+          "run": [
+            "Enter-PSSession"
+          ],
+          "says": "use `enter-pssession` with the computer name."
         }
       ],
       "allowError": true,

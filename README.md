@@ -89,6 +89,12 @@ A section may add `exams` and an `examBank` to its JSON (no code change):
 - Saved in `state.exams` (included in backups). The in-progress draw is saved, so leaving the app does not re-roll it.
 - `tests/content/exams.test.js` runs every bank question like a Your turn step.
 
+## v0.23.0: typed practice everywhere, shorter exams, more simulator
+- **Typed practice.** Every lesson added in v0.20-0.22 and every original look-only lesson (s09-s13) now has a typed Your turn and typed exam questions. Where the simulator cannot run the command, the answer is checked by its text (`typed` check), not run.
+- **Exams are capped at 15 questions.** With many lessons, each gets one question and spare places go to random lessons. A lesson with only one question cannot fail the exam by itself.
+- **Daily drill** now includes the look-only sections.
+- **Simulator additions:** `-f`, `-is`/`-isnot`/`-as`, `[Math]::` and other static members, here-strings, `>`, `>>`, `2>` redirection, `Get-Alias`, `Get-Verb`, `Split-Path`, `Tee-Object`, `Write-Warning`, `Write-Verbose`.
+
 ## XP, levels and badges (v0.15.0)
 
 - Skills pay more than reading: a lesson 5 XP, a Your turn step 10 XP first try with no hints (a hint costs 10, never below 5; Show me pays 1), tickets and bosses as before, midterm 50 and section exam 100 XP scaled by the score (best only). Quizzes are an optional warm-up (5 per right answer).

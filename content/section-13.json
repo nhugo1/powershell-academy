@@ -103,6 +103,54 @@
           "source": "app"
         },
         {
+          "type": "yourturn",
+          "id": "s13-yt-l3a",
+          "title": "Type it: Check that a command named `Get-LocalUser`",
+          "task": "Check that a command named `Get-LocalUser` really exists before trusting a script that uses it.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You typed the right command",
+              "fail": "Use `Get-Command Get-LocalUser`.",
+              "cmd": "Get-Command",
+              "params": {
+                "Name": "Get-LocalUser"
+              }
+            }
+          ],
+          "hints": [
+            "Ask PowerShell whether the command exists.",
+            "`Get-Command <name>`"
+          ],
+          "solution": [
+            "Get-Command Get-LocalUser"
+          ],
+          "explain": "AI tools sometimes invent cmdlets.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Command.md",
+          "alternatives": [
+            [
+              "Get-Command -Name Get-LocalUser"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-Command Get-LocalUsr"
+              ],
+              "says": "use `get-command get-localuser`."
+            },
+            {
+              "run": [
+                "Get-Service Get-LocalUser"
+              ],
+              "says": "use `get-command get-localuser`."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
+        },
+        {
           "type": "text",
           "title": "Recap",
           "md": "- Read and explain every line before running; do not run what you cannot explain\n- Look up unknown cmdlets and parameters; AI can invent them\n- Check 5.1 versus 7 differences\n- Red flags: iex, unknown downloads, `-Recurse -Force` with a variable, security changes, hidden extras\n- Test on a lab system with `-WhatIf` first",
@@ -131,6 +179,56 @@
           "title": "The recipe card",
           "md": "A chef does not start cooking by throwing things in a pan; they read the **recipe card**: ingredients (input), method (steps), the dish (output), warnings (*do not leave unattended*) and a taste test (rehearsal). A script is a recipe. If you can write the card in plain English, the code is just the translation.\n\n**Memory trick:** *Input, Output, Steps, Risks, Rehearsal.*",
           "source": "app"
+        },
+        {
+          "type": "yourturn",
+          "id": "s13-yt-l4a",
+          "title": "Type it: **Rehearse** deleting the folder `C:\\old` ",
+          "task": "**Rehearse** deleting the folder `C:\\old` and everything in it, without deleting anything.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You typed the right command",
+              "fail": "Use `Remove-Item C:\\old -Recurse -WhatIf`.",
+              "cmd": "Remove-Item",
+              "params": {
+                "Path": "C:\\old",
+                "Recurse": true,
+                "WhatIf": true
+              }
+            }
+          ],
+          "hints": [
+            "The rehearsal switch reports without doing.",
+            "`-WhatIf`"
+          ],
+          "solution": [
+            "Remove-Item C:\\old -Recurse -WhatIf"
+          ],
+          "explain": "-WhatIf reports what would happen.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Remove-Item.md",
+          "alternatives": [
+            [
+              "Remove-Item -Path C:\\old -Recurse -WhatIf"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Remove-Item C:\\old -Recurse"
+              ],
+              "says": "use `remove-item c:\\old -recurse -whatif`."
+            },
+            {
+              "run": [
+                "Remove-Item C:\\old -WhatIf"
+              ],
+              "says": "use `remove-item c:\\old -recurse -whatif`."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
         },
         {
           "type": "text",
@@ -719,6 +817,178 @@
       "answer": 0,
       "explain": "Small tested steps combine into a working script.",
       "source": "app"
+    },
+    {
+      "id": "s13-x-l3at",
+      "lesson": "s13-l3",
+      "task": "Check that a command named `Get-LocalUser` really exists before trusting a script that uses it.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Get-Command Get-LocalUser`.",
+          "cmd": "Get-Command",
+          "params": {
+            "Name": "Get-LocalUser"
+          }
+        }
+      ],
+      "solution": [
+        "Get-Command Get-LocalUser"
+      ],
+      "explain": "AI tools sometimes invent cmdlets.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Command.md",
+      "alternatives": [
+        [
+          "Get-Command -Name Get-LocalUser"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Command Get-LocalUsr"
+          ],
+          "says": "use `get-command get-localuser`."
+        },
+        {
+          "run": [
+            "Get-Service Get-LocalUser"
+          ],
+          "says": "use `get-command get-localuser`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s13-x-l3bt",
+      "lesson": "s13-l3",
+      "task": "Show the examples for `Get-Acl` before running a script that uses it.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Get-Help Get-Acl -Examples`.",
+          "cmd": "Get-Help",
+          "params": {
+            "Name": "Get-Acl",
+            "Examples": true
+          }
+        }
+      ],
+      "solution": [
+        "Get-Help Get-Acl -Examples"
+      ],
+      "explain": "Read the examples, then rehearse on a lab system.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Help.md",
+      "alternatives": [
+        [
+          "Get-Help -Name Get-Acl -Examples"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Help Get-Acl"
+          ],
+          "says": "use `get-help get-acl -examples`."
+        },
+        {
+          "run": [
+            "Get-Command Get-Acl"
+          ],
+          "says": "use `get-help get-acl -examples`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s13-x-l4at",
+      "lesson": "s13-l4",
+      "task": "**Rehearse** deleting the folder `C:\\old` and everything in it, without deleting anything.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Remove-Item C:\\old -Recurse -WhatIf`.",
+          "cmd": "Remove-Item",
+          "params": {
+            "Path": "C:\\old",
+            "Recurse": true,
+            "WhatIf": true
+          }
+        }
+      ],
+      "solution": [
+        "Remove-Item C:\\old -Recurse -WhatIf"
+      ],
+      "explain": "-WhatIf reports what would happen.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Remove-Item.md",
+      "alternatives": [
+        [
+          "Remove-Item -Path C:\\old -Recurse -WhatIf"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Remove-Item C:\\old -Recurse"
+          ],
+          "says": "use `remove-item c:\\old -recurse -whatif`."
+        },
+        {
+          "run": [
+            "Remove-Item C:\\old -WhatIf"
+          ],
+          "says": "use `remove-item c:\\old -recurse -whatif`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s13-x-l4bt",
+      "lesson": "s13-l4",
+      "task": "Save the services to `C:\\Temp\\svc.csv` as a CSV file, without the type line (as Windows PowerShell 5.1 needs).\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Pipe `Get-Service` into `Export-Csv` and add `-NoTypeInformation`.",
+          "has": [
+            "Get-Service",
+            "Export-Csv",
+            "-NoTypeInformation"
+          ]
+        }
+      ],
+      "solution": [
+        "Get-Service | Export-Csv C:\\Temp\\svc.csv -NoTypeInformation"
+      ],
+      "explain": "PowerShell 7 leaves the type line out by default; 5.1 adds it.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Export-Csv.md",
+      "alternatives": [
+        [
+          "get-service | export-csv c:\\temp\\svc.csv -notypeinformation"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Service | Export-Csv C:\\Temp\\svc.csv"
+          ],
+          "says": "pipe `get-service` into `export-csv` and add `-notypeinformation`."
+        },
+        {
+          "run": [
+            "Get-Service | Out-File C:\\Temp\\svc.csv"
+          ],
+          "says": "pipe `get-service` into `export-csv` and add `-notypeinformation`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
     }
   ],
   "exams": [

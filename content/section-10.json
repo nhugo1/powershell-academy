@@ -55,6 +55,55 @@
           "answer": 0,
           "explain": "A ping reply means the network path and the name work. A failed TCP test on one port points at that service or a firewall.",
           "source": "brief"
+        },
+        {
+          "type": "yourturn",
+          "id": "s10-yt-l1a",
+          "title": "Type it: Test whether port **443** is open on `exam",
+          "task": "Test whether port **443** is open on `example.com`.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You typed the right command",
+              "fail": "Use `Test-NetConnection` with the computer name and `-Port 443`.",
+              "cmd": "Test-NetConnection",
+              "params": {
+                "ComputerName": "example.com",
+                "Port": "443"
+              }
+            }
+          ],
+          "hints": [
+            "It tests a network connection.",
+            "`Test-NetConnection <name> -Port <number>`"
+          ],
+          "solution": [
+            "Test-NetConnection -ComputerName example.com -Port 443"
+          ],
+          "explain": "-Port tests one TCP port.",
+          "xp": 10,
+          "source": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection",
+          "alternatives": [
+            [
+              "Test-NetConnection example.com -Port 443"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Test-NetConnection example.com"
+              ],
+              "says": "use `test-netconnection` with the computer name and `-port 443`."
+            },
+            {
+              "run": [
+                "Test-Connection example.com -Port 443"
+              ],
+              "says": "use `test-netconnection` with the computer name and `-port 443`."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
         }
       ]
     },
@@ -106,6 +155,55 @@
           "title": "5.1 is different",
           "md": "Windows PowerShell 5.1's `Test-Connection` has different parameters: it uses **-ComputerName** where 7 uses **-TargetName**, and it has no **-TcpPort** or **-Traceroute**. **-Count** and **-Quiet** are in both.\n\nIn 5.1: `Test-Connection -ComputerName PRN-01 -Count 2`",
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/5.1/Microsoft.PowerShell.Management/Test-Connection.md | Test-Connection (5.1) + MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Test-Connection.md"
+        },
+        {
+          "type": "yourturn",
+          "id": "s10-yt-l2a",
+          "title": "Type it: Ping `localhost` twice with `Test-Connecti",
+          "task": "Ping `localhost` twice with `Test-Connection`.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You typed the right command",
+              "fail": "Use `Test-Connection` with the name and `-Count 2`.",
+              "cmd": "Test-Connection",
+              "params": {
+                "ComputerName": "localhost",
+                "Count": "2"
+              }
+            }
+          ],
+          "hints": [
+            "It is the PowerShell ping.",
+            "`-Count 2`"
+          ],
+          "solution": [
+            "Test-Connection -ComputerName localhost -Count 2"
+          ],
+          "explain": "-Count sets how many pings.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Test-Connection.md",
+          "alternatives": [
+            [
+              "Test-Connection localhost -Count 2"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Test-Connection localhost"
+              ],
+              "says": "use `test-connection` with the name and `-count 2`."
+            },
+            {
+              "run": [
+                "Test-Connection localhost -Count 20"
+              ],
+              "says": "use `test-connection` with the name and `-count 2`."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
         }
       ]
     },
@@ -152,6 +250,54 @@
           "title": "Web checks",
           "md": "`Invoke-WebRequest` fetches a web page and returns an object with **StatusCode** and **Content**. It is a quick way to check that a web app answers.",
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Invoke-WebRequest.md"
+        },
+        {
+          "type": "yourturn",
+          "id": "s10-yt-l3a",
+          "title": "Type it: Look up the IP address of `example",
+          "task": "Look up the IP address of `example.com` with the PowerShell cmdlet (not `nslookup`).\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You typed the right command",
+              "fail": "Use `Resolve-DnsName example.com`.",
+              "cmd": "Resolve-DnsName",
+              "params": {
+                "Name": "example.com"
+              }
+            }
+          ],
+          "hints": [
+            "It resolves a DNS name.",
+            "`Resolve-DnsName <name>`"
+          ],
+          "solution": [
+            "Resolve-DnsName example.com"
+          ],
+          "explain": "Resolve-DnsName is the cmdlet counterpart of nslookup.",
+          "xp": 10,
+          "source": "https://learn.microsoft.com/en-us/powershell/module/dnsclient/resolve-dnsname",
+          "alternatives": [
+            [
+              "Resolve-DnsName -Name example.com"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "nslookup example.com"
+              ],
+              "says": "use `resolve-dnsname example.com`."
+            },
+            {
+              "run": [
+                "Resolve-DnsName"
+              ],
+              "says": "use `resolve-dnsname example.com`."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
         },
         {
           "type": "text",
@@ -1315,6 +1461,264 @@
             "Delete-Drive P"
           ],
           "says": "remove-psdrive removes a drive by name"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s10-x-l1at",
+      "lesson": "s10-l1",
+      "task": "Test whether port **443** is open on `example.com`.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Test-NetConnection` with the computer name and `-Port 443`.",
+          "cmd": "Test-NetConnection",
+          "params": {
+            "ComputerName": "example.com",
+            "Port": "443"
+          }
+        }
+      ],
+      "solution": [
+        "Test-NetConnection -ComputerName example.com -Port 443"
+      ],
+      "explain": "-Port tests one TCP port.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection",
+      "alternatives": [
+        [
+          "Test-NetConnection example.com -Port 443"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Test-NetConnection example.com"
+          ],
+          "says": "use `test-netconnection` with the computer name and `-port 443`."
+        },
+        {
+          "run": [
+            "Test-Connection example.com -Port 443"
+          ],
+          "says": "use `test-netconnection` with the computer name and `-port 443`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s10-x-l1bt",
+      "lesson": "s10-l1",
+      "task": "Run the same test but get only `True` or `False` back.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Add `-InformationLevel Quiet`.",
+          "cmd": "Test-NetConnection",
+          "params": {
+            "ComputerName": "example.com",
+            "Port": "443",
+            "InformationLevel": "Quiet"
+          }
+        }
+      ],
+      "solution": [
+        "Test-NetConnection -ComputerName example.com -Port 443 -InformationLevel Quiet"
+      ],
+      "explain": "Quiet returns just True or False.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection",
+      "alternatives": [
+        [
+          "Test-NetConnection example.com -Port 443 -InformationLevel Quiet"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Test-NetConnection -ComputerName example.com -Port 443"
+          ],
+          "says": "add `-informationlevel quiet`."
+        },
+        {
+          "run": [
+            "Test-NetConnection -ComputerName example.com -Port 443 -Quiet"
+          ],
+          "says": "add `-informationlevel quiet`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s10-x-l2at",
+      "lesson": "s10-l2",
+      "task": "Ping `localhost` twice with `Test-Connection`.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Test-Connection` with the name and `-Count 2`.",
+          "cmd": "Test-Connection",
+          "params": {
+            "ComputerName": "localhost",
+            "Count": "2"
+          }
+        }
+      ],
+      "solution": [
+        "Test-Connection -ComputerName localhost -Count 2"
+      ],
+      "explain": "-Count sets how many pings.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Test-Connection.md",
+      "alternatives": [
+        [
+          "Test-Connection localhost -Count 2"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Test-Connection localhost"
+          ],
+          "says": "use `test-connection` with the name and `-count 2`."
+        },
+        {
+          "run": [
+            "Test-Connection localhost -Count 20"
+          ],
+          "says": "use `test-connection` with the name and `-count 2`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s10-x-l2bt",
+      "lesson": "s10-l2",
+      "task": "Return only `True` or `False` for whether `localhost` answers one ping.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Add `-Count 1 -Quiet`.",
+          "cmd": "Test-Connection",
+          "params": {
+            "ComputerName": "localhost",
+            "Count": "1",
+            "Quiet": true
+          }
+        }
+      ],
+      "solution": [
+        "Test-Connection -ComputerName localhost -Count 1 -Quiet"
+      ],
+      "explain": "-Quiet returns True or False.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Test-Connection.md",
+      "alternatives": [
+        [
+          "Test-Connection localhost -Quiet -Count 1"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Test-Connection localhost -Count 1"
+          ],
+          "says": "add `-count 1 -quiet`."
+        },
+        {
+          "run": [
+            "Test-Connection localhost -Quiet"
+          ],
+          "says": "add `-count 1 -quiet`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s10-x-l3at",
+      "lesson": "s10-l3",
+      "task": "Look up the IP address of `example.com` with the PowerShell cmdlet (not `nslookup`).\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Resolve-DnsName example.com`.",
+          "cmd": "Resolve-DnsName",
+          "params": {
+            "Name": "example.com"
+          }
+        }
+      ],
+      "solution": [
+        "Resolve-DnsName example.com"
+      ],
+      "explain": "Resolve-DnsName is the cmdlet counterpart of nslookup.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/dnsclient/resolve-dnsname",
+      "alternatives": [
+        [
+          "Resolve-DnsName -Name example.com"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "nslookup example.com"
+          ],
+          "says": "use `resolve-dnsname example.com`."
+        },
+        {
+          "run": [
+            "Resolve-DnsName"
+          ],
+          "says": "use `resolve-dnsname example.com`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s10-x-l3bt",
+      "lesson": "s10-l3",
+      "task": "Show the full IP configuration with the old program `ipconfig`.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `ipconfig /all`.",
+          "cmd": "ipconfig",
+          "tokens": [
+            "/all"
+          ]
+        }
+      ],
+      "solution": [
+        "ipconfig /all"
+      ],
+      "explain": "/all shows every detail.",
+      "source": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig",
+      "alternatives": [
+        [
+          "ipconfig /all"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "ipconfig"
+          ],
+          "says": "use `ipconfig /all`."
+        },
+        {
+          "run": [
+            "ipconfig /flushdns"
+          ],
+          "says": "use `ipconfig /all`."
         }
       ],
       "allowError": true,

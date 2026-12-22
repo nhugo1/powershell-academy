@@ -1363,24 +1363,20 @@
  },
  {
   "id": "g-getalias",
-  "cmd": "Get-Alias gci",
-  "sim": false
+  "cmd": "Get-Alias gci"
  },
  {
   "id": "g-getverb",
-  "cmd": "Get-Verb Get, Set, Test",
-  "sim": false
+  "cmd": "Get-Verb Get, Set, Test"
  },
  {
   "id": "g-redir-append",
   "cmd": "'first' > C:\\ps-test\\log.txt\n'second' >> C:\\ps-test\\log.txt\nGet-Content C:\\ps-test\\log.txt",
-  "sim": false,
   "real": true
  },
  {
   "id": "g-redir-err",
   "cmd": "Get-Item C:\\ps-test\\missing.txt 2> C:\\ps-test\\err.txt\nGet-Content C:\\ps-test\\err.txt",
-  "sim": false,
   "real": true
  },
  {
@@ -1389,8 +1385,7 @@
  },
  {
   "id": "g-tee-var",
-  "cmd": "1,2,3,4 | Tee-Object -Variable all | Measure-Object -Sum\n$all.Count",
-  "sim": false
+  "cmd": "1,2,3,4 | Tee-Object -Variable all | Measure-Object -Sum\n$all.Count"
  },
  {
   "id": "g-escapes",
@@ -1404,18 +1399,15 @@
  },
  {
   "id": "g-herestring",
-  "cmd": "$name = 'Sam'\n$msg = @\"\nHi $name,\nyour ticket is 'resolved'.\n\"@\n$msg",
-  "sim": false
+  "cmd": "$name = 'Sam'\n$msg = @\"\nHi $name,\nyour ticket is 'resolved'.\n\"@\n$msg"
  },
  {
   "id": "g-format",
-  "cmd": "'{0} has {1} files' -f 'Logs', 4\n'{0:N2}' -f 3.14159\n'{0:P0}' -f 0.256\n'{0:N1} GB' -f (5368709120 / 1GB)\n'{0,-8}|{1,6}' -f 'Name', 'Size'",
-  "sim": false
+  "cmd": "'{0} has {1} files' -f 'Logs', 4\n'{0:N2}' -f 3.14159\n'{0:P0}' -f 0.256\n'{0:N1} GB' -f (5368709120 / 1GB)\n'{0,-8}|{1,6}' -f 'Name', 'Size'"
  },
  {
   "id": "g-isas",
-  "cmd": "5 -is [int]\n'5' -is [int]\n'5' -as [int]\n'abc' -as [int]\n($null -eq ('abc' -as [int]))",
-  "sim": false
+  "cmd": "5 -is [int]\n'5' -is [int]\n'5' -as [int]\n'abc' -as [int]\n($null -eq ('abc' -as [int]))"
  },
  {
   "id": "g-autovars",
@@ -1456,8 +1448,7 @@
  },
  {
   "id": "g-dotnet",
-  "cmd": "[Math]::Round(2.567, 1)\n[Math]::Round(2.5)\n[Math]::Max(3, 9)\n[string]::IsNullOrEmpty('')\n[int]::Parse('42') + 1\n[System.IO.Path]::GetExtension('report.pdf')",
-  "sim": false
+  "cmd": "[Math]::Round(2.567, 1)\n[Math]::Round(2.5)\n[Math]::Max(3, 9)\n[string]::IsNullOrEmpty('')\n[int]::Parse('42') + 1\n[System.IO.Path]::GetExtension('report.pdf')"
  },
  {
   "id": "g-xml",

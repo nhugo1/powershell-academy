@@ -1265,10 +1265,9 @@
         {
           "type": "code",
           "title": "Write, then add",
-          "md": "First line replaces the file, second adds to it. (Real PowerShell 7.7.1; the practice terminal does not run `>` yet.)",
+          "md": "First line replaces the file, second adds to it. (Real PowerShell 7.7.1.)",
           "code": "'first' > C:\\ps-test\\log.txt\n'second' >> C:\\ps-test\\log.txt\nGet-Content C:\\ps-test\\log.txt",
           "source": "golden:g-redir-append",
-          "tryIt": false,
           "after": "Real PowerShell 7.7.1 printed:\n\n```\nfirst\nsecond\n```"
         },
         {
@@ -1277,7 +1276,6 @@
           "md": "`2>` catches the error text. The file gets the error message and the screen stays quiet:",
           "code": "Get-Item C:\\ps-test\\missing.txt 2> C:\\ps-test\\err.txt\nGet-Content C:\\ps-test\\err.txt",
           "source": "golden:g-redir-err",
-          "tryIt": false,
           "after": "Real PowerShell 7.7.1 printed:\n\n```\nGet-Item: Cannot find path 'C:\\ps-test\\missing.txt' because it does not exist.\n```"
         },
         {
@@ -1289,7 +1287,7 @@
         {
           "type": "code",
           "title": "Cut a path apart",
-          "md": "Four cuts of the same path (Windows paths; the practice terminal does not run `Split-Path` yet):",
+          "md": "Four cuts of the same path (Windows paths):",
           "code": "Split-Path 'C:\\Logs\\app.log'\nSplit-Path 'C:\\Logs\\app.log' -Leaf\nSplit-Path 'C:\\Logs\\app.log' -Qualifier\nSplit-Path 'C:\\Logs\\app.log' -IsAbsolute",
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Split-Path.md",
           "tryIt": false,
@@ -1300,6 +1298,60 @@
           "title": "Absolute, relative and UNC paths",
           "md": "An **absolute** path starts at the top: a drive (`C:\\Logs\\app.log`) or a network share. A **relative** path starts from where you are now: `.\\app.log` is *here*, `..\\app.log` is *one folder up*. A **UNC** path names a file on another computer: `\\\\server\\share\\folder\\file.txt` (two backslashes, the server, the share). Scripts that must work from any folder use absolute paths or build them with `Join-Path`; scripts you run in your own folder can use relative ones.\n\nIn a script, `$PSScriptRoot` is the folder the script itself lives in, which gives you a reliable starting point. You will meet it again in the automatic variables lesson.",
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Redirection.md"
+        },
+        {
+          "type": "yourturn",
+          "id": "s02-yt-l9a",
+          "title": "Type it: Write the word `ready` into the file `C:\\T",
+          "task": "Write the word `ready` into the file `C:\\Temp\\status.txt` using **redirection**, then show the file.",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You used > to write the file",
+              "fail": "Use the `>` redirection to write the file.",
+              "has": [
+                "> C:\\Temp\\status.txt"
+              ]
+            },
+            {
+              "kind": "output",
+              "equals": "ready",
+              "label": "It prints ready",
+              "fail": "It should print `ready`."
+            }
+          ],
+          "hints": [
+            "The `>` sign sends output into a file.",
+            "Write the text, then `>` and the path; then read the file back."
+          ],
+          "solution": [
+            "'ready' > C:\\Temp\\status.txt",
+            "Get-Content C:\\Temp\\status.txt"
+          ],
+          "explain": "`>` replaces the file; `>>` would add to it.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Redirection.md",
+          "alternatives": [
+            [
+              "'ready' > C:\\Temp\\status.txt",
+              "cat C:\\Temp\\status.txt"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Set-Content C:\\Temp\\status.txt 'ready'",
+                "Get-Content C:\\Temp\\status.txt"
+              ],
+              "says": "use the `>` redirection to write the file."
+            },
+            {
+              "run": [
+                "'ready' > C:\\Temp\\status.txt"
+              ],
+              "says": "it should print `ready`."
+            }
+          ]
         },
         {
           "type": "text",
@@ -2826,6 +2878,97 @@
       "answer": 0,
       "explain": "`-Extension` and `-LeafBase` were added in PowerShell 7. On 5.1 use the file object's `.Extension` and `.BaseName`.",
       "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Split-Path.md"
+    },
+    {
+      "id": "s02-x-l9at",
+      "lesson": "s02-l9",
+      "task": "Write the word `ready` into the file `C:\\Temp\\status.txt` using **redirection**, then show the file.",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You used > to write the file",
+          "fail": "Use the `>` redirection to write the file.",
+          "has": [
+            "> C:\\Temp\\status.txt"
+          ]
+        },
+        {
+          "kind": "output",
+          "equals": "ready",
+          "label": "It prints ready",
+          "fail": "It should print `ready`."
+        }
+      ],
+      "solution": [
+        "'ready' > C:\\Temp\\status.txt",
+        "Get-Content C:\\Temp\\status.txt"
+      ],
+      "explain": "`>` replaces the file; `>>` would add to it.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Redirection.md",
+      "alternatives": [
+        [
+          "'ready' > C:\\Temp\\status.txt",
+          "cat C:\\Temp\\status.txt"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Set-Content C:\\Temp\\status.txt 'ready'",
+            "Get-Content C:\\Temp\\status.txt"
+          ],
+          "says": "use the `>` redirection to write the file."
+        },
+        {
+          "run": [
+            "'ready' > C:\\Temp\\status.txt"
+          ],
+          "says": "it should print `ready`."
+        }
+      ]
+    },
+    {
+      "id": "s02-x-l9bt",
+      "lesson": "s02-l9",
+      "task": "Show only the file name `status.txt` from the path `C:\\Temp\\status.txt`.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Split-Path",
+          "label": "You used Split-Path",
+          "fail": "Use `Split-Path`."
+        },
+        {
+          "kind": "output",
+          "equals": "status.txt",
+          "label": "It prints status.txt",
+          "fail": "It should print `status.txt`."
+        }
+      ],
+      "solution": [
+        "Split-Path C:\\Temp\\status.txt -Leaf"
+      ],
+      "explain": "-Leaf is the last part of the path; the default is the parent folder.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Split-Path.md",
+      "alternatives": [
+        [
+          "Split-Path -Path C:\\Temp\\status.txt -Leaf"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Split-Path C:\\Temp\\status.txt"
+          ],
+          "says": "it should print `status.txt`."
+        },
+        {
+          "run": [
+            "'status.txt'"
+          ],
+          "says": "use `split-path`."
+        }
+      ]
     }
   ],
   "exams": [

@@ -99,3 +99,20 @@ test('a retake only pays the difference, and an in-progress draw is saved and cl
   awardExam(store(s), sec.exams[0], { pct: 85, passed: true }, []);
   assert.equal(s.xp, 50);
 });
+
+test('a long section is capped at MAX_QUESTIONS, one per lesson at least', async () => {
+  const { examSize, examPlan, MAX_QUESTIONS } = await import('../../src/engine/exams.js');
+  const ids = Array.from({ length: 12 }, (_, i) => 'L' + i);
+  const big = { id: 'big', lessons: ids.map((id) => ({ id, steps: [] })), exams: [{ id: 'big-final', kind: 'final', perLesson: 3, xp: 1 }],
+    examBank: ids.flatMap((l) => [1, 2, 3, 4].map((n) => ({ id: l + n, lesson: l }))) };
+  assert.equal(examSize(big, big.exams[0]), MAX_QUESTIONS);
+  const plan = examPlan(big, big.exams[0], rng);
+  assert.ok(ids.every((id) => plan[id] >= 1 && plan[id] <= 3));
+  assert.equal(drawQuestions(big, big.exams[0], defaultState(0), rng).length, MAX_QUESTIONS);
+});
+
+test('a lesson asked only one question cannot fail the paper by itself', () => {
+  const qs = [{ id: 'a', lesson: 'L1' }, { id: 'b', lesson: 'L2' }, { id: 'c', lesson: 'L2' }];
+  assert.ok(!scoreExam(qs, { a: false, b: true, c: true }).missedLessons.length);
+  assert.deepEqual(scoreExam(qs, { a: true, b: false, c: false }).missedLessons, ['L2']);
+});

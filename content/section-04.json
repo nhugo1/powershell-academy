@@ -1865,7 +1865,6 @@
           "md": "Tabs, new lines and a literal dollar sign (real PowerShell 7.7.1):",
           "code": "$site = 'HQ'\n\"Site:`t$site`nCost: `$5\"\n'Site:`t$site'",
           "source": "golden:g-escapes",
-          "tryIt": false,
           "after": "Real PowerShell 7.7.1 printed:\n\n```\nSite:\tHQ\nCost: $5\nSite:`t$site\n```"
         },
         {
@@ -1901,8 +1900,58 @@
           "md": "The double-quoted here-string fills in `$name`; single quotes inside need no escape:",
           "code": "$name = 'Sam'\n$msg = @\"\nHi $name,\nyour ticket is 'resolved'.\n\"@\n$msg",
           "source": "golden:g-herestring",
-          "tryIt": false,
           "after": "Real PowerShell 7.7.1 printed:\n\n```\nHi Sam,\nyour ticket is 'resolved'.\n```"
+        },
+        {
+          "type": "yourturn",
+          "id": "s04-yt-l10a",
+          "title": "Type it: Print `Name:`, a **tab**, then `Sam`, with",
+          "task": "Print `Name:`, a **tab**, then `Sam`, with one double-quoted string and a backtick escape.",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You used the backtick-t escape",
+              "fail": "Use `` `t `` inside a double-quoted string for the tab.",
+              "has": [
+                "`t"
+              ]
+            },
+            {
+              "kind": "output",
+              "equals": "Name:\tSam",
+              "label": "It prints Name:\tSam",
+              "fail": "It should print `Name:`, a tab, then `Sam`."
+            }
+          ],
+          "hints": [
+            "The escape for a tab is a backtick and a letter.",
+            "`\"Name:`tSam\"`"
+          ],
+          "solution": [
+            "\"Name:`tSam\""
+          ],
+          "explain": "In double quotes `` `t `` is a tab; in single quotes nothing is replaced.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Special_Characters.md",
+          "alternatives": [
+            [
+              "Write-Output \"Name:`tSam\""
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "'Name:`tSam'"
+              ],
+              "says": "it should print `name:`, a tab, then `sam`."
+            },
+            {
+              "run": [
+                "\"Name: Sam\""
+              ],
+              "says": "use `` `t `` inside a double-quoted string for the tab."
+            }
+          ]
         },
         {
           "type": "text",
@@ -1919,7 +1968,7 @@
         {
           "type": "text",
           "title": "Fill-in-the-blanks text: the -f operator",
-          "md": "The **format operator** `-f` fills numbered blanks in a template: `'{0} has {1} files' -f 'Logs', 4` gives `Logs has 4 files`. The blanks are `{0}`, `{1}` and so on, numbered from **zero**, and the values after `-f` are separated by commas. You can add a format after a colon: `{0:N2}` is a number with two decimals and thousands separators, `{0:P0}` a percentage, `{0:yyyy-MM-dd}` a date. A number after a comma sets the **width**: `{0,-10}` pads to 10 characters, left-aligned, which lines up columns in a report.\n\nWhy use it instead of `\"$a has $b\"`? When you need **rounding, padding or dates**, `-f` is cleaner than building the text by hand.",
+          "md": "The **format operator** `-f` fills numbered blanks in a template: `'{0} has {1} files' -f 'Logs', 4` gives `Logs has 4 files`. The blanks are `{0}`, `{1}` and so on, numbered from **zero**, and the values after `-f` are separated by commas. You can add a format after a colon: `{0:N2}` is a number with two decimals and thousands separators, `{0:P0}` a percentage, `{0:yyyy-MM-dd}` a date. A number after a comma sets the **width**: `{0,-10}` pads to 10 characters, left-aligned, which lines up columns in a report.\n\nWhy use it instead of `\"$a has $b\"`? When you need **rounding, padding or dates**, `-f` is cleaner than building the text by hand. The percent sign's spacing follows the computer's regional settings, so `{0:P0}` may show `26%` on one PC and `26 %` on another.",
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Operators.md"
         },
         {
@@ -1934,7 +1983,6 @@
           "md": "Text, number and percentage formats, and a size converted with `1GB` (PowerShell understands `1KB`, `1MB`, `1GB`):",
           "code": "'{0} has {1} files' -f 'Logs', 4\n'{0:N2}' -f 3.14159\n'{0:P0}' -f 0.256\n'{0:N1} GB' -f (5368709120 / 1GB)\n'{0,-8}|{1,6}' -f 'Name', 'Size'",
           "source": "golden:g-format",
-          "tryIt": false,
           "after": "Real PowerShell 7.7.1 printed:\n\n```\nLogs has 4 files\n3.14\n26%\n5.0 GB\nName    |  Size\n```"
         },
         {
@@ -1949,8 +1997,61 @@
           "md": "Type checks and a safe conversion:",
           "code": "5 -is [int]\n'5' -is [int]\n'5' -as [int]\n'abc' -as [int]\n($null -eq ('abc' -as [int]))",
           "source": "golden:g-isas",
-          "tryIt": false,
           "after": "Real PowerShell 7.7.1 printed:\n\n```\nTrue\nFalse\n5\nTrue\n```"
+        },
+        {
+          "type": "yourturn",
+          "id": "s04-yt-l11a",
+          "title": "Type it: Show `3",
+          "task": "Show `3.14159` rounded to two decimals, using the **-f** format operator.",
+          "checks": [
+            {
+              "kind": "uses",
+              "label": "You used -f",
+              "fail": "Use the `-f` format operator.",
+              "operator": [
+                "-f"
+              ]
+            },
+            {
+              "kind": "output",
+              "equals": "3.14",
+              "label": "It prints 3.14",
+              "fail": "It should print `3.14`."
+            }
+          ],
+          "hints": [
+            "The template goes on the left, the value on the right.",
+            "`'{0:N2}' -f 3.14159`"
+          ],
+          "solution": [
+            "'{0:N2}' -f 3.14159"
+          ],
+          "explain": "N2 means a number with two decimals.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Operators.md",
+          "alternatives": [
+            [
+              "\"{0:N2}\" -f 3.14159"
+            ],
+            [
+              "'{0:F2}' -f 3.14159"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "3.14159"
+              ],
+              "says": "use the `-f` format operator."
+            },
+            {
+              "run": [
+                "'{0:N1}' -f 3.14159"
+              ],
+              "says": "it should print `3.14`."
+            }
+          ]
         },
         {
           "type": "text",
@@ -1999,6 +2100,57 @@
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Automatic_Variables.md",
           "tryIt": false,
           "after": "`0` means the last program reported success; `$?` is `True`."
+        },
+        {
+          "type": "yourturn",
+          "id": "s04-yt-l12a",
+          "title": "Type it: Show the name of the signed-in user, using",
+          "task": "Show the name of the signed-in user, using an **environment variable**.",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You used $env:USERNAME",
+              "fail": "Use the environment variable `$env:USERNAME`.",
+              "has": [
+                "$env:USERNAME"
+              ]
+            },
+            {
+              "kind": "output",
+              "equals": "tech",
+              "label": "It prints tech",
+              "fail": "It should print `tech`."
+            }
+          ],
+          "hints": [
+            "Environment variables start with `$env:`.",
+            "`$env:USERNAME`"
+          ],
+          "solution": [
+            "$env:USERNAME"
+          ],
+          "explain": "Environment variables describe the session.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Environment_Variables.md",
+          "alternatives": [
+            [
+              "Write-Output $env:USERNAME"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "'tech'"
+              ],
+              "says": "use the environment variable `$env:username`."
+            },
+            {
+              "run": [
+                "$env:COMPUTERNAME"
+              ],
+              "says": "it should print `tech`."
+            }
+          ]
         },
         {
           "type": "text",
@@ -3976,6 +4128,279 @@
       "answer": 0,
       "explain": "Treat them as read-only dashboard readings.",
       "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Automatic_Variables.md"
+    },
+    {
+      "id": "s04-x-l10at",
+      "lesson": "s04-l10",
+      "task": "Print `Name:`, a **tab**, then `Sam`, with one double-quoted string and a backtick escape.",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You used the backtick-t escape",
+          "fail": "Use `` `t `` inside a double-quoted string for the tab.",
+          "has": [
+            "`t"
+          ]
+        },
+        {
+          "kind": "output",
+          "equals": "Name:\tSam",
+          "label": "It prints Name:\tSam",
+          "fail": "It should print `Name:`, a tab, then `Sam`."
+        }
+      ],
+      "solution": [
+        "\"Name:`tSam\""
+      ],
+      "explain": "In double quotes `` `t `` is a tab; in single quotes nothing is replaced.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Special_Characters.md",
+      "alternatives": [
+        [
+          "Write-Output \"Name:`tSam\""
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "'Name:`tSam'"
+          ],
+          "says": "it should print `name:`, a tab, then `sam`."
+        },
+        {
+          "run": [
+            "\"Name: Sam\""
+          ],
+          "says": "use `` `t `` inside a double-quoted string for the tab."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l10bt",
+      "lesson": "s04-l10",
+      "task": "Print `Cost: $5` as plain text, using a **double-quoted** string.",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You escaped the dollar sign",
+          "fail": "Put a backtick before the dollar sign so it is not read as a variable.",
+          "has": [
+            "`$5"
+          ]
+        },
+        {
+          "kind": "output",
+          "equals": "Cost: $5",
+          "label": "It prints Cost: $5",
+          "fail": "It should print `Cost: $5`."
+        }
+      ],
+      "solution": [
+        "\"Cost: `$5\""
+      ],
+      "explain": "A backtick before `$` prints a real dollar sign.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Special_Characters.md",
+      "alternatives": [
+        [
+          "Write-Output \"Cost: `$5\""
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "'Cost: $5'"
+          ],
+          "says": "put a backtick before the dollar sign so it is not read as a variable."
+        },
+        {
+          "run": [
+            "\"Cost: $5\""
+          ],
+          "says": "put a backtick before the dollar sign so it is not read as a variable."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l11at",
+      "lesson": "s04-l11",
+      "task": "Show `3.14159` rounded to two decimals, using the **-f** format operator.",
+      "checks": [
+        {
+          "kind": "uses",
+          "label": "You used -f",
+          "fail": "Use the `-f` format operator.",
+          "operator": [
+            "-f"
+          ]
+        },
+        {
+          "kind": "output",
+          "equals": "3.14",
+          "label": "It prints 3.14",
+          "fail": "It should print `3.14`."
+        }
+      ],
+      "solution": [
+        "'{0:N2}' -f 3.14159"
+      ],
+      "explain": "N2 means a number with two decimals.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Operators.md",
+      "alternatives": [
+        [
+          "\"{0:N2}\" -f 3.14159"
+        ],
+        [
+          "'{0:F2}' -f 3.14159"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "3.14159"
+          ],
+          "says": "use the `-f` format operator."
+        },
+        {
+          "run": [
+            "'{0:N1}' -f 3.14159"
+          ],
+          "says": "it should print `3.14`."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l11bt",
+      "lesson": "s04-l11",
+      "task": "Write an expression that is `True` when `42` is a whole number of type **int**.",
+      "checks": [
+        {
+          "kind": "uses",
+          "label": "You used -is",
+          "fail": "Use the `-is` operator with `[int]`.",
+          "operator": [
+            "-is"
+          ]
+        },
+        {
+          "kind": "output",
+          "equals": "True",
+          "label": "It prints True",
+          "fail": "It should print `True`."
+        }
+      ],
+      "solution": [
+        "42 -is [int]"
+      ],
+      "explain": "-is answers True or False; -as converts.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Operators.md",
+      "alternatives": [
+        [
+          "42 -is [int32]"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "42 -as [int]"
+          ],
+          "says": "use the `-is` operator with `[int]`."
+        },
+        {
+          "run": [
+            "'42' -is [int]"
+          ],
+          "says": "it should print `true`."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l12at",
+      "lesson": "s04-l12",
+      "task": "Show the name of the signed-in user, using an **environment variable**.",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You used $env:USERNAME",
+          "fail": "Use the environment variable `$env:USERNAME`.",
+          "has": [
+            "$env:USERNAME"
+          ]
+        },
+        {
+          "kind": "output",
+          "equals": "tech",
+          "label": "It prints tech",
+          "fail": "It should print `tech`."
+        }
+      ],
+      "solution": [
+        "$env:USERNAME"
+      ],
+      "explain": "Environment variables describe the session.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Environment_Variables.md",
+      "alternatives": [
+        [
+          "Write-Output $env:USERNAME"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "'tech'"
+          ],
+          "says": "use the environment variable `$env:username`."
+        },
+        {
+          "run": [
+            "$env:COMPUTERNAME"
+          ],
+          "says": "it should print `tech`."
+        }
+      ]
+    },
+    {
+      "id": "s04-x-l12bt",
+      "lesson": "s04-l12",
+      "task": "Show your home folder using the automatic variable that holds it.",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You used $HOME",
+          "fail": "Use the automatic variable `$HOME`.",
+          "has": [
+            "$HOME"
+          ]
+        },
+        {
+          "kind": "output",
+          "sameAs": "$HOME",
+          "label": "The result is the one asked for",
+          "fail": "The result is not the one asked for."
+        }
+      ],
+      "solution": [
+        "$HOME"
+      ],
+      "explain": "$HOME is set by PowerShell.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Automatic_Variables.md",
+      "alternatives": [
+        [
+          "Write-Output $HOME"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "'C:\\Users\\tech'"
+          ],
+          "says": "use the automatic variable `$home`."
+        },
+        {
+          "run": [
+            "$PWD"
+          ],
+          "says": "the result is not the one asked for."
+        }
+      ]
     }
   ],
   "exams": [

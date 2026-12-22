@@ -23,7 +23,7 @@ const CUSTOM = ['System.Management.Automation.PSCustomObject', 'System.Object'];
 const propsOf = (o) => (o instanceof PSHashtable ? o.entries() : Object.keys(o).map((k) => [k, o[k]]));
 
 /** Write lines to a file (creating it), or append. Returns false if the folder is missing. */
-function writeFile(api, path, lines, { append = false } = {}) {
+export function writeFile(api, path, lines, { append = false } = {}) {
   const m = api.machine;
   const full = fullPath(m, path);
   const node = getNode(m, full);

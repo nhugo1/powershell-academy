@@ -1319,6 +1319,65 @@
           "after": "Real PowerShell 7.7.1 printed:\n\n```\nran once\n```"
         },
         {
+          "type": "yourturn",
+          "id": "s05-yt-l6a",
+          "title": "Type it: Use a **do ",
+          "task": "Use a **do ... while** loop to add 1 to `$i` (starting at 0) while `$i` is less than 3, then show `$i`.",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You used a do loop",
+              "fail": "Use a `do { } while (...)` loop.",
+              "has": [
+                "do {"
+              ]
+            },
+            {
+              "kind": "output",
+              "equals": "3",
+              "label": "It prints 3",
+              "fail": "It should print `3`."
+            }
+          ],
+          "hints": [
+            "`do { body } while (condition)`",
+            "Start with `$i = 0`, add with `$i++`, loop while `-lt 3`."
+          ],
+          "solution": [
+            "$i = 0",
+            "do { $i++ } while ($i -lt 3)",
+            "$i"
+          ],
+          "explain": "A do loop runs the body first, then checks.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Do.md",
+          "alternatives": [
+            [
+              "$i = 0",
+              "do { $i++ } until ($i -ge 3)",
+              "$i"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "$i = 0",
+                "while ($i -lt 3) { $i++ }",
+                "$i"
+              ],
+              "says": "use a `do { } while (...)` loop."
+            },
+            {
+              "run": [
+                "$i = 0",
+                "do { $i++ } until ($i -lt 3)",
+                "$i"
+              ],
+              "says": "it should print `3`."
+            }
+          ]
+        },
+        {
           "type": "text",
           "title": "Recap",
           "md": "- `do { } while (cond)` repeats while the condition is true\n- `do { } until (cond)` repeats until the condition is true\n- A `do` loop always runs once; `while` may run zero times\n- `break` leaves the loop, `continue` skips to the next round\n- Make sure the loop body can change the condition",
@@ -3192,6 +3251,109 @@
       "answer": 0,
       "explain": "The condition is false, but a `do` loop runs the body first.",
       "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Do.md"
+    },
+    {
+      "id": "s05-x-l6at",
+      "lesson": "s05-l6",
+      "task": "Use a **do ... while** loop to add 1 to `$i` (starting at 0) while `$i` is less than 3, then show `$i`.",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You used a do loop",
+          "fail": "Use a `do { } while (...)` loop.",
+          "has": [
+            "do {"
+          ]
+        },
+        {
+          "kind": "output",
+          "equals": "3",
+          "label": "It prints 3",
+          "fail": "It should print `3`."
+        }
+      ],
+      "solution": [
+        "$i = 0",
+        "do { $i++ } while ($i -lt 3)",
+        "$i"
+      ],
+      "explain": "A do loop runs the body first, then checks.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Do.md",
+      "alternatives": [
+        [
+          "$i = 0",
+          "do { $i++ } until ($i -ge 3)",
+          "$i"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$i = 0",
+            "while ($i -lt 3) { $i++ }",
+            "$i"
+          ],
+          "says": "use a `do { } while (...)` loop."
+        },
+        {
+          "run": [
+            "$i = 0",
+            "do { $i++ } until ($i -lt 3)",
+            "$i"
+          ],
+          "says": "it should print `3`."
+        }
+      ]
+    },
+    {
+      "id": "s05-x-l6bt",
+      "lesson": "s05-l6",
+      "task": "`$n` is 10. Write a do loop that shows `ran once` even though `$n -lt 3` is false from the start.",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You used a do loop",
+          "fail": "Use a `do { } while (...)` loop.",
+          "has": [
+            "do {"
+          ]
+        },
+        {
+          "kind": "output",
+          "equals": "ran once",
+          "label": "It prints ran once",
+          "fail": "It should print `ran once`."
+        }
+      ],
+      "solution": [
+        "do { 'ran once' } while ($n -lt 3)"
+      ],
+      "explain": "The do loop runs once even when the condition is false.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Do.md",
+      "alternatives": [
+        [
+          "do { 'ran once' } until ($n -gt 3)"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "while ($n -lt 3) { 'ran once' }"
+          ],
+          "says": "use a `do { } while (...)` loop."
+        },
+        {
+          "run": [
+            "'ran once'"
+          ],
+          "says": "use a `do { } while (...)` loop."
+        }
+      ],
+      "setup": {
+        "commands": [
+          "$n = 10"
+        ]
+      }
     }
   ],
   "exams": [

@@ -12,7 +12,7 @@ import { newSimShell } from '../engine/sim.js';
 import { applySetup, createLog, recordRun, grade, passed } from '../engine/grader.js';
 import { awardExam, skipExam, saveExamProgress } from '../engine/xp.js';
 import {
-  PASS_PCT, FAILS_BEFORE_SKIP, findExam, examAvailable, testedLessons, drawQuestions, scoreExam, examPassed, finalOf,
+  PASS_PCT, FAILS_BEFORE_SKIP, findExam, examAvailable, testedLessons, drawQuestions, examSize, scoreExam, examPassed, finalOf,
 } from '../engine/exams.js';
 import { createTerminal } from './terminal.js';
 import { strings } from '../ps/strings.js';
@@ -40,8 +40,7 @@ export async function renderExam(view, ctx, [examId]) {
   function intro() {
     const avail = examAvailable(store.get(), sec, exam);
     const r = rec();
-    const per = exam.perLesson || 2;
-    const n = testedLessons(sec, exam).length * per;
+    const n = examSize(sec, exam);
     const choiceOnly = (sec.examBank || []).every((q) => q.options);
     const textTyped = !sec.live && !choiceOnly;   // look-only section with type-the-command questions
     const resume = r.current && r.current.ids?.every(byId);
@@ -53,7 +52,7 @@ export async function renderExam(view, ctx, [examId]) {
           : 'Pass this to unlock the next section.'),
         h('ul', {},
           h('li', {}, textTyped ? `About ${n} questions. Some you pick, some you type. A typed answer is checked by the exact text of your command, because the practice terminal cannot run these commands.` : choiceOnly ? `About ${n} questions. You pick the answer: these lessons are look-only, so the exam tests that you can read and judge commands.` : `About ${n} questions. You type every answer in a terminal.`),
-          h('li', {}, `Pass mark: ${PASS_PCT}%, with at least one right answer for every lesson.`),
+          h('li', {}, `Pass mark: ${PASS_PCT}%, and no lesson with two or more questions missed completely.`),
           h('li', {}, choiceOnly || textTyped ? 'No hints.' : 'No hints and no Show me. Any correct way of writing it counts.'),
           h('li', {}, 'You see which answers were right at the end, with the fix and the lesson to revisit.'),
           h('li', {}, 'A retake draws different questions where it can.'))),
@@ -171,7 +170,7 @@ export async function renderExam(view, ctx, [examId]) {
         h('p', {}, score.passed
           ? (got ? `+${got} XP.` : 'Already earned.')
           : score.pct >= PASS_PCT
-            ? `The pass mark is ${PASS_PCT}%, but you also need at least one right answer for every lesson.`
+            ? `The pass mark is ${PASS_PCT}%, but a lesson that had two or more questions needs at least one right.`
             : `The pass mark is ${PASS_PCT}%.`)),
       h('h2', {}, 'By lesson'),
       h('ul', { class: 'check-list' }, Object.entries(score.lessons).map(([id, v]) =>

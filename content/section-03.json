@@ -1042,7 +1042,6 @@
           "md": "The variable `$all` receives every item, and the pipeline still counts them:",
           "code": "1,2,3,4 | Tee-Object -Variable all | Measure-Object -Sum\n$all.Count",
           "source": "golden:g-tee-var",
-          "tryIt": false,
           "after": "Real PowerShell 7.7.1 printed:\n\n```\nCount             : 4\nAverage           : \nSum               : 10\nMaximum           : \nMinimum           : \nStandardDeviation : \nProperty          : \n\n4\n```"
         },
         {
@@ -1050,6 +1049,55 @@
           "title": "Out-GridView: a table you can click",
           "md": "`Out-GridView` shows results in a **separate window** you can sort and filter with the mouse. It only exists on **Windows** (it was missing from early PowerShell 7 and came back in PowerShell 7), and it is for a person at a screen, never for a script that runs unattended or over remoting. For files and tickets, `Export-Csv` or `Format-Table` is the dependable choice.",
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Out-GridView.md"
+        },
+        {
+          "type": "yourturn",
+          "id": "s03-yt-l7a",
+          "title": "Type it: From the numbers 1 to 10, show only the fi",
+          "task": "From the numbers 1 to 10, show only the first 3.",
+          "checks": [
+            {
+              "kind": "command",
+              "cmdlet": "Select-Object",
+              "label": "You used Select-Object",
+              "fail": "Use `Select-Object`."
+            },
+            {
+              "kind": "output",
+              "equals": "1\n2\n3",
+              "label": "It prints 1\n2\n3",
+              "fail": "It should show `1`, `2` and `3`."
+            }
+          ],
+          "hints": [
+            "Pipe the numbers into `Select-Object`.",
+            "`Select-Object -First 3`"
+          ],
+          "solution": [
+            "1..10 | Select-Object -First 3"
+          ],
+          "explain": "-First keeps the first items; -Last the last ones.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Select-Object.md",
+          "alternatives": [
+            [
+              "1..10 | Select-Object -First 3 -Skip 0"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "1..10 | Select-Object -Last 3"
+              ],
+              "says": "it should show `1`, `2` and `3`."
+            },
+            {
+              "run": [
+                "1..3"
+              ],
+              "says": "use `select-object`."
+            }
+          ]
         },
         {
           "type": "text",
@@ -2577,6 +2625,86 @@
       "answer": 0,
       "explain": "Use `Export-Csv` or a log file for scripts.",
       "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Out-GridView.md"
+    },
+    {
+      "id": "s03-x-l7at",
+      "lesson": "s03-l7",
+      "task": "From the numbers 1 to 10, show only the first 3.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Select-Object",
+          "label": "You used Select-Object",
+          "fail": "Use `Select-Object`."
+        },
+        {
+          "kind": "output",
+          "equals": "1\n2\n3",
+          "label": "It prints 1\n2\n3",
+          "fail": "It should show `1`, `2` and `3`."
+        }
+      ],
+      "solution": [
+        "1..10 | Select-Object -First 3"
+      ],
+      "explain": "-First keeps the first items; -Last the last ones.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Select-Object.md",
+      "alternatives": [
+        [
+          "1..10 | Select-Object -First 3 -Skip 0"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "1..10 | Select-Object -Last 3"
+          ],
+          "says": "it should show `1`, `2` and `3`."
+        },
+        {
+          "run": [
+            "1..3"
+          ],
+          "says": "use `select-object`."
+        }
+      ]
+    },
+    {
+      "id": "s03-x-l7bt",
+      "lesson": "s03-l7",
+      "task": "Show each different value of `1,1,2,3,3` only once.",
+      "checks": [
+        {
+          "kind": "output",
+          "equals": "1\n2\n3",
+          "label": "It prints 1\n2\n3",
+          "fail": "It should show `1`, `2` and `3`, each once."
+        }
+      ],
+      "solution": [
+        "1,1,2,3,3 | Sort-Object -Unique"
+      ],
+      "explain": "-Unique drops repeated values.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Select-Object.md",
+      "alternatives": [
+        [
+          "1,1,2,3,3 | Select-Object -Unique"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "1,1,2,3,3"
+          ],
+          "says": "it should show `1`, `2` and `3`, each once."
+        },
+        {
+          "run": [
+            "1,1,2,3,3 | Sort-Object"
+          ],
+          "says": "it should show `1`, `2` and `3`, each once."
+        }
+      ]
     }
   ],
   "exams": [

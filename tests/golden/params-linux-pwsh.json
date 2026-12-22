@@ -24761,6 +24761,3063 @@
           ]
         }
       ]
+    },
+    "Get-Alias": {
+      "module": "Microsoft.PowerShell.Utility",
+      "version": "7.0.0.0",
+      "allParams": [
+        "Name",
+        "Exclude",
+        "Scope",
+        "Definition",
+        "Verbose",
+        "Debug",
+        "ErrorAction",
+        "WarningAction",
+        "InformationAction",
+        "ProgressAction",
+        "ErrorVariable",
+        "WarningVariable",
+        "InformationVariable",
+        "OutVariable",
+        "OutBuffer",
+        "PipelineVariable"
+      ],
+      "sets": [
+        {
+          "name": "Default",
+          "isDefault": true,
+          "params": [
+            {
+              "name": "Name",
+              "aliases": [],
+              "type": "String[]",
+              "position": 0,
+              "mandatory": false,
+              "fromPipeline": true,
+              "fromPipelineByName": true,
+              "switch": false
+            },
+            {
+              "name": "Exclude",
+              "aliases": [],
+              "type": "String[]",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "Scope",
+              "aliases": [],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "Verbose",
+              "aliases": [
+                "vb"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Debug",
+              "aliases": [
+                "db"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "ErrorAction",
+              "aliases": [
+                "ea"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningAction",
+              "aliases": [
+                "wa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationAction",
+              "aliases": [
+                "infa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ProgressAction",
+              "aliases": [
+                "proga"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ErrorVariable",
+              "aliases": [
+                "ev"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningVariable",
+              "aliases": [
+                "wv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationVariable",
+              "aliases": [
+                "iv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutVariable",
+              "aliases": [
+                "ov"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutBuffer",
+              "aliases": [
+                "ob"
+              ],
+              "type": "Int32",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "PipelineVariable",
+              "aliases": [
+                "pv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            }
+          ]
+        },
+        {
+          "name": "Definition",
+          "isDefault": false,
+          "params": [
+            {
+              "name": "Exclude",
+              "aliases": [],
+              "type": "String[]",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "Scope",
+              "aliases": [],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "Definition",
+              "aliases": [],
+              "type": "String[]",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "Verbose",
+              "aliases": [
+                "vb"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Debug",
+              "aliases": [
+                "db"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "ErrorAction",
+              "aliases": [
+                "ea"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningAction",
+              "aliases": [
+                "wa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationAction",
+              "aliases": [
+                "infa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ProgressAction",
+              "aliases": [
+                "proga"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ErrorVariable",
+              "aliases": [
+                "ev"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningVariable",
+              "aliases": [
+                "wv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationVariable",
+              "aliases": [
+                "iv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutVariable",
+              "aliases": [
+                "ov"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutBuffer",
+              "aliases": [
+                "ob"
+              ],
+              "type": "Int32",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "PipelineVariable",
+              "aliases": [
+                "pv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            }
+          ]
+        }
+      ]
+    },
+    "Get-Verb": {
+      "module": "Microsoft.PowerShell.Utility",
+      "version": "7.0.0.0",
+      "allParams": [
+        "Verb",
+        "Group",
+        "Verbose",
+        "Debug",
+        "ErrorAction",
+        "WarningAction",
+        "InformationAction",
+        "ProgressAction",
+        "ErrorVariable",
+        "WarningVariable",
+        "InformationVariable",
+        "OutVariable",
+        "OutBuffer",
+        "PipelineVariable"
+      ],
+      "sets": [
+        {
+          "name": "__AllParameterSets",
+          "isDefault": true,
+          "params": [
+            {
+              "name": "Verb",
+              "aliases": [],
+              "type": "String[]",
+              "position": 0,
+              "mandatory": false,
+              "fromPipeline": true,
+              "fromPipelineByName": true,
+              "switch": false
+            },
+            {
+              "name": "Group",
+              "aliases": [],
+              "type": "String[]",
+              "position": 1,
+              "mandatory": false,
+              "fromPipeline": true,
+              "fromPipelineByName": true,
+              "switch": false
+            },
+            {
+              "name": "Verbose",
+              "aliases": [
+                "vb"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Debug",
+              "aliases": [
+                "db"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "ErrorAction",
+              "aliases": [
+                "ea"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningAction",
+              "aliases": [
+                "wa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationAction",
+              "aliases": [
+                "infa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ProgressAction",
+              "aliases": [
+                "proga"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ErrorVariable",
+              "aliases": [
+                "ev"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningVariable",
+              "aliases": [
+                "wv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationVariable",
+              "aliases": [
+                "iv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutVariable",
+              "aliases": [
+                "ov"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutBuffer",
+              "aliases": [
+                "ob"
+              ],
+              "type": "Int32",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "PipelineVariable",
+              "aliases": [
+                "pv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            }
+          ]
+        }
+      ]
+    },
+    "Split-Path": {
+      "module": "Microsoft.PowerShell.Management",
+      "version": "7.0.0.0",
+      "allParams": [
+        "Path",
+        "LiteralPath",
+        "Qualifier",
+        "NoQualifier",
+        "Parent",
+        "Leaf",
+        "LeafBase",
+        "Extension",
+        "Resolve",
+        "IsAbsolute",
+        "Credential",
+        "Verbose",
+        "Debug",
+        "ErrorAction",
+        "WarningAction",
+        "InformationAction",
+        "ProgressAction",
+        "ErrorVariable",
+        "WarningVariable",
+        "InformationVariable",
+        "OutVariable",
+        "OutBuffer",
+        "PipelineVariable"
+      ],
+      "sets": [
+        {
+          "name": "ParentSet",
+          "isDefault": true,
+          "params": [
+            {
+              "name": "Path",
+              "aliases": [],
+              "type": "String[]",
+              "position": 0,
+              "mandatory": true,
+              "fromPipeline": true,
+              "fromPipelineByName": true,
+              "switch": false
+            },
+            {
+              "name": "Parent",
+              "aliases": [],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": true,
+              "switch": true
+            },
+            {
+              "name": "Resolve",
+              "aliases": [],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Credential",
+              "aliases": [],
+              "type": "PSCredential",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": true,
+              "switch": false
+            },
+            {
+              "name": "Verbose",
+              "aliases": [
+                "vb"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Debug",
+              "aliases": [
+                "db"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "ErrorAction",
+              "aliases": [
+                "ea"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningAction",
+              "aliases": [
+                "wa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationAction",
+              "aliases": [
+                "infa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ProgressAction",
+              "aliases": [
+                "proga"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ErrorVariable",
+              "aliases": [
+                "ev"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningVariable",
+              "aliases": [
+                "wv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationVariable",
+              "aliases": [
+                "iv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutVariable",
+              "aliases": [
+                "ov"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutBuffer",
+              "aliases": [
+                "ob"
+              ],
+              "type": "Int32",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "PipelineVariable",
+              "aliases": [
+                "pv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            }
+          ]
+        },
+        {
+          "name": "LeafSet",
+          "isDefault": false,
+          "params": [
+            {
+              "name": "Path",
+              "aliases": [],
+              "type": "String[]",
+              "position": 0,
+              "mandatory": true,
+              "fromPipeline": true,
+              "fromPipelineByName": true,
+              "switch": false
+            },
+            {
+              "name": "Leaf",
+              "aliases": [],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": true,
+              "fromPipeline": false,
+              "fromPipelineByName": true,
+              "switch": true
+            },
+            {
+              "name": "Resolve",
+              "aliases": [],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Credential",
+              "aliases": [],
+              "type": "PSCredential",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": true,
+              "switch": false
+            },
+            {
+              "name": "Verbose",
+              "aliases": [
+                "vb"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Debug",
+              "aliases": [
+                "db"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "ErrorAction",
+              "aliases": [
+                "ea"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningAction",
+              "aliases": [
+                "wa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationAction",
+              "aliases": [
+                "infa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ProgressAction",
+              "aliases": [
+                "proga"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ErrorVariable",
+              "aliases": [
+                "ev"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningVariable",
+              "aliases": [
+                "wv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationVariable",
+              "aliases": [
+                "iv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutVariable",
+              "aliases": [
+                "ov"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutBuffer",
+              "aliases": [
+                "ob"
+              ],
+              "type": "Int32",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "PipelineVariable",
+              "aliases": [
+                "pv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            }
+          ]
+        },
+        {
+          "name": "LeafBaseSet",
+          "isDefault": false,
+          "params": [
+            {
+              "name": "Path",
+              "aliases": [],
+              "type": "String[]",
+              "position": 0,
+              "mandatory": true,
+              "fromPipeline": true,
+              "fromPipelineByName": true,
+              "switch": false
+            },
+            {
+              "name": "LeafBase",
+              "aliases": [],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": true,
+              "fromPipeline": false,
+              "fromPipelineByName": true,
+              "switch": true
+            },
+            {
+              "name": "Resolve",
+              "aliases": [],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Credential",
+              "aliases": [],
+              "type": "PSCredential",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": true,
+              "switch": false
+            },
+            {
+              "name": "Verbose",
+              "aliases": [
+                "vb"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Debug",
+              "aliases": [
+                "db"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "ErrorAction",
+              "aliases": [
+                "ea"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningAction",
+              "aliases": [
+                "wa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationAction",
+              "aliases": [
+                "infa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ProgressAction",
+              "aliases": [
+                "proga"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ErrorVariable",
+              "aliases": [
+                "ev"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningVariable",
+              "aliases": [
+                "wv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationVariable",
+              "aliases": [
+                "iv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutVariable",
+              "aliases": [
+                "ov"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutBuffer",
+              "aliases": [
+                "ob"
+              ],
+              "type": "Int32",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "PipelineVariable",
+              "aliases": [
+                "pv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            }
+          ]
+        },
+        {
+          "name": "ExtensionSet",
+          "isDefault": false,
+          "params": [
+            {
+              "name": "Path",
+              "aliases": [],
+              "type": "String[]",
+              "position": 0,
+              "mandatory": true,
+              "fromPipeline": true,
+              "fromPipelineByName": true,
+              "switch": false
+            },
+            {
+              "name": "Extension",
+              "aliases": [],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": true,
+              "fromPipeline": false,
+              "fromPipelineByName": true,
+              "switch": true
+            },
+            {
+              "name": "Resolve",
+              "aliases": [],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Credential",
+              "aliases": [],
+              "type": "PSCredential",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": true,
+              "switch": false
+            },
+            {
+              "name": "Verbose",
+              "aliases": [
+                "vb"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Debug",
+              "aliases": [
+                "db"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "ErrorAction",
+              "aliases": [
+                "ea"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningAction",
+              "aliases": [
+                "wa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationAction",
+              "aliases": [
+                "infa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ProgressAction",
+              "aliases": [
+                "proga"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ErrorVariable",
+              "aliases": [
+                "ev"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningVariable",
+              "aliases": [
+                "wv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationVariable",
+              "aliases": [
+                "iv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutVariable",
+              "aliases": [
+                "ov"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutBuffer",
+              "aliases": [
+                "ob"
+              ],
+              "type": "Int32",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "PipelineVariable",
+              "aliases": [
+                "pv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            }
+          ]
+        },
+        {
+          "name": "QualifierSet",
+          "isDefault": false,
+          "params": [
+            {
+              "name": "Path",
+              "aliases": [],
+              "type": "String[]",
+              "position": 0,
+              "mandatory": true,
+              "fromPipeline": true,
+              "fromPipelineByName": true,
+              "switch": false
+            },
+            {
+              "name": "Qualifier",
+              "aliases": [],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": true,
+              "fromPipeline": false,
+              "fromPipelineByName": true,
+              "switch": true
+            },
+            {
+              "name": "Resolve",
+              "aliases": [],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Credential",
+              "aliases": [],
+              "type": "PSCredential",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": true,
+              "switch": false
+            },
+            {
+              "name": "Verbose",
+              "aliases": [
+                "vb"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Debug",
+              "aliases": [
+                "db"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "ErrorAction",
+              "aliases": [
+                "ea"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningAction",
+              "aliases": [
+                "wa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationAction",
+              "aliases": [
+                "infa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ProgressAction",
+              "aliases": [
+                "proga"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ErrorVariable",
+              "aliases": [
+                "ev"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningVariable",
+              "aliases": [
+                "wv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationVariable",
+              "aliases": [
+                "iv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutVariable",
+              "aliases": [
+                "ov"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutBuffer",
+              "aliases": [
+                "ob"
+              ],
+              "type": "Int32",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "PipelineVariable",
+              "aliases": [
+                "pv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            }
+          ]
+        },
+        {
+          "name": "NoQualifierSet",
+          "isDefault": false,
+          "params": [
+            {
+              "name": "Path",
+              "aliases": [],
+              "type": "String[]",
+              "position": 0,
+              "mandatory": true,
+              "fromPipeline": true,
+              "fromPipelineByName": true,
+              "switch": false
+            },
+            {
+              "name": "NoQualifier",
+              "aliases": [],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": true,
+              "fromPipeline": false,
+              "fromPipelineByName": true,
+              "switch": true
+            },
+            {
+              "name": "Resolve",
+              "aliases": [],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Credential",
+              "aliases": [],
+              "type": "PSCredential",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": true,
+              "switch": false
+            },
+            {
+              "name": "Verbose",
+              "aliases": [
+                "vb"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Debug",
+              "aliases": [
+                "db"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "ErrorAction",
+              "aliases": [
+                "ea"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningAction",
+              "aliases": [
+                "wa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationAction",
+              "aliases": [
+                "infa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ProgressAction",
+              "aliases": [
+                "proga"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ErrorVariable",
+              "aliases": [
+                "ev"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningVariable",
+              "aliases": [
+                "wv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationVariable",
+              "aliases": [
+                "iv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutVariable",
+              "aliases": [
+                "ov"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutBuffer",
+              "aliases": [
+                "ob"
+              ],
+              "type": "Int32",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "PipelineVariable",
+              "aliases": [
+                "pv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            }
+          ]
+        },
+        {
+          "name": "IsAbsoluteSet",
+          "isDefault": false,
+          "params": [
+            {
+              "name": "Path",
+              "aliases": [],
+              "type": "String[]",
+              "position": 0,
+              "mandatory": true,
+              "fromPipeline": true,
+              "fromPipelineByName": true,
+              "switch": false
+            },
+            {
+              "name": "Resolve",
+              "aliases": [],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "IsAbsolute",
+              "aliases": [],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": true,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Credential",
+              "aliases": [],
+              "type": "PSCredential",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": true,
+              "switch": false
+            },
+            {
+              "name": "Verbose",
+              "aliases": [
+                "vb"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Debug",
+              "aliases": [
+                "db"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "ErrorAction",
+              "aliases": [
+                "ea"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningAction",
+              "aliases": [
+                "wa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationAction",
+              "aliases": [
+                "infa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ProgressAction",
+              "aliases": [
+                "proga"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ErrorVariable",
+              "aliases": [
+                "ev"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningVariable",
+              "aliases": [
+                "wv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationVariable",
+              "aliases": [
+                "iv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutVariable",
+              "aliases": [
+                "ov"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutBuffer",
+              "aliases": [
+                "ob"
+              ],
+              "type": "Int32",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "PipelineVariable",
+              "aliases": [
+                "pv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            }
+          ]
+        },
+        {
+          "name": "LiteralPathSet",
+          "isDefault": false,
+          "params": [
+            {
+              "name": "LiteralPath",
+              "aliases": [
+                "PSPath",
+                "LP"
+              ],
+              "type": "String[]",
+              "position": -2147483648,
+              "mandatory": true,
+              "fromPipeline": false,
+              "fromPipelineByName": true,
+              "switch": false
+            },
+            {
+              "name": "Resolve",
+              "aliases": [],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Credential",
+              "aliases": [],
+              "type": "PSCredential",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": true,
+              "switch": false
+            },
+            {
+              "name": "Verbose",
+              "aliases": [
+                "vb"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Debug",
+              "aliases": [
+                "db"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "ErrorAction",
+              "aliases": [
+                "ea"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningAction",
+              "aliases": [
+                "wa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationAction",
+              "aliases": [
+                "infa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ProgressAction",
+              "aliases": [
+                "proga"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ErrorVariable",
+              "aliases": [
+                "ev"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningVariable",
+              "aliases": [
+                "wv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationVariable",
+              "aliases": [
+                "iv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutVariable",
+              "aliases": [
+                "ov"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutBuffer",
+              "aliases": [
+                "ob"
+              ],
+              "type": "Int32",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "PipelineVariable",
+              "aliases": [
+                "pv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            }
+          ]
+        }
+      ]
+    },
+    "Tee-Object": {
+      "module": "Microsoft.PowerShell.Utility",
+      "version": "7.0.0.0",
+      "allParams": [
+        "InputObject",
+        "FilePath",
+        "LiteralPath",
+        "Append",
+        "Encoding",
+        "Variable",
+        "Verbose",
+        "Debug",
+        "ErrorAction",
+        "WarningAction",
+        "InformationAction",
+        "ProgressAction",
+        "ErrorVariable",
+        "WarningVariable",
+        "InformationVariable",
+        "OutVariable",
+        "OutBuffer",
+        "PipelineVariable"
+      ],
+      "sets": [
+        {
+          "name": "File",
+          "isDefault": true,
+          "params": [
+            {
+              "name": "InputObject",
+              "aliases": [],
+              "type": "PSObject",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": true,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "FilePath",
+              "aliases": [
+                "Path"
+              ],
+              "type": "String",
+              "position": 0,
+              "mandatory": true,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "Append",
+              "aliases": [],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Encoding",
+              "aliases": [],
+              "type": "Encoding",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "Verbose",
+              "aliases": [
+                "vb"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Debug",
+              "aliases": [
+                "db"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "ErrorAction",
+              "aliases": [
+                "ea"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningAction",
+              "aliases": [
+                "wa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationAction",
+              "aliases": [
+                "infa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ProgressAction",
+              "aliases": [
+                "proga"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ErrorVariable",
+              "aliases": [
+                "ev"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningVariable",
+              "aliases": [
+                "wv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationVariable",
+              "aliases": [
+                "iv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutVariable",
+              "aliases": [
+                "ov"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutBuffer",
+              "aliases": [
+                "ob"
+              ],
+              "type": "Int32",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "PipelineVariable",
+              "aliases": [
+                "pv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            }
+          ]
+        },
+        {
+          "name": "LiteralFile",
+          "isDefault": false,
+          "params": [
+            {
+              "name": "InputObject",
+              "aliases": [],
+              "type": "PSObject",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": true,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "LiteralPath",
+              "aliases": [
+                "PSPath",
+                "LP"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": true,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "Encoding",
+              "aliases": [],
+              "type": "Encoding",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "Verbose",
+              "aliases": [
+                "vb"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Debug",
+              "aliases": [
+                "db"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "ErrorAction",
+              "aliases": [
+                "ea"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningAction",
+              "aliases": [
+                "wa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationAction",
+              "aliases": [
+                "infa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ProgressAction",
+              "aliases": [
+                "proga"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ErrorVariable",
+              "aliases": [
+                "ev"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningVariable",
+              "aliases": [
+                "wv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationVariable",
+              "aliases": [
+                "iv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutVariable",
+              "aliases": [
+                "ov"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutBuffer",
+              "aliases": [
+                "ob"
+              ],
+              "type": "Int32",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "PipelineVariable",
+              "aliases": [
+                "pv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            }
+          ]
+        },
+        {
+          "name": "Variable",
+          "isDefault": false,
+          "params": [
+            {
+              "name": "InputObject",
+              "aliases": [],
+              "type": "PSObject",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": true,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "Variable",
+              "aliases": [],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": true,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "Verbose",
+              "aliases": [
+                "vb"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Debug",
+              "aliases": [
+                "db"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "ErrorAction",
+              "aliases": [
+                "ea"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningAction",
+              "aliases": [
+                "wa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationAction",
+              "aliases": [
+                "infa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ProgressAction",
+              "aliases": [
+                "proga"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ErrorVariable",
+              "aliases": [
+                "ev"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningVariable",
+              "aliases": [
+                "wv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationVariable",
+              "aliases": [
+                "iv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutVariable",
+              "aliases": [
+                "ov"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutBuffer",
+              "aliases": [
+                "ob"
+              ],
+              "type": "Int32",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "PipelineVariable",
+              "aliases": [
+                "pv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            }
+          ]
+        }
+      ]
+    },
+    "Write-Warning": {
+      "module": "Microsoft.PowerShell.Utility",
+      "version": "7.0.0.0",
+      "allParams": [
+        "Message",
+        "Verbose",
+        "Debug",
+        "ErrorAction",
+        "WarningAction",
+        "InformationAction",
+        "ProgressAction",
+        "ErrorVariable",
+        "WarningVariable",
+        "InformationVariable",
+        "OutVariable",
+        "OutBuffer",
+        "PipelineVariable"
+      ],
+      "sets": [
+        {
+          "name": "__AllParameterSets",
+          "isDefault": true,
+          "params": [
+            {
+              "name": "Message",
+              "aliases": [
+                "Msg"
+              ],
+              "type": "String",
+              "position": 0,
+              "mandatory": true,
+              "fromPipeline": true,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "Verbose",
+              "aliases": [
+                "vb"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Debug",
+              "aliases": [
+                "db"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "ErrorAction",
+              "aliases": [
+                "ea"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningAction",
+              "aliases": [
+                "wa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationAction",
+              "aliases": [
+                "infa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ProgressAction",
+              "aliases": [
+                "proga"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ErrorVariable",
+              "aliases": [
+                "ev"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningVariable",
+              "aliases": [
+                "wv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationVariable",
+              "aliases": [
+                "iv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutVariable",
+              "aliases": [
+                "ov"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutBuffer",
+              "aliases": [
+                "ob"
+              ],
+              "type": "Int32",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "PipelineVariable",
+              "aliases": [
+                "pv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            }
+          ]
+        }
+      ]
+    },
+    "Write-Verbose": {
+      "module": "Microsoft.PowerShell.Utility",
+      "version": "7.0.0.0",
+      "allParams": [
+        "Message",
+        "Verbose",
+        "Debug",
+        "ErrorAction",
+        "WarningAction",
+        "InformationAction",
+        "ProgressAction",
+        "ErrorVariable",
+        "WarningVariable",
+        "InformationVariable",
+        "OutVariable",
+        "OutBuffer",
+        "PipelineVariable"
+      ],
+      "sets": [
+        {
+          "name": "__AllParameterSets",
+          "isDefault": true,
+          "params": [
+            {
+              "name": "Message",
+              "aliases": [
+                "Msg"
+              ],
+              "type": "String",
+              "position": 0,
+              "mandatory": true,
+              "fromPipeline": true,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "Verbose",
+              "aliases": [
+                "vb"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "Debug",
+              "aliases": [
+                "db"
+              ],
+              "type": "SwitchParameter",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": true
+            },
+            {
+              "name": "ErrorAction",
+              "aliases": [
+                "ea"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningAction",
+              "aliases": [
+                "wa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationAction",
+              "aliases": [
+                "infa"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ProgressAction",
+              "aliases": [
+                "proga"
+              ],
+              "type": "ActionPreference",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "ErrorVariable",
+              "aliases": [
+                "ev"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "WarningVariable",
+              "aliases": [
+                "wv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "InformationVariable",
+              "aliases": [
+                "iv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutVariable",
+              "aliases": [
+                "ov"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "OutBuffer",
+              "aliases": [
+                "ob"
+              ],
+              "type": "Int32",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            },
+            {
+              "name": "PipelineVariable",
+              "aliases": [
+                "pv"
+              ],
+              "type": "String",
+              "position": -2147483648,
+              "mandatory": false,
+              "fromPipeline": false,
+              "fromPipelineByName": false,
+              "switch": false
+            }
+          ]
+        }
+      ]
     }
   }
 }

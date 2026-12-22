@@ -114,6 +114,7 @@ export class Lexer {
     if (c === '$' && n1 === '(') return mk('SubExpr', 2);
     if (c === '@' && n1 === '(') return mk('ArrayExpr', 2);
     if (c === '@' && n1 === '{') return mk('HashStart', 2);
+    if (c === '@' && (n1 === '"' || n1 === "'") && /^[ \t]*\r?\n/.test(t.slice(this.pos + 2))) return this.readHereString(start, spaceBefore, n1);
     if (c === "'") return this.readSingleQuoted(start, spaceBefore);
     if (c === '"') return this.readDoubleQuoted(start, spaceBefore);
     if (c === '$') return this.readVariable(start, spaceBefore);
@@ -228,6 +229,24 @@ export class Lexer {
   }
 
   // ---------- strings and variables ----------
+  /** @" ... "@ and @' ... '@ : the opening mark ends its line, the closing mark starts a line. */
+  readHereString(start, spaceBefore, quote) {
+    const t = this.text;
+    const bodyStart = t.indexOf('\n', this.pos) + 1;
+    const closeRe = new RegExp('(^|\\n)' + quote + '@', 'g');
+    closeRe.lastIndex = Math.max(bodyStart - 1, 0);
+    const m = closeRe.exec(t);
+    if (!m) throw this.error(`The here-string is missing the terminator: ${quote}@.`, start);
+    const bodyEnd = m[1] ? m.index : m.index;   // text before the newline that precedes the closing mark
+    let body = t.slice(bodyStart, bodyEnd);
+    body = body.replace(/\r$/, '');
+    if (m.index < bodyStart) body = '';
+    this.pos = m.index + m[0].length;
+    return quote === "'"
+      ? { ...this.tok('String', start, { value: body, expandable: false }), spaceBefore }
+      : { ...this.tok('String', start, { raw: body, expandable: true, here: true }), spaceBefore };
+  }
+
   readSingleQuoted(start, spaceBefore) {
     const t = this.text;
     let p = this.pos + 1;

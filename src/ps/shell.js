@@ -29,8 +29,9 @@ import filesystem from './cmdlets/filesystem.js';
 import pipeline from './cmdlets/pipeline.js';
 import output from './cmdlets/output.js';
 import data_ from './cmdlets/data.js';
+import extras from './cmdlets/extras.js';
 
-const ALL_CMDLETS = [...services, ...filesystem, ...pipeline, ...output, ...data_];
+const ALL_CMDLETS = [...services, ...filesystem, ...pipeline, ...output, ...data_, ...extras];
 
 // Real commands the simulator knows about but does not run (taught later).
 const KNOWN_NOT_SIMULATED = [
@@ -41,8 +42,8 @@ const KNOWN_NOT_SIMULATED = [
   'Select-String', 'Get-ScheduledTask', 'Get-LocalUser', 'Get-LocalGroupMember', 'Get-Volume', 'Get-Disk',
   'Set-ExecutionPolicy', 'Get-ExecutionPolicy', 'Invoke-WebRequest', 'Invoke-RestMethod', 'Invoke-Expression',
   'Stop-Process', 'Start-Process', 'Get-History',
-  'Get-Alias', 'Out-GridView', 'Get-Variable', 'Clear-Host', 'Get-PSDrive', 'Get-ItemProperty', 'Get-Hotfix', 'Restart-Computer',
-  'Stop-Computer', 'Get-Credential', 'Install-Module', 'Import-Module', 'Get-Module', 'Update-Help', 'Out-String', 'Tee-Object',
+  'Out-GridView', 'Get-Variable', 'Clear-Host', 'Get-PSDrive', 'Get-ItemProperty', 'Get-Hotfix', 'Restart-Computer',
+  'Stop-Computer', 'Get-Credential', 'Install-Module', 'Import-Module', 'Get-Module', 'Update-Help', 'Out-String',
 ];
 // Real cmdlets that Get-Command lists but the simulator does not run, so
 // lists like "Get-Command -Noun Service" are complete. Source: Microsoft docs,
@@ -106,6 +107,9 @@ export function createShell(data) {
     },
 
     /** Get-Command results. */
+    renderErrorText: (err) => renderError(err),
+    /** [alias, target] pairs (PowerShell 7 on Windows) for Get-Alias. */
+    aliasList() { return Object.entries(data.aliases.ps7Windows); },
     commandInfos(p) {
       const infos = [];
       const cmdletList = [

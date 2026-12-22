@@ -1337,7 +1337,6 @@
           "md": "Rounding (note that .NET rounds .5 to the nearest *even* number), the larger of two numbers, an empty-text check and a number read from text:",
           "code": "[Math]::Round(2.567, 1)\n[Math]::Round(2.5)\n[Math]::Max(3, 9)\n[string]::IsNullOrEmpty('')\n[int]::Parse('42') + 1\n[System.IO.Path]::GetExtension('report.pdf')",
           "source": "golden:g-dotnet",
-          "tryIt": false,
           "after": "Real PowerShell 7.7.1 printed:\n\n```\n2.6\n2\n9\nTrue\n43\n.pdf\n```"
         },
         {
@@ -1348,6 +1347,57 @@
           "source": "docs:dotnet/dotnet-api-docs/xml/System.IO/File.xml | System.IO.File (.NET API reference)",
           "tryIt": false,
           "after": "On the practice machine these give **True**, **C:\\ps-test\\archive** and **app**. `Test-Path` and `Join-Path` do the same jobs with cmdlets."
+        },
+        {
+          "type": "yourturn",
+          "id": "s08-yt-l6a",
+          "title": "Type it: Round `2",
+          "task": "Round `2.567` to **one** decimal using the .NET `Math` class.",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You used [Math]::Round",
+              "fail": "Use `[Math]::Round(number, decimals)`.",
+              "has": [
+                "[Math]::Round"
+              ]
+            },
+            {
+              "kind": "output",
+              "equals": "2.6",
+              "label": "It prints 2.6",
+              "fail": "It should print `2.6`."
+            }
+          ],
+          "hints": [
+            "It is a static member: type in brackets, two colons, the name.",
+            "`[Math]::Round(2.567, 1)`"
+          ],
+          "solution": [
+            "[Math]::Round(2.567, 1)"
+          ],
+          "explain": "The second argument is the number of decimals.",
+          "xp": 10,
+          "source": "docs:dotnet/dotnet-api-docs/xml/System/Math.xml",
+          "alternatives": [
+            [
+              "[math]::Round(2.567,1)"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "2.6"
+              ],
+              "says": "use `[math]::round(number, decimals)`."
+            },
+            {
+              "run": [
+                "[Math]::Round(2.567)"
+              ],
+              "says": "it should print `2.6`."
+            }
+          ]
         },
         {
           "type": "text",
@@ -1390,6 +1440,54 @@
           "source": "golden:g-html",
           "tryIt": false,
           "after": "Real PowerShell 7.7.1 printed:\n\n```\n<table>\n<colgroup><col/><col/></colgroup>\n<tr><th>Name</th><th>Open</th></tr>\n<tr><td>Sam</td><td>2</td></tr>\n</table>\n```"
+        },
+        {
+          "type": "yourturn",
+          "id": "s08-yt-l7a",
+          "title": "Type it: Put the text `<a><b>1</b></a>` into `$xml`",
+          "task": "Put the text `<a><b>1</b></a>` into `$xml` as an XML object.\n\n*The practice terminal cannot run this, so your answer is checked by its text.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You used [xml] and $xml",
+              "fail": "Put `[xml]` in front of the text and store it in `$xml`.",
+              "has": [
+                "[xml]",
+                "$xml"
+              ]
+            }
+          ],
+          "hints": [
+            "A cast turns text into an XML object.",
+            "`$xml = [xml]'...'`"
+          ],
+          "solution": [
+            "$xml = [xml]'<a><b>1</b></a>'"
+          ],
+          "explain": "[xml] parses the text so you can walk it with dots.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Type_Accelerators.md",
+          "alternatives": [
+            [
+              "[xml]$xml = '<a><b>1</b></a>'"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "$xml = '<a><b>1</b></a>'"
+              ],
+              "says": "put `[xml]` in front of the text and store it in `$xml`."
+            },
+            {
+              "run": [
+                "$xml = <a><b>1</b></a>"
+              ],
+              "says": "put `[xml]` in front of the text and store it in `$xml`."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
         },
         {
           "type": "text",
@@ -2868,6 +2966,180 @@
       "answer": 0,
       "explain": "Select-Xml -XPath returns the matching nodes.",
       "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Select-Xml.md"
+    },
+    {
+      "id": "s08-x-l6at",
+      "lesson": "s08-l6",
+      "task": "Round `2.567` to **one** decimal using the .NET `Math` class.",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You used [Math]::Round",
+          "fail": "Use `[Math]::Round(number, decimals)`.",
+          "has": [
+            "[Math]::Round"
+          ]
+        },
+        {
+          "kind": "output",
+          "equals": "2.6",
+          "label": "It prints 2.6",
+          "fail": "It should print `2.6`."
+        }
+      ],
+      "solution": [
+        "[Math]::Round(2.567, 1)"
+      ],
+      "explain": "The second argument is the number of decimals.",
+      "source": "docs:dotnet/dotnet-api-docs/xml/System/Math.xml",
+      "alternatives": [
+        [
+          "[math]::Round(2.567,1)"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "2.6"
+          ],
+          "says": "use `[math]::round(number, decimals)`."
+        },
+        {
+          "run": [
+            "[Math]::Round(2.567)"
+          ],
+          "says": "it should print `2.6`."
+        }
+      ]
+    },
+    {
+      "id": "s08-x-l6bt",
+      "lesson": "s08-l6",
+      "task": "Get the extension of `report.pdf` using the .NET `Path` class.",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You used GetExtension",
+          "fail": "Use `[System.IO.Path]::GetExtension(...)`.",
+          "has": [
+            "::GetExtension"
+          ]
+        },
+        {
+          "kind": "output",
+          "equals": ".pdf",
+          "label": "It prints .pdf",
+          "fail": "It should print `.pdf`."
+        }
+      ],
+      "solution": [
+        "[System.IO.Path]::GetExtension('report.pdf')"
+      ],
+      "explain": "GetExtension returns the dot and the letters.",
+      "source": "docs:dotnet/dotnet-api-docs/xml/System.IO/Path.xml",
+      "alternatives": [
+        [
+          "[System.IO.Path]::GetExtension(\"report.pdf\")"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "'.pdf'"
+          ],
+          "says": "use `[system.io.path]::getextension(...)`."
+        },
+        {
+          "run": [
+            "[System.IO.Path]::GetFileName('report.pdf')"
+          ],
+          "says": "it should print `.pdf`."
+        }
+      ]
+    },
+    {
+      "id": "s08-x-l7at",
+      "lesson": "s08-l7",
+      "task": "Put the text `<a><b>1</b></a>` into `$xml` as an XML object.\n\n*The practice terminal cannot run this, so your answer is checked by its text.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You used [xml] and $xml",
+          "fail": "Put `[xml]` in front of the text and store it in `$xml`.",
+          "has": [
+            "[xml]",
+            "$xml"
+          ]
+        }
+      ],
+      "solution": [
+        "$xml = [xml]'<a><b>1</b></a>'"
+      ],
+      "explain": "[xml] parses the text so you can walk it with dots.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Type_Accelerators.md",
+      "alternatives": [
+        [
+          "[xml]$xml = '<a><b>1</b></a>'"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$xml = '<a><b>1</b></a>'"
+          ],
+          "says": "put `[xml]` in front of the text and store it in `$xml`."
+        },
+        {
+          "run": [
+            "$xml = <a><b>1</b></a>"
+          ],
+          "says": "put `[xml]` in front of the text and store it in `$xml`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s08-x-l7bt",
+      "lesson": "s08-l7",
+      "task": "Turn the services into just an HTML table (no whole page around it).\n\n*The practice terminal cannot run this, so your answer is checked by its text.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You used ConvertTo-Html -Fragment",
+          "fail": "Pipe into `ConvertTo-Html` and add `-Fragment`.",
+          "has": [
+            "ConvertTo-Html",
+            "-Fragment"
+          ]
+        }
+      ],
+      "solution": [
+        "Get-Service | ConvertTo-Html -Fragment"
+      ],
+      "explain": "-Fragment gives only the table.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/ConvertTo-Html.md",
+      "alternatives": [
+        [
+          "get-service | convertto-html -fragment"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Service | ConvertTo-Html"
+          ],
+          "says": "pipe into `convertto-html` and add `-fragment`."
+        },
+        {
+          "run": [
+            "Get-Service | ConvertTo-Json"
+          ],
+          "says": "pipe into `convertto-html` and add `-fragment`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
     }
   ],
   "exams": [

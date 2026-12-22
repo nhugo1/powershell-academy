@@ -68,6 +68,55 @@
           "answer": 0,
           "explain": "\"Where-Object retrieves all of the objects, then applies filters.\" The filter parameters do the work as the events are read.",
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md"
+        },
+        {
+          "type": "yourturn",
+          "id": "s09-yt-l1a",
+          "title": "Type it: Show the 5 newest events from the **System",
+          "task": "Show the 5 newest events from the **System** log.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You typed the right command",
+              "fail": "Use `Get-WinEvent` with `-LogName System` and `-MaxEvents 5`.",
+              "cmd": "Get-WinEvent",
+              "params": {
+                "LogName": "System",
+                "MaxEvents": "5"
+              }
+            }
+          ],
+          "hints": [
+            "The cmdlet name has *WinEvent* in it.",
+            "`-LogName System -MaxEvents 5`"
+          ],
+          "solution": [
+            "Get-WinEvent -LogName System -MaxEvents 5"
+          ],
+          "explain": "-MaxEvents limits how many events come back.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md",
+          "alternatives": [
+            [
+              "Get-WinEvent -MaxEvents 5 -LogName System"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-WinEvent -LogName System"
+              ],
+              "says": "use `get-winevent` with `-logname system` and `-maxevents 5`."
+            },
+            {
+              "run": [
+                "Get-EventLog System -Newest 5"
+              ],
+              "says": "use `get-winevent` with `-logname system` and `-maxevents 5`."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
         }
       ]
     },
@@ -120,6 +169,54 @@
           "md": "A help desk favorite: free space on each drive. In `Win32_LogicalDisk`, **FreeSpace** and **Size** are both in **bytes**.",
           "code": "Get-CimInstance -ClassName Win32_LogicalDisk | Select-Object DeviceID, FreeSpace, Size",
           "source": "docs:MicrosoftDocs/win32/desktop-src/CIMWin32Prov/win32-logicaldisk.md | Win32_LogicalDisk class"
+        },
+        {
+          "type": "yourturn",
+          "id": "s09-yt-l2a",
+          "title": "Type it: Show the operating system's WMI class `Win",
+          "task": "Show the operating system's WMI class `Win32_OperatingSystem` with CIM.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You typed the right command",
+              "fail": "Use `Get-CimInstance -ClassName Win32_OperatingSystem`.",
+              "cmd": "Get-CimInstance",
+              "params": {
+                "ClassName": "Win32_OperatingSystem"
+              }
+            }
+          ],
+          "hints": [
+            "The CIM cmdlet starts with `Get-Cim`.",
+            "`Get-CimInstance -ClassName <class>`"
+          ],
+          "solution": [
+            "Get-CimInstance -ClassName Win32_OperatingSystem"
+          ],
+          "explain": "Get-CimInstance replaces Get-WmiObject.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/CimCmdlets/Get-CimInstance.md",
+          "alternatives": [
+            [
+              "Get-CimInstance Win32_OperatingSystem"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-CimInstance"
+              ],
+              "says": "use `get-ciminstance -classname win32_operatingsystem`."
+            },
+            {
+              "run": [
+                "Get-WmiObject Win32_OperatingSystem"
+              ],
+              "says": "use `get-ciminstance -classname win32_operatingsystem`."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
         }
       ]
     },
@@ -151,6 +248,54 @@
           "title": "Or just use 5.1",
           "md": "`pwsh.exe` (7) and `powershell.exe` (5.1) are installed side by side. For a script built on old cmdlets, running it in 5.1 is often simpler.",
           "source": "brief"
+        },
+        {
+          "type": "yourturn",
+          "id": "s09-yt-l3a",
+          "title": "Type it: Read the BIOS information (`Win32_BIOS`) w",
+          "task": "Read the BIOS information (`Win32_BIOS`) with the modern cmdlet that works in PowerShell 7.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You typed the right command",
+              "fail": "Use `Get-CimInstance`, not the removed `Get-WmiObject`.",
+              "cmd": "Get-CimInstance",
+              "params": {
+                "ClassName": "Win32_BIOS"
+              }
+            }
+          ],
+          "hints": [
+            "Get-WmiObject was removed in PowerShell 7.",
+            "`Get-CimInstance -ClassName Win32_BIOS`"
+          ],
+          "solution": [
+            "Get-CimInstance -ClassName Win32_BIOS"
+          ],
+          "explain": "Get-CimInstance works in 5.1 and 7.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/CimCmdlets/Get-CimInstance.md",
+          "alternatives": [
+            [
+              "Get-CimInstance Win32_BIOS"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-WmiObject Win32_BIOS"
+              ],
+              "says": "use `get-ciminstance`, not the removed `get-wmiobject`."
+            },
+            {
+              "run": [
+                "Get-CimInstance"
+              ],
+              "says": "use `get-ciminstance`, not the removed `get-wmiobject`."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
         },
         {
           "type": "text",
@@ -1540,6 +1685,224 @@
             "Get-ItemProperty -Path HKLM:\\Software\\ContosoCompany -WhatIf"
           ],
           "says": "set-itemproperty needs the path, name, value and -whatif"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s09-x-l1at",
+      "lesson": "s09-l1",
+      "task": "Show the 5 newest events from the **System** log.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Get-WinEvent` with `-LogName System` and `-MaxEvents 5`.",
+          "cmd": "Get-WinEvent",
+          "params": {
+            "LogName": "System",
+            "MaxEvents": "5"
+          }
+        }
+      ],
+      "solution": [
+        "Get-WinEvent -LogName System -MaxEvents 5"
+      ],
+      "explain": "-MaxEvents limits how many events come back.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md",
+      "alternatives": [
+        [
+          "Get-WinEvent -MaxEvents 5 -LogName System"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-WinEvent -LogName System"
+          ],
+          "says": "use `get-winevent` with `-logname system` and `-maxevents 5`."
+        },
+        {
+          "run": [
+            "Get-EventLog System -Newest 5"
+          ],
+          "says": "use `get-winevent` with `-logname system` and `-maxevents 5`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s09-x-l1bt",
+      "lesson": "s09-l1",
+      "task": "Show only the **Error** events (level 2) of the System log, using a filter hashtable.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Get-WinEvent -FilterHashtable @{LogName='System'; Level=2}`.",
+          "cmd": "Get-WinEvent",
+          "params": {
+            "FilterHashtable": true
+          },
+          "has": [
+            "LogName=System",
+            "Level=2"
+          ]
+        }
+      ],
+      "solution": [
+        "Get-WinEvent -FilterHashtable @{LogName='System'; Level=2}"
+      ],
+      "explain": "1 Critical, 2 Error, 3 Warning, 4 Information.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Diagnostics/Get-WinEvent.md",
+      "alternatives": [
+        [
+          "get-winevent -filterhashtable @{logname='system'; level=2}"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-WinEvent -LogName System"
+          ],
+          "says": "use `get-winevent -filterhashtable @{logname='system'; level=2}`."
+        },
+        {
+          "run": [
+            "Get-WinEvent -FilterHashtable @{LogName='System'; Level=3}"
+          ],
+          "says": "use `get-winevent -filterhashtable @{logname='system'; level=2}`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s09-x-l2at",
+      "lesson": "s09-l2",
+      "task": "Show the operating system's WMI class `Win32_OperatingSystem` with CIM.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Get-CimInstance -ClassName Win32_OperatingSystem`.",
+          "cmd": "Get-CimInstance",
+          "params": {
+            "ClassName": "Win32_OperatingSystem"
+          }
+        }
+      ],
+      "solution": [
+        "Get-CimInstance -ClassName Win32_OperatingSystem"
+      ],
+      "explain": "Get-CimInstance replaces Get-WmiObject.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/CimCmdlets/Get-CimInstance.md",
+      "alternatives": [
+        [
+          "Get-CimInstance Win32_OperatingSystem"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-CimInstance"
+          ],
+          "says": "use `get-ciminstance -classname win32_operatingsystem`."
+        },
+        {
+          "run": [
+            "Get-WmiObject Win32_OperatingSystem"
+          ],
+          "says": "use `get-ciminstance -classname win32_operatingsystem`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s09-x-l2bt",
+      "lesson": "s09-l2",
+      "task": "Show the `Win32_Process` objects whose name starts with `P`, using `-Filter` in WMI's own language.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `-Filter \"Name like 'P%'\"` (WMI uses `like` and `%`).",
+          "cmd": "Get-CimInstance",
+          "params": {
+            "ClassName": "Win32_Process"
+          },
+          "has": [
+            "Name like 'P%'"
+          ]
+        }
+      ],
+      "solution": [
+        "Get-CimInstance -ClassName Win32_Process -Filter \"Name like 'P%'\""
+      ],
+      "explain": "-Filter uses WMI's query language.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/CimCmdlets/Get-CimInstance.md",
+      "alternatives": [
+        [
+          "Get-CimInstance Win32_Process -Filter \"Name like 'P%'\""
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-CimInstance -ClassName Win32_Process"
+          ],
+          "says": "use `-filter \"name like 'p%'\"` (wmi uses `like` and `%`)."
+        },
+        {
+          "run": [
+            "Get-CimInstance -ClassName Win32_Process -Filter \"Name -like 'P*'\""
+          ],
+          "says": "use `-filter \"name like 'p%'\"` (wmi uses `like` and `%`)."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s09-x-l3at",
+      "lesson": "s09-l3",
+      "task": "Read the BIOS information (`Win32_BIOS`) with the modern cmdlet that works in PowerShell 7.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Get-CimInstance`, not the removed `Get-WmiObject`.",
+          "cmd": "Get-CimInstance",
+          "params": {
+            "ClassName": "Win32_BIOS"
+          }
+        }
+      ],
+      "solution": [
+        "Get-CimInstance -ClassName Win32_BIOS"
+      ],
+      "explain": "Get-CimInstance works in 5.1 and 7.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/CimCmdlets/Get-CimInstance.md",
+      "alternatives": [
+        [
+          "Get-CimInstance Win32_BIOS"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-WmiObject Win32_BIOS"
+          ],
+          "says": "use `get-ciminstance`, not the removed `get-wmiobject`."
+        },
+        {
+          "run": [
+            "Get-CimInstance"
+          ],
+          "says": "use `get-ciminstance`, not the removed `get-wmiobject`."
         }
       ],
       "allowError": true,

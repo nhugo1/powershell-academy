@@ -55,6 +55,55 @@
           "title": "In PowerShell 7?",
           "md": "The ActiveDirectory module comes with Windows (RSAT), not with PowerShell. PowerShell 7 can load some Windows PowerShell modules through a compatibility feature. If the module doesn't work in PowerShell 7 on your PC, `Import-Module ActiveDirectory -UseWindowsPowerShell` loads it through a local Windows PowerShell process, or use 5.1 directly.",
           "source": "brief"
+        },
+        {
+          "type": "yourturn",
+          "id": "s12-yt-l1a",
+          "title": "Type it: Show the AD user `jdoe` including the `Las",
+          "task": "Show the AD user `jdoe` including the `LastLogonDate` property.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You typed the right command",
+              "fail": "Use `Get-ADUser -Identity jdoe -Properties LastLogonDate`.",
+              "cmd": "Get-ADUser",
+              "params": {
+                "Identity": "jdoe",
+                "Properties": "LastLogonDate"
+              }
+            }
+          ],
+          "hints": [
+            "Extra properties must be asked for.",
+            "`-Properties LastLogonDate`"
+          ],
+          "solution": [
+            "Get-ADUser -Identity jdoe -Properties LastLogonDate"
+          ],
+          "explain": "Without -Properties only the default properties show.",
+          "xp": 10,
+          "source": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-aduser",
+          "alternatives": [
+            [
+              "Get-ADUser jdoe -Properties LastLogonDate"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-ADUser -Identity jdoe"
+              ],
+              "says": "use `get-aduser -identity jdoe -properties lastlogondate`."
+            },
+            {
+              "run": [
+                "Get-LocalUser jdoe"
+              ],
+              "says": "use `get-aduser -identity jdoe -properties lastlogondate`."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
         }
       ]
     },
@@ -106,6 +155,55 @@
           "answer": 0,
           "explain": "Look first, then change only what the ticket asks for.",
           "source": "brief"
+        },
+        {
+          "type": "yourturn",
+          "id": "s12-yt-l2a",
+          "title": "Type it: Add `jdoe` to the group `HelpDesk`",
+          "task": "Add `jdoe` to the group `HelpDesk`.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You typed the right command",
+              "fail": "Use `Add-ADGroupMember -Identity HelpDesk -Members jdoe` (group first, members second).",
+              "cmd": "Add-ADGroupMember",
+              "params": {
+                "Identity": "HelpDesk",
+                "Members": "jdoe"
+              }
+            }
+          ],
+          "hints": [
+            "The group is the identity; the user is the member.",
+            "`-Identity <group> -Members <user>`"
+          ],
+          "solution": [
+            "Add-ADGroupMember -Identity HelpDesk -Members jdoe"
+          ],
+          "explain": "-Identity is the group.",
+          "xp": 10,
+          "source": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/add-adgroupmember",
+          "alternatives": [
+            [
+              "Add-ADGroupMember HelpDesk jdoe"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Add-ADGroupMember -Identity jdoe -Members HelpDesk"
+              ],
+              "says": "use `add-adgroupmember -identity helpdesk -members jdoe` (group first, members second)."
+            },
+            {
+              "run": [
+                "Add-ADGroupMember -Identity HelpDesk"
+              ],
+              "says": "use `add-adgroupmember -identity helpdesk -members jdoe` (group first, members second)."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
         }
       ]
     },
@@ -150,6 +248,54 @@
           "code": "Install-Module -Name ExchangeOnlineManagement\nConnect-ExchangeOnline",
           "source": "brief",
           "tryIt": false
+        },
+        {
+          "type": "yourturn",
+          "id": "s12-yt-l3a",
+          "title": "Type it: Sign in to Microsoft Graph with permission",
+          "task": "Sign in to Microsoft Graph with permission to read all users (`User.Read.All`).\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You typed the right command",
+              "fail": "Use `Connect-MgGraph -Scopes User.Read.All`.",
+              "cmd": "Connect-MgGraph",
+              "params": {
+                "Scopes": "User.Read.All"
+              }
+            }
+          ],
+          "hints": [
+            "Graph permissions are called scopes.",
+            "`-Scopes <permission>`"
+          ],
+          "solution": [
+            "Connect-MgGraph -Scopes User.Read.All"
+          ],
+          "explain": "Scopes decide what the session may read.",
+          "xp": 10,
+          "source": "https://learn.microsoft.com/en-us/powershell/microsoftgraph/get-started",
+          "alternatives": [
+            [
+              "connect-mggraph -scopes user.read.all"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Connect-MgGraph"
+              ],
+              "says": "use `connect-mggraph -scopes user.read.all`."
+            },
+            {
+              "run": [
+                "Connect-ExchangeOnline -Scopes User.Read.All"
+              ],
+              "says": "use `connect-mggraph -scopes user.read.all`."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
         },
         {
           "type": "text",
@@ -1314,6 +1460,261 @@
             "gpupdate /boot"
           ],
           "says": "gpupdate needs the /force switch"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s12-x-l1at",
+      "lesson": "s12-l1",
+      "task": "Show the AD user `jdoe` including the `LastLogonDate` property.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Get-ADUser -Identity jdoe -Properties LastLogonDate`.",
+          "cmd": "Get-ADUser",
+          "params": {
+            "Identity": "jdoe",
+            "Properties": "LastLogonDate"
+          }
+        }
+      ],
+      "solution": [
+        "Get-ADUser -Identity jdoe -Properties LastLogonDate"
+      ],
+      "explain": "Without -Properties only the default properties show.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-aduser",
+      "alternatives": [
+        [
+          "Get-ADUser jdoe -Properties LastLogonDate"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-ADUser -Identity jdoe"
+          ],
+          "says": "use `get-aduser -identity jdoe -properties lastlogondate`."
+        },
+        {
+          "run": [
+            "Get-LocalUser jdoe"
+          ],
+          "says": "use `get-aduser -identity jdoe -properties lastlogondate`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s12-x-l1bt",
+      "lesson": "s12-l1",
+      "task": "Unlock the AD account `jdoe`.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Unlock-ADAccount -Identity jdoe`.",
+          "cmd": "Unlock-ADAccount",
+          "params": {
+            "Identity": "jdoe"
+          }
+        }
+      ],
+      "solution": [
+        "Unlock-ADAccount -Identity jdoe"
+      ],
+      "explain": "Unlock fixes a lockout; Enable fixes a disabled account.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/unlock-adaccount",
+      "alternatives": [
+        [
+          "Unlock-ADAccount jdoe"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Enable-ADAccount -Identity jdoe"
+          ],
+          "says": "use `unlock-adaccount -identity jdoe`."
+        },
+        {
+          "run": [
+            "Unlock-ADAccount"
+          ],
+          "says": "use `unlock-adaccount -identity jdoe`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s12-x-l2at",
+      "lesson": "s12-l2",
+      "task": "Add `jdoe` to the group `HelpDesk`.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Add-ADGroupMember -Identity HelpDesk -Members jdoe` (group first, members second).",
+          "cmd": "Add-ADGroupMember",
+          "params": {
+            "Identity": "HelpDesk",
+            "Members": "jdoe"
+          }
+        }
+      ],
+      "solution": [
+        "Add-ADGroupMember -Identity HelpDesk -Members jdoe"
+      ],
+      "explain": "-Identity is the group.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/add-adgroupmember",
+      "alternatives": [
+        [
+          "Add-ADGroupMember HelpDesk jdoe"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Add-ADGroupMember -Identity jdoe -Members HelpDesk"
+          ],
+          "says": "use `add-adgroupmember -identity helpdesk -members jdoe` (group first, members second)."
+        },
+        {
+          "run": [
+            "Add-ADGroupMember -Identity HelpDesk"
+          ],
+          "says": "use `add-adgroupmember -identity helpdesk -members jdoe` (group first, members second)."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s12-x-l2bt",
+      "lesson": "s12-l2",
+      "task": "Reset the password of `jdoe` (you will be asked for the new one).\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Set-ADAccountPassword -Identity jdoe -Reset`.",
+          "cmd": "Set-ADAccountPassword",
+          "params": {
+            "Identity": "jdoe",
+            "Reset": true
+          }
+        }
+      ],
+      "solution": [
+        "Set-ADAccountPassword -Identity jdoe -Reset"
+      ],
+      "explain": "-Reset sets a new password without the old one.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-adaccountpassword",
+      "alternatives": [
+        [
+          "Set-ADAccountPassword jdoe -Reset"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Set-ADAccountPassword -Identity jdoe"
+          ],
+          "says": "use `set-adaccountpassword -identity jdoe -reset`."
+        },
+        {
+          "run": [
+            "Set-ADUser -Identity jdoe -Reset"
+          ],
+          "says": "use `set-adaccountpassword -identity jdoe -reset`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s12-x-l3at",
+      "lesson": "s12-l3",
+      "task": "Sign in to Microsoft Graph with permission to read all users (`User.Read.All`).\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Connect-MgGraph -Scopes User.Read.All`.",
+          "cmd": "Connect-MgGraph",
+          "params": {
+            "Scopes": "User.Read.All"
+          }
+        }
+      ],
+      "solution": [
+        "Connect-MgGraph -Scopes User.Read.All"
+      ],
+      "explain": "Scopes decide what the session may read.",
+      "source": "https://learn.microsoft.com/en-us/powershell/microsoftgraph/get-started",
+      "alternatives": [
+        [
+          "connect-mggraph -scopes user.read.all"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Connect-MgGraph"
+          ],
+          "says": "use `connect-mggraph -scopes user.read.all`."
+        },
+        {
+          "run": [
+            "Connect-ExchangeOnline -Scopes User.Read.All"
+          ],
+          "says": "use `connect-mggraph -scopes user.read.all`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s12-x-l3bt",
+      "lesson": "s12-l3",
+      "task": "Get the Microsoft 365 user `jdoe@contoso.com` from Graph.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You typed the right command",
+          "fail": "Use `Get-MgUser -UserId jdoe@contoso.com`.",
+          "cmd": "Get-MgUser",
+          "params": {
+            "UserId": "jdoe@contoso.com"
+          }
+        }
+      ],
+      "solution": [
+        "Get-MgUser -UserId jdoe@contoso.com"
+      ],
+      "explain": "-UserId takes the user's ID or sign-in name.",
+      "source": "https://learn.microsoft.com/en-us/powershell/microsoftgraph/get-started",
+      "alternatives": [
+        [
+          "get-mguser -userid jdoe@contoso.com"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-ADUser jdoe@contoso.com"
+          ],
+          "says": "use `get-mguser -userid jdoe@contoso.com`."
+        },
+        {
+          "run": [
+            "Get-MgUser"
+          ],
+          "says": "use `get-mguser -userid jdoe@contoso.com`."
         }
       ],
       "allowError": true,

@@ -28,7 +28,7 @@ import { PSError, MSG } from './errors.js';
 import { ScriptBlock } from './values.js';
 import { parseKeywordStatement, readBracketBody } from './statements.js';
 
-const COMPARISON = /^-[ci]?(eq|ne|gt|ge|lt|le|like|notlike|match|notmatch|contains|notcontains|in|notin|replace|split)$|^-(join|is|isnot|as)$/;
+const COMPARISON = /^-[ci]?(eq|ne|gt|ge|lt|le|like|notlike|match|notmatch|contains|notcontains|in|notin|replace|split)$|^-(join|is|isnot|as|f)$/;
 const LOGICAL = new Set(['-and', '-or', '-xor']);
 const END_OF_ARGS = new Set(['EOF', 'NewLine', 'Semi', 'Pipe', 'RParen', 'RBrace']);
 
@@ -167,7 +167,9 @@ export class Parser {
     while (this.peek('arg').type === 'Redirect') {
       const r = this.next('arg');
       if (/&\d$/.test(r.value)) { out.push({ op: r.value }); continue; }
-      throw this.err('Redirecting output to a file (>) is not supported in this simulator. Use Out-File in real PowerShell.', r);
+      if (!/^[12*]?>>?$/.test(r.value)) throw this.err(`Redirecting stream ${r.value[0]} to a file is not supported in this simulator.`, r);
+      // > file, >> file (append), 2> file (errors), *> file (everything)
+      out.push({ op: r.value, target: this.parseArgValue() });
     }
     return out;
   }
@@ -271,6 +273,11 @@ export class Parser {
       const t = this.safePeekOp();
       if (t && COMPARISON.test(t.value)) {
         this.next('expr');
+        if (/^-(is|isnot|as)$/i.test(t.value) && this.peek('expr').type === 'LBracket') {
+          const lb = this.next('expr');
+          left = { type: 'Binary', op: t.value, left, right: { type: 'TypeLit', typeName: readBracketBody(this, lb) } };
+          continue;
+        }
         left = { type: 'Binary', op: t.value, left, right: this.parseAdditive() };
       } else return left;
     }
@@ -351,6 +358,28 @@ export class Parser {
     while (this.peek('expr').type === 'NewLine') this.next('expr');
   }
 
+  /** [Type]::Member or [Type]::Method(args) */
+  parseStaticMember(typeName, startTok) {
+    this.next('expr');   // ::
+    const nameTok = this.next('expr');
+    if (nameTok.type !== 'Generic') throw this.err('Missing member name after the :: operator.', nameTok);
+    const after = this.peek('expr');
+    let args = null;
+    if (after.type === 'LParen' && !after.spaceBefore) {
+      this.next('expr');
+      args = [];
+      if (this.peek('expr').type !== 'RParen') {
+        for (;;) {
+          args.push(this.parseLogicalNoComma());
+          if (this.peek('expr').type === 'Comma') { this.next('expr'); continue; }
+          break;
+        }
+      }
+      this.expect('RParen', 'expr', "Missing closing ')' in method call.");
+    }
+    return { type: 'Static', typeName, member: nameTok.value, args, start: startTok.start, end: this.lx.pos };
+  }
+
   /** .Property, .Method(args), [index] -- only when written with no space before. */
   parsePostfix(node) {
     for (;;) {
@@ -388,9 +417,6 @@ export class Parser {
         this.expect('RBracket', 'expr', "Missing ']' after array index expression.");
         node = { type: 'Index', target: node, index };
         continue;
-      }
-      if (t.type === 'ColonColon') {
-        throw this.err('Static members like [Type]::Member are not supported in this simulator.', t);
       }
       return node;
     }
@@ -433,9 +459,7 @@ export class Parser {
       case 'LBracket': {
         // A type cast: [int]$x   [string]5   [pscustomobject]@{ ... }
         const typeName = readBracketBody(this, t);
-        if (this.peek('expr').type === 'ColonColon') {
-          throw this.err('Static members like [Type]::Member are not supported in this simulator.', this.peek('expr'));
-        }
+        if (this.peek('expr').type === 'ColonColon') return this.parseStaticMember(typeName, t);
         const operand = this.parsePostfix(this.parsePrimary('expr'));
         return { type: 'Cast', typeName, operand };
       }

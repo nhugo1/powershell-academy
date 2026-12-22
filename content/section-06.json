@@ -1026,6 +1026,63 @@
           "after": "Real PowerShell 7.7.1 printed:\n\n```\nfor real\nrehearsal\n```"
         },
         {
+          "type": "yourturn",
+          "id": "s06-yt-l9a",
+          "title": "Type it: Define a function `Show-Mode` with a `[swi",
+          "task": "Define a function `Show-Mode` with a `[switch]` parameter `$DryRun`. With `-DryRun` it outputs `rehearsal`; without it, `for real`.",
+          "checks": [
+            {
+              "kind": "defined",
+              "function": "Show-Mode",
+              "label": "You defined Show-Mode",
+              "fail": "Define the function with `function Show-Mode { ... }`."
+            },
+            {
+              "kind": "call",
+              "run": "Show-Mode -DryRun",
+              "equals": "rehearsal",
+              "label": "-DryRun gives rehearsal",
+              "fail": "`Show-Mode -DryRun` should output `rehearsal`."
+            },
+            {
+              "kind": "call",
+              "run": "Show-Mode",
+              "equals": "for real",
+              "label": "Without it gives for real",
+              "fail": "`Show-Mode` alone should output `for real`."
+            }
+          ],
+          "hints": [
+            "A switch parameter is written `[switch]$Name`.",
+            "`if ($DryRun) { 'rehearsal' } else { 'for real' }`"
+          ],
+          "solution": [
+            "function Show-Mode { param([switch]$DryRun) if ($DryRun) { 'rehearsal' } else { 'for real' } }"
+          ],
+          "explain": "A switch is true when the flag is present.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions_Advanced_Parameters.md",
+          "alternatives": [
+            [
+              "function Show-Mode([switch]$DryRun) { if ($DryRun) { 'rehearsal' } else { 'for real' } }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "function Show-Mode { param($DryRun) if ($DryRun) { 'rehearsal' } else { 'for real' } }"
+              ],
+              "says": "`show-mode -dryrun` should output `rehearsal`."
+            },
+            {
+              "run": [
+                "function Show-Mode { 'rehearsal' }"
+              ],
+              "says": "`show-mode` alone should output `for real`."
+            }
+          ]
+        },
+        {
           "type": "text",
           "title": "Recap",
           "md": "- `[CmdletBinding()]` makes a function behave like a cmdlet (adds `-Verbose` and more)\n- `[Parameter(Mandatory)]` the caller must supply it\n- `[ValidateSet(...)]`, `[ValidateRange(a,b)]`, `[ValidateNotNullOrEmpty()]`, `[ValidatePattern('...')]`, `[ValidateLength(a,b)]`\n- A `[switch]` parameter is a flag\n- Validation errors name the parameter and the rule",
@@ -1057,6 +1114,52 @@
           "source": "golden:g-streams",
           "tryIt": false,
           "after": "Real PowerShell 7.7.1 printed:\n\n```\nto the screen\nWARNING: careful\ncaptured: to the pipeline\nto the pipeline\nto the screen\nWARNING: careful\nVERBOSE: detail\n```"
+        },
+        {
+          "type": "yourturn",
+          "id": "s06-yt-l10a",
+          "title": "Type it: Print a warning that says `careful`",
+          "task": "Print a warning that says `careful`.",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You used Write-Warning",
+              "fail": "Use `Write-Warning` with the message.",
+              "cmd": "Write-Warning",
+              "has": [
+                "careful"
+              ]
+            }
+          ],
+          "hints": [
+            "The cmdlet name starts with `Write-` and ends with the word for a caution.",
+            "`Write-Warning 'text'`"
+          ],
+          "solution": [
+            "Write-Warning 'careful'"
+          ],
+          "explain": "Write-Warning prints WARNING: and the text.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Write-Warning.md",
+          "alternatives": [
+            [
+              "Write-Warning -Message careful"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Write-Host 'careful'"
+              ],
+              "says": "use `write-warning` with the message."
+            },
+            {
+              "run": [
+                "Write-Output 'careful'"
+              ],
+              "says": "use `write-warning` with the message."
+            }
+          ]
         },
         {
           "type": "text",
@@ -1103,6 +1206,54 @@
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Requires.md",
           "tryIt": false,
           "after": "Windows PowerShell 5.1 and PowerShell 7 both accept `#Requires -Version 5.1`. `-RunAsAdministrator` is Windows only."
+        },
+        {
+          "type": "yourturn",
+          "id": "s06-yt-l11a",
+          "title": "Type it: Write the line that stops a script from ru",
+          "task": "Write the line that stops a script from running unless PowerShell is elevated.\n\n*The practice terminal cannot run this, so your answer is checked by its text.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You wrote #Requires -RunAsAdministrator",
+              "fail": "Write `#Requires -RunAsAdministrator`.",
+              "cmd": "#Requires",
+              "tokens": [
+                "-RunAsAdministrator"
+              ]
+            }
+          ],
+          "hints": [
+            "The line starts with `#Requires`.",
+            "`#Requires -RunAsAdministrator`"
+          ],
+          "solution": [
+            "#Requires -RunAsAdministrator"
+          ],
+          "explain": "#Requires lines are checked before the script runs.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Requires.md",
+          "alternatives": [
+            [
+              "#requires -runasadministrator"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "#Requires -Version 7"
+              ],
+              "says": "write `#requires -runasadministrator`."
+            },
+            {
+              "run": [
+                "#Requires"
+              ],
+              "says": "write `#requires -runasadministrator`."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
         },
         {
           "type": "text",
@@ -1168,6 +1319,64 @@
           "after": "PowerShell asks for the user name and password, then runs the command on PC01 as that account."
         },
         {
+          "type": "yourturn",
+          "id": "s06-yt-l12a",
+          "title": "Type it: Create the folder `C:\\Temp\\reports` **only",
+          "task": "Create the folder `C:\\Temp\\reports` **only if it does not already exist** (so the script is safe to run twice).",
+          "checks": [
+            {
+              "kind": "state",
+              "path": "C:\\Temp\\reports",
+              "exists": true,
+              "label": "The folder exists",
+              "fail": "The folder `C:\\Temp\\reports` should exist afterwards."
+            },
+            {
+              "kind": "command",
+              "cmdlet": "Test-Path",
+              "label": "You used Test-Path",
+              "fail": "Check with `Test-Path` before creating it."
+            },
+            {
+              "kind": "syntax",
+              "has": [
+                "If"
+              ],
+              "label": "You used an if",
+              "fail": "Use an `if` so the folder is only created when it is missing."
+            }
+          ],
+          "hints": [
+            "Check first with `Test-Path`, and create only when it is missing.",
+            "`if (-not (Test-Path $p)) { New-Item $p -ItemType Directory }`"
+          ],
+          "solution": [
+            "if (-not (Test-Path C:\\Temp\\reports)) { New-Item C:\\Temp\\reports -ItemType Directory | Out-Null }"
+          ],
+          "explain": "State the end result: make sure the folder exists.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Test-Path.md",
+          "alternatives": [
+            [
+              "if (-not (Test-Path C:\\Temp\\reports)) { New-Item -Path C:\\Temp\\reports -ItemType Directory | Out-Null }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "New-Item C:\\Temp\\reports -ItemType Directory"
+              ],
+              "says": "check with `test-path` before creating it."
+            },
+            {
+              "run": [
+                "if (-not (Test-Path C:\\Temp\\reports)) { 'missing' }"
+              ],
+              "says": "the folder `c:\\temp\\reports` should exist afterwards."
+            }
+          ]
+        },
+        {
           "type": "text",
           "title": "Recap",
           "md": "- Validate input first, log with timestamps, rehearse with a dry run, make it safe to run twice\n- Check before you create: `if (-not (Test-Path ...)) { ... }`\n- Append logs with `Add-Content`; start each line with the time\n- Never store a password in a script: `Get-Credential` or `Read-Host -AsSecureString`",
@@ -1199,6 +1408,54 @@
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scopes.md",
           "tryIt": false,
           "after": "The leading `. ` (dot and space) is what makes the functions available afterwards."
+        },
+        {
+          "type": "yourturn",
+          "id": "s06-yt-l13a",
+          "title": "Type it: Load the functions from the script file `h",
+          "task": "Load the functions from the script file `helpers.ps1` into your session (dot-source it).\n\n*The practice terminal cannot run this, so your answer is checked by its text.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "label": "You dot-sourced helpers.ps1",
+              "fail": "Start the line with a dot and a space, then the path of `helpers.ps1`.",
+              "cmd": ".",
+              "has": [
+                "helpers.ps1"
+              ]
+            }
+          ],
+          "hints": [
+            "Dot-sourcing starts with a dot and a space.",
+            "`. .\\helpers.ps1`"
+          ],
+          "solution": [
+            ". \"$PSScriptRoot\\helpers.ps1\""
+          ],
+          "explain": "Dot-sourcing keeps the functions and variables.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scopes.md",
+          "alternatives": [
+            [
+              ". .\\helpers.ps1"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "& \"$PSScriptRoot\\helpers.ps1\""
+              ],
+              "says": "start the line with a dot and a space, then the path of `helpers.ps1`."
+            },
+            {
+              "run": [
+                ". .\\other.ps1"
+              ],
+              "says": "start the line with a dot and a space, then the path of `helpers.ps1`."
+            }
+          ],
+          "allowError": true,
+          "simNote": true
         },
         {
           "type": "text",
@@ -3250,6 +3507,447 @@
       "answer": 0,
       "explain": "Return values or pass parameters rather than relying on shared variables.",
       "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scopes.md"
+    },
+    {
+      "id": "s06-x-l10at",
+      "lesson": "s06-l10",
+      "task": "Print a warning that says `careful`.",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You used Write-Warning",
+          "fail": "Use `Write-Warning` with the message.",
+          "cmd": "Write-Warning",
+          "has": [
+            "careful"
+          ]
+        }
+      ],
+      "solution": [
+        "Write-Warning 'careful'"
+      ],
+      "explain": "Write-Warning prints WARNING: and the text.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Write-Warning.md",
+      "alternatives": [
+        [
+          "Write-Warning -Message careful"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Write-Host 'careful'"
+          ],
+          "says": "use `write-warning` with the message."
+        },
+        {
+          "run": [
+            "Write-Output 'careful'"
+          ],
+          "says": "use `write-warning` with the message."
+        }
+      ]
+    },
+    {
+      "id": "s06-x-l10bt",
+      "lesson": "s06-l10",
+      "task": "Show the message `detail`, but only because `-Verbose` is added to the command itself.",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You used Write-Verbose with -Verbose",
+          "fail": "Use `Write-Verbose` and add the `-Verbose` switch.",
+          "cmd": "Write-Verbose",
+          "params": {
+            "Verbose": true
+          },
+          "has": [
+            "detail"
+          ]
+        }
+      ],
+      "solution": [
+        "Write-Verbose 'detail' -Verbose"
+      ],
+      "explain": "Without -Verbose nothing is shown.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Write-Verbose.md",
+      "alternatives": [
+        [
+          "Write-Verbose -Message detail -Verbose"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Write-Verbose 'detail'"
+          ],
+          "says": "use `write-verbose` and add the `-verbose` switch."
+        },
+        {
+          "run": [
+            "Write-Host 'detail'"
+          ],
+          "says": "use `write-verbose` and add the `-verbose` switch."
+        }
+      ]
+    },
+    {
+      "id": "s06-x-l11at",
+      "lesson": "s06-l11",
+      "task": "Write the line that stops a script from running unless PowerShell is elevated.\n\n*The practice terminal cannot run this, so your answer is checked by its text.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You wrote #Requires -RunAsAdministrator",
+          "fail": "Write `#Requires -RunAsAdministrator`.",
+          "cmd": "#Requires",
+          "tokens": [
+            "-RunAsAdministrator"
+          ]
+        }
+      ],
+      "solution": [
+        "#Requires -RunAsAdministrator"
+      ],
+      "explain": "#Requires lines are checked before the script runs.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Requires.md",
+      "alternatives": [
+        [
+          "#requires -runasadministrator"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "#Requires -Version 7"
+          ],
+          "says": "write `#requires -runasadministrator`."
+        },
+        {
+          "run": [
+            "#Requires"
+          ],
+          "says": "write `#requires -runasadministrator`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s06-x-l11bt",
+      "lesson": "s06-l11",
+      "task": "Record everything in your session to the file `C:\\Logs\\run.log`.\n\n*The practice terminal cannot run this, so your answer is checked by its text.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You used Start-Transcript with the path",
+          "fail": "Use `Start-Transcript` and give the file path.",
+          "cmd": "Start-Transcript",
+          "params": {
+            "Path": "C:\\Logs\\run.log"
+          }
+        }
+      ],
+      "solution": [
+        "Start-Transcript -Path C:\\Logs\\run.log"
+      ],
+      "explain": "Stop-Transcript ends the recording.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Host/Start-Transcript.md",
+      "alternatives": [
+        [
+          "Start-Transcript C:\\Logs\\run.log"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Stop-Transcript"
+          ],
+          "says": "use `start-transcript` and give the file path."
+        },
+        {
+          "run": [
+            "Start-Transcript"
+          ],
+          "says": "use `start-transcript` and give the file path."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s06-x-l12at",
+      "lesson": "s06-l12",
+      "task": "Create the folder `C:\\Temp\\reports` **only if it does not already exist** (so the script is safe to run twice).",
+      "checks": [
+        {
+          "kind": "state",
+          "path": "C:\\Temp\\reports",
+          "exists": true,
+          "label": "The folder exists",
+          "fail": "The folder `C:\\Temp\\reports` should exist afterwards."
+        },
+        {
+          "kind": "command",
+          "cmdlet": "Test-Path",
+          "label": "You used Test-Path",
+          "fail": "Check with `Test-Path` before creating it."
+        },
+        {
+          "kind": "syntax",
+          "has": [
+            "If"
+          ],
+          "label": "You used an if",
+          "fail": "Use an `if` so the folder is only created when it is missing."
+        }
+      ],
+      "solution": [
+        "if (-not (Test-Path C:\\Temp\\reports)) { New-Item C:\\Temp\\reports -ItemType Directory | Out-Null }"
+      ],
+      "explain": "State the end result: make sure the folder exists.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Test-Path.md",
+      "alternatives": [
+        [
+          "if (-not (Test-Path C:\\Temp\\reports)) { New-Item -Path C:\\Temp\\reports -ItemType Directory | Out-Null }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "New-Item C:\\Temp\\reports -ItemType Directory"
+          ],
+          "says": "check with `test-path` before creating it."
+        },
+        {
+          "run": [
+            "if (-not (Test-Path C:\\Temp\\reports)) { 'missing' }"
+          ],
+          "says": "the folder `c:\\temp\\reports` should exist afterwards."
+        }
+      ]
+    },
+    {
+      "id": "s06-x-l12bt",
+      "lesson": "s06-l12",
+      "task": "Add the line `Started` to the **end** of `C:\\Temp\\run.log` without erasing the file.",
+      "checks": [
+        {
+          "kind": "command",
+          "cmdlet": "Add-Content",
+          "label": "You used Add-Content",
+          "fail": "Use `Add-Content`, which adds to the end of the file."
+        },
+        {
+          "kind": "state",
+          "path": "C:\\Temp\\run.log",
+          "contains": "Started",
+          "label": "The file contains Started",
+          "fail": "The file should contain `Started`."
+        }
+      ],
+      "solution": [
+        "Add-Content C:\\Temp\\run.log 'Started'"
+      ],
+      "explain": "Add-Content appends; Set-Content replaces.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Add-Content.md",
+      "alternatives": [
+        [
+          "Add-Content -Path C:\\Temp\\run.log -Value Started"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Set-Content C:\\Temp\\run.log 'Started'"
+          ],
+          "says": "use `add-content`, which adds to the end of the file."
+        },
+        {
+          "run": [
+            "Add-Content C:\\Temp\\run.log 'Begun'"
+          ],
+          "says": "the file should contain `started`."
+        }
+      ]
+    },
+    {
+      "id": "s06-x-l13at",
+      "lesson": "s06-l13",
+      "task": "Load the functions from the script file `helpers.ps1` into your session (dot-source it).\n\n*The practice terminal cannot run this, so your answer is checked by its text.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You dot-sourced helpers.ps1",
+          "fail": "Start the line with a dot and a space, then the path of `helpers.ps1`.",
+          "cmd": ".",
+          "has": [
+            "helpers.ps1"
+          ]
+        }
+      ],
+      "solution": [
+        ". \"$PSScriptRoot\\helpers.ps1\""
+      ],
+      "explain": "Dot-sourcing keeps the functions and variables.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scopes.md",
+      "alternatives": [
+        [
+          ". .\\helpers.ps1"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "& \"$PSScriptRoot\\helpers.ps1\""
+          ],
+          "says": "start the line with a dot and a space, then the path of `helpers.ps1`."
+        },
+        {
+          "run": [
+            ". .\\other.ps1"
+          ],
+          "says": "start the line with a dot and a space, then the path of `helpers.ps1`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s06-x-l13bt",
+      "lesson": "s06-l13",
+      "task": "Install the module `ImportExcel` for the **current user only**.\n\n*The practice terminal cannot run this, so your answer is checked by its text.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You used Install-Module with -Scope CurrentUser",
+          "fail": "Use `Install-Module` with the name and `-Scope CurrentUser`.",
+          "cmd": "Install-Module",
+          "params": {
+            "Name": "ImportExcel",
+            "Scope": "CurrentUser"
+          }
+        }
+      ],
+      "solution": [
+        "Install-Module -Name ImportExcel -Scope CurrentUser"
+      ],
+      "explain": "-Scope CurrentUser needs no administrator rights.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Modules.md",
+      "alternatives": [
+        [
+          "Install-Module ImportExcel -Scope CurrentUser"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Install-Module ImportExcel"
+          ],
+          "says": "use `install-module` with the name and `-scope currentuser`."
+        },
+        {
+          "run": [
+            "Import-Module ImportExcel -Scope CurrentUser"
+          ],
+          "says": "use `install-module` with the name and `-scope currentuser`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s06-x-l9at",
+      "lesson": "s06-l9",
+      "task": "Define a function `Show-Mode` with a `[switch]` parameter `$DryRun`. With `-DryRun` it outputs `rehearsal`; without it, `for real`.",
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Show-Mode",
+          "label": "You defined Show-Mode",
+          "fail": "Define the function with `function Show-Mode { ... }`."
+        },
+        {
+          "kind": "call",
+          "run": "Show-Mode -DryRun",
+          "equals": "rehearsal",
+          "label": "-DryRun gives rehearsal",
+          "fail": "`Show-Mode -DryRun` should output `rehearsal`."
+        },
+        {
+          "kind": "call",
+          "run": "Show-Mode",
+          "equals": "for real",
+          "label": "Without it gives for real",
+          "fail": "`Show-Mode` alone should output `for real`."
+        }
+      ],
+      "solution": [
+        "function Show-Mode { param([switch]$DryRun) if ($DryRun) { 'rehearsal' } else { 'for real' } }"
+      ],
+      "explain": "A switch is true when the flag is present.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions_Advanced_Parameters.md",
+      "alternatives": [
+        [
+          "function Show-Mode([switch]$DryRun) { if ($DryRun) { 'rehearsal' } else { 'for real' } }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Show-Mode { param($DryRun) if ($DryRun) { 'rehearsal' } else { 'for real' } }"
+          ],
+          "says": "`show-mode -dryrun` should output `rehearsal`."
+        },
+        {
+          "run": [
+            "function Show-Mode { 'rehearsal' }"
+          ],
+          "says": "`show-mode` alone should output `for real`."
+        }
+      ]
+    },
+    {
+      "id": "s06-x-l9bt",
+      "lesson": "s06-l9",
+      "task": "Write a parameter declaration so that `$Level` only accepts `Low` or `High`.\n\n*The practice terminal cannot run this, so your answer is checked by its text.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "label": "You used ValidateSet with Low and High",
+          "fail": "Use `[ValidateSet('Low','High')]` in front of `$Level`.",
+          "has": [
+            "[ValidateSet('Low','High')]",
+            "$Level"
+          ]
+        }
+      ],
+      "solution": [
+        "[ValidateSet('Low','High')][string]$Level"
+      ],
+      "explain": "ValidateSet lists the allowed values.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions_Advanced_Parameters.md",
+      "alternatives": [
+        [
+          "[ValidateSet('Low', 'High')]$Level"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "[ValidateRange('Low','High')]$Level"
+          ],
+          "says": "use `[validateset('low','high')]` in front of `$level`."
+        },
+        {
+          "run": [
+            "[string]$Level"
+          ],
+          "says": "use `[validateset('low','high')]` in front of `$level`."
+        }
+      ],
+      "allowError": true,
+      "simNote": true
     }
   ],
   "exams": [

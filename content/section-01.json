@@ -905,7 +905,6 @@
           "md": "`Get-Alias` turns a nickname into the real command. (This is real PowerShell 7.7.1 on Linux, where `gci` exists; on Windows `ls` and `dir` work too.)",
           "code": "Get-Alias gci",
           "source": "golden:g-getalias",
-          "tryIt": false,
           "after": "Real PowerShell 7.7.1 printed:\n\n```\nCommandType     Name                                               Version    Source\n-----------     ----                                               -------    ------\nAlias           gci -> Get-ChildItem                                          \n```"
         },
         {
@@ -915,7 +914,7 @@
           "code": "Get-Alias -Definition Get-ChildItem",
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Alias.md",
           "tryIt": false,
-          "after": "On Windows PowerShell 5.1 and PowerShell 7 this lists **dir**, **gci** and **ls**. (The practice terminal does not run `Get-Alias`.)"
+          "after": "On Windows PowerShell 5.1 and PowerShell 7 this lists **dir**, **gci** and **ls**."
         },
         {
           "type": "text",
@@ -929,7 +928,6 @@
           "md": "Ask for a few verbs and see their group:",
           "code": "Get-Verb Get, Set, Test",
           "source": "golden:g-getverb",
-          "tryIt": false,
           "after": "Real PowerShell 7.7.1 printed:\n\n```\nVerb AliasPrefix Group      Description\n---- ----------- -----      -----------\nGet  g           Common     Specifies an action that retrieves a resource\nSet  s           Common     Replaces data on an existing resource or creates a resource that contains some data\nTest t           Diagnostic Verifies the operation or consistency of a resource\n```"
         },
         {
@@ -937,6 +935,49 @@
           "title": "History: what did I type?",
           "md": "PowerShell remembers what you typed in two ways. The **session history** (`Get-History`) lists the commands from **this window only** and is gone when you close it. The **PSReadLine history** is a file shared by all your sessions: it is what the **Up arrow** and **Ctrl+R** search use, and it stays after you close the window.\n\nFor a help desk tech this is a lifesaver: *\"what exactly did I run an hour ago?\"* Press **Up** to bring a command back, edit it and run it again. And **Tab** completes command names, parameter names and paths, so you rarely type a long name in full.",
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_History.md"
+        },
+        {
+          "type": "yourturn",
+          "id": "s01-yt-l8a",
+          "title": "Type it: Show the alias `gci` and the command it st",
+          "task": "Show the alias `gci` and the command it stands for.",
+          "checks": [
+            {
+              "kind": "output",
+              "sameAs": "Get-Alias gci",
+              "label": "The result is the one asked for",
+              "fail": "That is not the alias `gci` and its target."
+            }
+          ],
+          "hints": [
+            "It is a `Get-` cmdlet whose name contains *alias*.",
+            "`Get-Alias <name>`"
+          ],
+          "solution": [
+            "Get-Alias gci"
+          ],
+          "explain": "Get-Alias with a name shows what the nickname stands for.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/../../Microsoft.PowerShell.Utility/Get-Alias.md",
+          "alternatives": [
+            [
+              "Get-Alias -Name gci"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-Alias ls"
+              ],
+              "says": "that is not the alias `gci` and its target."
+            },
+            {
+              "run": [
+                "Get-Alias -Definition Get-Service"
+              ],
+              "says": "that is not the alias `gci` and its target."
+            }
+          ]
         },
         {
           "type": "text",
@@ -2373,6 +2414,80 @@
       "answer": 0,
       "explain": "The session history is gone when you close the window. The Up arrow uses the longer PSReadLine history.",
       "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_History.md"
+    },
+    {
+      "id": "s01-x-l8at",
+      "lesson": "s01-l8",
+      "task": "Show the alias `gci` and the command it stands for.",
+      "checks": [
+        {
+          "kind": "output",
+          "sameAs": "Get-Alias gci",
+          "label": "The result is the one asked for",
+          "fail": "That is not the alias `gci` and its target."
+        }
+      ],
+      "solution": [
+        "Get-Alias gci"
+      ],
+      "explain": "Get-Alias with a name shows what the nickname stands for.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/../../Microsoft.PowerShell.Utility/Get-Alias.md",
+      "alternatives": [
+        [
+          "Get-Alias -Name gci"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Alias ls"
+          ],
+          "says": "that is not the alias `gci` and its target."
+        },
+        {
+          "run": [
+            "Get-Alias -Definition Get-Service"
+          ],
+          "says": "that is not the alias `gci` and its target."
+        }
+      ]
+    },
+    {
+      "id": "s01-x-l8bt",
+      "lesson": "s01-l8",
+      "task": "List the approved verb `Test`, with its group.",
+      "checks": [
+        {
+          "kind": "output",
+          "sameAs": "Get-Verb Test",
+          "label": "The result is the one asked for",
+          "fail": "That is not the approved verb `Test`."
+        }
+      ],
+      "solution": [
+        "Get-Verb Test"
+      ],
+      "explain": "Get-Verb lists the approved verbs, with groups.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Verb.md",
+      "alternatives": [
+        [
+          "Get-Verb -Verb Test"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Verb Get"
+          ],
+          "says": "that is not the approved verb `test`."
+        },
+        {
+          "run": [
+            "Get-Verb Set"
+          ],
+          "says": "that is not the approved verb `test`."
+        }
+      ]
     }
   ],
   "exams": [

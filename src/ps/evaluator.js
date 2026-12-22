@@ -20,6 +20,9 @@ import { toScriptBlock } from './parser.js';
 import { Scope } from './scope.js';
 import { execStatements, execStatement, isSignal, errorRecord } from './control.js';
 import { castValue } from './convert.js';
+import { formatOp, isType, asType } from './formatop.js';
+import { callStatic } from './statics.js';
+import { writeFile } from './cmdlets/data.js';
 import { lookupFunction, invokeFunction } from './functions.js';
 
 export class Evaluator {
@@ -161,6 +164,7 @@ export class Evaluator {
 
   runPipeline(pl, record) {
     let current = [];
+    const evStart = this.ctx ? this.ctx.events.length : 0;
     const stages = [];
     pl.elements.forEach((el, i) => {
       if (el.type === 'ExprElement') {
@@ -174,7 +178,32 @@ export class Evaluator {
       if (record) stages.push({ text: el.type === 'ExprElement' ? el.text : el.text, objects: current.slice() });
     });
     if (record && this.ctx) this.ctx.stages = stages;
-    return current;
+    const files = (pl.elements[pl.elements.length - 1]?.redirects || []).filter((r) => r.target);
+    return files.length ? this.applyFileRedirects(files, current, evStart) : current;
+  }
+
+  /** `> file`, `>> file`, `2> file`, `*> file`: send the output (or the errors) to a file instead of the screen. */
+  applyFileRedirects(redirects, items, evStart) {
+    const ctx = this.ctx;
+    const api = { machine: this.shell.machine, writeError: (err) => ctx.events.push({ type: 'error', err }) };
+    let out = items;
+    for (const r of redirects) {
+      const path = toStr(this.evalArgument(r.target));
+      const append = r.op.endsWith('>>');
+      const stream = r.op[0];
+      if (stream === '2' || stream === '*') {
+        const errs = ctx.events.slice(evStart).filter((e) => e.type === 'error');
+        ctx.events.splice(evStart, ctx.events.length - evStart, ...ctx.events.slice(evStart).filter((e) => e.type !== 'error'));
+        const lines = errs.flatMap((e) => this.shell.renderErrorText(e.err).split('\n'));
+        if (stream === '*') lines.unshift(...this.shell.formatter.formatOutput(out).lines);
+        if (stream === '2' || lines.length) writeFile(api, path, lines, { append });
+        if (stream === '*') out = [];
+      } else {
+        writeFile(api, path, this.shell.formatter.formatOutput(out).lines, { append });
+        out = [];
+      }
+    }
+    return out;
   }
 
   /** Find a command by name or alias. */
@@ -233,6 +262,7 @@ export class Evaluator {
       input,
       hasInput: input !== null,
       name: impl.name,
+      verbose: !!bound.Verbose || toStr(this.getVar('VerbosePreference')).toLowerCase() === 'continue',
       writeHost: (text, noNewline = false) => { if (captureHost) extraOut.push(text); else ctx.events.push({ type: 'host', text, noNewline }); },
       writeError: (err) => {
         err.command ||= impl.name;
@@ -324,6 +354,14 @@ export class Evaluator {
         }).join('');
       case 'Variable': return this.getVar(node.name);
       case 'Cast': return castValue(node.typeName, this.evalExpr(node.operand));
+      case 'Static': {
+        const args = node.args ? node.args.map((a) => this.evalExpr(a)) : null;
+        try { return callStatic(node.typeName, node.member, args, { machine: this.shell.machine, now: () => new Date() }); } catch (e) {
+          if (e instanceof PSError && !e.span && node.start !== undefined) e.span = { start: node.start, end: node.end };
+          throw e;
+        }
+      }
+      case 'TypeLit': return { typeLiteral: node.typeName };
       case 'Member': return this.getMember(this.evalExpr(node.target), node.name);
       case 'MethodCall': {
         const target = this.evalExpr(node.target);
@@ -420,8 +458,12 @@ export class Evaluator {
     }
     if (base === '-split') return enumerate(l).flatMap((s) => toStr(s).split(new RegExp(toStr(r), op.startsWith('-c') ? '' : 'i')));
     if (op === '-join') return enumerate(l).map(toStr).join(toStr(r));
-    if (op === '-is' || op === '-isnot' || op === '-as') throw new PSError(`${op} needs a type like [string], which this simulator does not support yet.`, { sim: true });
-    if (op === '-f') throw new PSError('The -f format operator is not supported in this simulator yet.', { sim: true });
+    if (op === '-is' || op === '-isnot' || op === '-as') {
+      if (!r || !r.typeLiteral) throw new PSError(`${op} needs a type like [string] on its right.`, { sim: true });
+      if (op === '-as') return asType(r.typeLiteral, l);
+      return isType(r.typeLiteral, l) === (op === '-is');
+    }
+    if (op === '-f') return formatOp(l, r);
     return compareOp(op, l, r, this);
   }
 
