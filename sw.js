@@ -6,7 +6,7 @@
 // CACHE_PREFIX are deleted, never other projects' caches, and never the
 // progress data (that lives in localStorage, not in caches).
 
-const VERSION = '0.25.0';
+const VERSION = '0.26.0';
 const CACHE_PREFIX = 'psacademy-static-';
 const CACHE = CACHE_PREFIX + VERSION;
 
@@ -99,6 +99,7 @@ const PRECACHE = [
   'content/section-01.json',
   'content/section-02.json',
   'content/section-03.json',
+  'content/section-16.json',
   'content/section-04.json',
   'content/section-05.json',
   'content/section-06.json',

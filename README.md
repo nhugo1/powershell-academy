@@ -103,6 +103,9 @@ A section may add `exams` and an `examBank` to its JSON (no code change):
 ## v0.25.0: full screen
 A ⛶ button (top right) switches the Fullscreen API on and off; it is hidden where the browser has no such API (iPhone Safari) or the app is already installed. The manifest asks installed copies to open full screen (`display_override`), falling back to standalone.
 
+## v0.26.0: section 4 split
+"3b. Variables and text" (id `s16`: variables, escapes, methods, split/join/replace, -f and type checks, environment variables) now comes before "4. Filtering and formatting" (comparison, patterns, dates, Where-Object, ForEach-Object, Format). Lesson ids are unchanged so saved progress stays; quiz and exam ids in the moved lessons use `s16-`.
+
 ## XP, levels and badges (v0.15.0)
 
 - Skills pay more than reading: a lesson 5 XP, a Your turn step 10 XP first try with no hints (a hint costs 10, never below 5; Show me pays 1), tickets and bosses as before, midterm 50 and section exam 100 XP scaled by the score (best only). Quizzes are an optional warm-up (5 per right answer).
