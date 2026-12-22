@@ -209,3 +209,7 @@ A new lesson step type where the learner types the command. Each task's expected
 ## v0.17.0
 - New code steps carry golden cases (`g-shortfn`, `g-parencall`, `g-fileprops`, `g-imagetypes`, `g-fileage`, `g-newname`, `g-nonewline`, `g-underscore`, `arr-keep`, `ts-set`), captured in PowerShell 7.7.1 on Linux. Windows-only items (scheduling, execution policy) remain docs-based multiple choice.
 - The unparenthesised call `$total + Get-Double 4` is a parse error in real PowerShell 7.7.1 (checked).
+
+## v0.18.0 (section 14, the project)
+- The whole project script was run in real PowerShell 7.7.1 on Linux (path separators swapped, since Windows paths do not exist there) and its output compared with the simulator's (`tests/golden/project/`). Real Windows behaviour of file moves, locked files and `[Console]` key reading is **not** checked here: the key-reading loop is shown for reading only, as in section 6.
+- Individual code steps in section 14 use `source: "app"` rather than a golden case, because their `C:\` paths cannot run unchanged on Linux. The cross-check above is the evidence.

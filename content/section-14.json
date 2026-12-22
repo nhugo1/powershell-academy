@@ -1,0 +1,2217 @@
+{
+  "id": "s14",
+  "number": 14,
+  "part": "B",
+  "live": true,
+  "title": "Project: build your screenshot filer",
+  "summary": "Build a real script one tested function at a time: settings, ticket check, folders, finding files, numbering, moving with error handling, and switching tickets while it runs.",
+  "lessons": [
+    {
+      "id": "s14-l1",
+      "title": "The plan and the settings",
+      "steps": [
+        {
+          "type": "text",
+          "title": "What you are building",
+          "md": "You are going to build the screenshot filer you described: *you type a ticket number, it makes a folder for that ticket, and every new screenshot is moved into that folder and numbered by date (`12-22-26_1`, `12-22-26_2` ...). Typing a new ticket number while it runs switches the folder.*\n\nThis section builds it **one small function at a time**. Each lesson gives you one piece, you write it, and the next lesson builds on it. By the end you have every part of a real script, tested, and you only have to put it together.",
+          "source": "app"
+        },
+        {
+          "type": "idea",
+          "title": "A recipe, not a spell",
+          "md": "A long script is scary because you see all of it at once. A good cook does not memorise a banquet: they write a **recipe card** (the plan), prepare the **ingredients** (settings), and cook each **dish** (function) on its own, tasting as they go.\n\nThe plan in plain words:\n1. Settings: where the screenshots land, where they go, which file types count.\n2. Check the ticket number is safe to use in a folder name.\n3. Make the ticket's folder (or just *say* you would, in a dry run).\n4. Find the screenshots that are finished saving.\n5. Work out the next number for today's date in that folder.\n6. Move and rename each one, counting them, and cope with errors.\n7. Listen for a new ticket number and switch.\n\n**Memory trick:** *settings, check, folder, find, number, move, listen.*",
+          "source": "app"
+        },
+        {
+          "type": "text",
+          "title": "Settings go at the top",
+          "md": "Put everything you might change in variables at the top of the script: the **inbox** (where the screenshot tool saves), the **root** (where ticket folders live), the **types** (which extensions count) and a **dry-run** switch.\n\nThe dry-run switch matters most: while it is `$true` the script only **says** what it would do and changes nothing. You turn it to `$false` only when the plan looks right. That is how people write scripts that move files without losing any.",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "The settings block",
+          "md": "This is the top of the finished script. (It only sets variables, so it prints nothing.) You will write it yourself next:",
+          "code": "$Inbox  = 'C:\\ps-test\\in'\n$Root   = 'C:\\ps-test\\shots'\n$Types  = @('.png', '.jpg')\n$DryRun = $true",
+          "source": "app",
+          "tryIt": false
+        },
+        {
+          "type": "yourturn",
+          "id": "s14-y1",
+          "title": "Your turn: the settings block",
+          "task": "Write the **settings** a script keeps at its top. Create the variables **`$Inbox`** = `C:\\ps-test\\in`, **`$Root`** = `C:\\ps-test\\shots`, **`$Types`** = an array of `.png` and `.jpg`, and **`$DryRun`** = `$true`.",
+          "setup": {
+            "commands": []
+          },
+          "checks": [
+            {
+              "kind": "call",
+              "run": "$Inbox",
+              "equals": "C:\\ps-test\\in",
+              "label": "$Inbox gives C:\\ps-test\\in",
+              "fail": "`$Inbox` should be `C:\\ps-test\\in`."
+            },
+            {
+              "kind": "call",
+              "run": "$Root",
+              "equals": "C:\\ps-test\\shots",
+              "label": "$Root gives C:\\ps-test\\shots",
+              "fail": "`$Root` should be `C:\\ps-test\\shots`."
+            },
+            {
+              "kind": "call",
+              "run": "$Types.Count",
+              "equals": "2",
+              "label": "$Types.Count gives 2",
+              "fail": "`$Types` should hold two items: `.png` and `.jpg` (an array: `@('.png', '.jpg')`)."
+            },
+            {
+              "kind": "call",
+              "run": "$Types -contains '.jpg'",
+              "equals": "True",
+              "label": "$Types -contains '.jpg' gives True",
+              "fail": "`$Types` should contain `.jpg`."
+            },
+            {
+              "kind": "call",
+              "run": "$DryRun.GetType().Name",
+              "equals": "Boolean",
+              "label": "$DryRun.GetType().Name gives Boolean",
+              "fail": "`$DryRun` should be `$true`, a real true/false value (not the text `'True'`)."
+            }
+          ],
+          "hints": [
+            "Four assignments, one per line. The array uses `@( ... )` with items separated by commas.",
+            "`$Inbox = 'C:\\ps-test\\in'`, `$Root = 'C:\\ps-test\\shots'`, `$Types = @('.png', '.jpg')`, `$DryRun = $true`"
+          ],
+          "solution": [
+            "$Inbox = 'C:\\ps-test\\in'",
+            "$Root = 'C:\\ps-test\\shots'",
+            "$Types = @('.png', '.jpg')",
+            "$DryRun = $true"
+          ],
+          "explain": "Settings at the top mean you change one line, not the whole script, when the folder or the file types change. `$true` is a built-in value, not text.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Variables.md",
+          "alternatives": [
+            [
+              "$Inbox='C:\\ps-test\\in'; $Root='C:\\ps-test\\shots'; $Types='.png','.jpg'; $DryRun=$true"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "$Inbox = 'C:\\ps-test\\in'",
+                "$Root = 'C:\\ps-test\\shots'",
+                "$Types = '.png'",
+                "$DryRun = $true"
+              ],
+              "says": "two items"
+            },
+            {
+              "run": [
+                "$Inbox = 'C:\\ps-test\\in'",
+                "$Root = 'C:\\ps-test\\shots'",
+                "$Types = @('.png', '.jpg')",
+                "$DryRun = 'True'"
+              ],
+              "says": "real true/false"
+            },
+            {
+              "run": [
+                "$Inbox = 'C:\\ps-test\\inbox'",
+                "$Root = 'C:\\ps-test\\shots'",
+                "$Types = @('.png', '.jpg')",
+                "$DryRun = $true"
+              ],
+              "says": "`$Inbox` should be"
+            }
+          ]
+        },
+        {
+          "type": "yourturn",
+          "id": "s14-y2",
+          "title": "Your turn: a ticket path",
+          "task": "Define **`Get-TicketPath`** with parameters **`$Root`** and **`$Ticket`**. It gives the root, a backslash and the ticket (`C:\\ps-test\\shots\\INC-7`).",
+          "setup": {
+            "commands": []
+          },
+          "checks": [
+            {
+              "kind": "defined",
+              "function": "Get-TicketPath",
+              "label": "You defined Get-TicketPath",
+              "fail": "Define a function named `Get-TicketPath`."
+            },
+            {
+              "kind": "call",
+              "run": "Get-TicketPath 'C:\\ps-test\\shots' 'INC-7'",
+              "equals": "C:\\ps-test\\shots\\INC-7",
+              "label": "Get-TicketPath 'C:\\ps-test\\shots' 'INC-7' gives C:\\ps-test\\shots\\INC-7",
+              "fail": "`Get-TicketPath 'C:\\ps-test\\shots' 'INC-7'` should give `C:\\ps-test\\shots\\INC-7`."
+            },
+            {
+              "kind": "call",
+              "run": "Get-TicketPath 'D:\\Pics' 'T-1'",
+              "equals": "D:\\Pics\\T-1",
+              "label": "Get-TicketPath 'D:\\Pics' 'T-1' gives D:\\Pics\\T-1",
+              "fail": "Use the parameters, not fixed text."
+            }
+          ],
+          "hints": [
+            "Use double quotes and put a backslash between the two variables.",
+            "`function Get-TicketPath($Root, $Ticket) { \"$Root\\$Ticket\" }`"
+          ],
+          "solution": [
+            "function Get-TicketPath($Root, $Ticket) { \"$Root\\$Ticket\" }"
+          ],
+          "explain": "A backslash right after a variable is fine inside double quotes: it is not an escape character in PowerShell.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Quoting_Rules.md",
+          "alternatives": [
+            [
+              "function Get-TicketPath { param($Root, $Ticket) $Root + \"\\\" + $Ticket }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "function Get-TicketPath($Root, $Ticket) { \"$Root$Ticket\" }"
+              ],
+              "says": "should give"
+            },
+            {
+              "run": [
+                "function Get-TicketPath($Root, $Ticket) { \"$Ticket\\$Root\" }"
+              ],
+              "says": "should give"
+            },
+            {
+              "run": [
+                "function Get-TicketPath($Root, $Ticket) { 'C:\\ps-test\\shots\\INC-7' }"
+              ],
+              "says": "Use the parameters"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- Plan first, then one function per job\n- Settings at the top: inbox, root, types, `$DryRun`\n- `$DryRun = $true` means *say it, don't do it*\n- `\"$Root\\$Ticket\"` builds a path from two variables",
+          "source": "app"
+        }
+      ],
+      "setup": {
+        "commands": []
+      }
+    },
+    {
+      "id": "s14-l2",
+      "title": "The ticket folder and the dry run",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Is this a safe ticket number?",
+          "md": "The ticket number becomes a **folder name**, so it must not contain anything Windows rejects (`\\ / : * ? \" < > |`) or odd characters. You wrote this check earlier: `Test-TicketNumber` allows only letters, numbers and dashes, at least one.\n\nWhy check at all? A typo like `INC 1042` (with a space) or `INC/1042` would otherwise make the wrong folder, or fail halfway through. Checking at the door is cheaper than cleaning up later.",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "The check you already know",
+          "md": "The function from the functions section. It prints `True` or `False`:",
+          "code": "function Test-TicketNumber($text) { $text -match '^[A-Za-z0-9-]+$' }\nTest-TicketNumber 'INC-1042'\nTest-TicketNumber 'INC 1042'",
+          "source": "app",
+          "tryIt": true
+        },
+        {
+          "type": "idea",
+          "title": "The rehearsal",
+          "md": "A theatre company does a **dress rehearsal** before opening night: same script, same costumes, but nobody gets hurt if something goes wrong. A **dry run** is a dress rehearsal for your script. Every step that would change something checks the `$DryRun` switch first: *if rehearsing, announce it; otherwise do it.*\n\nThe pattern is always the same shape:\n```\nif ($DryRun) { Write-Host \"Would do X\" } else { do X }\n```\n**Memory trick:** *announce or act, never both.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Dry run, then for real",
+          "md": "Run it twice. The first run only announces; the second creates the folder. `Test-Path` shows the difference:",
+          "code": "function New-TicketFolder($Root, $Ticket, $DryRun) {\n  $path = \"$Root\\$Ticket\"\n  if (-not (Test-Path $path)) {\n    if ($DryRun) { Write-Host \"Would create $path\" } else { New-Item $path -ItemType Directory | Out-Null }\n  }\n  return $path\n}\nNew-TicketFolder 'C:\\ps-test\\shots' 'INC-1' $true\nTest-Path 'C:\\ps-test\\shots\\INC-1'\n$null = New-TicketFolder 'C:\\ps-test\\shots' 'INC-1' $false\nTest-Path 'C:\\ps-test\\shots\\INC-1'",
+          "source": "app",
+          "tryIt": true
+        },
+        {
+          "type": "predict",
+          "title": "Which folder exists?",
+          "md": "After this runs, does `C:\\ps-test\\shots\\INC-8` exist?",
+          "code": "function New-TicketFolder($Root, $Ticket, $DryRun) {\n  $path = \"$Root\\$Ticket\"\n  if (-not (Test-Path $path)) {\n    if ($DryRun) { Write-Host \"Would create $path\" } else { New-Item $path -ItemType Directory | Out-Null }\n  }\n  return $path\n}\n$null = New-TicketFolder 'C:\\ps-test\\shots' 'INC-8' $true\nTest-Path 'C:\\ps-test\\shots\\INC-8'",
+          "options": [
+            "Would create C:\\ps-test\\shots\\INC-8\nFalse",
+            "True",
+            "False",
+            "Would create C:\\ps-test\\shots\\INC-8\nTrue"
+          ],
+          "answer": 0,
+          "explain": "A dry run only announces (`Write-Host` still prints even with `$null =`) and never creates the folder, so `Test-Path` says `False`.",
+          "source": "app"
+        },
+        {
+          "type": "yourturn",
+          "id": "s14-y3",
+          "title": "Your turn: make the ticket folder",
+          "task": "Define **`New-TicketFolder`** with parameters **`$Root`**, **`$Ticket`** and **`$DryRun`**. It builds the folder path (`$Root\\$Ticket`). If the folder does **not** exist: when `$DryRun` is true it prints `Would create <path>`, otherwise it creates the folder. It always gives the path back.",
+          "setup": {
+            "commands": [
+              "New-Item C:\\ps-test\\shots -ItemType Directory -Force | Out-Null",
+              "New-Item C:\\ps-test\\in -ItemType Directory -Force | Out-Null",
+              "Set-Content C:\\ps-test\\in\\a.png -Value 'a'",
+              "Set-Content C:\\ps-test\\in\\b.PNG -Value 'b'",
+              "Set-Content C:\\ps-test\\in\\c.txt -Value 'c'",
+              "Set-Content C:\\ps-test\\in\\d.png -Value 'd'",
+              "(Get-Item C:\\ps-test\\in\\a.png).LastWriteTime = [datetime]'2026-12-18 09:00'",
+              "(Get-Item C:\\ps-test\\in\\b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'",
+              "(Get-Item C:\\ps-test\\in\\c.txt).LastWriteTime = [datetime]'2026-12-18 09:06'",
+              "(Get-Item C:\\ps-test\\in\\d.png).LastWriteTime = [datetime]'2026-12-19 10:00'",
+              "$Types = @('.png', '.jpg')"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "defined",
+              "function": "New-TicketFolder",
+              "label": "You defined New-TicketFolder",
+              "fail": "Define a function named `New-TicketFolder`."
+            },
+            {
+              "kind": "call",
+              "run": "New-TicketFolder 'C:\\ps-test\\shots' 'INC-2' $true; Test-Path 'C:\\ps-test\\shots\\INC-2'",
+              "equals": "Would create C:\\ps-test\\shots\\INC-2\nC:\\ps-test\\shots\\INC-2\nFalse",
+              "label": "New-TicketFolder 'C:\\ps-test\\shots' 'INC-2' $true; Test-Path 'C:\\ps-test\\shots\\INC-2' gives Would create C:\\ps-test\\shots\\INC-2\nC:\\ps-test\\shots\\INC-2\nFalse",
+              "fail": "A dry run should print `Would create C:\\ps-test\\shots\\INC-2`, give the path back, and **not** create the folder."
+            },
+            {
+              "kind": "call",
+              "run": "New-TicketFolder 'C:\\ps-test\\shots' 'INC-3' $false | Out-Null; Test-Path 'C:\\ps-test\\shots\\INC-3'",
+              "equals": "True",
+              "label": "New-TicketFolder 'C:\\ps-test\\shots' 'INC-3' $false | Out-Null; Test-Path 'C:\\ps-test\\shots\\INC-3' gives True",
+              "fail": "With `$DryRun` false the folder should be created."
+            },
+            {
+              "kind": "call",
+              "run": "New-TicketFolder 'C:\\ps-test\\shots' 'INC-3' $false",
+              "equals": "C:\\ps-test\\shots\\INC-3",
+              "label": "New-TicketFolder 'C:\\ps-test\\shots' 'INC-3' $false gives C:\\ps-test\\shots\\INC-3",
+              "fail": "When the folder already exists it should print nothing extra and just give the path back."
+            }
+          ],
+          "hints": [
+            "Test for the folder first with `Test-Path` and `-not`. Inside, one branch for the dry run and one that creates.",
+            "`function New-TicketFolder($Root, $Ticket, $DryRun) { $path = \"$Root\\$Ticket\"; if (-not (Test-Path $path)) { if ($DryRun) { Write-Host \"Would create $path\" } else { New-Item $path -ItemType Directory | Out-Null } }; return $path }`"
+          ],
+          "solution": [
+            "function New-TicketFolder($Root, $Ticket, $DryRun) {\n  $path = \"$Root\\$Ticket\"\n  if (-not (Test-Path $path)) {\n    if ($DryRun) { Write-Host \"Would create $path\" } else { New-Item $path -ItemType Directory | Out-Null }\n  }\n  return $path\n}"
+          ],
+          "explain": "`-not (Test-Path ...)` asks *is it missing?*. `Out-Null` hides the folder object `New-Item` would print, so the function gives back only the path.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/New-Item.md",
+          "alternatives": [
+            [
+              "function New-TicketFolder($Root, $Ticket, $DryRun) {\n  $path = \"$Root\\$Ticket\"\n  if (Test-Path $path) { return $path }\n  if ($DryRun) { Write-Host \"Would create $path\" }\n  else { $null = New-Item $path -ItemType Directory }\n  return $path\n}"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "function New-TicketFolder($Root, $Ticket, $DryRun) { $path = \"$Root\\$Ticket\"; New-Item $path -ItemType Directory | Out-Null; return $path }"
+              ],
+              "says": "dry run"
+            },
+            {
+              "run": [
+                "function New-TicketFolder($Root, $Ticket, $DryRun) { $path = \"$Root\\$Ticket\"; if (-not (Test-Path $path)) { if ($DryRun) { Write-Host \"Would create $path\" } }; return $path }"
+              ],
+              "says": "created"
+            },
+            {
+              "run": [
+                "function New-TicketFolder($Root, $Ticket, $DryRun) { $path = \"$Root\\$Ticket\"; if (-not (Test-Path $path)) { if ($DryRun) { Write-Host \"Would create $path\" } else { New-Item $path -ItemType Directory | Out-Null } } }"
+              ],
+              "says": "give the path back"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- Check the ticket number before using it as a folder name\n- `-not (Test-Path $path)` means the folder is missing\n- Dry run: `if ($DryRun) { announce } else { do it }`\n- `Out-Null` / `$null =` hide output; `Write-Host` still shows\n- The function always gives the path back, so the next step can use it",
+          "source": "app"
+        }
+      ],
+      "setup": {
+        "commands": [
+          "New-Item C:\\ps-test\\shots -ItemType Directory -Force | Out-Null",
+          "New-Item C:\\ps-test\\in -ItemType Directory -Force | Out-Null",
+          "Set-Content C:\\ps-test\\in\\a.png -Value 'a'",
+          "Set-Content C:\\ps-test\\in\\b.PNG -Value 'b'",
+          "Set-Content C:\\ps-test\\in\\c.txt -Value 'c'",
+          "Set-Content C:\\ps-test\\in\\d.png -Value 'd'",
+          "(Get-Item C:\\ps-test\\in\\a.png).LastWriteTime = [datetime]'2026-12-18 09:00'",
+          "(Get-Item C:\\ps-test\\in\\b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'",
+          "(Get-Item C:\\ps-test\\in\\c.txt).LastWriteTime = [datetime]'2026-12-18 09:06'",
+          "(Get-Item C:\\ps-test\\in\\d.png).LastWriteTime = [datetime]'2026-12-19 10:00'",
+          "$Types = @('.png', '.jpg')"
+        ]
+      }
+    },
+    {
+      "id": "s14-l3",
+      "title": "Find the screenshots that are ready",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Not every file is ready",
+          "md": "Your screenshot tool saves a picture into the inbox. If your script grabs it **the instant it appears**, the tool may still be writing it, and you move a half-saved file. The cure is to wait until a file has been left alone for a few seconds: its `LastWriteTime` must be **older than** a cutoff such as *now minus 3 seconds*.\n\nYou also only want pictures, not the random `.txt` or `.tmp` a program leaves behind, so you keep only the extensions in your `$Types` list.",
+          "source": "app"
+        },
+        {
+          "type": "idea",
+          "title": "The mail room clerk",
+          "md": "Picture a mail-room clerk sorting the day's post. They skip anything **still being sealed** (not ready), skip anything that is **not a letter** (wrong type), and then work **oldest first**, so earlier mail is not buried by later mail.\n\n`Get-ReadyFiles` is that clerk. Its three questions: *right type? finished? in order?* Each is one piece of the pipeline: `Where-Object` for the first two, `Sort-Object` for the third.\n\n**Memory trick:** *type, time, order.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Look at the inbox",
+          "md": "Four files with different ages and extensions. `c.txt` is not a picture:",
+          "code": "Get-ChildItem C:\\ps-test\\in | Select-Object Name, LastWriteTime",
+          "source": "app",
+          "tryIt": true
+        },
+        {
+          "type": "code",
+          "title": "The finder",
+          "md": "Only pictures, only finished, oldest first. (Files you create *right now* would be left out until they are 3 seconds old.)",
+          "code": "function Get-ReadyFiles($Inbox, $Types, $Seconds) {\n  $cutoff = (Get-Date).AddSeconds(-$Seconds)\n  Get-ChildItem $Inbox -File | Where-Object { $Types -contains $_.Extension -and $_.LastWriteTime -lt $cutoff } | Sort-Object LastWriteTime\n}\nGet-ReadyFiles 'C:\\ps-test\\in' @('.png', '.jpg') 3 | Select-Object -ExpandProperty Name",
+          "source": "app",
+          "tryIt": true
+        },
+        {
+          "type": "predict",
+          "title": "Which files come back?",
+          "md": "Using `Get-ReadyFiles` with types `@('.png')`, which files are returned?",
+          "code": "function Get-ReadyFiles($Inbox, $Types, $Seconds) {\n  $cutoff = (Get-Date).AddSeconds(-$Seconds)\n  Get-ChildItem $Inbox -File | Where-Object { $Types -contains $_.Extension -and $_.LastWriteTime -lt $cutoff } | Sort-Object LastWriteTime\n}\nGet-ReadyFiles 'C:\\ps-test\\in' @('.png') 3 | Select-Object -ExpandProperty Name",
+          "options": [
+            "a.png\nb.PNG\nd.png",
+            "a.png\nd.png",
+            "a.png\nb.PNG\nc.txt\nd.png",
+            "d.png\nb.PNG\na.png"
+          ],
+          "answer": 0,
+          "explain": "`-contains` ignores letter case, so `.PNG` matches `.png`. `c.txt` is the wrong type, and the order is oldest first (a, b, then d from the next day).",
+          "source": "app"
+        },
+        {
+          "type": "yourturn",
+          "id": "s14-y4",
+          "title": "Your turn: find the ready files",
+          "task": "Define **`Get-ReadyFiles`** with parameters **`$Inbox`**, **`$Types`** and **`$Seconds`**. It gives the **files** (not folders) in the inbox whose extension is in `$Types` **and** whose `LastWriteTime` is older than `$Seconds` seconds ago, oldest first.",
+          "setup": {
+            "commands": [
+              "New-Item C:\\ps-test\\shots -ItemType Directory -Force | Out-Null",
+              "New-Item C:\\ps-test\\in -ItemType Directory -Force | Out-Null",
+              "Set-Content C:\\ps-test\\in\\a.png -Value 'a'",
+              "Set-Content C:\\ps-test\\in\\b.PNG -Value 'b'",
+              "Set-Content C:\\ps-test\\in\\c.txt -Value 'c'",
+              "Set-Content C:\\ps-test\\in\\d.png -Value 'd'",
+              "(Get-Item C:\\ps-test\\in\\a.png).LastWriteTime = [datetime]'2026-12-18 09:00'",
+              "(Get-Item C:\\ps-test\\in\\b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'",
+              "(Get-Item C:\\ps-test\\in\\c.txt).LastWriteTime = [datetime]'2026-12-18 09:06'",
+              "(Get-Item C:\\ps-test\\in\\d.png).LastWriteTime = [datetime]'2026-12-19 10:00'",
+              "$Types = @('.png', '.jpg')"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "defined",
+              "function": "Get-ReadyFiles",
+              "label": "You defined Get-ReadyFiles",
+              "fail": "Define a function named `Get-ReadyFiles`."
+            },
+            {
+              "kind": "call",
+              "run": "(Get-ReadyFiles 'C:\\ps-test\\in' @('.png', '.jpg') 3 | Select-Object -ExpandProperty Name) -join ','",
+              "equals": "a.png,b.PNG,d.png",
+              "label": "(Get-ReadyFiles 'C:\\ps-test\\in' @('.png', '.jpg') 3 | Select-Object -ExpandProperty Name) -join ',' gives a.png,b.PNG,d.png",
+              "fail": "With types `.png` and `.jpg` it should give `a.png,b.PNG,d.png`, oldest first, and leave out `c.txt`."
+            },
+            {
+              "kind": "call",
+              "run": "(Get-ReadyFiles 'C:\\ps-test\\in' @('.txt') 3 | Select-Object -ExpandProperty Name) -join ','",
+              "equals": "c.txt",
+              "label": "(Get-ReadyFiles 'C:\\ps-test\\in' @('.txt') 3 | Select-Object -ExpandProperty Name) -join ',' gives c.txt",
+              "fail": "With `@('.txt')` it should give only `c.txt`: use the `$Types` parameter, not fixed text."
+            },
+            {
+              "kind": "call",
+              "run": "Set-Content C:\\ps-test\\in\\new.png -Value 'n'; (Get-ReadyFiles 'C:\\ps-test\\in' @('.png') 3 | Select-Object -ExpandProperty Name) -join ','",
+              "equals": "a.png,b.PNG,d.png",
+              "label": "Set-Content C:\\ps-test\\in\\new.png -Value 'n'; (Get-ReadyFiles 'C:\\ps-test\\in' @('.png') 3 | Select-Object -ExpandProperty Name) -join ',' gives a.png,b.PNG,d.png",
+              "fail": "A file saved a moment ago is still being written: leave out files newer than `$Seconds`."
+            }
+          ],
+          "hints": [
+            "Work out the cutoff time first: `(Get-Date).AddSeconds(-$Seconds)`. Then filter with two conditions joined by `-and`, and sort.",
+            "`function Get-ReadyFiles($Inbox, $Types, $Seconds) { $cutoff = (Get-Date).AddSeconds(-$Seconds); Get-ChildItem $Inbox -File | Where-Object { $Types -contains $_.Extension -and $_.LastWriteTime -lt $cutoff } | Sort-Object LastWriteTime }`"
+          ],
+          "solution": [
+            "function Get-ReadyFiles($Inbox, $Types, $Seconds) {\n  $cutoff = (Get-Date).AddSeconds(-$Seconds)\n  Get-ChildItem $Inbox -File | Where-Object { $Types -contains $_.Extension -and $_.LastWriteTime -lt $cutoff } | Sort-Object LastWriteTime\n}"
+          ],
+          "explain": "Two conditions: *the right kind* (`-contains` on the array) and *finished saving* (older than the cutoff). `-File` skips folders. The function outputs the file objects, so the caller can loop over them.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
+          "alternatives": [
+            [
+              "function Get-ReadyFiles($Inbox, $Types, $Seconds) {\n  $cutoff = (Get-Date).AddSeconds(-$Seconds)\n  Get-ChildItem $Inbox -File | Where-Object { $_.LastWriteTime -lt $cutoff } | Where-Object { $Types -contains $_.Extension } | Sort-Object LastWriteTime\n}"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "function Get-ReadyFiles($Inbox, $Types, $Seconds) { $cutoff = (Get-Date).AddSeconds(-$Seconds); Get-ChildItem $Inbox -File | Where-Object { $_.LastWriteTime -lt $cutoff } | Sort-Object LastWriteTime }"
+              ],
+              "says": "`@('.txt')`"
+            },
+            {
+              "run": [
+                "function Get-ReadyFiles($Inbox, $Types, $Seconds) { Get-ChildItem $Inbox -File | Where-Object { $Types -contains $_.Extension } | Sort-Object LastWriteTime }"
+              ],
+              "says": "still being written"
+            },
+            {
+              "run": [
+                "function Get-ReadyFiles($Inbox, $Types, $Seconds) { $cutoff = (Get-Date).AddSeconds(-$Seconds); Get-ChildItem $Inbox -File | Where-Object { $Types -contains $_.Extension -and $_.LastWriteTime -lt $cutoff } | Sort-Object LastWriteTime -Descending }"
+              ],
+              "says": "oldest first"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- Leave files alone until they are a few seconds old (still being saved)\n- `$Types -contains $_.Extension` keeps the right kinds (case does not matter)\n- `-and` joins two conditions in one `Where-Object`\n- `Sort-Object LastWriteTime` puts the oldest first\n- A function can simply output objects for the caller to loop over",
+          "source": "app"
+        }
+      ],
+      "setup": {
+        "commands": [
+          "New-Item C:\\ps-test\\shots -ItemType Directory -Force | Out-Null",
+          "New-Item C:\\ps-test\\in -ItemType Directory -Force | Out-Null",
+          "Set-Content C:\\ps-test\\in\\a.png -Value 'a'",
+          "Set-Content C:\\ps-test\\in\\b.PNG -Value 'b'",
+          "Set-Content C:\\ps-test\\in\\c.txt -Value 'c'",
+          "Set-Content C:\\ps-test\\in\\d.png -Value 'd'",
+          "(Get-Item C:\\ps-test\\in\\a.png).LastWriteTime = [datetime]'2026-12-18 09:00'",
+          "(Get-Item C:\\ps-test\\in\\b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'",
+          "(Get-Item C:\\ps-test\\in\\c.txt).LastWriteTime = [datetime]'2026-12-18 09:06'",
+          "(Get-Item C:\\ps-test\\in\\d.png).LastWriteTime = [datetime]'2026-12-19 10:00'",
+          "$Types = @('.png', '.jpg')"
+        ]
+      }
+    },
+    {
+      "id": "s14-l4",
+      "title": "Numbering: 12-18-26_1, _2, _3",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Counting what is already there",
+          "md": "You want the files for one ticket to be `12-18-26_1`, `12-18-26_2`, and so on, **restarting at 1 each day**. The script cannot just count files: other days' files are in the same folder, and the script may be stopped and restarted, so it has to **look at what is already there**.\n\nThe method: find files whose name starts with today's date and an underscore, read the number at the end of each, keep the **biggest**, and add one.",
+          "source": "app"
+        },
+        {
+          "type": "idea",
+          "title": "The deli ticket machine",
+          "md": "At a deli counter, the machine hands out ticket **43** because the last one handed out was **42**. It does not count how many people are in the shop: it looks at the *highest number so far* and adds one. `Get-NextNumber` does exactly that with file names.\n\nTwo traps. First, numbers inside names are **text**: as text, `9` is bigger than `10` (it sorts after `1`). Turn them into real numbers with `[int]` before comparing. Second, a folder that does not exist yet has no files, so *the first number is 1*: check `Test-Path` first and return early.\n\n**Memory trick:** *biggest so far, plus one; text to number with [int].*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Pieces of a file name",
+          "md": "`BaseName` is the name without the extension, and `-split '_'` cuts it at the underscore. The last piece is the number:",
+          "code": "$name = '12-18-26_12'\n$parts = $name -split '_'\n$parts[0]\n$parts[-1]\n[int]$parts[-1] + 1",
+          "source": "app",
+          "tryIt": true
+        },
+        {
+          "type": "code",
+          "title": "Which files match?",
+          "md": "`-like` with `*` matches the date, an underscore and anything after it:",
+          "code": "Get-ChildItem C:\\ps-test\\shots\\INC-5 -File | Where-Object { $_.BaseName -like '12-18-26_*' } | Select-Object -ExpandProperty Name",
+          "source": "app",
+          "tryIt": true
+        },
+        {
+          "type": "code",
+          "title": "The whole function",
+          "md": "Folder `INC-5` holds `12-18-26_1`, `_2` and `12-19-26_1`:",
+          "code": "function Get-NextNumber($Folder, $Date) {\n  if (-not (Test-Path $Folder)) { return 1 }\n  $max = 0\n  Get-ChildItem $Folder -File | Where-Object { $_.BaseName -like \"${Date}_*\" } | ForEach-Object {\n    $n = [int](($_.BaseName -split '_')[-1])\n    if ($n -gt $max) { $max = $n }\n  }\n  return $max + 1\n}\nGet-NextNumber 'C:\\ps-test\\shots\\INC-5' '12-18-26'\nGet-NextNumber 'C:\\ps-test\\shots\\INC-5' '12-19-26'\nGet-NextNumber 'C:\\ps-test\\shots\\NEW' '12-18-26'",
+          "source": "app",
+          "tryIt": true
+        },
+        {
+          "type": "predict",
+          "title": "A new day",
+          "md": "`INC-5` holds `12-18-26_1.png`, `12-18-26_2.png` and `12-19-26_1.png`. What number comes next on `12-19-26`?",
+          "code": "Get-NextNumber 'C:\\ps-test\\shots\\INC-5' '12-19-26'",
+          "options": [
+            "2",
+            "3",
+            "1",
+            "4"
+          ],
+          "answer": 0,
+          "explain": "Only files with the same date count, and the highest for `12-19-26` is `1`, so the next is `2`.",
+          "source": "app"
+        },
+        {
+          "type": "yourturn",
+          "id": "s14-y5",
+          "title": "Your turn: the next number",
+          "task": "Define **`Get-NextNumber`** with parameters **`$Folder`** and **`$Date`**. Files in the folder are named like `12-18-26_1.png`. It gives the **highest number** used for that date, **plus one**. If the folder does not exist, or no file has that date, it gives `1`.",
+          "setup": {
+            "commands": [
+              "New-Item C:\\ps-test\\shots -ItemType Directory -Force | Out-Null",
+              "New-Item C:\\ps-test\\in -ItemType Directory -Force | Out-Null",
+              "Set-Content C:\\ps-test\\in\\a.png -Value 'a'",
+              "Set-Content C:\\ps-test\\in\\b.PNG -Value 'b'",
+              "Set-Content C:\\ps-test\\in\\c.txt -Value 'c'",
+              "Set-Content C:\\ps-test\\in\\d.png -Value 'd'",
+              "(Get-Item C:\\ps-test\\in\\a.png).LastWriteTime = [datetime]'2026-12-18 09:00'",
+              "(Get-Item C:\\ps-test\\in\\b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'",
+              "(Get-Item C:\\ps-test\\in\\c.txt).LastWriteTime = [datetime]'2026-12-18 09:06'",
+              "(Get-Item C:\\ps-test\\in\\d.png).LastWriteTime = [datetime]'2026-12-19 10:00'",
+              "$Types = @('.png', '.jpg')",
+              "New-Item C:\\ps-test\\shots\\INC-5 -ItemType Directory -Force | Out-Null",
+              "Set-Content C:\\ps-test\\shots\\INC-5\\12-18-26_1.png -Value 'x'",
+              "Set-Content C:\\ps-test\\shots\\INC-5\\12-18-26_2.png -Value 'x'",
+              "Set-Content C:\\ps-test\\shots\\INC-5\\12-19-26_1.png -Value 'x'",
+              "Set-Content C:\\ps-test\\shots\\INC-5\\notes.txt -Value 'x'"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "defined",
+              "function": "Get-NextNumber",
+              "label": "You defined Get-NextNumber",
+              "fail": "Define a function named `Get-NextNumber`."
+            },
+            {
+              "kind": "call",
+              "run": "Get-NextNumber 'C:\\ps-test\\shots\\INC-5' '12-18-26'",
+              "equals": "3",
+              "label": "Get-NextNumber 'C:\\ps-test\\shots\\INC-5' '12-18-26' gives 3",
+              "fail": "`INC-5` has `12-18-26_1` and `12-18-26_2`, so the next number for `12-18-26` is `3`."
+            },
+            {
+              "kind": "call",
+              "run": "Get-NextNumber 'C:\\ps-test\\shots\\INC-5' '12-19-26'",
+              "equals": "2",
+              "label": "Get-NextNumber 'C:\\ps-test\\shots\\INC-5' '12-19-26' gives 2",
+              "fail": "Only count files with the **same date**: `12-19-26` has one file, so the next is `2`."
+            },
+            {
+              "kind": "call",
+              "run": "Get-NextNumber 'C:\\ps-test\\shots\\INC-5' '01-01-27'",
+              "equals": "1",
+              "label": "Get-NextNumber 'C:\\ps-test\\shots\\INC-5' '01-01-27' gives 1",
+              "fail": "No file has that date yet, so the answer is `1`."
+            },
+            {
+              "kind": "call",
+              "run": "Get-NextNumber 'C:\\ps-test\\shots\\NOPE' '12-18-26'",
+              "equals": "1",
+              "label": "Get-NextNumber 'C:\\ps-test\\shots\\NOPE' '12-18-26' gives 1",
+              "fail": "A folder that does not exist yet should give `1`, not an error."
+            }
+          ],
+          "hints": [
+            "Start `$max` at 0. For each file whose `BaseName` starts with the date and an underscore, take the part after the underscore as a number with `[int]`, and keep the biggest.",
+            "`if (-not (Test-Path $Folder)) { return 1 }`, then `Get-ChildItem $Folder -File | Where-Object { $_.BaseName -like \"${Date}_*\" } | ForEach-Object { $n = [int](($_.BaseName -split '_')[-1]); if ($n -gt $max) { $max = $n } }` and `return $max + 1`"
+          ],
+          "solution": [
+            "function Get-NextNumber($Folder, $Date) {\n  if (-not (Test-Path $Folder)) { return 1 }\n  $max = 0\n  Get-ChildItem $Folder -File | Where-Object { $_.BaseName -like \"${Date}_*\" } | ForEach-Object {\n    $n = [int](($_.BaseName -split '_')[-1])\n    if ($n -gt $max) { $max = $n }\n  }\n  return $max + 1\n}"
+          ],
+          "explain": "`-like \"${Date}_*\"` matches the date followed by an underscore and anything. `-split '_'` and `[-1]` take the last piece, `[int]` turns it into a number so `10` beats `9`, and the loop remembers the biggest.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
+          "alternatives": [
+            [
+              "function Get-NextNumber($Folder, $Date) {\n  if (-not (Test-Path $Folder)) { return 1 }\n  $nums = @(Get-ChildItem $Folder -File | Where-Object { $_.BaseName -like \"${Date}_*\" } | ForEach-Object { [int](($_.BaseName -split '_')[-1]) })\n  if ($nums.Count -eq 0) { return 1 }\n  return ($nums | Measure-Object -Maximum).Maximum + 1\n}"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "function Get-NextNumber($Folder, $Date) { if (-not (Test-Path $Folder)) { return 1 }; $c = @(Get-ChildItem $Folder -File).Count; return $c + 1 }"
+              ],
+              "says": "same date"
+            },
+            {
+              "run": [
+                "function Get-NextNumber($Folder, $Date) { $max = 0; Get-ChildItem $Folder -File | Where-Object { $_.BaseName -like \"${Date}_*\" } | ForEach-Object { $n = [int](($_.BaseName -split \"_\")[-1]); if ($n -gt $max) { $max = $n } }; return $max + 1 }"
+              ],
+              "says": "does not exist"
+            },
+            {
+              "run": [
+                "function Get-NextNumber($Folder, $Date) { if (-not (Test-Path $Folder)) { return 1 }; $max = 0; Get-ChildItem $Folder -File | Where-Object { $_.BaseName -like \"${Date}_*\" } | ForEach-Object { $n = [int](($_.BaseName -split \"_\")[-1]); if ($n -gt $max) { $max = $n } }; return $max }"
+              ],
+              "says": "next number"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- Look at what is already there; do not just count files\n- `-like \"${Date}_*\"` finds the same-date files\n- `($_.BaseName -split '_')[-1]` is the number text; `[int]` makes it a number\n- Keep the biggest with `if ($n -gt $max) { $max = $n }`, then `$max + 1`\n- A missing folder means *start at 1*",
+          "source": "app"
+        }
+      ],
+      "setup": {
+        "commands": [
+          "New-Item C:\\ps-test\\shots -ItemType Directory -Force | Out-Null",
+          "New-Item C:\\ps-test\\in -ItemType Directory -Force | Out-Null",
+          "Set-Content C:\\ps-test\\in\\a.png -Value 'a'",
+          "Set-Content C:\\ps-test\\in\\b.PNG -Value 'b'",
+          "Set-Content C:\\ps-test\\in\\c.txt -Value 'c'",
+          "Set-Content C:\\ps-test\\in\\d.png -Value 'd'",
+          "(Get-Item C:\\ps-test\\in\\a.png).LastWriteTime = [datetime]'2026-12-18 09:00'",
+          "(Get-Item C:\\ps-test\\in\\b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'",
+          "(Get-Item C:\\ps-test\\in\\c.txt).LastWriteTime = [datetime]'2026-12-18 09:06'",
+          "(Get-Item C:\\ps-test\\in\\d.png).LastWriteTime = [datetime]'2026-12-19 10:00'",
+          "$Types = @('.png', '.jpg')",
+          "New-Item C:\\ps-test\\shots\\INC-5 -ItemType Directory -Force | Out-Null",
+          "Set-Content C:\\ps-test\\shots\\INC-5\\12-18-26_1.png -Value 'x'",
+          "Set-Content C:\\ps-test\\shots\\INC-5\\12-18-26_2.png -Value 'x'",
+          "Set-Content C:\\ps-test\\shots\\INC-5\\12-19-26_1.png -Value 'x'",
+          "Set-Content C:\\ps-test\\shots\\INC-5\\notes.txt -Value 'x'"
+        ]
+      }
+    },
+    {
+      "id": "s14-l5",
+      "title": "Move and rename, with a count",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Putting the pieces to work",
+          "md": "Now the helpers pay off. `Move-Screenshots` does one pass: for **each ready file** it works out the date and the next number, builds the new name, and moves the file into the ticket folder. A counter records how many it handled.\n\nTwo details matter. The **date comes from the file's own `LastWriteTime`**, formatted with `.ToString('MM-dd-yy')`, so a screenshot taken yesterday keeps yesterday's date. And the **extension is made lower-case** so `.PNG` and `.png` look the same.",
+          "source": "app"
+        },
+        {
+          "type": "idea",
+          "title": "The conveyor belt with a safety gate",
+          "md": "Imagine a conveyor belt of screenshots. At the end stands a worker who reads each one's date, stamps the next number on it and carries it to the right shelf. If one item jams, a **safety gate** (`try/catch`) catches *that item only*, writes down what went wrong, and the belt keeps running.\n\nWithout the gate, one locked file would stop everything and leave you guessing which files moved. With it you get a message per problem and a **count** at the end.\n\n**Memory trick:** *loop, number, move, catch, count.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Dress rehearsal first",
+          "md": "The dry run prints a plan and changes nothing. (Notice the numbers repeat, because no file has moved yet.)",
+          "code": "function Test-TicketNumber($text) { $text -match '^[A-Za-z0-9-]+$' }\nfunction New-TicketFolder($Root, $Ticket, $DryRun) {\n  $path = \"$Root\\$Ticket\"\n  if (-not (Test-Path $path)) {\n    if ($DryRun) { Write-Host \"Would create $path\" } else { New-Item $path -ItemType Directory | Out-Null }\n  }\n  return $path\n}\nfunction Get-ReadyFiles($Inbox, $Types, $Seconds) {\n  $cutoff = (Get-Date).AddSeconds(-$Seconds)\n  Get-ChildItem $Inbox -File | Where-Object { $Types -contains $_.Extension -and $_.LastWriteTime -lt $cutoff } | Sort-Object LastWriteTime\n}\nfunction Get-NextNumber($Folder, $Date) {\n  if (-not (Test-Path $Folder)) { return 1 }\n  $max = 0\n  Get-ChildItem $Folder -File | Where-Object { $_.BaseName -like \"${Date}_*\" } | ForEach-Object {\n    $n = [int](($_.BaseName -split '_')[-1])\n    if ($n -gt $max) { $max = $n }\n  }\n  return $max + 1\n}\nfunction Move-Screenshots($Inbox, $Root, $Ticket, $Types, $DryRun) {\n  $folder = New-TicketFolder $Root $Ticket $DryRun\n  $moved = 0\n  foreach ($f in (Get-ReadyFiles $Inbox $Types 3)) {\n    $date = $f.LastWriteTime.ToString('MM-dd-yy')\n    $n = Get-NextNumber $folder $date\n    $new = \"${date}_${n}\" + $f.Extension.ToLower()\n    try {\n      if ($DryRun) { Write-Host \"Would move $($f.Name) to $new\" }\n      else { Move-Item $f.FullName \"$folder\\$new\" -ErrorAction Stop }\n      $moved++\n    } catch { Write-Host \"Could not move $($f.Name): $($_.Exception.Message)\" }\n  }\n  return $moved\n}\nMove-Screenshots 'C:\\ps-test\\in' 'C:\\ps-test\\shots' 'INC-1' $Types $true",
+          "source": "app",
+          "tryIt": true
+        },
+        {
+          "type": "code",
+          "title": "Then for real",
+          "md": "Run it for real and look at the ticket folder. Dates keep the day each picture was taken, and the numbers climb:",
+          "code": "function Test-TicketNumber($text) { $text -match '^[A-Za-z0-9-]+$' }\nfunction New-TicketFolder($Root, $Ticket, $DryRun) {\n  $path = \"$Root\\$Ticket\"\n  if (-not (Test-Path $path)) {\n    if ($DryRun) { Write-Host \"Would create $path\" } else { New-Item $path -ItemType Directory | Out-Null }\n  }\n  return $path\n}\nfunction Get-ReadyFiles($Inbox, $Types, $Seconds) {\n  $cutoff = (Get-Date).AddSeconds(-$Seconds)\n  Get-ChildItem $Inbox -File | Where-Object { $Types -contains $_.Extension -and $_.LastWriteTime -lt $cutoff } | Sort-Object LastWriteTime\n}\nfunction Get-NextNumber($Folder, $Date) {\n  if (-not (Test-Path $Folder)) { return 1 }\n  $max = 0\n  Get-ChildItem $Folder -File | Where-Object { $_.BaseName -like \"${Date}_*\" } | ForEach-Object {\n    $n = [int](($_.BaseName -split '_')[-1])\n    if ($n -gt $max) { $max = $n }\n  }\n  return $max + 1\n}\nfunction Move-Screenshots($Inbox, $Root, $Ticket, $Types, $DryRun) {\n  $folder = New-TicketFolder $Root $Ticket $DryRun\n  $moved = 0\n  foreach ($f in (Get-ReadyFiles $Inbox $Types 3)) {\n    $date = $f.LastWriteTime.ToString('MM-dd-yy')\n    $n = Get-NextNumber $folder $date\n    $new = \"${date}_${n}\" + $f.Extension.ToLower()\n    try {\n      if ($DryRun) { Write-Host \"Would move $($f.Name) to $new\" }\n      else { Move-Item $f.FullName \"$folder\\$new\" -ErrorAction Stop }\n      $moved++\n    } catch { Write-Host \"Could not move $($f.Name): $($_.Exception.Message)\" }\n  }\n  return $moved\n}\n$null = Move-Screenshots 'C:\\ps-test\\in' 'C:\\ps-test\\shots' 'INC-1' $Types $false\nGet-ChildItem C:\\ps-test\\shots\\INC-1 | Select-Object -ExpandProperty Name",
+          "source": "app",
+          "tryIt": true
+        },
+        {
+          "type": "predict",
+          "title": "What stays behind?",
+          "md": "After a real run, what is left in the inbox?",
+          "code": "function Test-TicketNumber($text) { $text -match '^[A-Za-z0-9-]+$' }\nfunction New-TicketFolder($Root, $Ticket, $DryRun) {\n  $path = \"$Root\\$Ticket\"\n  if (-not (Test-Path $path)) {\n    if ($DryRun) { Write-Host \"Would create $path\" } else { New-Item $path -ItemType Directory | Out-Null }\n  }\n  return $path\n}\nfunction Get-ReadyFiles($Inbox, $Types, $Seconds) {\n  $cutoff = (Get-Date).AddSeconds(-$Seconds)\n  Get-ChildItem $Inbox -File | Where-Object { $Types -contains $_.Extension -and $_.LastWriteTime -lt $cutoff } | Sort-Object LastWriteTime\n}\nfunction Get-NextNumber($Folder, $Date) {\n  if (-not (Test-Path $Folder)) { return 1 }\n  $max = 0\n  Get-ChildItem $Folder -File | Where-Object { $_.BaseName -like \"${Date}_*\" } | ForEach-Object {\n    $n = [int](($_.BaseName -split '_')[-1])\n    if ($n -gt $max) { $max = $n }\n  }\n  return $max + 1\n}\nfunction Move-Screenshots($Inbox, $Root, $Ticket, $Types, $DryRun) {\n  $folder = New-TicketFolder $Root $Ticket $DryRun\n  $moved = 0\n  foreach ($f in (Get-ReadyFiles $Inbox $Types 3)) {\n    $date = $f.LastWriteTime.ToString('MM-dd-yy')\n    $n = Get-NextNumber $folder $date\n    $new = \"${date}_${n}\" + $f.Extension.ToLower()\n    try {\n      if ($DryRun) { Write-Host \"Would move $($f.Name) to $new\" }\n      else { Move-Item $f.FullName \"$folder\\$new\" -ErrorAction Stop }\n      $moved++\n    } catch { Write-Host \"Could not move $($f.Name): $($_.Exception.Message)\" }\n  }\n  return $moved\n}\n$null = Move-Screenshots 'C:\\ps-test\\in' 'C:\\ps-test\\shots' 'INC-1' $Types $false\nGet-ChildItem C:\\ps-test\\in | Select-Object -ExpandProperty Name",
+          "options": [
+            "c.txt",
+            "Nothing",
+            "a.png\nb.PNG\nc.txt\nd.png",
+            "c.txt\nd.png"
+          ],
+          "answer": 0,
+          "explain": "Only files with a type in `$Types` are moved. `c.txt` is not a picture, so it stays.",
+          "source": "app"
+        },
+        {
+          "type": "yourturn",
+          "id": "s14-y6",
+          "title": "Your turn: move and rename",
+          "task": "Define **`Move-Screenshots`** with parameters **`$Inbox`**, **`$Root`**, **`$Ticket`**, **`$Types`** and **`$DryRun`**. It makes the ticket folder (`New-TicketFolder`), then for each ready file (`Get-ReadyFiles` with 3 seconds) it works out the file's date (`MM-dd-yy` from `LastWriteTime`) and next number (`Get-NextNumber`), and moves it to the ticket folder as `date_number` plus the lower-case extension. In a dry run it prints `Would move <name> to <new name>` instead. Errors are caught and printed as `Could not move <name>: <message>`. It gives back **how many** files it handled.",
+          "setup": {
+            "commands": [
+              "New-Item C:\\ps-test\\shots -ItemType Directory -Force | Out-Null",
+              "New-Item C:\\ps-test\\in -ItemType Directory -Force | Out-Null",
+              "Set-Content C:\\ps-test\\in\\a.png -Value 'a'",
+              "Set-Content C:\\ps-test\\in\\b.PNG -Value 'b'",
+              "Set-Content C:\\ps-test\\in\\c.txt -Value 'c'",
+              "Set-Content C:\\ps-test\\in\\d.png -Value 'd'",
+              "(Get-Item C:\\ps-test\\in\\a.png).LastWriteTime = [datetime]'2026-12-18 09:00'",
+              "(Get-Item C:\\ps-test\\in\\b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'",
+              "(Get-Item C:\\ps-test\\in\\c.txt).LastWriteTime = [datetime]'2026-12-18 09:06'",
+              "(Get-Item C:\\ps-test\\in\\d.png).LastWriteTime = [datetime]'2026-12-19 10:00'",
+              "$Types = @('.png', '.jpg')",
+              "function Test-TicketNumber($text) { $text -match '^[A-Za-z0-9-]+$' }",
+              "function New-TicketFolder($Root, $Ticket, $DryRun) {\n  $path = \"$Root\\$Ticket\"\n  if (-not (Test-Path $path)) {\n    if ($DryRun) { Write-Host \"Would create $path\" } else { New-Item $path -ItemType Directory | Out-Null }\n  }\n  return $path\n}",
+              "function Get-ReadyFiles($Inbox, $Types, $Seconds) {\n  $cutoff = (Get-Date).AddSeconds(-$Seconds)\n  Get-ChildItem $Inbox -File | Where-Object { $Types -contains $_.Extension -and $_.LastWriteTime -lt $cutoff } | Sort-Object LastWriteTime\n}",
+              "function Get-NextNumber($Folder, $Date) {\n  if (-not (Test-Path $Folder)) { return 1 }\n  $max = 0\n  Get-ChildItem $Folder -File | Where-Object { $_.BaseName -like \"${Date}_*\" } | ForEach-Object {\n    $n = [int](($_.BaseName -split '_')[-1])\n    if ($n -gt $max) { $max = $n }\n  }\n  return $max + 1\n}"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "defined",
+              "function": "Move-Screenshots",
+              "label": "You defined Move-Screenshots",
+              "fail": "Define a function named `Move-Screenshots`."
+            },
+            {
+              "kind": "call",
+              "run": "Move-Screenshots 'C:\\ps-test\\in' 'C:\\ps-test\\shots' 'INC-9' $Types $true",
+              "equals": "Would create C:\\ps-test\\shots\\INC-9\nWould move a.png to 12-18-26_1.png\nWould move b.PNG to 12-18-26_1.png\nWould move d.png to 12-19-26_1.png\n3",
+              "label": "Move-Screenshots 'C:\\ps-test\\in' 'C:\\ps-test\\shots' 'INC-9' $Types $true gives Would create C:\\ps-test\\shots\\INC-9\nWould move a.png to 12-18-26_1.png\nWould move b.PNG to 12-18-26_1.png\nWould move d.png to 12-19-26_1.png\n3",
+              "fail": "A dry run should announce the folder and each move (the numbers repeat in a dry run, because nothing is moved), then give back 3."
+            },
+            {
+              "kind": "call",
+              "run": "Move-Screenshots 'C:\\ps-test\\in' 'C:\\ps-test\\shots' 'INC-9' $Types $false | Out-Null; (Get-ChildItem 'C:\\ps-test\\shots\\INC-9' -File | Select-Object -ExpandProperty Name) -join ','",
+              "equals": "12-18-26_1.png,12-18-26_2.png,12-19-26_1.png",
+              "label": "Move-Screenshots 'C:\\ps-test\\in' 'C:\\ps-test\\shots' 'INC-9' $Types $false | Out-Null; (Get-ChildItem 'C:\\ps-test\\shots\\INC-9' -File | Select-Object -ExpandProperty Name) -join ',' gives 12-18-26_1.png,12-18-26_2.png,12-19-26_1.png",
+              "fail": "The three pictures should end up in the ticket folder as `12-18-26_1.png`, `12-18-26_2.png` and `12-19-26_1.png` (the `.PNG` becomes `.png`)."
+            },
+            {
+              "kind": "call",
+              "run": "Move-Screenshots 'C:\\ps-test\\in' 'C:\\ps-test\\shots' 'INC-9' $Types $false | Out-Null; (Get-ChildItem 'C:\\ps-test\\in' -File | Select-Object -ExpandProperty Name) -join ','",
+              "equals": "c.txt",
+              "label": "Move-Screenshots 'C:\\ps-test\\in' 'C:\\ps-test\\shots' 'INC-9' $Types $false | Out-Null; (Get-ChildItem 'C:\\ps-test\\in' -File | Select-Object -ExpandProperty Name) -join ',' gives c.txt",
+              "fail": "Only the pictures move: `c.txt` should stay in the inbox."
+            },
+            {
+              "kind": "call",
+              "run": "Move-Screenshots 'C:\\ps-test\\in' 'C:\\ps-test\\shots' 'INC-9' $Types $false | Out-Null; Move-Screenshots 'C:\\ps-test\\in' 'C:\\ps-test\\shots' 'INC-9' $Types $false",
+              "equals": "0",
+              "label": "Move-Screenshots 'C:\\ps-test\\in' 'C:\\ps-test\\shots' 'INC-9' $Types $false | Out-Null; Move-Screenshots 'C:\\ps-test\\in' 'C:\\ps-test\\shots' 'INC-9' $Types $false gives 0",
+              "fail": "With nothing left to move the count should be `0`."
+            }
+          ],
+          "hints": [
+            "Build it from the helpers: a `foreach` over `Get-ReadyFiles`, a `$moved` counter that starts at 0, and a `try { } catch { }` around the move. Use `-ErrorAction Stop` on `Move-Item` so errors reach the `catch`.",
+            "`$date = $f.LastWriteTime.ToString('MM-dd-yy')`, `$n = Get-NextNumber $folder $date`, `$new = \"${date}_${n}\" + $f.Extension.ToLower()`, then `Move-Item $f.FullName \"$folder\\$new\" -ErrorAction Stop`, `$moved++`, and `return $moved`."
+          ],
+          "solution": [
+            "function Move-Screenshots($Inbox, $Root, $Ticket, $Types, $DryRun) {\n  $folder = New-TicketFolder $Root $Ticket $DryRun\n  $moved = 0\n  foreach ($f in (Get-ReadyFiles $Inbox $Types 3)) {\n    $date = $f.LastWriteTime.ToString('MM-dd-yy')\n    $n = Get-NextNumber $folder $date\n    $new = \"${date}_${n}\" + $f.Extension.ToLower()\n    try {\n      if ($DryRun) { Write-Host \"Would move $($f.Name) to $new\" }\n      else { Move-Item $f.FullName \"$folder\\$new\" -ErrorAction Stop }\n      $moved++\n    } catch { Write-Host \"Could not move $($f.Name): $($_.Exception.Message)\" }\n  }\n  return $moved\n}"
+          ],
+          "explain": "This is the whole job in one function, built from the small ones. `try/catch` with `-ErrorAction Stop` keeps one bad file from stopping the rest, and the counter tells the caller what happened.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Try_Catch_Finally.md",
+          "alternatives": [
+            [
+              "function Move-Screenshots($Inbox, $Root, $Ticket, $Types, $DryRun) {\n  $folder = New-TicketFolder $Root $Ticket $DryRun\n  $moved = 0\n  foreach ($f in (Get-ReadyFiles $Inbox $Types 3)) {\n    $date = $f.LastWriteTime.ToString('MM-dd-yy')\n    $n = Get-NextNumber $folder $date\n    $new = \"${date}_${n}$($f.Extension.ToLower())\"\n    try {\n      if ($DryRun) { Write-Host \"Would move $($f.Name) to $new\" }\n      else { Move-Item $f.FullName \"$folder\\$new\" -ErrorAction Stop }\n      $moved++\n    } catch { Write-Host \"Could not move $($f.Name): $($_.Exception.Message)\" }\n  }\n  return $moved\n}"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "function Move-Screenshots($Inbox, $Root, $Ticket, $Types, $DryRun) {\n  $folder = New-TicketFolder $Root $Ticket $DryRun\n  $moved = 0\n  foreach ($f in (Get-ReadyFiles $Inbox $Types 3)) {\n    $date = $f.LastWriteTime.ToString('MM-dd-yy')\n    $n = 1\n    $new = \"${date}_${n}\" + $f.Extension.ToLower()\n    try {\n      if ($DryRun) { Write-Host \"Would move $($f.Name) to $new\" }\n      else { Move-Item $f.FullName \"$folder\\$new\" -ErrorAction Stop }\n      $moved++\n    } catch { Write-Host \"Could not move $($f.Name): $($_.Exception.Message)\" }\n  }\n  return $moved\n}"
+              ],
+              "says": "ticket folder"
+            },
+            {
+              "run": [
+                "function Move-Screenshots($Inbox, $Root, $Ticket, $Types, $DryRun) {\n  $folder = New-TicketFolder $Root $Ticket $DryRun\n  $moved = 1\n  foreach ($f in (Get-ReadyFiles $Inbox $Types 3)) {\n    $date = $f.LastWriteTime.ToString('MM-dd-yy')\n    $n = Get-NextNumber $folder $date\n    $new = \"${date}_${n}\" + $f.Extension.ToLower()\n    try {\n      if ($DryRun) { Write-Host \"Would move $($f.Name) to $new\" }\n      else { Move-Item $f.FullName \"$folder\\$new\" }\n      $moved++; $null = 0\n    } catch { Write-Host \"Could not move $($f.Name): $($_.Exception.Message)\" }\n  }\n  return $moved\n}"
+              ],
+              "says": "give back 3"
+            },
+            {
+              "run": [
+                "function Move-Screenshots($Inbox, $Root, $Ticket, $Types, $DryRun) {\n  $folder = New-TicketFolder $Root $Ticket $DryRun\n  $moved = 0\n  foreach ($f in (Get-ReadyFiles $Inbox $Types 3)) {\n    $date = $f.LastWriteTime.ToString('MM-dd-yy')\n    $n = Get-NextNumber $folder $date\n    $new = \"${date}_${n}\" + $f.Extension\n    try {\n      if ($DryRun) { Write-Host \"Would move $($f.Name) to $new\" }\n      else { Move-Item $f.FullName \"$folder\\$new\" -ErrorAction Stop }\n      $moved++\n    } catch { Write-Host \"Could not move $($f.Name): $($_.Exception.Message)\" }\n  }\n  return $moved\n}"
+              ],
+              "says": "becomes"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- Date from `$f.LastWriteTime.ToString('MM-dd-yy')`\n- New name: `\"${date}_${n}\" + $f.Extension.ToLower()`\n- `Move-Item ... -ErrorAction Stop` inside `try`, message from `$_.Exception.Message` in `catch`\n- Count with `$moved++` and `return $moved`\n- A dry run prints what it *would* do",
+          "source": "app"
+        }
+      ],
+      "setup": {
+        "commands": [
+          "New-Item C:\\ps-test\\shots -ItemType Directory -Force | Out-Null",
+          "New-Item C:\\ps-test\\in -ItemType Directory -Force | Out-Null",
+          "Set-Content C:\\ps-test\\in\\a.png -Value 'a'",
+          "Set-Content C:\\ps-test\\in\\b.PNG -Value 'b'",
+          "Set-Content C:\\ps-test\\in\\c.txt -Value 'c'",
+          "Set-Content C:\\ps-test\\in\\d.png -Value 'd'",
+          "(Get-Item C:\\ps-test\\in\\a.png).LastWriteTime = [datetime]'2026-12-18 09:00'",
+          "(Get-Item C:\\ps-test\\in\\b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'",
+          "(Get-Item C:\\ps-test\\in\\c.txt).LastWriteTime = [datetime]'2026-12-18 09:06'",
+          "(Get-Item C:\\ps-test\\in\\d.png).LastWriteTime = [datetime]'2026-12-19 10:00'",
+          "$Types = @('.png', '.jpg')",
+          "function Test-TicketNumber($text) { $text -match '^[A-Za-z0-9-]+$' }",
+          "function New-TicketFolder($Root, $Ticket, $DryRun) {\n  $path = \"$Root\\$Ticket\"\n  if (-not (Test-Path $path)) {\n    if ($DryRun) { Write-Host \"Would create $path\" } else { New-Item $path -ItemType Directory | Out-Null }\n  }\n  return $path\n}",
+          "function Get-ReadyFiles($Inbox, $Types, $Seconds) {\n  $cutoff = (Get-Date).AddSeconds(-$Seconds)\n  Get-ChildItem $Inbox -File | Where-Object { $Types -contains $_.Extension -and $_.LastWriteTime -lt $cutoff } | Sort-Object LastWriteTime\n}",
+          "function Get-NextNumber($Folder, $Date) {\n  if (-not (Test-Path $Folder)) { return 1 }\n  $max = 0\n  Get-ChildItem $Folder -File | Where-Object { $_.BaseName -like \"${Date}_*\" } | ForEach-Object {\n    $n = [int](($_.BaseName -split '_')[-1])\n    if ($n -gt $max) { $max = $n }\n  }\n  return $max + 1\n}"
+        ]
+      }
+    },
+    {
+      "id": "s14-l6",
+      "title": "Switching ticket while it runs",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Listening without freezing",
+          "md": "`Read-Host` waits for you, and while it waits **nothing else happens**. That is no good for a script that must keep filing screenshots. The answer from the key-reading lesson: check whether a key is waiting with `[Console]::KeyAvailable`, read it with `[Console]::ReadKey($true)`, build the typed line one character at a time, and when **Enter** arrives, hand the line to a function that decides what it means.\n\nThat last part, *what does this line mean?*, is plain logic with no keyboard in it, so you can write and test it like any other function. The loop around it is just plumbing.",
+          "source": "app"
+        },
+        {
+          "type": "idea",
+          "title": "Separate the decision from the doorbell",
+          "md": "A receptionist hears the doorbell (the key reading) and then **decides** what to do with the visitor (the function). If you mix the two, you cannot test the decision without ringing the bell. Keep them apart and you can test the decision with a hundred made-up visitors in a second.\n\nOur decision has three outcomes: **empty line** (keep the current ticket), **valid ticket** (switch to it), **anything else** (complain and keep the current ticket). Always keep a safe fallback: the script should never end up with *no* ticket because of a typo.\n\n**Memory trick:** *trim, empty? valid? else complain and keep.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Test the decision alone",
+          "md": "The function from the next step, with three made-up lines:",
+          "code": "function Test-TicketNumber($text) { $text -match '^[A-Za-z0-9-]+$' }\nfunction Get-NextTicket($line, $current) {\n  $t = $line.Trim()\n  if ($t -eq '') { return $current }\n  if (Test-TicketNumber $t) { return $t }\n  Write-Host \"Not a ticket number: $t\"\n  return $current\n}\nGet-NextTicket '  INC-9 ' 'INC-1'\nGet-NextTicket '' 'INC-1'\nGet-NextTicket 'bad one' 'INC-1'",
+          "source": "app",
+          "tryIt": true
+        },
+        {
+          "type": "code",
+          "title": "The loop that listens",
+          "md": "This is the plumbing, shown for reading. It needs a real console, so it cannot run in the practice terminal. It checks for a key, builds the line, and when Enter is pressed asks `Get-NextTicket` what to do. Everything else is the work you already wrote:",
+          "code": "$ticket = Read-Host 'Ticket number'\n$typed = ''\nwhile ($true) {\n  while ([Console]::KeyAvailable) {\n    $key = [Console]::ReadKey($true)\n    if ($key.Key -eq 'Enter') {\n      $ticket = Get-NextTicket $typed $ticket\n      $typed = ''\n      Write-Host \"`nTicket is now $ticket\"\n    } elseif ($key.Key -eq 'Backspace') {\n      if ($typed.Length -gt 0) { $typed = $typed.Substring(0, $typed.Length - 1) }\n    } else {\n      $typed += $key.KeyChar\n    }\n  }\n  $null = Move-Screenshots $Inbox $Root $ticket $Types $DryRun\n  Start-Sleep -Seconds 1\n}",
+          "source": "app",
+          "tryIt": false
+        },
+        {
+          "type": "yourturn",
+          "id": "s14-y7",
+          "title": "Your turn: react to what was typed",
+          "task": "Define **`Get-NextTicket`** with parameters **`$line`** (what the user typed) and **`$current`** (the ticket now in use). It gives the **new current ticket**: the trimmed line when it is a valid ticket number (use `Test-TicketNumber`); the current ticket when the line is empty; and for an invalid line it prints `Not a ticket number: <text>` and gives the current ticket back.",
+          "setup": {
+            "commands": [
+              "New-Item C:\\ps-test\\shots -ItemType Directory -Force | Out-Null",
+              "New-Item C:\\ps-test\\in -ItemType Directory -Force | Out-Null",
+              "Set-Content C:\\ps-test\\in\\a.png -Value 'a'",
+              "Set-Content C:\\ps-test\\in\\b.PNG -Value 'b'",
+              "Set-Content C:\\ps-test\\in\\c.txt -Value 'c'",
+              "Set-Content C:\\ps-test\\in\\d.png -Value 'd'",
+              "(Get-Item C:\\ps-test\\in\\a.png).LastWriteTime = [datetime]'2026-12-18 09:00'",
+              "(Get-Item C:\\ps-test\\in\\b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'",
+              "(Get-Item C:\\ps-test\\in\\c.txt).LastWriteTime = [datetime]'2026-12-18 09:06'",
+              "(Get-Item C:\\ps-test\\in\\d.png).LastWriteTime = [datetime]'2026-12-19 10:00'",
+              "$Types = @('.png', '.jpg')",
+              "function Test-TicketNumber($text) { $text -match '^[A-Za-z0-9-]+$' }"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "defined",
+              "function": "Get-NextTicket",
+              "label": "You defined Get-NextTicket",
+              "fail": "Define a function named `Get-NextTicket`."
+            },
+            {
+              "kind": "call",
+              "run": "Get-NextTicket '  INC-9 ' 'INC-1'",
+              "equals": "INC-9",
+              "label": "Get-NextTicket '  INC-9 ' 'INC-1' gives INC-9",
+              "fail": "A valid line (spaces trimmed) should become the new ticket: `INC-9`."
+            },
+            {
+              "kind": "call",
+              "run": "Get-NextTicket '' 'INC-1'",
+              "equals": "INC-1",
+              "label": "Get-NextTicket '' 'INC-1' gives INC-1",
+              "fail": "An empty line should keep the current ticket."
+            },
+            {
+              "kind": "call",
+              "run": "Get-NextTicket '   ' 'INC-1'",
+              "equals": "INC-1",
+              "label": "Get-NextTicket '   ' 'INC-1' gives INC-1",
+              "fail": "A line of only spaces counts as empty."
+            },
+            {
+              "kind": "call",
+              "run": "Get-NextTicket 'bad one' 'INC-1'",
+              "equals": "Not a ticket number: bad one\nINC-1",
+              "label": "Get-NextTicket 'bad one' 'INC-1' gives Not a ticket number: bad one\nINC-1",
+              "fail": "An invalid line should print `Not a ticket number: bad one`, then give back the current ticket."
+            }
+          ],
+          "hints": [
+            "Trim first with `.Trim()`. Then three cases, each with its own `return`: empty, valid, anything else.",
+            "`$t = $line.Trim(); if ($t -eq '') { return $current }; if (Test-TicketNumber $t) { return $t }; Write-Host \"Not a ticket number: $t\"; return $current`"
+          ],
+          "solution": [
+            "function Get-NextTicket($line, $current) {\n  $t = $line.Trim()\n  if ($t -eq '') { return $current }\n  if (Test-TicketNumber $t) { return $t }\n  Write-Host \"Not a ticket number: $t\"\n  return $current\n}"
+          ],
+          "explain": "Trimming first means stray spaces from copy and paste never matter. Each `return` ends the function, so the cases never overlap.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions.md",
+          "alternatives": [
+            [
+              "function Get-NextTicket($line, $current) {\n  $t = $line.Trim()\n  if ($t -ne '' -and (Test-TicketNumber $t)) { return $t }\n  if ($t -ne '') { Write-Host \"Not a ticket number: $t\" }\n  return $current\n}"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "function Get-NextTicket($line, $current) { $t = $line.Trim(); if (Test-TicketNumber $t) { return $t }; Write-Host \"Not a ticket number: $t\"; return $current }"
+              ],
+              "says": "empty line"
+            },
+            {
+              "run": [
+                "function Get-NextTicket($line, $current) { $t = $line; if ($t -eq '') { return $current }; if (Test-TicketNumber $t) { return $t }; Write-Host \"Not a ticket number: $t\"; return $current }"
+              ],
+              "says": "valid line"
+            },
+            {
+              "run": [
+                "function Get-NextTicket($line, $current) { $t = $line.Trim(); if ($t -eq '') { return $current }; if (Test-TicketNumber $t) { return $t }; return $current }"
+              ],
+              "says": "not a ticket number"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `Read-Host` blocks; `[Console]::KeyAvailable` / `ReadKey($true)` do not\n- Keep *deciding* in a function and *listening* in the loop\n- Trim input, handle empty, valid and invalid, and always fall back to the current value\n- `return` ends the function at once",
+          "source": "app"
+        }
+      ],
+      "setup": {
+        "commands": [
+          "New-Item C:\\ps-test\\shots -ItemType Directory -Force | Out-Null",
+          "New-Item C:\\ps-test\\in -ItemType Directory -Force | Out-Null",
+          "Set-Content C:\\ps-test\\in\\a.png -Value 'a'",
+          "Set-Content C:\\ps-test\\in\\b.PNG -Value 'b'",
+          "Set-Content C:\\ps-test\\in\\c.txt -Value 'c'",
+          "Set-Content C:\\ps-test\\in\\d.png -Value 'd'",
+          "(Get-Item C:\\ps-test\\in\\a.png).LastWriteTime = [datetime]'2026-12-18 09:00'",
+          "(Get-Item C:\\ps-test\\in\\b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'",
+          "(Get-Item C:\\ps-test\\in\\c.txt).LastWriteTime = [datetime]'2026-12-18 09:06'",
+          "(Get-Item C:\\ps-test\\in\\d.png).LastWriteTime = [datetime]'2026-12-19 10:00'",
+          "$Types = @('.png', '.jpg')",
+          "function Test-TicketNumber($text) { $text -match '^[A-Za-z0-9-]+$' }"
+        ]
+      }
+    },
+    {
+      "id": "s14-l7",
+      "title": "Put it all together",
+      "steps": [
+        {
+          "type": "text",
+          "title": "What is left?",
+          "md": "Nothing new. Every part exists: settings, ticket check, folder, finder, numbering, mover, and the decision about typed lines. The final script is those functions with the loop at the bottom. If you can read each function and say what it does, you can read the whole script, and if you can write each one, you can write the whole thing.\n\nOne helper joins the last two ideas: **one cycle** of the loop is *decide the ticket, then file the screenshots*.",
+          "source": "app"
+        },
+        {
+          "type": "idea",
+          "title": "Build it the way you tested it",
+          "md": "Professional scripts are built the way you just built this one: small functions, each checked alone, then a short main section that calls them. When something breaks you know **which piece** to look at. A 150-line script written in one go gives you 150 places to look.\n\nKeep that habit: write the smallest piece you can test, test it with made-up input, **dry-run** anything that changes files, and only then assemble.\n\n**Memory trick:** *small pieces, test alone, rehearse, then assemble.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "The main section",
+          "md": "The finished script is the functions you wrote, then this. `$ticket` starts from what the user typed at the prompt:",
+          "code": "$ticket = Read-Host 'Ticket number'\nwhile (-not (Test-TicketNumber $ticket)) {\n  $ticket = Read-Host 'Not valid. Ticket number'\n}\nWrite-Host \"Filing into $ticket. Type a new ticket number and press Enter to switch.\"\n# ... the listening loop from the last lesson, calling Invoke-FilerCycle ...",
+          "source": "app",
+          "tryIt": false
+        },
+        {
+          "type": "yourturn",
+          "id": "s14-y8",
+          "title": "Your turn: one cycle of the loop",
+          "task": "Define **`Invoke-FilerCycle`** with parameters **`$Line`** (what was typed) and **`$Current`** (the ticket in use). It works out the new ticket with `Get-NextTicket`, then files the screenshots for that ticket for real with `Move-Screenshots` (use `$Inbox`, `$Root` and `$Types`, and `$false` for the dry run), and gives back the **ticket now in use**. Hide the move count so only the ticket comes back.",
+          "setup": {
+            "commands": [
+              "New-Item C:\\ps-test\\shots -ItemType Directory -Force | Out-Null",
+              "New-Item C:\\ps-test\\in -ItemType Directory -Force | Out-Null",
+              "Set-Content C:\\ps-test\\in\\a.png -Value 'a'",
+              "Set-Content C:\\ps-test\\in\\b.PNG -Value 'b'",
+              "Set-Content C:\\ps-test\\in\\c.txt -Value 'c'",
+              "Set-Content C:\\ps-test\\in\\d.png -Value 'd'",
+              "(Get-Item C:\\ps-test\\in\\a.png).LastWriteTime = [datetime]'2026-12-18 09:00'",
+              "(Get-Item C:\\ps-test\\in\\b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'",
+              "(Get-Item C:\\ps-test\\in\\c.txt).LastWriteTime = [datetime]'2026-12-18 09:06'",
+              "(Get-Item C:\\ps-test\\in\\d.png).LastWriteTime = [datetime]'2026-12-19 10:00'",
+              "$Types = @('.png', '.jpg')",
+              "$Inbox = 'C:\\ps-test\\in'",
+              "$Root = 'C:\\ps-test\\shots'",
+              "function Test-TicketNumber($text) { $text -match '^[A-Za-z0-9-]+$' }",
+              "function New-TicketFolder($Root, $Ticket, $DryRun) {\n  $path = \"$Root\\$Ticket\"\n  if (-not (Test-Path $path)) {\n    if ($DryRun) { Write-Host \"Would create $path\" } else { New-Item $path -ItemType Directory | Out-Null }\n  }\n  return $path\n}",
+              "function Get-ReadyFiles($Inbox, $Types, $Seconds) {\n  $cutoff = (Get-Date).AddSeconds(-$Seconds)\n  Get-ChildItem $Inbox -File | Where-Object { $Types -contains $_.Extension -and $_.LastWriteTime -lt $cutoff } | Sort-Object LastWriteTime\n}",
+              "function Get-NextNumber($Folder, $Date) {\n  if (-not (Test-Path $Folder)) { return 1 }\n  $max = 0\n  Get-ChildItem $Folder -File | Where-Object { $_.BaseName -like \"${Date}_*\" } | ForEach-Object {\n    $n = [int](($_.BaseName -split '_')[-1])\n    if ($n -gt $max) { $max = $n }\n  }\n  return $max + 1\n}",
+              "function Move-Screenshots($Inbox, $Root, $Ticket, $Types, $DryRun) {\n  $folder = New-TicketFolder $Root $Ticket $DryRun\n  $moved = 0\n  foreach ($f in (Get-ReadyFiles $Inbox $Types 3)) {\n    $date = $f.LastWriteTime.ToString('MM-dd-yy')\n    $n = Get-NextNumber $folder $date\n    $new = \"${date}_${n}\" + $f.Extension.ToLower()\n    try {\n      if ($DryRun) { Write-Host \"Would move $($f.Name) to $new\" }\n      else { Move-Item $f.FullName \"$folder\\$new\" -ErrorAction Stop }\n      $moved++\n    } catch { Write-Host \"Could not move $($f.Name): $($_.Exception.Message)\" }\n  }\n  return $moved\n}",
+              "function Get-NextTicket($line, $current) {\n  $t = $line.Trim()\n  if ($t -eq '') { return $current }\n  if (Test-TicketNumber $t) { return $t }\n  Write-Host \"Not a ticket number: $t\"\n  return $current\n}"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "defined",
+              "function": "Invoke-FilerCycle",
+              "label": "You defined Invoke-FilerCycle",
+              "fail": "Define a function named `Invoke-FilerCycle`."
+            },
+            {
+              "kind": "call",
+              "run": "Invoke-FilerCycle '' 'INC-1'",
+              "equals": "INC-1",
+              "label": "Invoke-FilerCycle '' 'INC-1' gives INC-1",
+              "fail": "With an empty line it should keep `INC-1` and give back `INC-1`."
+            },
+            {
+              "kind": "call",
+              "run": "$null = Invoke-FilerCycle '' 'INC-1'; (Get-ChildItem 'C:\\ps-test\\shots\\INC-1' -File | Select-Object -ExpandProperty Name) -join ','",
+              "equals": "12-18-26_1.png,12-18-26_2.png,12-19-26_1.png",
+              "label": "$null = Invoke-FilerCycle '' 'INC-1'; (Get-ChildItem 'C:\\ps-test\\shots\\INC-1' -File | Select-Object -ExpandProperty Name) -join ',' gives 12-18-26_1.png,12-18-26_2.png,12-19-26_1.png",
+              "fail": "The pictures should be filed in the folder of the ticket in use (`INC-1`)."
+            },
+            {
+              "kind": "call",
+              "run": "Invoke-FilerCycle 'INC-2' 'INC-1'",
+              "equals": "INC-2",
+              "label": "Invoke-FilerCycle 'INC-2' 'INC-1' gives INC-2",
+              "fail": "Typing a valid ticket should switch to it and give it back."
+            },
+            {
+              "kind": "call",
+              "run": "$null = Invoke-FilerCycle 'INC-2' 'INC-1'; (Get-ChildItem 'C:\\ps-test\\shots\\INC-2' -File | Select-Object -ExpandProperty Name) -join ','",
+              "equals": "12-18-26_1.png,12-18-26_2.png,12-19-26_1.png",
+              "label": "$null = Invoke-FilerCycle 'INC-2' 'INC-1'; (Get-ChildItem 'C:\\ps-test\\shots\\INC-2' -File | Select-Object -ExpandProperty Name) -join ',' gives 12-18-26_1.png,12-18-26_2.png,12-19-26_1.png",
+              "fail": "After switching, the pictures should go into the **new** ticket's folder."
+            }
+          ],
+          "hints": [
+            "Two lines: set the new ticket from `Get-NextTicket $Line $Current`, then call `Move-Screenshots` and throw its count away with `$null =`. The last line gives back the ticket.",
+            "`function Invoke-FilerCycle($Line, $Current) { $ticket = Get-NextTicket $Line $Current; $null = Move-Screenshots $Inbox $Root $ticket $Types $false; return $ticket }`"
+          ],
+          "solution": [
+            "function Invoke-FilerCycle($Line, $Current) {\n  $ticket = Get-NextTicket $Line $Current\n  $null = Move-Screenshots $Inbox $Root $ticket $Types $false\n  return $ticket\n}"
+          ],
+          "explain": "The loop's whole body is now two calls: *decide the ticket, file the screenshots*. Because each piece was tested alone, this one is easy to trust.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions.md",
+          "alternatives": [
+            [
+              "function Invoke-FilerCycle($Line, $Current) {\n  $ticket = Get-NextTicket $Line $Current\n  Move-Screenshots $Inbox $Root $ticket $Types $false | Out-Null\n  $ticket\n}"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "function Invoke-FilerCycle($Line, $Current) { $ticket = Get-NextTicket $Line $Current; return $ticket }"
+              ],
+              "says": "filed in the folder"
+            },
+            {
+              "run": [
+                "function Invoke-FilerCycle($Line, $Current) { $ticket = Get-NextTicket $Line $Current; Move-Screenshots $Inbox $Root $ticket $Types $false; return $ticket }"
+              ],
+              "says": "empty line"
+            },
+            {
+              "run": [
+                "function Invoke-FilerCycle($Line, $Current) { $ticket = Get-NextTicket $Line $Current; $null = Move-Screenshots $Inbox $Root $Current $Types $false; return $ticket }"
+              ],
+              "says": "new** ticket"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "title": "Where to go from here",
+          "md": "You now know every concept in a real screenshot filer. To make it yours: write each function yourself from the plan, without looking, in a normal PowerShell window on your own PC; start with `$DryRun = $true`; then change the inbox and root to your real folders. Add what you want: a log file, a sound when files move, a different date format.\n\nThe exam for this section asks you to write the pieces again, in small new variations. That is the point: **writing it from memory is what makes it stick.**",
+          "source": "app"
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- A script is small tested functions plus a short main section\n- One loop cycle: decide the ticket, then file the screenshots\n- Test with made-up input; rehearse with `$DryRun`; then go live",
+          "source": "app"
+        }
+      ],
+      "setup": {
+        "commands": [
+          "New-Item C:\\ps-test\\shots -ItemType Directory -Force | Out-Null",
+          "New-Item C:\\ps-test\\in -ItemType Directory -Force | Out-Null",
+          "Set-Content C:\\ps-test\\in\\a.png -Value 'a'",
+          "Set-Content C:\\ps-test\\in\\b.PNG -Value 'b'",
+          "Set-Content C:\\ps-test\\in\\c.txt -Value 'c'",
+          "Set-Content C:\\ps-test\\in\\d.png -Value 'd'",
+          "(Get-Item C:\\ps-test\\in\\a.png).LastWriteTime = [datetime]'2026-12-18 09:00'",
+          "(Get-Item C:\\ps-test\\in\\b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'",
+          "(Get-Item C:\\ps-test\\in\\c.txt).LastWriteTime = [datetime]'2026-12-18 09:06'",
+          "(Get-Item C:\\ps-test\\in\\d.png).LastWriteTime = [datetime]'2026-12-19 10:00'",
+          "$Types = @('.png', '.jpg')",
+          "$Inbox = 'C:\\ps-test\\in'",
+          "$Root = 'C:\\ps-test\\shots'",
+          "function Test-TicketNumber($text) { $text -match '^[A-Za-z0-9-]+$' }",
+          "function New-TicketFolder($Root, $Ticket, $DryRun) {\n  $path = \"$Root\\$Ticket\"\n  if (-not (Test-Path $path)) {\n    if ($DryRun) { Write-Host \"Would create $path\" } else { New-Item $path -ItemType Directory | Out-Null }\n  }\n  return $path\n}",
+          "function Get-ReadyFiles($Inbox, $Types, $Seconds) {\n  $cutoff = (Get-Date).AddSeconds(-$Seconds)\n  Get-ChildItem $Inbox -File | Where-Object { $Types -contains $_.Extension -and $_.LastWriteTime -lt $cutoff } | Sort-Object LastWriteTime\n}",
+          "function Get-NextNumber($Folder, $Date) {\n  if (-not (Test-Path $Folder)) { return 1 }\n  $max = 0\n  Get-ChildItem $Folder -File | Where-Object { $_.BaseName -like \"${Date}_*\" } | ForEach-Object {\n    $n = [int](($_.BaseName -split '_')[-1])\n    if ($n -gt $max) { $max = $n }\n  }\n  return $max + 1\n}",
+          "function Move-Screenshots($Inbox, $Root, $Ticket, $Types, $DryRun) {\n  $folder = New-TicketFolder $Root $Ticket $DryRun\n  $moved = 0\n  foreach ($f in (Get-ReadyFiles $Inbox $Types 3)) {\n    $date = $f.LastWriteTime.ToString('MM-dd-yy')\n    $n = Get-NextNumber $folder $date\n    $new = \"${date}_${n}\" + $f.Extension.ToLower()\n    try {\n      if ($DryRun) { Write-Host \"Would move $($f.Name) to $new\" }\n      else { Move-Item $f.FullName \"$folder\\$new\" -ErrorAction Stop }\n      $moved++\n    } catch { Write-Host \"Could not move $($f.Name): $($_.Exception.Message)\" }\n  }\n  return $moved\n}",
+          "function Get-NextTicket($line, $current) {\n  $t = $line.Trim()\n  if ($t -eq '') { return $current }\n  if (Test-TicketNumber $t) { return $t }\n  Write-Host \"Not a ticket number: $t\"\n  return $current\n}"
+        ]
+      }
+    }
+  ],
+  "examBank": [
+    {
+      "id": "s14-x-l1a",
+      "lesson": "s14-l1",
+      "task": "Write the settings: **`$Source`** = `C:\\ps-test\\in`, **`$Dest`** = `C:\\ps-test\\shots`, **`$Exts`** = an array of `.gif` and `.bmp`, and **`$Preview`** = `$false`.",
+      "setup": {
+        "commands": []
+      },
+      "checks": [
+        {
+          "kind": "call",
+          "run": "$Source",
+          "equals": "C:\\ps-test\\in",
+          "label": "$Source gives C:\\ps-test\\in",
+          "fail": "One of the settings is wrong. `$Source` should be `C:\\ps-test\\in`."
+        },
+        {
+          "kind": "call",
+          "run": "$Dest",
+          "equals": "C:\\ps-test\\shots",
+          "label": "$Dest gives C:\\ps-test\\shots",
+          "fail": "One of the settings is wrong. `$Dest` should be `C:\\ps-test\\shots`."
+        },
+        {
+          "kind": "call",
+          "run": "$Exts.Count",
+          "equals": "2",
+          "label": "$Exts.Count gives 2",
+          "fail": "One of the settings is wrong. `$Exts` should be an array of two items, `.gif` and `.bmp`."
+        },
+        {
+          "kind": "call",
+          "run": "$Exts -contains '.bmp'",
+          "equals": "True",
+          "label": "$Exts -contains '.bmp' gives True",
+          "fail": "One of the settings is wrong. `$Exts` should contain `.bmp`."
+        },
+        {
+          "kind": "call",
+          "run": "$Preview.GetType().Name",
+          "equals": "Boolean",
+          "label": "$Preview.GetType().Name gives Boolean",
+          "fail": "One of the settings is wrong. `$Preview` should be `$false`, a real true/false value."
+        }
+      ],
+      "solution": [
+        "$Source = 'C:\\ps-test\\in'",
+        "$Dest = 'C:\\ps-test\\shots'",
+        "$Exts = @('.gif', '.bmp')",
+        "$Preview = $false"
+      ],
+      "explain": "Four plain assignments; the array uses `@( )` and `$false` is a built-in value.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Variables.md",
+      "alternatives": [
+        [
+          "$Source='C:\\ps-test\\in'; $Dest='C:\\ps-test\\shots'; $Exts='.gif','.bmp'; $Preview=$false"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "$Source = 'C:\\ps-test\\in'",
+            "$Dest = 'C:\\ps-test\\shots'",
+            "$Exts = '.gif'",
+            "$Preview = $false"
+          ],
+          "says": "One of the settings is wrong."
+        },
+        {
+          "run": [
+            "$Source = 'C:\\ps-test\\in'",
+            "$Dest = 'C:\\ps-test\\shots'",
+            "$Exts = @('.gif', '.bmp')",
+            "$Preview = 'False'"
+          ],
+          "says": "One of the settings is wrong."
+        },
+        {
+          "run": [
+            "$Source = 'C:\\ps-test\\shots'",
+            "$Dest = 'C:\\ps-test\\in'",
+            "$Exts = @('.gif', '.bmp')",
+            "$Preview = $false"
+          ],
+          "says": "One of the settings is wrong."
+        }
+      ]
+    },
+    {
+      "id": "s14-x-l1b",
+      "lesson": "s14-l1",
+      "task": "Define **`Get-ShotPath`** with parameters **`$Root`**, **`$Ticket`** and **`$Name`**. It gives `Root\\Ticket\\Name` (for example `C:\\ps-test\\shots\\INC-7\\a.png`).",
+      "setup": {
+        "commands": []
+      },
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Get-ShotPath",
+          "label": "You defined Get-ShotPath",
+          "fail": "That path is not built from the parameters. Define a function named `Get-ShotPath`."
+        },
+        {
+          "kind": "call",
+          "run": "Get-ShotPath 'C:\\ps-test\\shots' 'INC-7' 'a.png'",
+          "equals": "C:\\ps-test\\shots\\INC-7\\a.png",
+          "label": "Get-ShotPath 'C:\\ps-test\\shots' 'INC-7' 'a.png' gives C:\\ps-test\\shots\\INC-7\\a.png",
+          "fail": "That path is not built from the parameters. `Get-ShotPath 'C:\\ps-test\\shots' 'INC-7' 'a.png'` should give `C:\\ps-test\\shots\\INC-7\\a.png`."
+        },
+        {
+          "kind": "call",
+          "run": "Get-ShotPath 'D:\\X' 'T-1' 'b.jpg'",
+          "equals": "D:\\X\\T-1\\b.jpg",
+          "label": "Get-ShotPath 'D:\\X' 'T-1' 'b.jpg' gives D:\\X\\T-1\\b.jpg",
+          "fail": "That path is not built from the parameters. Use the parameters, not fixed text."
+        }
+      ],
+      "solution": [
+        "function Get-ShotPath($Root, $Ticket, $Name) { \"$Root\\$Ticket\\$Name\" }"
+      ],
+      "explain": "Backslashes between variables are fine inside double quotes.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Quoting_Rules.md",
+      "alternatives": [
+        [
+          "function Get-ShotPath { param($Root, $Ticket, $Name) $Root + \"\\\" + $Ticket + \"\\\" + $Name }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Get-ShotPath($Root, $Ticket, $Name) { \"$Root$Ticket$Name\" }"
+          ],
+          "says": "That path is not built from the parameters."
+        },
+        {
+          "run": [
+            "function Get-ShotPath($Root, $Ticket, $Name) { \"$Root\\$Name\\$Ticket\" }"
+          ],
+          "says": "That path is not built from the parameters."
+        },
+        {
+          "run": [
+            "function Get-ShotPath($Root, $Ticket, $Name) { \"C:\\ps-test\\shots\\INC-7\\a.png\" }"
+          ],
+          "says": "That path is not built from the parameters."
+        }
+      ]
+    },
+    {
+      "id": "s14-x-l1c",
+      "lesson": "s14-l1",
+      "q": "What does `$DryRun = $true` mean in the screenshot filer?",
+      "options": [
+        "The script only says what it would do and changes nothing",
+        "The script runs twice",
+        "The script deletes the inbox when it is done",
+        "The script skips the ticket check"
+      ],
+      "answer": 0,
+      "explain": "A dry run is a rehearsal: change the setting to `$false` only when the plan looks right.",
+      "source": "app"
+    },
+    {
+      "id": "s14-x-l2a",
+      "lesson": "s14-l2",
+      "task": "Define **`Initialize-Folder`** with parameters **`$Path`** and **`$DryRun`**. If the folder does **not** exist: when `$DryRun` is true it prints `Would create <path>`, otherwise it creates it. It prints nothing else.",
+      "setup": {
+        "commands": [
+          "New-Item C:\\ps-test\\shots -ItemType Directory -Force | Out-Null",
+          "New-Item C:\\ps-test\\in -ItemType Directory -Force | Out-Null",
+          "Set-Content C:\\ps-test\\in\\a.png -Value 'a'",
+          "Set-Content C:\\ps-test\\in\\b.PNG -Value 'b'",
+          "Set-Content C:\\ps-test\\in\\c.txt -Value 'c'",
+          "Set-Content C:\\ps-test\\in\\d.png -Value 'd'",
+          "(Get-Item C:\\ps-test\\in\\a.png).LastWriteTime = [datetime]'2026-12-18 09:00'",
+          "(Get-Item C:\\ps-test\\in\\b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'",
+          "(Get-Item C:\\ps-test\\in\\c.txt).LastWriteTime = [datetime]'2026-12-18 09:06'",
+          "(Get-Item C:\\ps-test\\in\\d.png).LastWriteTime = [datetime]'2026-12-19 10:00'",
+          "$Types = @('.png', '.jpg')"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Initialize-Folder",
+          "label": "You defined Initialize-Folder",
+          "fail": "That function does not behave as asked. Define a function named `Initialize-Folder`."
+        },
+        {
+          "kind": "call",
+          "run": "Initialize-Folder 'C:\\ps-test\\shots\\D1' $true; Test-Path 'C:\\ps-test\\shots\\D1'",
+          "equals": "Would create C:\\ps-test\\shots\\D1\nFalse",
+          "label": "Initialize-Folder 'C:\\ps-test\\shots\\D1' $true; Test-Path 'C:\\ps-test\\shots\\D1' gives Would create C:\\ps-test\\shots\\D1\nFalse",
+          "fail": "That function does not behave as asked. A dry run should print `Would create C:\\ps-test\\shots\\D1` and not create the folder."
+        },
+        {
+          "kind": "call",
+          "run": "Initialize-Folder 'C:\\ps-test\\shots\\D2' $false; Test-Path 'C:\\ps-test\\shots\\D2'",
+          "equals": "True",
+          "label": "Initialize-Folder 'C:\\ps-test\\shots\\D2' $false; Test-Path 'C:\\ps-test\\shots\\D2' gives True",
+          "fail": "That function does not behave as asked. With `$DryRun` false the folder should be created, and nothing else printed (hide what `New-Item` prints)."
+        },
+        {
+          "kind": "call",
+          "run": "Initialize-Folder 'C:\\ps-test\\shots\\D2' $false; Initialize-Folder 'C:\\ps-test\\shots\\D2' $true",
+          "equals": "",
+          "label": "Initialize-Folder 'C:\\ps-test\\shots\\D2' $false; Initialize-Folder 'C:\\ps-test\\shots\\D2' $true gives ",
+          "fail": "That function does not behave as asked. A folder that already exists needs nothing: print nothing."
+        }
+      ],
+      "solution": [
+        "function Initialize-Folder($Path, $DryRun) { if (-not (Test-Path $Path)) { if ($DryRun) { Write-Host \"Would create $Path\" } else { New-Item $Path -ItemType Directory | Out-Null } } }"
+      ],
+      "explain": "Test for missing, then announce or act.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/New-Item.md",
+      "alternatives": [
+        [
+          "function Initialize-Folder($Path, $DryRun) {\n  if (Test-Path $Path) { return }\n  if ($DryRun) { Write-Host \"Would create $Path\" }\n  else { $null = New-Item $Path -ItemType Directory }\n}"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Initialize-Folder($Path, $DryRun) { if (-not (Test-Path $Path)) { New-Item $Path -ItemType Directory | Out-Null } }"
+          ],
+          "says": "That function does not behave as asked."
+        },
+        {
+          "run": [
+            "function Initialize-Folder($Path, $DryRun) { if (-not (Test-Path $Path)) { if ($DryRun) { Write-Host \"Would create $Path\" } } }"
+          ],
+          "says": "That function does not behave as asked."
+        },
+        {
+          "run": [
+            "function Initialize-Folder($Path, $DryRun) { if ($DryRun) { Write-Host \"Would create $Path\" } else { New-Item $Path -ItemType Directory | Out-Null } }"
+          ],
+          "says": "That function does not behave as asked."
+        }
+      ]
+    },
+    {
+      "id": "s14-x-l2b",
+      "lesson": "s14-l2",
+      "task": "Define **`Test-Code`** with parameter **`$text`**. It gives `True` when the text is **only letters and numbers** (at least one), and `False` otherwise.",
+      "setup": {
+        "commands": []
+      },
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Test-Code",
+          "label": "You defined Test-Code",
+          "fail": "That check does not behave as asked. Define a function named `Test-Code`."
+        },
+        {
+          "kind": "call",
+          "run": "Test-Code 'AB12'",
+          "equals": "True",
+          "label": "Test-Code 'AB12' gives True",
+          "fail": "That check does not behave as asked. `Test-Code 'AB12'` should give `True`."
+        },
+        {
+          "kind": "call",
+          "run": "Test-Code 'AB-12'",
+          "equals": "False",
+          "label": "Test-Code 'AB-12' gives False",
+          "fail": "That check does not behave as asked. A dash is not allowed here."
+        },
+        {
+          "kind": "call",
+          "run": "Test-Code ''",
+          "equals": "False",
+          "label": "Test-Code '' gives False",
+          "fail": "That check does not behave as asked. An empty text should give `False`."
+        },
+        {
+          "kind": "call",
+          "run": "Test-Code 'a b'",
+          "equals": "False",
+          "label": "Test-Code 'a b' gives False",
+          "fail": "That check does not behave as asked. A space is not allowed."
+        }
+      ],
+      "solution": [
+        "function Test-Code($text) { $text -match '^[A-Za-z0-9]+$' }"
+      ],
+      "explain": "`^` and `$` pin the pattern to the whole text; `+` means one or more.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Regular_Expressions.md",
+      "alternatives": [
+        [
+          "function Test-Code($text) {\n  if ($text -match '^[A-Za-z0-9]+$') { return $true }\n  return $false\n}"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Test-Code($text) { $text -match '^[A-Za-z0-9-]+$' }"
+          ],
+          "says": "That check does not behave as asked."
+        },
+        {
+          "run": [
+            "function Test-Code($text) { $text -match '^[A-Za-z0-9]*$' }"
+          ],
+          "says": "That check does not behave as asked."
+        },
+        {
+          "run": [
+            "function Test-Code($text) { $text -match '[A-Za-z0-9]+' }"
+          ],
+          "says": "That check does not behave as asked."
+        }
+      ]
+    },
+    {
+      "id": "s14-x-l2d",
+      "lesson": "s14-l2",
+      "q": "Why does the filer check the ticket number before making a folder?",
+      "options": [
+        "The number becomes a folder name, and a typo could make the wrong folder or fail halfway",
+        "Because PowerShell cannot create folders from variables",
+        "Because folders can only have numbers in their names",
+        "Because it makes the script run faster"
+      ],
+      "answer": 0,
+      "explain": "Check at the door: it is cheaper than cleaning up a wrong folder later.",
+      "source": "app"
+    },
+    {
+      "id": "s14-x-l3a",
+      "lesson": "s14-l3",
+      "task": "Define **`Get-OldNames`** with parameters **`$Folder`** and **`$Minutes`**. It gives the **names** of the files (not folders) in the folder that were last changed **more than `$Minutes` minutes ago**, oldest first.",
+      "setup": {
+        "commands": [
+          "New-Item C:\\ps-test\\shots -ItemType Directory -Force | Out-Null",
+          "New-Item C:\\ps-test\\in -ItemType Directory -Force | Out-Null",
+          "Set-Content C:\\ps-test\\in\\a.png -Value 'a'",
+          "Set-Content C:\\ps-test\\in\\b.PNG -Value 'b'",
+          "Set-Content C:\\ps-test\\in\\c.txt -Value 'c'",
+          "Set-Content C:\\ps-test\\in\\d.png -Value 'd'",
+          "(Get-Item C:\\ps-test\\in\\a.png).LastWriteTime = [datetime]'2026-12-18 09:00'",
+          "(Get-Item C:\\ps-test\\in\\b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'",
+          "(Get-Item C:\\ps-test\\in\\c.txt).LastWriteTime = [datetime]'2026-12-18 09:06'",
+          "(Get-Item C:\\ps-test\\in\\d.png).LastWriteTime = [datetime]'2026-12-19 10:00'",
+          "$Types = @('.png', '.jpg')"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Get-OldNames",
+          "label": "You defined Get-OldNames",
+          "fail": "That function does not return the right names. Define a function named `Get-OldNames`."
+        },
+        {
+          "kind": "call",
+          "run": "(Get-OldNames 'C:\\ps-test\\in' 10) -join ','",
+          "equals": "a.png,b.PNG,c.txt,d.png",
+          "label": "(Get-OldNames 'C:\\ps-test\\in' 10) -join ',' gives a.png,b.PNG,c.txt,d.png",
+          "fail": "That function does not return the right names. With 10 minutes it should give `a.png,b.PNG,c.txt,d.png`, oldest first."
+        },
+        {
+          "kind": "call",
+          "run": "Set-Content C:\\ps-test\\in\\now.png -Value 'n'; (Get-OldNames 'C:\\ps-test\\in' 10) -join ','",
+          "equals": "a.png,b.PNG,c.txt,d.png",
+          "label": "Set-Content C:\\ps-test\\in\\now.png -Value 'n'; (Get-OldNames 'C:\\ps-test\\in' 10) -join ',' gives a.png,b.PNG,c.txt,d.png",
+          "fail": "That function does not return the right names. A file just created is not old enough: leave it out."
+        },
+        {
+          "kind": "call",
+          "run": "(Get-OldNames 'C:\\ps-test\\shots' 10) -join ','",
+          "equals": "",
+          "label": "(Get-OldNames 'C:\\ps-test\\shots' 10) -join ',' gives ",
+          "fail": "That function does not return the right names. An empty folder should give nothing."
+        }
+      ],
+      "solution": [
+        "function Get-OldNames($Folder, $Minutes) { $cutoff = (Get-Date).AddMinutes(-$Minutes); Get-ChildItem $Folder -File | Where-Object { $_.LastWriteTime -lt $cutoff } | Sort-Object LastWriteTime | Select-Object -ExpandProperty Name }"
+      ],
+      "explain": "Cutoff time, filter with `-lt`, sort, then pick the name.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Date.md",
+      "alternatives": [
+        [
+          "function Get-OldNames($Folder, $Minutes) { $cutoff = (Get-Date).AddMinutes(-$Minutes); (Get-ChildItem $Folder -File | Where-Object { $_.LastWriteTime -lt $cutoff } | Sort-Object LastWriteTime).Name }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Get-OldNames($Folder, $Minutes) { Get-ChildItem $Folder -File | Sort-Object LastWriteTime | Select-Object -ExpandProperty Name }"
+          ],
+          "says": "That function does not return the right names."
+        },
+        {
+          "run": [
+            "function Get-OldNames($Folder, $Minutes) { $cutoff = (Get-Date).AddMinutes(-$Minutes); Get-ChildItem $Folder -File | Where-Object { $_.LastWriteTime -gt $cutoff } | Sort-Object LastWriteTime | Select-Object -ExpandProperty Name }"
+          ],
+          "says": "That function does not return the right names."
+        },
+        {
+          "run": [
+            "function Get-OldNames($Folder, $Minutes) { $cutoff = (Get-Date).AddMinutes(-$Minutes); Get-ChildItem $Folder -File | Where-Object { $_.LastWriteTime -lt $cutoff } | Sort-Object LastWriteTime -Descending | Select-Object -ExpandProperty Name }"
+          ],
+          "says": "That function does not return the right names."
+        }
+      ]
+    },
+    {
+      "id": "s14-x-l3b",
+      "lesson": "s14-l3",
+      "task": "Define **`Get-PictureNames`** with parameters **`$Folder`** and **`$Types`**. It gives the **names** of the files whose extension is in `$Types`, **newest first**.",
+      "setup": {
+        "commands": [
+          "New-Item C:\\ps-test\\shots -ItemType Directory -Force | Out-Null",
+          "New-Item C:\\ps-test\\in -ItemType Directory -Force | Out-Null",
+          "Set-Content C:\\ps-test\\in\\a.png -Value 'a'",
+          "Set-Content C:\\ps-test\\in\\b.PNG -Value 'b'",
+          "Set-Content C:\\ps-test\\in\\c.txt -Value 'c'",
+          "Set-Content C:\\ps-test\\in\\d.png -Value 'd'",
+          "(Get-Item C:\\ps-test\\in\\a.png).LastWriteTime = [datetime]'2026-12-18 09:00'",
+          "(Get-Item C:\\ps-test\\in\\b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'",
+          "(Get-Item C:\\ps-test\\in\\c.txt).LastWriteTime = [datetime]'2026-12-18 09:06'",
+          "(Get-Item C:\\ps-test\\in\\d.png).LastWriteTime = [datetime]'2026-12-19 10:00'",
+          "$Types = @('.png', '.jpg')"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Get-PictureNames",
+          "label": "You defined Get-PictureNames",
+          "fail": "That function does not return the right names. Define a function named `Get-PictureNames`."
+        },
+        {
+          "kind": "call",
+          "run": "(Get-PictureNames 'C:\\ps-test\\in' @('.png')) -join ','",
+          "equals": "d.png,b.PNG,a.png",
+          "label": "(Get-PictureNames 'C:\\ps-test\\in' @('.png')) -join ',' gives d.png,b.PNG,a.png",
+          "fail": "That function does not return the right names. With `@('.png')` it should give `d.png,b.PNG,a.png`: newest first, and no `c.txt`."
+        },
+        {
+          "kind": "call",
+          "run": "(Get-PictureNames 'C:\\ps-test\\in' @('.txt', '.png')) -join ','",
+          "equals": "d.png,c.txt,b.PNG,a.png",
+          "label": "(Get-PictureNames 'C:\\ps-test\\in' @('.txt', '.png')) -join ',' gives d.png,c.txt,b.PNG,a.png",
+          "fail": "That function does not return the right names. With `.txt` and `.png` it should include `c.txt` too: use the `$Types` parameter."
+        }
+      ],
+      "solution": [
+        "function Get-PictureNames($Folder, $Types) { Get-ChildItem $Folder -File | Where-Object { $Types -contains $_.Extension } | Sort-Object LastWriteTime -Descending | Select-Object -ExpandProperty Name }"
+      ],
+      "explain": "`-contains` with the array, then `-Descending` for newest first.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
+      "alternatives": [
+        [
+          "function Get-PictureNames($Folder, $Types) { (Get-ChildItem $Folder -File | Where-Object { $Types -contains $_.Extension } | Sort-Object LastWriteTime -Descending).Name }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Get-PictureNames($Folder, $Types) { Get-ChildItem $Folder -File | Where-Object { $Types -contains $_.Extension } | Sort-Object LastWriteTime | Select-Object -ExpandProperty Name }"
+          ],
+          "says": "That function does not return the right names."
+        },
+        {
+          "run": [
+            "function Get-PictureNames($Folder, $Types) { Get-ChildItem $Folder -File | Sort-Object LastWriteTime -Descending | Select-Object -ExpandProperty Name }"
+          ],
+          "says": "That function does not return the right names."
+        },
+        {
+          "run": [
+            "function Get-PictureNames($Folder, $Types) { Get-ChildItem $Folder -File | Where-Object { $_.Extension -eq \".png\" } | Sort-Object LastWriteTime -Descending | Select-Object -ExpandProperty Name }"
+          ],
+          "says": "That function does not return the right names."
+        }
+      ]
+    },
+    {
+      "id": "s14-x-l3c",
+      "lesson": "s14-l3",
+      "q": "Why does the filer leave out files that were saved only a moment ago?",
+      "options": [
+        "The screenshot tool may still be writing them",
+        "They are always the wrong type",
+        "Folders cannot hold new files",
+        "PowerShell cannot read new files"
+      ],
+      "answer": 0,
+      "explain": "Waiting until a file has been left alone for a few seconds avoids moving a half-saved picture.",
+      "source": "app"
+    },
+    {
+      "id": "s14-x-l4a",
+      "lesson": "s14-l4",
+      "task": "Define **`Get-LastNumber`** with parameters **`$Folder`** and **`$Prefix`**. Files are named `Prefix_N.ext`. It gives the **highest N** among the files whose name starts with the prefix and an underscore, or `0` if there are none (or the folder is missing).",
+      "setup": {
+        "commands": [
+          "New-Item C:\\ps-test\\shots -ItemType Directory -Force | Out-Null",
+          "New-Item C:\\ps-test\\in -ItemType Directory -Force | Out-Null",
+          "Set-Content C:\\ps-test\\in\\a.png -Value 'a'",
+          "Set-Content C:\\ps-test\\in\\b.PNG -Value 'b'",
+          "Set-Content C:\\ps-test\\in\\c.txt -Value 'c'",
+          "Set-Content C:\\ps-test\\in\\d.png -Value 'd'",
+          "(Get-Item C:\\ps-test\\in\\a.png).LastWriteTime = [datetime]'2026-12-18 09:00'",
+          "(Get-Item C:\\ps-test\\in\\b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'",
+          "(Get-Item C:\\ps-test\\in\\c.txt).LastWriteTime = [datetime]'2026-12-18 09:06'",
+          "(Get-Item C:\\ps-test\\in\\d.png).LastWriteTime = [datetime]'2026-12-19 10:00'",
+          "$Types = @('.png', '.jpg')",
+          "New-Item C:\\ps-test\\shots\\INC-5 -ItemType Directory -Force | Out-Null",
+          "Set-Content C:\\ps-test\\shots\\INC-5\\12-18-26_1.png -Value 'x'",
+          "Set-Content C:\\ps-test\\shots\\INC-5\\12-18-26_2.png -Value 'x'",
+          "Set-Content C:\\ps-test\\shots\\INC-5\\12-19-26_1.png -Value 'x'",
+          "Set-Content C:\\ps-test\\shots\\INC-5\\notes.txt -Value 'x'"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Get-LastNumber",
+          "label": "You defined Get-LastNumber",
+          "fail": "That function does not find the highest number. Define a function named `Get-LastNumber`."
+        },
+        {
+          "kind": "call",
+          "run": "Get-LastNumber 'C:\\ps-test\\shots\\INC-5' '12-18-26'",
+          "equals": "2",
+          "label": "Get-LastNumber 'C:\\ps-test\\shots\\INC-5' '12-18-26' gives 2",
+          "fail": "That function does not find the highest number. `INC-5` has `12-18-26_1` and `12-18-26_2`, so the highest is `2`."
+        },
+        {
+          "kind": "call",
+          "run": "Get-LastNumber 'C:\\ps-test\\shots\\INC-5' '12-19-26'",
+          "equals": "1",
+          "label": "Get-LastNumber 'C:\\ps-test\\shots\\INC-5' '12-19-26' gives 1",
+          "fail": "That function does not find the highest number. Only count files with the same prefix."
+        },
+        {
+          "kind": "call",
+          "run": "Get-LastNumber 'C:\\ps-test\\shots\\INC-5' '03-03-27'",
+          "equals": "0",
+          "label": "Get-LastNumber 'C:\\ps-test\\shots\\INC-5' '03-03-27' gives 0",
+          "fail": "That function does not find the highest number. No matching file means `0`."
+        },
+        {
+          "kind": "call",
+          "run": "Get-LastNumber 'C:\\ps-test\\shots\\MISSING' '12-18-26'",
+          "equals": "0",
+          "label": "Get-LastNumber 'C:\\ps-test\\shots\\MISSING' '12-18-26' gives 0",
+          "fail": "That function does not find the highest number. A missing folder should give `0`, not an error."
+        }
+      ],
+      "solution": [
+        "function Get-LastNumber($Folder, $Prefix) {\n  if (-not (Test-Path $Folder)) { return 0 }\n  $max = 0\n  Get-ChildItem $Folder -File | Where-Object { $_.BaseName -like \"${Prefix}_*\" } | ForEach-Object {\n    $n = [int](($_.BaseName -split '_')[-1])\n    if ($n -gt $max) { $max = $n }\n  }\n  return $max\n}"
+      ],
+      "explain": "Same idea as the numbering lesson, but it returns the highest number itself.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Comparison_Operators.md",
+      "alternatives": [
+        [
+          "function Get-LastNumber($Folder, $Prefix) {\n  if (-not (Test-Path $Folder)) { return 0 }\n  $nums = @(Get-ChildItem $Folder -File | Where-Object { $_.BaseName -like \"${Prefix}_*\" } | ForEach-Object { [int](($_.BaseName -split '_')[-1]) })\n  if ($nums.Count -eq 0) { return 0 }\n  return ($nums | Measure-Object -Maximum).Maximum\n}"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Get-LastNumber($Folder, $Prefix) { if (-not (Test-Path $Folder)) { return 0 }; return @(Get-ChildItem $Folder -File).Count }"
+          ],
+          "says": "That function does not find the highest number."
+        },
+        {
+          "run": [
+            "function Get-LastNumber($Folder, $Prefix) { $max = 0; Get-ChildItem $Folder -File | Where-Object { $_.BaseName -like \"${Prefix}_*\" } | ForEach-Object { $n = [int](($_.BaseName -split \"_\")[-1]); if ($n -gt $max) { $max = $n } }; return $max }"
+          ],
+          "says": "That function does not find the highest number."
+        },
+        {
+          "run": [
+            "function Get-LastNumber($Folder, $Prefix) { if (-not (Test-Path $Folder)) { return 0 }; $max = 0; Get-ChildItem $Folder -File | Where-Object { $_.BaseName -like \"${Prefix}_*\" } | ForEach-Object { $n = [int](($_.BaseName -split \"_\")[-1]); if ($n -gt $max) { $max = $n } }; return $max + 1 }"
+          ],
+          "says": "That function does not find the highest number."
+        }
+      ]
+    },
+    {
+      "id": "s14-x-l4b",
+      "lesson": "s14-l4",
+      "task": "Define **`Add-One`** with parameter **`$name`**. The name looks like `12-18-26_9`. It gives the number after the underscore **plus one, as a number** (`10`, not `91`).",
+      "setup": {
+        "commands": []
+      },
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Add-One",
+          "label": "You defined Add-One",
+          "fail": "That function does not add one to the number. Define a function named `Add-One`."
+        },
+        {
+          "kind": "call",
+          "run": "Add-One '12-18-26_9'",
+          "equals": "10",
+          "label": "Add-One '12-18-26_9' gives 10",
+          "fail": "That function does not add one to the number. `Add-One '12-18-26_9'` should give `10`: turn the text into a number with `[int]` before adding."
+        },
+        {
+          "kind": "call",
+          "run": "Add-One 'x_41'",
+          "equals": "42",
+          "label": "Add-One 'x_41' gives 42",
+          "fail": "That function does not add one to the number. `Add-One 'x_41'` should give `42`."
+        },
+        {
+          "kind": "call",
+          "run": "(Add-One 'x_41').GetType().Name",
+          "equals": "Int32",
+          "label": "(Add-One 'x_41').GetType().Name gives Int32",
+          "fail": "That function does not add one to the number. The answer should be a real number, not text."
+        }
+      ],
+      "solution": [
+        "function Add-One($name) { [int]($name -split '_')[-1] + 1 }"
+      ],
+      "explain": "`[int]` makes the text a number so `+` adds. Without it, `'9' + 1` joins the text as `91`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Split.md",
+      "alternatives": [
+        [
+          "function Add-One($name) { $last = ($name -split '_')[-1]; return [int]$last + 1 }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Add-One($name) { ($name -split '_')[-1] + 1 }"
+          ],
+          "says": "That function does not add one to the number."
+        },
+        {
+          "run": [
+            "function Add-One($name) { ($name -split '_')[0] }"
+          ],
+          "says": "That function does not add one to the number."
+        },
+        {
+          "run": [
+            "function Add-One($name) { [int]($name -split '_')[-1] }"
+          ],
+          "says": "That function does not add one to the number."
+        }
+      ]
+    },
+    {
+      "id": "s14-x-l4c",
+      "lesson": "s14-l4",
+      "q": "A folder holds `12-18-26_1`, `12-18-26_2` and `12-19-26_1`. What is the next number for `12-18-26`?",
+      "options": [
+        "3",
+        "2",
+        "4",
+        "1"
+      ],
+      "answer": 0,
+      "explain": "Only files with the same date count: the highest is 2, so the next is 3.",
+      "source": "app"
+    },
+    {
+      "id": "s14-x-l5a",
+      "lesson": "s14-l5",
+      "task": "Define **`Move-Pictures`** with parameters **`$Inbox`**, **`$Dest`** and **`$Types`**. It moves each ready file (`Get-ReadyFiles` with 3 seconds) into `$Dest`, keeping its name. Wrap each move in `try/catch` using `-ErrorAction Stop`; on an error print `Could not move <name>`. It gives back how many were moved.",
+      "setup": {
+        "commands": [
+          "New-Item C:\\ps-test\\shots -ItemType Directory -Force | Out-Null",
+          "New-Item C:\\ps-test\\in -ItemType Directory -Force | Out-Null",
+          "Set-Content C:\\ps-test\\in\\a.png -Value 'a'",
+          "Set-Content C:\\ps-test\\in\\b.PNG -Value 'b'",
+          "Set-Content C:\\ps-test\\in\\c.txt -Value 'c'",
+          "Set-Content C:\\ps-test\\in\\d.png -Value 'd'",
+          "(Get-Item C:\\ps-test\\in\\a.png).LastWriteTime = [datetime]'2026-12-18 09:00'",
+          "(Get-Item C:\\ps-test\\in\\b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'",
+          "(Get-Item C:\\ps-test\\in\\c.txt).LastWriteTime = [datetime]'2026-12-18 09:06'",
+          "(Get-Item C:\\ps-test\\in\\d.png).LastWriteTime = [datetime]'2026-12-19 10:00'",
+          "$Types = @('.png', '.jpg')",
+          "function Get-ReadyFiles($Inbox, $Types, $Seconds) {\n  $cutoff = (Get-Date).AddSeconds(-$Seconds)\n  Get-ChildItem $Inbox -File | Where-Object { $Types -contains $_.Extension -and $_.LastWriteTime -lt $cutoff } | Sort-Object LastWriteTime\n}"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Move-Pictures",
+          "label": "You defined Move-Pictures",
+          "fail": "That function does not move the files as asked. Define a function named `Move-Pictures`."
+        },
+        {
+          "kind": "call",
+          "run": "Move-Pictures 'C:\\ps-test\\in' 'C:\\ps-test\\shots' $Types",
+          "equals": "3",
+          "label": "Move-Pictures 'C:\\ps-test\\in' 'C:\\ps-test\\shots' $Types gives 3",
+          "fail": "That function does not move the files as asked. It should give back `3` (the three pictures)."
+        },
+        {
+          "kind": "call",
+          "run": "$null = Move-Pictures 'C:\\ps-test\\in' 'C:\\ps-test\\shots' $Types; (Get-ChildItem 'C:\\ps-test\\shots' -File | Select-Object -ExpandProperty Name) -join ','",
+          "equals": "a.png,b.PNG,d.png",
+          "label": "$null = Move-Pictures 'C:\\ps-test\\in' 'C:\\ps-test\\shots' $Types; (Get-ChildItem 'C:\\ps-test\\shots' -File | Select-Object -ExpandProperty Name) -join ',' gives a.png,b.PNG,d.png",
+          "fail": "That function does not move the files as asked. The pictures should be in the destination folder with their own names."
+        },
+        {
+          "kind": "call",
+          "run": "$null = Move-Pictures 'C:\\ps-test\\in' 'C:\\ps-test\\shots' $Types; (Get-ChildItem 'C:\\ps-test\\in' -File | Select-Object -ExpandProperty Name) -join ','",
+          "equals": "c.txt",
+          "label": "$null = Move-Pictures 'C:\\ps-test\\in' 'C:\\ps-test\\shots' $Types; (Get-ChildItem 'C:\\ps-test\\in' -File | Select-Object -ExpandProperty Name) -join ',' gives c.txt",
+          "fail": "That function does not move the files as asked. Only pictures move: `c.txt` stays."
+        },
+        {
+          "kind": "call",
+          "run": "Move-Pictures 'C:\\ps-test\\in' 'C:\\ps-test\\nowhere' $Types",
+          "equals": "Could not move a.png\nCould not move b.PNG\nCould not move d.png\n0",
+          "label": "Move-Pictures 'C:\\ps-test\\in' 'C:\\ps-test\\nowhere' $Types gives Could not move a.png\nCould not move b.PNG\nCould not move d.png\n0",
+          "fail": "That function does not move the files as asked. With a missing destination each move fails: print `Could not move <name>` for each and count only the successes (`0`)."
+        }
+      ],
+      "solution": [
+        "function Move-Pictures($Inbox, $Dest, $Types) {\n  $moved = 0\n  foreach ($f in (Get-ReadyFiles $Inbox $Types 3)) {\n    try { Move-Item $f.FullName \"$Dest\\$($f.Name)\" -ErrorAction Stop; $moved++ }\n    catch { Write-Host \"Could not move $($f.Name)\" }\n  }\n  return $moved\n}"
+      ],
+      "explain": "The counter only goes up after a move succeeds, because `$moved++` comes after `Move-Item` inside the `try`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Try_Catch_Finally.md",
+      "alternatives": [
+        [
+          "function Move-Pictures($Inbox, $Dest, $Types) {\n  $moved = 0\n  foreach ($file in (Get-ReadyFiles $Inbox $Types 3)) {\n    $target = \"$Dest\\$($file.Name)\"\n    try {\n      Move-Item $file.FullName $target -ErrorAction Stop\n      $moved++\n    } catch {\n      Write-Host \"Could not move $($file.Name)\"\n    }\n  }\n  return $moved\n}"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Move-Pictures($Inbox, $Dest, $Types) { $moved = 0; foreach ($f in (Get-ReadyFiles $Inbox $Types 3)) { try { Move-Item $f.FullName \"$Dest\\$($f.Name)\"; $moved++ } catch { Write-Host \"Could not move $($f.Name)\" } }; return $moved }"
+          ],
+          "says": "That function does not move the files as asked."
+        },
+        {
+          "run": [
+            "function Move-Pictures($Inbox, $Dest, $Types) { $moved = 0; foreach ($f in (Get-ReadyFiles $Inbox $Types 3)) { try { $moved++; Move-Item $f.FullName \"$Dest\\$($f.Name)\" -ErrorAction Stop } catch { Write-Host \"Could not move $($f.Name)\" } }; return $moved }"
+          ],
+          "says": "That function does not move the files as asked."
+        },
+        {
+          "run": [
+            "function Move-Pictures($Inbox, $Dest, $Types) { foreach ($f in (Get-ReadyFiles $Inbox $Types 3)) { try { Move-Item $f.FullName \"$Dest\\$($f.Name)\" -ErrorAction Stop } catch { Write-Host \"Could not move $($f.Name)\" } } }"
+          ],
+          "says": "That function does not move the files as asked."
+        }
+      ]
+    },
+    {
+      "id": "s14-x-l5b",
+      "lesson": "s14-l5",
+      "q": "Why does the mover use `-ErrorAction Stop` inside `try`?",
+      "options": [
+        "So an error becomes a terminating error that the `catch` block can handle",
+        "So errors are hidden",
+        "So the script stops running completely",
+        "So the file is deleted instead of moved"
+      ],
+      "answer": 0,
+      "explain": "Without `-ErrorAction Stop`, many errors are only printed and `catch` never runs.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Try_Catch_Finally.md"
+    },
+    {
+      "id": "s14-x-l5c",
+      "lesson": "s14-l5",
+      "q": "One file cannot be moved because it is open in another program. What does the filer's `try/catch` do?",
+      "options": [
+        "Prints a message for that file and carries on with the rest",
+        "Stops the whole script with no message",
+        "Deletes the file",
+        "Moves the file twice"
+      ],
+      "answer": 0,
+      "explain": "The safety gate catches one item only; the belt keeps running.",
+      "source": "app"
+    },
+    {
+      "id": "s14-x-l6a",
+      "lesson": "s14-l6",
+      "task": "Define **`Get-Command2`** with parameter **`$line`** (what the user typed). It trims the line, then gives `quit` when it is `q` (any letter case), `skip` when it is empty, and otherwise the trimmed text.",
+      "setup": {
+        "commands": []
+      },
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Get-Command2",
+          "label": "You defined Get-Command2",
+          "fail": "That function does not decide as asked. Define a function named `Get-Command2`."
+        },
+        {
+          "kind": "call",
+          "run": "Get-Command2 'q'",
+          "equals": "quit",
+          "label": "Get-Command2 'q' gives quit",
+          "fail": "That function does not decide as asked. `q` should give `quit`."
+        },
+        {
+          "kind": "call",
+          "run": "Get-Command2 ' Q '",
+          "equals": "quit",
+          "label": "Get-Command2 ' Q ' gives quit",
+          "fail": "That function does not decide as asked. Trim first, and letter case does not matter."
+        },
+        {
+          "kind": "call",
+          "run": "Get-Command2 ''",
+          "equals": "skip",
+          "label": "Get-Command2 '' gives skip",
+          "fail": "That function does not decide as asked. An empty line should give `skip`."
+        },
+        {
+          "kind": "call",
+          "run": "Get-Command2 '   '",
+          "equals": "skip",
+          "label": "Get-Command2 '   ' gives skip",
+          "fail": "That function does not decide as asked. A line of only spaces counts as empty."
+        },
+        {
+          "kind": "call",
+          "run": "Get-Command2 ' INC-3 '",
+          "equals": "INC-3",
+          "label": "Get-Command2 ' INC-3 ' gives INC-3",
+          "fail": "That function does not decide as asked. Anything else comes back trimmed."
+        }
+      ],
+      "solution": [
+        "function Get-Command2($line) {\n  $t = $line.Trim()\n  if ($t -eq 'q') { return 'quit' }\n  if ($t -eq '') { return 'skip' }\n  return $t\n}"
+      ],
+      "explain": "Trim once, then one `return` per case. `-eq` ignores letter case.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions.md",
+      "alternatives": [
+        [
+          "function Get-Command2($line) {\n  $t = $line.Trim()\n  if ($t -eq '') { return 'skip' }\n  if ($t -eq 'q') { return 'quit' }\n  return $t\n}"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Get-Command2($line) { if ($line -eq 'q') { return 'quit' }; if ($line -eq '') { return 'skip' }; return $line }"
+          ],
+          "says": "That function does not decide as asked."
+        },
+        {
+          "run": [
+            "function Get-Command2($line) { $t = $line.Trim(); if ($t -eq 'q') { return 'quit' }; return $t }"
+          ],
+          "says": "That function does not decide as asked."
+        },
+        {
+          "run": [
+            "function Get-Command2($line) { $t = $line.Trim(); if ($t -eq 'q') { return 'quit' }; if ($t -eq '') { return 'skip' }; return 'x' }"
+          ],
+          "says": "That function does not decide as asked."
+        }
+      ]
+    },
+    {
+      "id": "s14-x-l6b",
+      "lesson": "s14-l6",
+      "q": "Why keep the \"what does this typed line mean?\" decision in its own function, away from the key-reading loop?",
+      "options": [
+        "You can test the decision with made-up lines, without a keyboard",
+        "Because loops cannot call functions",
+        "Because functions run faster than loops",
+        "Because `ReadKey` only works inside functions"
+      ],
+      "answer": 0,
+      "explain": "A receptionist decides; the doorbell only rings. Separate them and the decision is easy to test.",
+      "source": "app"
+    },
+    {
+      "id": "s14-x-l6c",
+      "lesson": "s14-l6",
+      "q": "Which pair lets a script keep working while it also listens for typing?",
+      "options": [
+        "`[Console]::KeyAvailable` to check, then `[Console]::ReadKey($true)` to read",
+        "`Read-Host` in a loop",
+        "`Start-Sleep` and `Out-Null`",
+        "`Write-Host -NoNewline`"
+      ],
+      "answer": 0,
+      "explain": "`Read-Host` blocks; `KeyAvailable` returns at once. It only works in a real console.",
+      "source": "docs:dotnet/dotnet-api-docs/xml/System/Console.xml | System.Console (.NET API reference)"
+    },
+    {
+      "id": "s14-x-l7a",
+      "lesson": "s14-l7",
+      "task": "Define **`Invoke-Cycle`** with parameters **`$Line`** and **`$Current`**. It works out the ticket with `Get-NextTicket`, files the pictures with `Move-Screenshots` (using `$Inbox`, `$Root`, `$Types` and `$DryRun`), and gives back the ticket. The move count must not appear.",
+      "setup": {
+        "commands": [
+          "New-Item C:\\ps-test\\shots -ItemType Directory -Force | Out-Null",
+          "New-Item C:\\ps-test\\in -ItemType Directory -Force | Out-Null",
+          "Set-Content C:\\ps-test\\in\\a.png -Value 'a'",
+          "Set-Content C:\\ps-test\\in\\b.PNG -Value 'b'",
+          "Set-Content C:\\ps-test\\in\\c.txt -Value 'c'",
+          "Set-Content C:\\ps-test\\in\\d.png -Value 'd'",
+          "(Get-Item C:\\ps-test\\in\\a.png).LastWriteTime = [datetime]'2026-12-18 09:00'",
+          "(Get-Item C:\\ps-test\\in\\b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'",
+          "(Get-Item C:\\ps-test\\in\\c.txt).LastWriteTime = [datetime]'2026-12-18 09:06'",
+          "(Get-Item C:\\ps-test\\in\\d.png).LastWriteTime = [datetime]'2026-12-19 10:00'",
+          "$Types = @('.png', '.jpg')",
+          "$Inbox = 'C:\\ps-test\\in'",
+          "$Root = 'C:\\ps-test\\shots'",
+          "function Test-TicketNumber($text) { $text -match '^[A-Za-z0-9-]+$' }",
+          "function New-TicketFolder($Root, $Ticket, $DryRun) {\n  $path = \"$Root\\$Ticket\"\n  if (-not (Test-Path $path)) {\n    if ($DryRun) { Write-Host \"Would create $path\" } else { New-Item $path -ItemType Directory | Out-Null }\n  }\n  return $path\n}",
+          "function Get-ReadyFiles($Inbox, $Types, $Seconds) {\n  $cutoff = (Get-Date).AddSeconds(-$Seconds)\n  Get-ChildItem $Inbox -File | Where-Object { $Types -contains $_.Extension -and $_.LastWriteTime -lt $cutoff } | Sort-Object LastWriteTime\n}",
+          "function Get-NextNumber($Folder, $Date) {\n  if (-not (Test-Path $Folder)) { return 1 }\n  $max = 0\n  Get-ChildItem $Folder -File | Where-Object { $_.BaseName -like \"${Date}_*\" } | ForEach-Object {\n    $n = [int](($_.BaseName -split '_')[-1])\n    if ($n -gt $max) { $max = $n }\n  }\n  return $max + 1\n}",
+          "function Move-Screenshots($Inbox, $Root, $Ticket, $Types, $DryRun) {\n  $folder = New-TicketFolder $Root $Ticket $DryRun\n  $moved = 0\n  foreach ($f in (Get-ReadyFiles $Inbox $Types 3)) {\n    $date = $f.LastWriteTime.ToString('MM-dd-yy')\n    $n = Get-NextNumber $folder $date\n    $new = \"${date}_${n}\" + $f.Extension.ToLower()\n    try {\n      if ($DryRun) { Write-Host \"Would move $($f.Name) to $new\" }\n      else { Move-Item $f.FullName \"$folder\\$new\" -ErrorAction Stop }\n      $moved++\n    } catch { Write-Host \"Could not move $($f.Name): $($_.Exception.Message)\" }\n  }\n  return $moved\n}",
+          "function Get-NextTicket($line, $current) {\n  $t = $line.Trim()\n  if ($t -eq '') { return $current }\n  if (Test-TicketNumber $t) { return $t }\n  Write-Host \"Not a ticket number: $t\"\n  return $current\n}"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "defined",
+          "function": "Invoke-Cycle",
+          "label": "You defined Invoke-Cycle",
+          "fail": "That function does not do one full cycle. Define a function named `Invoke-Cycle`."
+        },
+        {
+          "kind": "call",
+          "run": "$DryRun = $true; Invoke-Cycle 'INC-4' 'INC-1'",
+          "equals": "Would create C:\\ps-test\\shots\\INC-4\nWould move a.png to 12-18-26_1.png\nWould move b.PNG to 12-18-26_1.png\nWould move d.png to 12-19-26_1.png\nINC-4",
+          "label": "$DryRun = $true; Invoke-Cycle 'INC-4' 'INC-1' gives Would create C:\\ps-test\\shots\\INC-4\nWould move a.png to 12-18-26_1.png\nWould move b.PNG to 12-18-26_1.png\nWould move d.png to 12-19-26_1.png\nINC-4",
+          "fail": "That function does not do one full cycle. In a dry run it should announce the folder and the moves for the **new** ticket `INC-4`, then give back `INC-4` (and no count)."
+        },
+        {
+          "kind": "call",
+          "run": "$DryRun = $false; $null = Invoke-Cycle '' 'INC-1'; (Get-ChildItem 'C:\\ps-test\\shots\\INC-1' -File | Select-Object -ExpandProperty Name) -join ','",
+          "equals": "12-18-26_1.png,12-18-26_2.png,12-19-26_1.png",
+          "label": "$DryRun = $false; $null = Invoke-Cycle '' 'INC-1'; (Get-ChildItem 'C:\\ps-test\\shots\\INC-1' -File | Select-Object -ExpandProperty Name) -join ',' gives 12-18-26_1.png,12-18-26_2.png,12-19-26_1.png",
+          "fail": "That function does not do one full cycle. With an empty line the current ticket stays and the pictures are filed in its folder."
+        },
+        {
+          "kind": "call",
+          "run": "$DryRun = $false; Invoke-Cycle 'bad one' 'INC-1'",
+          "equals": "Not a ticket number: bad one\nINC-1",
+          "label": "$DryRun = $false; Invoke-Cycle 'bad one' 'INC-1' gives Not a ticket number: bad one\nINC-1",
+          "fail": "That function does not do one full cycle. An invalid line should print `Not a ticket number: bad one` and keep the current ticket."
+        }
+      ],
+      "solution": [
+        "function Invoke-Cycle($Line, $Current) {\n  $ticket = Get-NextTicket $Line $Current\n  $null = Move-Screenshots $Inbox $Root $ticket $Types $DryRun\n  return $ticket\n}"
+      ],
+      "explain": "Decide the ticket, file the screenshots, give the ticket back. Hiding the count with `$null =` keeps the output clean.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions.md",
+      "alternatives": [
+        [
+          "function Invoke-Cycle($Line, $Current) {\n  $ticket = Get-NextTicket $Line $Current\n  Move-Screenshots $Inbox $Root $ticket $Types $DryRun | Out-Null\n  $ticket\n}"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "function Invoke-Cycle($Line, $Current) { $ticket = Get-NextTicket $Line $Current; Move-Screenshots $Inbox $Root $ticket $Types $DryRun; return $ticket }"
+          ],
+          "says": "That function does not do one full cycle."
+        },
+        {
+          "run": [
+            "function Invoke-Cycle($Line, $Current) { $null = Move-Screenshots $Inbox $Root $Current $Types $DryRun; return $Current }"
+          ],
+          "says": "That function does not do one full cycle."
+        },
+        {
+          "run": [
+            "function Invoke-Cycle($Line, $Current) { $ticket = Get-NextTicket $Line $Current; return $ticket }"
+          ],
+          "says": "That function does not do one full cycle."
+        }
+      ]
+    },
+    {
+      "id": "s14-x-l7b",
+      "lesson": "s14-l7",
+      "q": "What should you do before changing `$DryRun` to `$false` on your real folders?",
+      "options": [
+        "Run it as a dry run and check that the printed plan is what you want",
+        "Delete the inbox",
+        "Run it on a client's PC first",
+        "Remove the try/catch"
+      ],
+      "answer": 0,
+      "explain": "Rehearse first: the dry run costs nothing, and a wrong move can be hard to undo.",
+      "source": "app"
+    },
+    {
+      "id": "s14-x-l7c",
+      "lesson": "s14-l7",
+      "q": "What is the main benefit of building the script from small functions you test alone?",
+      "options": [
+        "When something breaks you know which piece to look at",
+        "The script runs faster",
+        "PowerShell requires it",
+        "It needs no settings"
+      ],
+      "answer": 0,
+      "explain": "Small, tested pieces mean small places to look.",
+      "source": "app"
+    },
+    {
+      "id": "s14-x-l7d",
+      "lesson": "s14-l7",
+      "q": "In the finished script, what is **one cycle** of the loop?",
+      "options": [
+        "Decide the ticket from what was typed, then file the screenshots for it",
+        "Delete the old folders, then create new ones",
+        "Ask for the ticket number again",
+        "Restart PowerShell"
+      ],
+      "answer": 0,
+      "explain": "The whole loop body is two calls: *decide the ticket, file the screenshots*.",
+      "source": "app"
+    }
+  ],
+  "exams": [
+    {
+      "id": "s14-mid",
+      "kind": "midterm",
+      "title": "Midterm: the first four pieces",
+      "after": "s14-l4",
+      "perLesson": 2,
+      "xp": 50
+    },
+    {
+      "id": "s14-final",
+      "kind": "final",
+      "title": "Section exam: the screenshot filer",
+      "perLesson": 2,
+      "xp": 100
+    }
+  ]
+}

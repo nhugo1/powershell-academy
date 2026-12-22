@@ -1,0 +1,16 @@
+Would create C:\ps-test\shots\INC-1
+Would move a.png to 12-18-26_1.png
+Would move b.PNG to 12-18-26_1.png
+Would move d.png to 12-19-26_1.png
+3
+3
+12-18-26_1.png
+12-18-26_2.png
+12-19-26_1.png
+3
+1
+INC-9
+INC-1
+Not a ticket number: bad one
+INC-1
+c.txt

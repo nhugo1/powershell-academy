@@ -6,7 +6,7 @@
 // CACHE_PREFIX are deleted, never other projects' caches, and never the
 // progress data (that lives in localStorage, not in caches).
 
-const VERSION = '0.17.0';
+const VERSION = '0.18.0';
 const CACHE_PREFIX = 'psacademy-static-';
 const CACHE = CACHE_PREFIX + VERSION;
 
@@ -104,6 +104,7 @@ const PRECACHE = [
   'content/section-11.json',
   'content/section-12.json',
   'content/section-13.json',
+  'content/section-14.json',
 ];
 
 self.addEventListener('install', (event) => {

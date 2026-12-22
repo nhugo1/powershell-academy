@@ -171,7 +171,7 @@ export const BADGES = [
     test: (s) => Object.entries(s.exams || {}).some(([id, r]) => id.endsWith('-final') && r.best >= 100) },
   { id: 'comeback', icon: '💪', name: 'Comeback', desc: 'Fail an exam, then pass it.',
     test: (s) => examRecs(s).some((r) => r.passedAt && r.everFailed) },
-  ...Array.from({ length: 13 }, (_, i) => sectionBadge(i + 1)),
+  ...Array.from({ length: 14 }, (_, i) => sectionBadge(i + 1)),
   { id: 'part-a', icon: '🅰️', name: 'Part A mastered', desc: 'Pass the section exam of every Part A section.',
     test: (s, secs) => { const a = secs.filter((x) => x.part === 'A'); return a.length > 0 && a.every((sec) => finalPassed(s, sec) && lessonsDone(s, sec)); } },
   { id: 'streak-3', icon: '🔥', name: '3-day streak', desc: 'Learn on 3 days in a streak.',

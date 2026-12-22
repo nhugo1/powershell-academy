@@ -108,3 +108,7 @@ An audit against a real "file screenshots by ticket" script found gaps, now fill
 - **Look-only s06 lessons are examined now** (execution policy, key-reading loop, scheduling) with multiple-choice questions mixed into the s06 exams.
 - **Simulator**: setting a file's `LastWriteTime` works; `$x = 'a' -split '_'` and `('a' -split '_')[-1]` keep arrays as arrays like real PowerShell; `Write-Host -NoNewline` joins lines.
 - Every Your turn is worth 10 XP now (some were 5).
+
+## Project section: build your screenshot filer (v0.18.0)
+Section 14 (listed after section 8, unlocked when section 8's exam is passed) builds a real "file screenshots by ticket" script one tested function at a time: settings and `$DryRun`, ticket check and folder, finding finished files, next-number naming (`12-18-26_1`), move and rename with `try/catch` and a count, deciding what a typed line means, and one full loop cycle. 8 Your turn steps, a midterm and a final (22-question bank, mostly typed).
+`tests/golden/project/screenshot-filer.ps1` is the full script; the simulator's output for it is compared with real PowerShell 7.7.1's (`tests/content/project.test.js`).
