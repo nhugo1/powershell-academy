@@ -21,7 +21,7 @@ for (const sec of sections) {
   if (!sec.exams && !sec.examBank) continue;
 
   test(`${sec.id}: exams are well formed`, () => {
-    assert.ok(sec.live || sec.examBank.every((q) => q.options), 'typed exams need a live section');
+    assert.ok(sec.live || sec.examBank.every((q) => q.options || q.checks.every((c) => c.kind === 'typed')), 'a non-live section may only have choice or text-graded (typed) questions');
     const kinds = sec.exams.map((e) => e.kind);
     assert.ok(kinds.includes('final'), 'a final exam');
     assert.ok(kinds.filter((k) => k === 'midterm').length <= 1 && kinds.filter((k) => k === 'final').length === 1);
@@ -60,7 +60,7 @@ for (const sec of sections) {
       });
       continue;
     }
-    assert.ok(!sec.labOnly, `${q.id}: look-only sections can only have choice questions`);
+    assert.ok(!sec.labOnly || q.checks.every((c) => c.kind === 'typed'), `${q.id}: look-only sections can only have choice questions or text-graded (typed) ones`);
     const lesson = sec.lessons.find((l) => l.id === q.lesson);
     const setup = q.setup || lesson?.setup;
     const where = `${sec.id} exam question ${q.id}`;
@@ -108,7 +108,7 @@ for (const sec of sections) {
   }
 }
 
-test('sections 9 to 12 (lab only) have choice questions only', () => {
-  for (const sec of sections) if (sec.labOnly) for (const q of sec.examBank || []) assert.ok(q.options && !q.checks, q.id);
+test('sections 9 to 12 (lab only): choice questions, or typed ones graded on the text only', () => {
+  for (const sec of sections) if (sec.labOnly) for (const q of sec.examBank || []) assert.ok(q.options ? !q.checks : q.checks.every((c) => c.kind === 'typed'), q.id);
 });
 test('there are exam questions to check', () => { assert.ok(total >= 1); });

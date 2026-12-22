@@ -121,3 +121,9 @@ Added from a "beginner to intermediate" skills list: s01-l8 aliases, approved ve
 
 ## Skills-list coverage, Part B (v0.21.0)
 s05-l6 do-while/do-until; s06-l9 parameter validation and switches; s06-l10 Write-Output/Host/Warning/Verbose; s06-l11 `#Requires`, transcripts, profiles, breakpoints; s06-l12 reliable scripts (logging, safe to run twice, credentials); s06-l13 modules, dot-sourcing and scope; s08-l6 .NET static calls; s08-l7 XML and `ConvertTo-Html`. All have exam questions; examples are shown for reading with real PowerShell 7.7.1 output (golden cases `g-do-loops` ... `g-html`).
+
+## Skills-list coverage, Part C (v0.22.0)
+Look-only lessons (labOnly sections, exam questions are multiple choice, commands are from Microsoft docs): s09-l4 `Start-Process` and `Set-Service`; s09-l5 hotfixes, `Get-Package`, winget, msiexec; s09-l6 computer, volume, disk, PnP device and printer info; s09-l7 registry in scripts; s10-l4 adapters, IP configuration, DNS cache; s10-l5 TCP connections; s10-l6 mapped drives; s11-l4 background jobs; s12-l4 local users and groups; s12-l5 ACLs and `whoami`; s12-l6 AD accounts, computers and Group Policy; s13-l3 reviewing AI-written scripts; s13-l4 six capstone briefs.
+
+### Typed practice in the look-only sections (v0.22.0)
+Sections 9-12 now have **type-the-command** practice: one "Your turn" step in each new look-only lesson plus two typed exam questions per lesson. The practice terminal cannot run these Windows commands, so a new check kind, `typed`, grades the **text** you type (command name, parameters in any order, case ignored, positional or named, quotes optional). See `typedMatches` in `src/engine/grader.js`. Also: the Markdown renderer now accepts double-backtick code spans, which the escape-character lesson needs.

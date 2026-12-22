@@ -79,6 +79,66 @@
           "source": "app"
         }
       ]
+    },
+    {
+      "id": "s13-l3",
+      "title": "Reviewing AI-written scripts",
+      "steps": [
+        {
+          "type": "text",
+          "title": "AI can write a script. You decide whether it runs",
+          "md": "Assistants such as Claude or Copilot can draft PowerShell in seconds, and you will be handed scripts from colleagues and forums too. The risk is the same each time: **you are about to run someone else's code with your rights.** A confident-sounding script can still be wrong: it may use a **cmdlet or parameter that does not exist**, a parameter that only exists in **PowerShell 7** when your target is 5.1, a path that is not yours, or a command far more destructive than you asked for.\n\nA workable routine: **1.** Ask for a plain-English summary of what each part does, and check it matches what you wanted. **2.** Read the script yourself with the review checklist from this section. **3.** Look up every cmdlet and parameter you do not recognise (`Get-Command`, `Get-Help`). **4.** Run it first on a **lab** system with `-WhatIf`. **5.** Only then think about a real system. Never paste a script you cannot explain into an elevated window.\n*This cannot be practiced in the app. Practice only on a lab or test system, never on a client's.*",
+          "source": "app"
+        },
+        {
+          "type": "text",
+          "title": "Red flags to look for",
+          "md": "- **`Invoke-Expression` / `iex`** or a download piped into it: it runs text as code.\n- **Downloads** (`Invoke-WebRequest`, `Start-BitsTransfer`) from addresses you do not know.\n- **`Remove-Item -Recurse -Force`** with a variable path: if the variable is empty, where does it point?\n- **Registry or permission writes** (`Set-ItemProperty`, `Set-Acl`), **firewall or Defender changes**, and **disabled security** (`Set-ExecutionPolicy Bypass`, `Set-MpPreference -Disable...`).\n- **Passwords written into the file.**\n- **Things you did not ask for**: extra files, extra accounts, scheduled tasks.\n- **Aliases and invented cmdlets** that hide what is happening: expand them and check each name is real.\n\nThe PSScriptAnalyzer tool even has a rule against using aliases in scripts (AvoidUsingCmdletAliases), for the same readability reason.",
+          "source": "app"
+        },
+        {
+          "type": "idea",
+          "title": "The new colleague with a brilliant CV",
+          "md": "Treat an AI-written script like work from a **new colleague who is fast and confident but has never seen your network**. You would not let them change production on day one. You would read what they wrote, ask questions, test it somewhere safe, and only then trust it. The skill you are building in this course is exactly what lets you do that review.\n\n**Memory trick:** *explain it, check it, rehearse it, then run it.*",
+          "source": "app"
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- Read and explain every line before running; do not run what you cannot explain\n- Look up unknown cmdlets and parameters; AI can invent them\n- Check 5.1 versus 7 differences\n- Red flags: iex, unknown downloads, `-Recurse -Force` with a variable, security changes, hidden extras\n- Test on a lab system with `-WhatIf` first",
+          "source": "app"
+        }
+      ]
+    },
+    {
+      "id": "s13-l4",
+      "title": "Capstone: six briefs to write yourself",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Six briefs to write yourself",
+          "md": "You can now read scripts, and from section 14 you have seen how a full one is built. Each brief below is a plain-English job. **Write it yourself, in your own lab.** Plan first: *inputs, steps, outputs, what could go wrong, how to log it, how to rehearse it.* Write one step at a time, test each, then combine. Use the review checklist on your own script when you finish.\n\n1. **Disk space report:** list the volumes on a PC with free space in GB, and flag any under 15 percent. *(Get-Volume or CIM, calculated properties, if)*\n2. **Stale computer report:** find computer accounts in AD not seen for 90 days and export a CSV. *(Get-ADComputer, Where-Object, Export-Csv)*\n3. **New user checklist:** given a name, show what the AD account would look like, with `-WhatIf` and a log. *(parameters, validation, New-ADUser -WhatIf, Add-Content)*\n4. **Service watcher:** check a list of services on a list of computers and write a report of any that are stopped. *(foreach, try/catch, Get-Service)*\n5. **Folder archiver:** move files older than 30 days into a dated archive folder, safe to run twice. *(Get-ChildItem, `-lt`, Test-Path, Move-Item)*\n6. **Inventory to CSV:** collect computer name, OS version and free space for several PCs into one CSV. *(Invoke-Command or CIM, [pscustomobject], Export-Csv)*\n*This cannot be practiced in the app. Practice only on a lab or test system, never on a client's.*",
+          "source": "app"
+        },
+        {
+          "type": "text",
+          "title": "A plan before code",
+          "md": "For each brief, write these five lines in a comment block **before** the first command: **Input** (what the script is given), **Output** (what it produces), **Steps** (numbered, one action each), **Risks** (what could go wrong or be destroyed), **Rehearsal** (how you will test it: a dry-run switch, `-WhatIf`, a lab folder). Then turn each step into one or two lines of code. If a step is too big to code, split it again. This is the same method used to build the screenshot filer in section 14.",
+          "source": "app"
+        },
+        {
+          "type": "idea",
+          "title": "The recipe card",
+          "md": "A chef does not start cooking by throwing things in a pan; they read the **recipe card**: ingredients (input), method (steps), the dish (output), warnings (*do not leave unattended*) and a taste test (rehearsal). A script is a recipe. If you can write the card in plain English, the code is just the translation.\n\n**Memory trick:** *Input, Output, Steps, Risks, Rehearsal.*",
+          "source": "app"
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- Plan in comments first: Input, Output, Steps, Risks, Rehearsal\n- Build and test one step at a time\n- Rehearse with `-WhatIf` or a dry-run switch, and log what the script does\n- Make scripts safe to run twice\n- Review your own script with the checklist before using it for real",
+          "source": "app"
+        }
+      ]
     }
   ],
   "quiz": [
@@ -519,6 +579,146 @@
       "answer": 0,
       "explain": "`pwsh` is 7, `powershell` is 5.1. Know which one your terminal, RMM or scheduled task uses.",
       "source": "brief"
+    },
+    {
+      "id": "s13-x-l3a",
+      "lesson": "s13-l3",
+      "q": "An AI-written script uses a parameter you do not recognise. What should you do?",
+      "options": [
+        "Look it up with `Get-Help` or the docs before running it",
+        "Run it, errors are harmless",
+        "Delete the parameter",
+        "Assume it is correct"
+      ],
+      "answer": 0,
+      "explain": "AI tools can invent parameters, or use ones that exist only in PowerShell 7.",
+      "source": "app"
+    },
+    {
+      "id": "s13-x-l3b",
+      "lesson": "s13-l3",
+      "q": "Which line is a red flag in a script you were handed?",
+      "options": [
+        "`Invoke-Expression (Invoke-WebRequest $url).Content`",
+        "`Get-Date`",
+        "`Write-Output 'Done'`",
+        "`Test-Path $folder`"
+      ],
+      "answer": 0,
+      "explain": "It downloads text and runs it as code.",
+      "source": "app"
+    },
+    {
+      "id": "s13-x-l3c",
+      "lesson": "s13-l3",
+      "q": "Where should you first run a script you did not write?",
+      "options": [
+        "On a lab or test system, with `-WhatIf` where available",
+        "On your manager's PC",
+        "On a client's PC with admin rights",
+        "On the domain controller"
+      ],
+      "answer": 0,
+      "explain": "Never test on a client's or production system.",
+      "source": "app"
+    },
+    {
+      "id": "s13-x-l3d",
+      "lesson": "s13-l3",
+      "q": "`Remove-Item -Recurse -Force $path` is dangerous mainly when:",
+      "options": [
+        "`$path` might be empty or wrong",
+        "It is used on files",
+        "The variable has a short name",
+        "It is on one line"
+      ],
+      "answer": 0,
+      "explain": "An empty or wrong variable can point at far more than intended.",
+      "source": "app"
+    },
+    {
+      "id": "s13-x-l3e",
+      "lesson": "s13-l3",
+      "q": "Why expand aliases and check cmdlet names in an AI-written script?",
+      "options": [
+        "So you can read what really happens and spot invented commands",
+        "Aliases are slower",
+        "Aliases do not work in scripts",
+        "It makes the script shorter"
+      ],
+      "answer": 0,
+      "explain": "Clear names make review possible.",
+      "source": "app"
+    },
+    {
+      "id": "s13-x-l4a",
+      "lesson": "s13-l4",
+      "q": "What is the best first move when writing a script yourself?",
+      "options": [
+        "Write the plan in plain-English comments: input, output, steps, risks and rehearsal",
+        "Type the longest command you know",
+        "Copy a script and hope",
+        "Start with the error handling"
+      ],
+      "answer": 0,
+      "explain": "A plan turns the code into translation.",
+      "source": "app"
+    },
+    {
+      "id": "s13-x-l4b",
+      "lesson": "s13-l4",
+      "q": "For a script that moves old files, which risk line matters most?",
+      "options": [
+        "Files could be moved or overwritten; make it safe to run twice and rehearse first",
+        "The script file name",
+        "The colour of the console",
+        "The Windows version number"
+      ],
+      "answer": 0,
+      "explain": "Think about what could be destroyed or repeated.",
+      "source": "app"
+    },
+    {
+      "id": "s13-x-l4c",
+      "lesson": "s13-l4",
+      "q": "Which commands fit a 'stale computer report' brief?",
+      "options": [
+        "`Get-ADComputer`, `Where-Object` and `Export-Csv`",
+        "`Start-Service` and `Set-Acl`",
+        "`Clear-DnsClientCache` and `Set-Service`",
+        "`Start-Job` and `msiexec`"
+      ],
+      "answer": 0,
+      "explain": "Find accounts, filter by date, export a CSV.",
+      "source": "app"
+    },
+    {
+      "id": "s13-x-l4d",
+      "lesson": "s13-l4",
+      "q": "How should you test a script that creates AD users?",
+      "options": [
+        "With `-WhatIf` in a lab domain first",
+        "On the live domain at night",
+        "By running it twice",
+        "By asking users to try it"
+      ],
+      "answer": 0,
+      "explain": "Rehearse in a lab before anything real.",
+      "source": "app"
+    },
+    {
+      "id": "s13-x-l4e",
+      "lesson": "s13-l4",
+      "q": "What should you do when a step in your plan is too big to code?",
+      "options": [
+        "Split it into smaller steps",
+        "Skip it",
+        "Copy it from a forum",
+        "Add more variables"
+      ],
+      "answer": 0,
+      "explain": "Small tested steps combine into a working script.",
+      "source": "app"
     }
   ],
   "exams": [

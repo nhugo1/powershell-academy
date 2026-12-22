@@ -159,6 +159,358 @@
           "source": "app"
         }
       ]
+    },
+    {
+      "id": "s09-l4",
+      "title": "Starting programs and changing services",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Starting programs and managing services",
+          "md": "`Start-Process` launches a program from a script: `Start-Process notepad`. Add **`-Wait`** and the script pauses until that program closes (without it the script carries on straight away), and **`-ArgumentList`** passes the program's switches. `Get-Service` you already know for *reading*. **`Set-Service`** *changes* a service: `Set-Service -Name BITS -StartupType Automatic` changes how it starts (Automatic, Manual or Disabled), and it can also start, stop or suspend it with `-Status`. `Start-Service`, `Stop-Service` and `Restart-Service` do the day-to-day starting and stopping.\n\nTwo things to remember for scripts: changing services needs an **elevated** PowerShell, and a service's **StartupType** (when it starts at boot) is a different setting from its **Status** (running right now).\n*This cannot be practiced in the app. Practice only on a lab or test system, never on a client's.*",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Set-Service.md"
+        },
+        {
+          "type": "idea",
+          "title": "Light switch versus wiring",
+          "md": "A service has two separate settings, like a lamp. **Status** is whether the lamp is lit *right now*. **StartupType** is the **wiring**: whether the lamp comes on by itself every time the power returns. `Stop-Service` flips the lamp off, but after a reboot an *Automatic* service lights up again. To keep it off for good you change the wiring with `Set-Service -StartupType`.\n\n**Memory trick:** *Stop-Service changes now, Set-Service changes the rules.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Launch and configure",
+          "md": "Examples from Microsoft's documentation. (Windows, look only.)",
+          "code": "Start-Process -FilePath \"notepad\" -Wait -WindowStyle Maximized\nSet-Service -Name BITS -StartupType Automatic",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Set-Service.md",
+          "tryIt": false,
+          "after": "The first command opens Notepad and the script waits until you close it. The second makes the BITS service start automatically at boot."
+        },
+        {
+          "type": "yourturn",
+          "id": "s09-yt-l4a",
+          "title": "Type it: Start Notepad, and make the script **wai",
+          "task": "Start Notepad, and make the script **wait** until Notepad is closed.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "cmd": "Start-Process",
+              "params": {
+                "FilePath": "notepad",
+                "Wait": true
+              },
+              "label": "You typed the right command",
+              "fail": "Start-Process needs the program name and the -Wait switch."
+            }
+          ],
+          "hints": [
+            "The cmdlet that launches a program starts with `Start-` and ends with `Process`.",
+            "Add the switch that makes the script pause until it closes."
+          ],
+          "solution": [
+            "Start-Process notepad -Wait"
+          ],
+          "explain": "`-Wait` pauses the script until the started program closes.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Start-Process.md",
+          "alternatives": [
+            [
+              "Start-Process -FilePath notepad -Wait"
+            ],
+            [
+              "Start-Process -Wait -FilePath notepad"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Start-Process notepad"
+              ],
+              "says": "start-process needs the program name and the -wait switch"
+            },
+            {
+              "run": [
+                "notepad -Wait"
+              ],
+              "says": "start-process needs the program name and the -wait switch"
+            },
+            {
+              "run": [
+                "Start-Service notepad -Wait"
+              ],
+              "says": "start-process needs the program name and the -wait switch"
+            }
+          ],
+          "simNote": true,
+          "allowError": true
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `Start-Process file -Wait -ArgumentList ...` launches a program; -Wait pauses the script\n- `Set-Service -StartupType Automatic|Manual|Disabled` changes the wiring\n- Status is now; StartupType is at boot\n- Changing services needs an elevated session",
+          "source": "app"
+        }
+      ]
+    },
+    {
+      "id": "s09-l5",
+      "title": "Installed software and updates",
+      "steps": [
+        {
+          "type": "text",
+          "title": "What is installed on this PC?",
+          "md": "Three ways, with different reach. **`Get-HotFix`** lists the installed Windows updates (hotfixes) with their ID, description and install date, and `-Description Security*` filters them. **`Get-Package`** lists software installed through **PackageManagement** (Microsoft's description is *software packages installed with PackageManagement*), so it does **not** necessarily list every program in Add/Remove Programs. **`winget`** is Microsoft's command-line app installer: `winget search <name>` finds a program and `winget install <name>` installs it. It is supported on Windows 10 version 1809 or later and may need elevation for some apps. For an MSI installer file, `msiexec.exe /i \"C:\\example.msi\"` installs it, and adding `/qn` installs with no window.\n*This cannot be practiced in the app. Practice only on a lab or test system, never on a client's.*",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-HotFix.md"
+        },
+        {
+          "type": "idea",
+          "title": "Three clipboards",
+          "md": "Imagine three clipboards in the stockroom. One lists the **deliveries of repairs** (HotFix: updates). One lists **parcels logged through the courier system** (Get-Package). One is the **shopping app** you use to order new stock (winget). None of them is *the* complete list, so when you must answer \"is this installed?\" you may need to check more than one source.\n\n**Memory trick:** *HotFix = updates, Get-Package = packages, winget = shop.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Updates and installs",
+          "md": "Documented commands. (Windows, look only; installing software changes the PC.)",
+          "code": "Get-HotFix\nGet-Package\nwinget search 7zip\nmsiexec.exe /i \"C:\\example.msi\" /qn",
+          "source": "https://learn.microsoft.com/en-us/powershell/module/packagemanagement/get-package",
+          "tryIt": false,
+          "after": "`Get-HotFix` and `Get-Package` only read. `winget install` and `msiexec` change the PC, so use them only on a lab system."
+        },
+        {
+          "type": "yourturn",
+          "id": "s09-yt-l5a",
+          "title": "Type it: List the Windows updates (hotfixes) inst",
+          "task": "List the Windows updates (hotfixes) installed on this PC.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "cmd": "Get-HotFix",
+              "label": "You typed the right command",
+              "fail": "The cmdlet for installed updates is Get-HotFix."
+            }
+          ],
+          "hints": [
+            "It is a `Get-` cmdlet whose name contains the word *fix*.",
+            "`Get-HotFix`"
+          ],
+          "solution": [
+            "Get-HotFix"
+          ],
+          "explain": "Get-HotFix lists installed updates with their IDs and install dates.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-HotFix.md",
+          "alternatives": [
+            [
+              "Get-HotFix | Sort-Object InstalledOn"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-Package"
+              ],
+              "says": "the cmdlet for installed updates is get-hotfix"
+            },
+            {
+              "run": [
+                "Get-Update"
+              ],
+              "says": "the cmdlet for installed updates is get-hotfix"
+            },
+            {
+              "run": [
+                "Get-Service"
+              ],
+              "says": "the cmdlet for installed updates is get-hotfix"
+            }
+          ],
+          "simNote": true,
+          "allowError": true
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `Get-HotFix` = installed updates; filter with `-Description`\n- `Get-Package` = packages from PackageManagement, not necessarily everything installed\n- `winget search|install` needs Windows 10 1809+; some installs need elevation\n- `msiexec.exe /i file.msi /qn` installs an MSI silently",
+          "source": "app"
+        }
+      ]
+    },
+    {
+      "id": "s09-l6",
+      "title": "Computer, disk and device information",
+      "steps": [
+        {
+          "type": "text",
+          "title": "One-line inventory commands",
+          "md": "These **read-only** commands answer the usual first questions on a ticket. **`Get-ComputerInfo`** returns one big object of system and operating-system properties; `-Property \"*version\"` narrows it. **`Get-Volume`** lists volumes (drive letter, label, free space) and `Get-Volume -DriveLetter C` picks one. **`Get-Disk`** lists the physical disks Windows sees (dynamic disks are not returned). **`Get-PnpDevice`** lists Plug and Play devices, including ones no longer present unless you add `-PresentOnly`, which is how you hunt a device with a driver problem (`-Status` filters). **`Get-Printer`** lists installed printers and connections and, per Microsoft, needs no administrator rights.\n\nFree space comes in bytes: divide by `1GB` as you already learned. Because these belong to Windows modules, they exist only on Windows.\n*This cannot be practiced in the app. Practice only on a lab or test system, never on a client's.*",
+          "source": "https://learn.microsoft.com/en-us/powershell/module/storage/get-volume"
+        },
+        {
+          "type": "idea",
+          "title": "The inventory clipboard",
+          "md": "A building manager walks the site with a clipboard: *how big is each room* (volumes), *what machines are bolted to the floor* (disks), *what is plugged into the walls* (PnP devices), *what printers are installed* (printers). Each cmdlet is one page of the clipboard. You never change anything, you only **look**, which is why they are safe to run on a client's machine.\n\n**Memory trick:** *Volume = drive letters, Disk = hardware, PnpDevice = plug-ins, Printer = printers.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "The inventory pages",
+          "md": "Documented examples. (Windows, look only.)",
+          "code": "Get-ComputerInfo -Property \"*version\"\nGet-Volume -DriveLetter C\nGet-Disk\nGet-PnpDevice -PresentOnly\nGet-Printer",
+          "source": "https://learn.microsoft.com/en-us/powershell/module/storage/get-disk",
+          "tryIt": false,
+          "after": "Each command reads and displays information; none of them changes the PC."
+        },
+        {
+          "type": "yourturn",
+          "id": "s09-yt-l6a",
+          "title": "Type it: Show the volume information (including f",
+          "task": "Show the volume information (including free space) for drive **C**.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "cmd": "Get-Volume",
+              "params": {
+                "DriveLetter": "C"
+              },
+              "label": "You typed the right command",
+              "fail": "Get-Volume with -DriveLetter C shows a drive letter's volume."
+            }
+          ],
+          "hints": [
+            "Volumes have drive letters; disks have numbers.",
+            "`Get-Volume -DriveLetter ...`"
+          ],
+          "solution": [
+            "Get-Volume -DriveLetter C"
+          ],
+          "explain": "Volumes are the drive letters; Get-Disk shows the physical disks.",
+          "xp": 10,
+          "source": "https://learn.microsoft.com/en-us/powershell/module/storage/get-volume",
+          "alternatives": [
+            [
+              "Get-Volume C"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-Disk -Number 0"
+              ],
+              "says": "get-volume with -driveletter c shows a drive letter's volume"
+            },
+            {
+              "run": [
+                "Get-Volume"
+              ],
+              "says": "get-volume with -driveletter c shows a drive letter's volume"
+            },
+            {
+              "run": [
+                "Get-Printer C"
+              ],
+              "says": "get-volume with -driveletter c shows a drive letter's volume"
+            }
+          ],
+          "simNote": true,
+          "allowError": true
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `Get-ComputerInfo` = big system object; narrow with `-Property`\n- `Get-Volume` = drive letters and free space; `Get-Disk` = physical disks\n- `Get-PnpDevice -PresentOnly` = devices that are connected now\n- `Get-Printer` lists printers (no admin needed)\n- Divide bytes by `1GB`",
+          "source": "app"
+        }
+      ]
+    },
+    {
+      "id": "s09-l7",
+      "title": "The registry in scripts",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Reading and changing registry values",
+          "md": "You met the registry as a drive (`HKLM:` and `HKCU:`). **Keys** are like folders and **values** are the settings inside them. **`Get-ItemProperty -Path \"HKLM:\\Software\\ContosoCompany\"`** shows the values in a key. **`Set-ItemProperty -Path ... -Name NoOfEmployees -Value 823`** changes one (Microsoft's documented example). `New-ItemProperty` creates a new value and `Remove-ItemProperty` deletes one. **`HKCU:`** holds the signed-in user's settings (no administrator needed); **`HKLM:`** is machine-wide and generally needs an elevated session.\n\nA wrong registry change can break Windows or an application, with no Recycle Bin to undo it. In a script, **read the old value first, save it, and test with `-WhatIf`**.\n*This cannot be practiced in the app. Practice only on a lab or test system, never on a client's.*",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Set-ItemProperty.md"
+        },
+        {
+          "type": "idea",
+          "title": "A filing cabinet with no undo",
+          "md": "The registry is a huge **filing cabinet**: drawers (hives), folders (keys), and index cards (values). `Get-ItemProperty` is **reading a card**. `Set-ItemProperty` is **overwriting the card in pen**, and there is no eraser. So a careful technician photographs the card first (reads and records the old value), and rehearses the change with `-WhatIf` before doing it for real.\n\n**Memory trick:** *read first, record it, rehearse, then write.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Read, then change",
+          "md": "Microsoft's documented example. (Windows, look only; practise on a lab PC with a harmless test key.)",
+          "code": "Get-ItemProperty -Path \"HKLM:\\Software\\ContosoCompany\"\nSet-ItemProperty -Path \"HKLM:\\Software\\ContosoCompany\" -Name \"NoOfEmployees\" -Value 823 -WhatIf",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Set-ItemProperty.md",
+          "tryIt": false,
+          "after": "With `-WhatIf` PowerShell only reports what it *would* change. Remove it to change the value for real."
+        },
+        {
+          "type": "yourturn",
+          "id": "s09-yt-l7a",
+          "title": "Type it: Read the values stored in the registry k",
+          "task": "Read the values stored in the registry key `HKLM:\\Software\\ContosoCompany`.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "cmd": "Get-ItemProperty",
+              "params": {
+                "Path": "HKLM:\\Software\\ContosoCompany"
+              },
+              "label": "You typed the right command",
+              "fail": "Get-ItemProperty needs the key path."
+            }
+          ],
+          "hints": [
+            "Reading a key's values uses an `...-ItemProperty` cmdlet starting with Get.",
+            "`Get-ItemProperty -Path <key>`"
+          ],
+          "solution": [
+            "Get-ItemProperty -Path HKLM:\\Software\\ContosoCompany"
+          ],
+          "explain": "Get-ChildItem lists sub-keys; Get-ItemProperty reads the values.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ItemProperty.md",
+          "alternatives": [
+            [
+              "Get-ItemProperty HKLM:\\Software\\ContosoCompany"
+            ],
+            [
+              "Get-ItemProperty -Path \"HKLM:\\Software\\ContosoCompany\""
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-ChildItem HKLM:\\Software\\ContosoCompany"
+              ],
+              "says": "get-itemproperty needs the key path"
+            },
+            {
+              "run": [
+                "Get-ItemProperty"
+              ],
+              "says": "get-itemproperty needs the key path"
+            },
+            {
+              "run": [
+                "Set-ItemProperty -Path HKLM:\\Software\\ContosoCompany"
+              ],
+              "says": "get-itemproperty needs the key path"
+            }
+          ],
+          "simNote": true,
+          "allowError": true
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `Get-ItemProperty -Path HKLM:\\...` reads the values in a key\n- `Set-ItemProperty -Path ... -Name ... -Value ...` changes one\n- `HKCU:` = this user; `HKLM:` = the machine and usually needs elevation\n- Record the old value and use `-WhatIf` first",
+          "source": "app"
+        }
+      ]
     }
   ],
   "quiz": [
@@ -575,6 +927,623 @@
       "answer": 0,
       "explain": "`pwsh.exe` is PowerShell 7; `powershell.exe` is 5.1.",
       "source": "brief"
+    },
+    {
+      "id": "s09-x-l4a",
+      "lesson": "s09-l4",
+      "q": "What does `-Wait` do on `Start-Process`?",
+      "options": [
+        "The script pauses until the started program closes",
+        "It starts the program after a delay",
+        "It hides the program window",
+        "It runs the program as administrator"
+      ],
+      "answer": 0,
+      "explain": "Without -Wait the script carries on immediately.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Start-Process.md"
+    },
+    {
+      "id": "s09-x-l4b",
+      "lesson": "s09-l4",
+      "q": "Which command changes whether a service starts automatically at boot?",
+      "options": [
+        "`Set-Service -Name BITS -StartupType Automatic`",
+        "`Start-Service BITS`",
+        "`Stop-Service BITS`",
+        "`Get-Service BITS`"
+      ],
+      "answer": 0,
+      "explain": "StartupType is the boot-time setting. Start-Service only starts it now.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Set-Service.md"
+    },
+    {
+      "id": "s09-x-l4c",
+      "lesson": "s09-l4",
+      "q": "A service is set to Automatic and you run `Stop-Service`. After a reboot it will:",
+      "options": [
+        "Start again, because the StartupType is still Automatic",
+        "Stay stopped",
+        "Be deleted",
+        "Become Disabled"
+      ],
+      "answer": 0,
+      "explain": "Stop-Service changes the current status only.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Set-Service.md"
+    },
+    {
+      "id": "s09-x-l4d",
+      "lesson": "s09-l4",
+      "q": "Which StartupType values can `Set-Service` set (documented examples)?",
+      "options": [
+        "Automatic, Manual and Disabled",
+        "Only Running and Stopped",
+        "Only Admin and User",
+        "Hidden and Visible"
+      ],
+      "answer": 0,
+      "explain": "Running/Stopped are Status values, not startup types.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Set-Service.md"
+    },
+    {
+      "id": "s09-x-l5a",
+      "lesson": "s09-l5",
+      "q": "Which cmdlet lists installed Windows updates?",
+      "options": [
+        "`Get-HotFix`",
+        "`Get-Package`",
+        "`Get-Service`",
+        "`Get-Update`"
+      ],
+      "answer": 0,
+      "explain": "Get-HotFix shows the hotfix ID and install date.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-HotFix.md"
+    },
+    {
+      "id": "s09-x-l5b",
+      "lesson": "s09-l5",
+      "q": "Why might `Get-Package` not list every program on a PC?",
+      "options": [
+        "It lists packages installed through PackageManagement",
+        "It only lists Microsoft programs",
+        "It only lists programs from today",
+        "It needs the internet"
+      ],
+      "answer": 0,
+      "explain": "Other installers may not register with PackageManagement.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/packagemanagement/get-package"
+    },
+    {
+      "id": "s09-x-l5c",
+      "lesson": "s09-l5",
+      "q": "What does `msiexec.exe /i \"C:\\example.msi\" /qn` do?",
+      "options": [
+        "Installs the package with no user interface",
+        "Uninstalls the package",
+        "Lists the package contents",
+        "Opens the package in an editor"
+      ],
+      "answer": 0,
+      "explain": "/i installs; /qn means quiet with no UI.",
+      "source": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/msiexec"
+    },
+    {
+      "id": "s09-x-l5d",
+      "lesson": "s09-l5",
+      "q": "Which command searches for an app to install with Microsoft's package manager?",
+      "options": [
+        "`winget search <name>`",
+        "`Get-Package <name>`",
+        "`msiexec /search <name>`",
+        "`Find-Hotfix <name>`"
+      ],
+      "answer": 0,
+      "explain": "winget search finds it; winget install installs it.",
+      "source": "https://learn.microsoft.com/en-us/windows/package-manager/winget/"
+    },
+    {
+      "id": "s09-x-l6a",
+      "lesson": "s09-l6",
+      "q": "Which cmdlet shows the free space on drive C?",
+      "options": [
+        "`Get-Volume -DriveLetter C`",
+        "`Get-Disk -Number C`",
+        "`Get-Printer C`",
+        "`Get-PnpDevice C`"
+      ],
+      "answer": 0,
+      "explain": "Volumes have drive letters; disks have numbers.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/storage/get-volume"
+    },
+    {
+      "id": "s09-x-l6b",
+      "lesson": "s09-l6",
+      "q": "What does `Get-PnpDevice` return when you leave out `-PresentOnly`?",
+      "options": [
+        "Devices known to Plug and Play, whether or not they are present",
+        "Only connected devices",
+        "Only disk drives",
+        "Only printers"
+      ],
+      "answer": 0,
+      "explain": "-PresentOnly limits it to devices that are connected.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/pnpdevice/get-pnpdevice"
+    },
+    {
+      "id": "s09-x-l6c",
+      "lesson": "s09-l6",
+      "q": "Which command returns one object of system and operating-system properties?",
+      "options": [
+        "`Get-ComputerInfo`",
+        "`Get-Volume`",
+        "`Get-HotFix`",
+        "`Get-Printer`"
+      ],
+      "answer": 0,
+      "explain": "Use -Property to pick only some of them.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ComputerInfo.md"
+    },
+    {
+      "id": "s09-x-l6d",
+      "lesson": "s09-l6",
+      "q": "Do you need administrator rights to run `Get-Printer`?",
+      "options": [
+        "No, Microsoft's documentation says it needs no administrator credentials",
+        "Yes, always",
+        "Only on servers",
+        "Only for network printers"
+      ],
+      "answer": 0,
+      "explain": "It only reads the installed printers.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/printmanagement/get-printer"
+    },
+    {
+      "id": "s09-x-l7a",
+      "lesson": "s09-l7",
+      "q": "Which command reads the values stored in a registry key?",
+      "options": [
+        "`Get-ItemProperty -Path HKLM:\\Software\\ContosoCompany`",
+        "`Get-ChildItem HKLM:\\Software -Value`",
+        "`Set-ItemProperty`",
+        "`Read-Registry`"
+      ],
+      "answer": 0,
+      "explain": "Get-ItemProperty shows a key's values.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ItemProperty.md"
+    },
+    {
+      "id": "s09-x-l7b",
+      "lesson": "s09-l7",
+      "q": "What should you do before changing a registry value in a script?",
+      "options": [
+        "Read and record the old value, and rehearse with `-WhatIf`",
+        "Nothing, the Recycle Bin can undo it",
+        "Restart the PC",
+        "Delete the key first"
+      ],
+      "answer": 0,
+      "explain": "The registry has no undo.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Set-ItemProperty.md"
+    },
+    {
+      "id": "s09-x-l7c",
+      "lesson": "s09-l7",
+      "q": "Which registry drive holds the current user's settings?",
+      "options": [
+        "`HKCU:`",
+        "`HKLM:`",
+        "`HKEY:`",
+        "`Env:`"
+      ],
+      "answer": 0,
+      "explain": "HKLM is machine-wide.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ItemProperty.md"
+    },
+    {
+      "id": "s09-x-l7d",
+      "lesson": "s09-l7",
+      "q": "What does the `-WhatIf` switch on `Set-ItemProperty` do?",
+      "options": [
+        "Reports what would change without changing it",
+        "Asks the user a question every time",
+        "Forces the change",
+        "Undoes the last change"
+      ],
+      "answer": 0,
+      "explain": "It is the rehearsal switch.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Set-ItemProperty.md"
+    },
+    {
+      "id": "s09-x-l4at",
+      "lesson": "s09-l4",
+      "task": "Start Notepad, and make the script **wait** until Notepad is closed.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "cmd": "Start-Process",
+          "params": {
+            "FilePath": "notepad",
+            "Wait": true
+          },
+          "label": "You typed the right command",
+          "fail": "Start-Process needs the program name and the -Wait switch."
+        }
+      ],
+      "solution": [
+        "Start-Process notepad -Wait"
+      ],
+      "explain": "`-Wait` pauses the script until the started program closes.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Start-Process.md",
+      "alternatives": [
+        [
+          "Start-Process -FilePath notepad -Wait"
+        ],
+        [
+          "Start-Process -Wait -FilePath notepad"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Start-Process notepad"
+          ],
+          "says": "start-process needs the program name and the -wait switch"
+        },
+        {
+          "run": [
+            "notepad -Wait"
+          ],
+          "says": "start-process needs the program name and the -wait switch"
+        },
+        {
+          "run": [
+            "Start-Service notepad -Wait"
+          ],
+          "says": "start-process needs the program name and the -wait switch"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s09-x-l4bt",
+      "lesson": "s09-l4",
+      "task": "Make the **BITS** service start automatically when Windows boots.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "cmd": "Set-Service",
+          "params": {
+            "Name": "BITS",
+            "StartupType": "Automatic"
+          },
+          "label": "You typed the right command",
+          "fail": "Set-Service needs the service name and -StartupType Automatic."
+        }
+      ],
+      "solution": [
+        "Set-Service -Name BITS -StartupType Automatic"
+      ],
+      "explain": "StartupType is the boot-time setting; Start-Service only starts it now.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Set-Service.md",
+      "alternatives": [
+        [
+          "Set-Service BITS -StartupType Automatic"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Start-Service BITS"
+          ],
+          "says": "set-service needs the service name and -startuptype automatic"
+        },
+        {
+          "run": [
+            "Set-Service -Name BITS -StartupType Manual"
+          ],
+          "says": "set-service needs the service name and -startuptype automatic"
+        },
+        {
+          "run": [
+            "Set-Service -Name BITS"
+          ],
+          "says": "set-service needs the service name and -startuptype automatic"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s09-x-l5at",
+      "lesson": "s09-l5",
+      "task": "List the Windows updates (hotfixes) installed on this PC.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "cmd": "Get-HotFix",
+          "label": "You typed the right command",
+          "fail": "The cmdlet for installed updates is Get-HotFix."
+        }
+      ],
+      "solution": [
+        "Get-HotFix"
+      ],
+      "explain": "Get-HotFix lists installed updates with their IDs and install dates.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-HotFix.md",
+      "alternatives": [
+        [
+          "Get-HotFix | Sort-Object InstalledOn"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Package"
+          ],
+          "says": "the cmdlet for installed updates is get-hotfix"
+        },
+        {
+          "run": [
+            "Get-Update"
+          ],
+          "says": "the cmdlet for installed updates is get-hotfix"
+        },
+        {
+          "run": [
+            "Get-Service"
+          ],
+          "says": "the cmdlet for installed updates is get-hotfix"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s09-x-l5bt",
+      "lesson": "s09-l5",
+      "task": "Search winget for an app called 7zip.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "cmd": "winget",
+          "tokens": [
+            "search",
+            "7zip"
+          ],
+          "label": "You typed the right command",
+          "fail": "Use winget with the search word, then the name."
+        }
+      ],
+      "solution": [
+        "winget search 7zip"
+      ],
+      "explain": "`search` finds, `install` installs.",
+      "source": "https://learn.microsoft.com/en-us/windows/package-manager/winget/",
+      "alternatives": [
+        [
+          "winget search 7zip --source winget"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "winget install 7zip"
+          ],
+          "says": "use winget with the search word, then the name"
+        },
+        {
+          "run": [
+            "winget 7zip"
+          ],
+          "says": "use winget with the search word, then the name"
+        },
+        {
+          "run": [
+            "Get-Package 7zip"
+          ],
+          "says": "use winget with the search word, then the name"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s09-x-l6at",
+      "lesson": "s09-l6",
+      "task": "Show the volume information (including free space) for drive **C**.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "cmd": "Get-Volume",
+          "params": {
+            "DriveLetter": "C"
+          },
+          "label": "You typed the right command",
+          "fail": "Get-Volume with -DriveLetter C shows a drive letter's volume."
+        }
+      ],
+      "solution": [
+        "Get-Volume -DriveLetter C"
+      ],
+      "explain": "Volumes are the drive letters; Get-Disk shows the physical disks.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/storage/get-volume",
+      "alternatives": [
+        [
+          "Get-Volume C"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Disk -Number 0"
+          ],
+          "says": "get-volume with -driveletter c shows a drive letter's volume"
+        },
+        {
+          "run": [
+            "Get-Volume"
+          ],
+          "says": "get-volume with -driveletter c shows a drive letter's volume"
+        },
+        {
+          "run": [
+            "Get-Printer C"
+          ],
+          "says": "get-volume with -driveletter c shows a drive letter's volume"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s09-x-l6bt",
+      "lesson": "s09-l6",
+      "task": "List only the Plug and Play devices that are connected right now.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "cmd": "Get-PnpDevice",
+          "params": {
+            "PresentOnly": true
+          },
+          "label": "You typed the right command",
+          "fail": "Get-PnpDevice needs the -PresentOnly switch."
+        }
+      ],
+      "solution": [
+        "Get-PnpDevice -PresentOnly"
+      ],
+      "explain": "Without -PresentOnly it also lists devices known but not connected.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/pnpdevice/get-pnpdevice",
+      "alternatives": [
+        [
+          "get-pnpdevice -presentonly"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-PnpDevice"
+          ],
+          "says": "get-pnpdevice needs the -presentonly switch"
+        },
+        {
+          "run": [
+            "Get-Device -PresentOnly"
+          ],
+          "says": "get-pnpdevice needs the -presentonly switch"
+        },
+        {
+          "run": [
+            "Get-PnpDevice -Present"
+          ],
+          "says": "get-pnpdevice needs the -presentonly switch"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s09-x-l7at",
+      "lesson": "s09-l7",
+      "task": "Read the values stored in the registry key `HKLM:\\Software\\ContosoCompany`.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "cmd": "Get-ItemProperty",
+          "params": {
+            "Path": "HKLM:\\Software\\ContosoCompany"
+          },
+          "label": "You typed the right command",
+          "fail": "Get-ItemProperty needs the key path."
+        }
+      ],
+      "solution": [
+        "Get-ItemProperty -Path HKLM:\\Software\\ContosoCompany"
+      ],
+      "explain": "Get-ChildItem lists sub-keys; Get-ItemProperty reads the values.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ItemProperty.md",
+      "alternatives": [
+        [
+          "Get-ItemProperty HKLM:\\Software\\ContosoCompany"
+        ],
+        [
+          "Get-ItemProperty -Path \"HKLM:\\Software\\ContosoCompany\""
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-ChildItem HKLM:\\Software\\ContosoCompany"
+          ],
+          "says": "get-itemproperty needs the key path"
+        },
+        {
+          "run": [
+            "Get-ItemProperty"
+          ],
+          "says": "get-itemproperty needs the key path"
+        },
+        {
+          "run": [
+            "Set-ItemProperty -Path HKLM:\\Software\\ContosoCompany"
+          ],
+          "says": "get-itemproperty needs the key path"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s09-x-l7bt",
+      "lesson": "s09-l7",
+      "task": "**Rehearse** changing the value `NoOfEmployees` in `HKLM:\\Software\\ContosoCompany` to `823`, without really changing it.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "cmd": "Set-ItemProperty",
+          "params": {
+            "Path": "HKLM:\\Software\\ContosoCompany",
+            "Name": "NoOfEmployees",
+            "Value": "823",
+            "WhatIf": true
+          },
+          "label": "You typed the right command",
+          "fail": "Set-ItemProperty needs the path, name, value and -WhatIf."
+        }
+      ],
+      "solution": [
+        "Set-ItemProperty -Path HKLM:\\Software\\ContosoCompany -Name NoOfEmployees -Value 823 -WhatIf"
+      ],
+      "explain": "-WhatIf reports what would change without changing it.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Set-ItemProperty.md",
+      "alternatives": [
+        [
+          "Set-ItemProperty -Path \"HKLM:\\Software\\ContosoCompany\" -Name \"NoOfEmployees\" -Value 823 -WhatIf"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Set-ItemProperty -Path HKLM:\\Software\\ContosoCompany -Name NoOfEmployees -Value 823"
+          ],
+          "says": "set-itemproperty needs the path, name, value and -whatif"
+        },
+        {
+          "run": [
+            "Set-ItemProperty -Path HKLM:\\Software\\ContosoCompany -Name NoOfEmployees -WhatIf"
+          ],
+          "says": "set-itemproperty needs the path, name, value and -whatif"
+        },
+        {
+          "run": [
+            "Get-ItemProperty -Path HKLM:\\Software\\ContosoCompany -WhatIf"
+          ],
+          "says": "set-itemproperty needs the path, name, value and -whatif"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
     }
   ],
   "exams": [

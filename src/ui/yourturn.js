@@ -74,7 +74,7 @@ export function yourTurnStep(step, env) {
       const msgs = bad.map((r) => r.fail || r.label);
       mount(results, h('div', { class: 'feedback bad' },
         h('strong', {}, 'Not quite.'),
-        lastFailed && h('p', {}, 'Your last command gave an error. Read the message, fix the command and run it again.'),
+        lastFailed && !step.checks.every((c) => c.kind === 'typed') && h('p', {}, 'Your last command gave an error. Read the message, fix the command and run it again.'),
         h('ul', { class: 'check-list' },
           res.map((r) => h('li', { class: r.ok ? 'ok' : 'bad' }, `${r.ok ? '✓' : '✗'} ${r.label}`)),
         ),

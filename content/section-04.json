@@ -1856,7 +1856,7 @@
         {
           "type": "text",
           "title": "The backtick: PowerShell's escape character",
-          "md": "Inside **double quotes** the backtick (`` ` ``, the key above Tab) turns the next letter into a special character: `` `n `` is a **new line**, `` `t `` a **tab**, `` `r `` a carriage return, and `` `` `` (two backticks) a real backtick. Put it before a **dollar sign** (`` `$ ``) and the dollar is printed as text instead of starting a variable, which is how you write a price like `$5` in a double-quoted string. In **single quotes** nothing is interpreted, so `'a`nb'` prints exactly those characters.\n\nThe backtick is *not* a backslash. Backslash is just a character in PowerShell, which is why Windows paths such as `C:\\Logs` need no escaping.",
+          "md": "Inside **double quotes** the backtick (`` ` ``, the key above Tab) turns the next letter into a special character: `` `n `` is a **new line**, `` `t `` a **tab**, `` `r `` a carriage return, and ``` `` ``` (two backticks) a real backtick. Put it before a **dollar sign** (`` `$ ``) and the dollar is printed as text instead of starting a variable, which is how you write a price like `$5` in a double-quoted string. In **single quotes** nothing is interpreted, so `` 'a`nb' `` prints exactly those characters.\n\nThe backtick is *not* a backslash. Backslash is just a character in PowerShell, which is why Windows paths such as `C:\\Logs` need no escaping.",
           "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Special_Characters.md"
         },
         {
@@ -1907,7 +1907,7 @@
         {
           "type": "text",
           "title": "Recap",
-          "md": "- Backtick escapes (double quotes only): `` `n `` new line, `` `t `` tab, `` `$ `` literal dollar, ` `` ` literal backtick\n- Single quotes print everything literally\n- Break long lines after `|`, `,`, `{` or `(`; a backtick at the very end of a line also works\n- Here-strings: `@\"` + new line ... new line + `\"@` at the left edge; `@'...'@` does not replace variables",
+          "md": "- Backtick escapes (double quotes only): `` `n `` new line, `` `t `` tab, `` `$ `` literal dollar, ``` `` ``` literal backtick\n- Single quotes print everything literally\n- Break long lines after `|`, `,`, `{` or `(`; a backtick at the very end of a line also works\n- Here-strings: `@\"` + new line ... new line + `\"@` at the left edge; `@'...'@` does not replace variables",
           "source": "app"
         }
       ]

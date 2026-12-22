@@ -158,6 +158,96 @@
           "source": "app"
         }
       ]
+    },
+    {
+      "id": "s11-l4",
+      "title": "Background jobs",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Work in the background: jobs",
+          "md": "A **job** runs a command in the background while you keep working. **`Start-Job -ScriptBlock { Get-Process }`** starts one and returns a job object at once. **`Get-Job`** lists your jobs and their state (Running, Completed...). **`Receive-Job -Job $job`** collects the output (Microsoft's example). `Wait-Job` pauses until a job finishes and `Remove-Job` cleans up. Jobs live only in the **current session**: close the window and they are gone. A job runs in a separate process, so it does **not** see variables from your session unless you pass them in.\n\nWhen would you use one? Long tasks such as scanning several folders or checking many computers, where waiting on each in turn would take too long.\n*This cannot be practiced in the app. Practice only on a lab or test system, never on a client's.*",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Start-Job.md"
+        },
+        {
+          "type": "idea",
+          "title": "Ordering food and taking a number",
+          "md": "You place an order at a counter (**Start-Job**) and get a **ticket number** (the job object). You sit down and carry on. Later you ask *\"is my order ready?\"* (**Get-Job**) and, when it is, you **collect the tray** (**Receive-Job**). Close the restaurant (the session) and the orders vanish.\n\n**Memory trick:** *Start, Get, Receive, Remove.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "A background job",
+          "md": "Microsoft's documented pattern. (Look only: jobs need a real session.)",
+          "code": "$job = Start-Job -ScriptBlock { Get-Process }\nStart-Sleep -Seconds 1\nGet-Job\nReceive-Job -Job $job",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Receive-Job.md",
+          "tryIt": false,
+          "after": "`Get-Job` shows the state. `Receive-Job` returns the output that the job collected."
+        },
+        {
+          "type": "yourturn",
+          "id": "s11-yt-l4a",
+          "title": "Type it: Start a background job that runs `Get-Pr",
+          "task": "Start a background job that runs `Get-Process`.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "cmd": "Start-Job",
+              "has": [
+                "Get-Process"
+              ],
+              "label": "You typed the right command",
+              "fail": "Start-Job runs a script block in the background."
+            }
+          ],
+          "hints": [
+            "The cmdlet starts with `Start-` and ends with `Job`.",
+            "The command goes inside a script block `{ }`."
+          ],
+          "solution": [
+            "Start-Job -ScriptBlock { Get-Process }"
+          ],
+          "explain": "The script block holds the work the job runs.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Start-Job.md",
+          "alternatives": [
+            [
+              "Start-Job { Get-Process }"
+            ],
+            [
+              "$job = Start-Job -ScriptBlock { Get-Process }"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-Job"
+              ],
+              "says": "start-job runs a script block in the background"
+            },
+            {
+              "run": [
+                "Start-Job"
+              ],
+              "says": "start-job runs a script block in the background"
+            },
+            {
+              "run": [
+                "Get-Process"
+              ],
+              "says": "start-job runs a script block in the background"
+            }
+          ],
+          "simNote": true,
+          "allowError": true
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `Start-Job -ScriptBlock { ... }` runs in the background\n- `Get-Job` shows state; `Receive-Job` collects output; `Remove-Job` cleans up\n- Jobs end with the session\n- A job does not see your variables unless you pass them in",
+          "source": "app"
+        }
+      ]
     }
   ],
   "quiz": [
@@ -594,6 +684,161 @@
       "answer": 0,
       "explain": "RMM stands for remote monitoring and management.",
       "source": "brief"
+    },
+    {
+      "id": "s11-x-l4a",
+      "lesson": "s11-l4",
+      "q": "Which cmdlet collects the output of a background job?",
+      "options": [
+        "`Receive-Job`",
+        "`Get-Job`",
+        "`Start-Job`",
+        "`Out-Job`"
+      ],
+      "answer": 0,
+      "explain": "Get-Job only lists jobs and their state.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Receive-Job.md"
+    },
+    {
+      "id": "s11-x-l4b",
+      "lesson": "s11-l4",
+      "q": "What happens to jobs when you close the PowerShell window?",
+      "options": [
+        "They are gone, jobs exist only in the current session",
+        "They keep running forever",
+        "They are saved to disk",
+        "They finish and email you"
+      ],
+      "answer": 0,
+      "explain": "Jobs belong to the session.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Job.md"
+    },
+    {
+      "id": "s11-x-l4c",
+      "lesson": "s11-l4",
+      "q": "`Start-Job -ScriptBlock { Get-Process }` returns:",
+      "options": [
+        "A job object straight away, while the work runs in the background",
+        "The list of processes",
+        "An error",
+        "Nothing"
+      ],
+      "answer": 0,
+      "explain": "Use Receive-Job for the processes.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Start-Job.md"
+    },
+    {
+      "id": "s11-x-l4d",
+      "lesson": "s11-l4",
+      "q": "Why might a variable from your session be empty inside a job?",
+      "options": [
+        "The job runs in a separate process and does not share your variables",
+        "Variables cannot be used in scripts",
+        "Jobs run before PowerShell starts",
+        "Jobs always clear variables"
+      ],
+      "answer": 0,
+      "explain": "Pass values in explicitly.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Start-Job.md"
+    },
+    {
+      "id": "s11-x-l4at",
+      "lesson": "s11-l4",
+      "task": "Start a background job that runs `Get-Process`.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "cmd": "Start-Job",
+          "has": [
+            "Get-Process"
+          ],
+          "label": "You typed the right command",
+          "fail": "Start-Job runs a script block in the background."
+        }
+      ],
+      "solution": [
+        "Start-Job -ScriptBlock { Get-Process }"
+      ],
+      "explain": "The script block holds the work the job runs.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Start-Job.md",
+      "alternatives": [
+        [
+          "Start-Job { Get-Process }"
+        ],
+        [
+          "$job = Start-Job -ScriptBlock { Get-Process }"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Job"
+          ],
+          "says": "start-job runs a script block in the background"
+        },
+        {
+          "run": [
+            "Start-Job"
+          ],
+          "says": "start-job runs a script block in the background"
+        },
+        {
+          "run": [
+            "Get-Process"
+          ],
+          "says": "start-job runs a script block in the background"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s11-x-l4bt",
+      "lesson": "s11-l4",
+      "task": "The job is in the variable `$job`. Collect its output.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "cmd": "Receive-Job",
+          "params": {
+            "Job": "$job"
+          },
+          "label": "You typed the right command",
+          "fail": "Receive-Job collects the job's output."
+        }
+      ],
+      "solution": [
+        "Receive-Job -Job $job"
+      ],
+      "explain": "Get-Job only shows the state; Receive-Job returns the output.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Receive-Job.md",
+      "alternatives": [
+        [
+          "Receive-Job $job"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Job $job"
+          ],
+          "says": "receive-job collects the job's output"
+        },
+        {
+          "run": [
+            "Receive-Job"
+          ],
+          "says": "receive-job collects the job's output"
+        },
+        {
+          "run": [
+            "Wait-Job -Job $job"
+          ],
+          "says": "receive-job collects the job's output"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
     }
   ],
   "exams": [

@@ -218,3 +218,9 @@ A new lesson step type where the learner types the command. Each task's expected
 - The VS Code breakpoint wording in s06-l11 ("click in the left margin, Run menu") was not checked against a docs page (the Learn page is script-rendered). It is flagged `verify: true`. The `Set-PSBreakpoint` command-line form is from the docs.
 - Lessons that show Windows-only commands (`Out-GridView`, `Split-Path` on `C:\` paths, `[System.IO.File]::Exists` on a Windows path, `ping`/`$LASTEXITCODE`) give the expected output from the docs, not from a Windows run.
 - Real PowerShell 7.7.1 output (Linux) is used where the command runs there (golden cases); error text for `[ValidateSet]` and `[ValidateRange]` is from that run and matches the 7.x wording only.
+
+## v0.22.0 (look-only lessons, sections 9-13)
+- These lessons show Windows-only commands and have no real-PowerShell golden output (the build machine runs Linux). Command names, parameters and documented examples are from Microsoft Learn pages (storage, pnpdevice, printmanagement, nettcpip, netadapter, dnsclient, activedirectory, packagemanagement) and PowerShell-Docs; the local-accounts pages are the 5.1 docs.
+- The `net use` Learn page returned 404 when fetched, so `net use` is mentioned as "the classic equivalent" without a quoted example.
+- Whether the LocalAccounts module is available in PowerShell 7 was not verified; the lesson tells the learner to check.
+- Behaviours stated without a docs quote: `Start-Job` runs in a separate process and does not share session variables; `-Persist` on `New-PSDrive` maps a lasting drive when the name is a drive letter (the docs list -Persist for mapped network drives).

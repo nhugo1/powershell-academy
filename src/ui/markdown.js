@@ -1,6 +1,6 @@
 // A very small, safe Markdown subset for lesson text.
 // Supported: paragraphs, blank-line separation, "- " bullet lists,
-// ```fenced code```, `inline code`, **bold**, *italic*.
+// ```fenced code```, `inline code` (also ``double backticks`` so a code span can hold a backtick), **bold**, *italic*.
 // Everything is HTML-escaped BEFORE formatting is applied, so content
 // can never inject markup.
 
@@ -13,11 +13,39 @@ export function escapeHtml(s) {
     .replace(/'/g, '&#39;');
 }
 
+// Code spans, CommonMark style: a run of N backticks opens a span that the next run of exactly N closes,
+// so ``a ` b`` can hold a single backtick. An unmatched run is left as plain text. (A scan, not a regex,
+// so odd text can never make it slow.)
+function takeCode(text, codes) {
+  let out = '';
+  let i = 0;
+  while (i < text.length) {
+    if (text[i] !== '`') { out += text[i++]; continue; }
+    let n = 0;
+    while (text[i + n] === '`') n++;
+    let j = i + n, close = -1;
+    while (j < text.length) {
+      if (text[j] !== '`') { j++; continue; }
+      let m = 0;
+      while (text[j + m] === '`') m++;
+      if (m === n) { close = j; break; }
+      j += m;
+    }
+    if (close < 0 || close === i + n) { out += text.slice(i, i + n); i += n; continue; }
+    let c = text.slice(i + n, close);
+    if (c.length > 2 && c.startsWith(' ') && c.endsWith(' ')) c = c.slice(1, -1);
+    codes.push('<code>' + c + '</code>');
+    out += '\u0000' + (codes.length - 1) + '\u0000';
+    i = close + n;
+  }
+  return out;
+}
+
 function inline(text) {
   // Pull inline code out first so its contents are not formatted, then format
   // bold/italic (which may wrap code), then put the code back.
   const codes = [];
-  const withHolders = escapeHtml(text).replace(/`([^`]+)`/g, (_, c) => { codes.push('<code>' + c + '</code>'); return '\u0000' + (codes.length - 1) + '\u0000'; });
+  const withHolders = takeCode(escapeHtml(text), codes);
   return withHolders
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\*([^*]+)\*/g, '<em>$1</em>')

@@ -158,6 +158,276 @@
           "source": "app"
         }
       ]
+    },
+    {
+      "id": "s12-l4",
+      "title": "Local users and groups",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Accounts on one PC: LocalAccounts",
+          "md": "Not every account is in Active Directory. Each Windows PC has its own **local** users and groups, managed by the **LocalAccounts** module. **`Get-LocalUser`** lists them (or one with `-Name`); **`Enable-LocalUser -Name \"Admin02\"`** turns an account on (and `Disable-LocalUser` off); **`New-LocalUser`** creates one; **`Get-LocalGroupMember -Group \"Administrators\"`** shows who is in a group; **`Add-LocalGroupMember -Group \"Administrators\" -Member \"Admin02\"`** adds someone. These are the commands behind *\"who is a local admin on this PC?\"*, a classic security check.\n\n`New-LocalUser` needs a password as a **SecureString** (`Read-Host -AsSecureString`) or `-NoPassword`, never a plain-text password in the script. Version note: the module is documented for Windows PowerShell 5.1. Check whether it is available in your PowerShell 7 before relying on it.\n*This cannot be practiced in the app. Practice only on a lab or test system, never on a client's.*",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/5.1/Microsoft.PowerShell.LocalAccounts/Get-LocalUser.md"
+        },
+        {
+          "type": "idea",
+          "title": "The guest book at the front desk",
+          "md": "Active Directory is the **company-wide directory**. The local accounts are the **guest book at one front desk**: only that building knows those names. The *Administrators* group is the list of people allowed to hold the **master key** for that building. Adding someone to it is a big decision, so reading the list (`Get-LocalGroupMember`) is routine and changing it (`Add-LocalGroupMember`) needs a ticket.\n\n**Memory trick:** *Get reads the book; Add/New/Enable write in it.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Who is who on this PC",
+          "md": "Documented examples. (Windows, look only; the second line changes the PC.)",
+          "code": "Get-LocalUser\nGet-LocalGroupMember -Group \"Administrators\"\nEnable-LocalUser -Name \"Admin02\"",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/5.1/Microsoft.PowerShell.LocalAccounts/Get-LocalGroupMember.md",
+          "tryIt": false,
+          "after": "The first two only read. `Enable-LocalUser` changes an account, so test it on a lab PC."
+        },
+        {
+          "type": "yourturn",
+          "id": "s12-yt-l4a",
+          "title": "Type it: List the members of the local **Administ",
+          "task": "List the members of the local **Administrators** group.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "cmd": "Get-LocalGroupMember",
+              "params": {
+                "Group": "Administrators"
+              },
+              "label": "You typed the right command",
+              "fail": "Get-LocalGroupMember needs -Group Administrators."
+            }
+          ],
+          "hints": [
+            "It is a `Get-LocalGroup...` cmdlet.",
+            "`Get-LocalGroupMember -Group <name>`"
+          ],
+          "solution": [
+            "Get-LocalGroupMember -Group Administrators"
+          ],
+          "explain": "Get-ADGroupMember is for Active Directory, not the local PC.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/5.1/Microsoft.PowerShell.LocalAccounts/Get-LocalGroupMember.md",
+          "alternatives": [
+            [
+              "Get-LocalGroupMember -Group \"Administrators\""
+            ],
+            [
+              "Get-LocalGroupMember Administrators"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-LocalUser"
+              ],
+              "says": "get-localgroupmember needs -group administrators"
+            },
+            {
+              "run": [
+                "Get-ADGroupMember Administrators"
+              ],
+              "says": "get-localgroupmember needs -group administrators"
+            },
+            {
+              "run": [
+                "Get-LocalGroupMember"
+              ],
+              "says": "get-localgroupmember needs -group administrators"
+            }
+          ],
+          "simNote": true,
+          "allowError": true
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `Get-LocalUser`, `Enable-LocalUser`, `Disable-LocalUser`, `New-LocalUser` manage local accounts\n- `Get-LocalGroupMember -Group Administrators` lists local admins\n- `Add-LocalGroupMember` grants membership: a security change\n- Passwords are SecureStrings, never plain text",
+          "source": "app"
+        }
+      ]
+    },
+    {
+      "id": "s12-l5",
+      "title": "Permissions: ACLs and whoami",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Who may open this folder? ACLs",
+          "md": "Every file, folder and registry key has an **ACL** (access control list): a list of who may do what. **`Get-Acl C:\\Windows`** shows the owner and access rules of a path (Microsoft's example), and `Get-Acl ... | Format-List -Property PSPath, Sddl` shows the raw descriptor. **`Set-Acl`** writes a changed descriptor back. Reading is routine for a help desk tech. **Writing permissions is risky**: a wrong ACL can lock everyone, including you, out of a folder, or expose private files.\n\nTwo quick helpers: **`whoami`** prints the current account (`DOMAIN\\user`), and **`whoami /all`** prints everything in your access token: your groups and privileges. It is the first thing to run when someone says *\"I can't open that folder\"*: are they actually in the group that has access?\n*This cannot be practiced in the app. Practice only on a lab or test system, never on a client's.*",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Security/Get-Acl.md"
+        },
+        {
+          "type": "idea",
+          "title": "The guest list at the door",
+          "md": "An ACL is the **guest list** taped to a door. Each line says *who* and *what they may do* (read, change, full control). `Get-Acl` reads the list. `whoami /all` shows **which names you were given** at the front desk (your group memberships). If your name or one of your groups is not on the list, you are not getting in.\n\n**Memory trick:** *Get-Acl = the list; whoami /all = my name tags.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Read permissions and identity",
+          "md": "Documented commands. (Windows, look only; reading changes nothing.)",
+          "code": "Get-Acl C:\\Windows\nGet-Acl C:\\Windows\\s*.log | Format-List -Property PSPath, Sddl\nwhoami /all",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Security/Get-Acl.md",
+          "tryIt": false,
+          "after": "`Get-Acl` and `whoami` only read. `Set-Acl` is the one that changes permissions, so never run it on a client's system."
+        },
+        {
+          "type": "yourturn",
+          "id": "s12-yt-l5a",
+          "title": "Type it: Read the permissions (ACL) of `C:\\Window",
+          "task": "Read the permissions (ACL) of `C:\\Windows`.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "cmd": "Get-Acl",
+              "params": {
+                "Path": "C:\\Windows"
+              },
+              "label": "You typed the right command",
+              "fail": "Get-Acl needs the path."
+            }
+          ],
+          "hints": [
+            "`Get-` plus the short name for an access control list.",
+            "`Get-Acl <path>`"
+          ],
+          "solution": [
+            "Get-Acl C:\\Windows"
+          ],
+          "explain": "Set-Acl writes permissions; Get-Acl only reads.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Security/Get-Acl.md",
+          "alternatives": [
+            [
+              "Get-Acl -Path C:\\Windows"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Set-Acl C:\\Windows"
+              ],
+              "says": "get-acl needs the path"
+            },
+            {
+              "run": [
+                "Get-Acl"
+              ],
+              "says": "get-acl needs the path"
+            },
+            {
+              "run": [
+                "Get-ChildItem C:\\Windows"
+              ],
+              "says": "get-acl needs the path"
+            }
+          ],
+          "simNote": true,
+          "allowError": true
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `Get-Acl path` reads owner and access rules\n- `Set-Acl` changes permissions: risky, lab only\n- `whoami` = current account; `whoami /all` = groups and privileges\n- \"Can't open the folder\": compare the ACL with `whoami /all`",
+          "source": "app"
+        }
+      ]
+    },
+    {
+      "id": "s12-l6",
+      "title": "AD accounts, computers and Group Policy",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Managing AD accounts",
+          "md": "You met `Unlock-ADAccount` and password resets. The other everyday account jobs: **`Enable-ADAccount -Identity 'PattiFul'`** and **`Disable-ADAccount -Identity PattiFul`** (Microsoft's examples; the identity can be a SamAccountName or a distinguished name); **`Set-ADUser -Identity ... -Manager \"ElisaDaugherty\"`** changes a property such as the manager (also `-Replace @{title=\"director\"}` for attributes); **`New-ADUser`** creates an account, and Microsoft's description says you must specify the **SamAccountName**. Disabling is the safe first step when someone leaves: it blocks the sign-in without destroying anything, and `Enable-ADAccount` reverses it.\n*This cannot be practiced in the app. Practice only on a lab or test system, never on a client's.*",
+          "source": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/enable-adaccount"
+        },
+        {
+          "type": "text",
+          "title": "Computers and Group Policy",
+          "md": "**`Get-ADComputer`** looks up computer accounts: `Get-ADComputer -Identity \"User01-SRV1\" -Properties *` shows every property of one, and `-Filter *` all of them (add `-Properties` for extra columns such as IPv4Address). **Group Policy** pushes settings to PCs. **`gpupdate /force`** reapplies all policy settings now, regardless of whether they changed (`/logoff` logs off and `/boot` restarts after the policy is applied). **`gpresult /r`** shows the **Resultant Set of Policy**: which policies actually applied to this user and computer, which is how you find out why a setting is or is not taking effect.\n*This cannot be practiced in the app. Practice only on a lab or test system, never on a client's.*",
+          "source": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adcomputer"
+        },
+        {
+          "type": "idea",
+          "title": "Hotel keycards",
+          "md": "AD is a hotel's key system. **Enable/Disable-ADAccount** switches a keycard on and off without destroying it. **Set-ADUser** edits the name on the card. **Get-ADComputer** checks the room register. **Group Policy** is the hotel's house rules that get pushed to every room, `gpupdate` says *\"re-read the rules now\"* and `gpresult` shows *\"which rules actually applied to this room\"*.\n\n**Memory trick:** *disable before delete; gpupdate refreshes, gpresult explains.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Accounts, computers, policy",
+          "md": "Documented examples. (Windows with the ActiveDirectory module, look only; run them on a lab domain.)",
+          "code": "Disable-ADAccount -Identity PattiFul\nGet-ADComputer -Identity \"User01-SRV1\" -Properties *\ngpupdate /force\ngpresult /r",
+          "source": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/disable-adaccount",
+          "tryIt": false,
+          "after": "`Disable-ADAccount` changes an account. The other three read or refresh. `Enable-ADAccount -Identity PattiFul` reverses the first."
+        },
+        {
+          "type": "yourturn",
+          "id": "s12-yt-l6a",
+          "title": "Type it: Disable the Active Directory account `Pa",
+          "task": "Disable the Active Directory account `PattiFul`.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "cmd": "Disable-ADAccount",
+              "params": {
+                "Identity": "PattiFul"
+              },
+              "label": "You typed the right command",
+              "fail": "Disable-ADAccount needs the -Identity of the account."
+            }
+          ],
+          "hints": [
+            "It starts with `Disable-` and is for AD accounts.",
+            "`Disable-ADAccount -Identity <name>`"
+          ],
+          "solution": [
+            "Disable-ADAccount -Identity PattiFul"
+          ],
+          "explain": "Disabling is reversible with Enable-ADAccount.",
+          "xp": 10,
+          "source": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/disable-adaccount",
+          "alternatives": [
+            [
+              "Disable-ADAccount PattiFul"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Enable-ADAccount -Identity PattiFul"
+              ],
+              "says": "disable-adaccount needs the -identity of the account"
+            },
+            {
+              "run": [
+                "Disable-LocalUser -Name PattiFul"
+              ],
+              "says": "disable-adaccount needs the -identity of the account"
+            },
+            {
+              "run": [
+                "Disable-ADAccount"
+              ],
+              "says": "disable-adaccount needs the -identity of the account"
+            }
+          ],
+          "simNote": true,
+          "allowError": true
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `Enable-ADAccount` / `Disable-ADAccount -Identity user`: disable first, delete never in a hurry\n- `Set-ADUser -Identity ... -Manager ...` edits properties; `New-ADUser` needs a SamAccountName\n- `Get-ADComputer -Identity name -Properties *`\n- `gpupdate /force` reapplies policy; `gpresult /r` shows what applied",
+          "source": "app"
+        }
+      ]
     }
   ],
   "quiz": [
@@ -575,6 +845,479 @@
       "answer": 0,
       "explain": "ExchangeOnlineManagement supports Windows PowerShell 5.1 too.",
       "source": "brief"
+    },
+    {
+      "id": "s12-x-l4a",
+      "lesson": "s12-l4",
+      "q": "Which command shows who is in the local Administrators group?",
+      "options": [
+        "`Get-LocalGroupMember -Group \"Administrators\"`",
+        "`Get-LocalUser -Group Administrators`",
+        "`Get-ADGroupMember Administrators`",
+        "`Get-Group Administrators`"
+      ],
+      "answer": 0,
+      "explain": "Get-ADGroupMember is for Active Directory groups, not local ones.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/5.1/Microsoft.PowerShell.LocalAccounts/Get-LocalGroupMember.md"
+    },
+    {
+      "id": "s12-x-l4b",
+      "lesson": "s12-l4",
+      "q": "What is the difference between local accounts and Active Directory accounts?",
+      "options": [
+        "Local accounts exist on one PC; AD accounts are in the company directory",
+        "There is none",
+        "Local accounts are always administrators",
+        "AD accounts exist on one PC only"
+      ],
+      "answer": 0,
+      "explain": "LocalAccounts manages the single machine.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/5.1/Microsoft.PowerShell.LocalAccounts/Get-LocalUser.md"
+    },
+    {
+      "id": "s12-x-l4c",
+      "lesson": "s12-l4",
+      "q": "Which cmdlet turns a disabled local account back on?",
+      "options": [
+        "`Enable-LocalUser`",
+        "`Start-LocalUser`",
+        "`Unlock-LocalUser`",
+        "`Set-LocalUser -Enable`"
+      ],
+      "answer": 0,
+      "explain": "Enable-LocalUser -Name <account>.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/5.1/Microsoft.PowerShell.LocalAccounts/Enable-LocalUser.md"
+    },
+    {
+      "id": "s12-x-l4d",
+      "lesson": "s12-l4",
+      "q": "How should a password be supplied to `New-LocalUser`?",
+      "options": [
+        "As a SecureString, for example from `Read-Host -AsSecureString`",
+        "As plain text in the script",
+        "In a comment",
+        "Encoded with a simple find-and-replace"
+      ],
+      "answer": 0,
+      "explain": "The -Password parameter takes a SecureString.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/5.1/Microsoft.PowerShell.LocalAccounts/New-LocalUser.md"
+    },
+    {
+      "id": "s12-x-l5a",
+      "lesson": "s12-l5",
+      "q": "Which command reads the permissions of a folder?",
+      "options": [
+        "`Get-Acl`",
+        "`Set-Acl`",
+        "`Get-Permission`",
+        "`Get-ChildItem -Acl`"
+      ],
+      "answer": 0,
+      "explain": "Set-Acl writes; Get-Acl reads.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Security/Get-Acl.md"
+    },
+    {
+      "id": "s12-x-l5b",
+      "lesson": "s12-l5",
+      "q": "Which command lists your own group memberships and privileges?",
+      "options": [
+        "`whoami /all`",
+        "`whoami`",
+        "`Get-Acl`",
+        "`Get-LocalUser`"
+      ],
+      "answer": 0,
+      "explain": "Plain whoami only prints the account name.",
+      "source": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/whoami"
+    },
+    {
+      "id": "s12-x-l5c",
+      "lesson": "s12-l5",
+      "q": "Why is `Set-Acl` riskier than `Get-Acl`?",
+      "options": [
+        "A wrong permission change can lock people out or expose files",
+        "It is slower",
+        "It deletes the files",
+        "It needs internet"
+      ],
+      "answer": 0,
+      "explain": "Always practise permission changes on a lab system.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Security/Set-Acl.md"
+    },
+    {
+      "id": "s12-x-l5d",
+      "lesson": "s12-l5",
+      "q": "A user cannot open a shared folder. What is a sensible first check?",
+      "options": [
+        "Compare the folder's ACL with the user's groups",
+        "Delete the folder",
+        "Reinstall Windows",
+        "Disable the account"
+      ],
+      "answer": 0,
+      "explain": "Find out whether they are in a group that has access.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Security/Get-Acl.md"
+    },
+    {
+      "id": "s12-x-l6a",
+      "lesson": "s12-l6",
+      "q": "What is a safe first step when an employee leaves?",
+      "options": [
+        "`Disable-ADAccount`, which can be reversed with `Enable-ADAccount`",
+        "Delete the account",
+        "Reset the password to blank",
+        "Remove the computer from the domain"
+      ],
+      "answer": 0,
+      "explain": "Disabling blocks sign-in without destroying anything.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/disable-adaccount"
+    },
+    {
+      "id": "s12-x-l6b",
+      "lesson": "s12-l6",
+      "q": "Which command shows which Group Policies actually applied?",
+      "options": [
+        "`gpresult /r`",
+        "`gpupdate /force`",
+        "`Get-ADComputer`",
+        "`whoami /all`"
+      ],
+      "answer": 0,
+      "explain": "gpresult shows the Resultant Set of Policy.",
+      "source": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/gpresult"
+    },
+    {
+      "id": "s12-x-l6c",
+      "lesson": "s12-l6",
+      "q": "What does `gpupdate /force` do?",
+      "options": [
+        "Reapplies all Group Policy settings, whether or not they changed",
+        "Deletes all policies",
+        "Shows the applied policies",
+        "Disables the computer account"
+      ],
+      "answer": 0,
+      "explain": "gpupdate refreshes; gpresult reports.",
+      "source": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/gpupdate"
+    },
+    {
+      "id": "s12-x-l6d",
+      "lesson": "s12-l6",
+      "q": "Which command shows every property of one computer account?",
+      "options": [
+        "`Get-ADComputer -Identity \"User01-SRV1\" -Properties *`",
+        "`Get-ADUser -Identity \"User01-SRV1\"`",
+        "`Get-Computer -All`",
+        "`Get-ADComputer -Filter 'x'`"
+      ],
+      "answer": 0,
+      "explain": "-Properties * asks for all attributes.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adcomputer"
+    },
+    {
+      "id": "s12-x-l6e",
+      "lesson": "s12-l6",
+      "q": "Which parameter must you specify to create a user with `New-ADUser`, according to its documentation?",
+      "options": [
+        "SamAccountName",
+        "Manager",
+        "Department",
+        "Title"
+      ],
+      "answer": 0,
+      "explain": "The description says SamAccountName is required.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-aduser"
+    },
+    {
+      "id": "s12-x-l4at",
+      "lesson": "s12-l4",
+      "task": "List the members of the local **Administrators** group.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "cmd": "Get-LocalGroupMember",
+          "params": {
+            "Group": "Administrators"
+          },
+          "label": "You typed the right command",
+          "fail": "Get-LocalGroupMember needs -Group Administrators."
+        }
+      ],
+      "solution": [
+        "Get-LocalGroupMember -Group Administrators"
+      ],
+      "explain": "Get-ADGroupMember is for Active Directory, not the local PC.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/5.1/Microsoft.PowerShell.LocalAccounts/Get-LocalGroupMember.md",
+      "alternatives": [
+        [
+          "Get-LocalGroupMember -Group \"Administrators\""
+        ],
+        [
+          "Get-LocalGroupMember Administrators"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-LocalUser"
+          ],
+          "says": "get-localgroupmember needs -group administrators"
+        },
+        {
+          "run": [
+            "Get-ADGroupMember Administrators"
+          ],
+          "says": "get-localgroupmember needs -group administrators"
+        },
+        {
+          "run": [
+            "Get-LocalGroupMember"
+          ],
+          "says": "get-localgroupmember needs -group administrators"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s12-x-l4bt",
+      "lesson": "s12-l4",
+      "task": "Enable the local account named **Admin02**.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "cmd": "Enable-LocalUser",
+          "params": {
+            "Name": "Admin02"
+          },
+          "label": "You typed the right command",
+          "fail": "Enable-LocalUser needs the account name."
+        }
+      ],
+      "solution": [
+        "Enable-LocalUser -Name Admin02"
+      ],
+      "explain": "Enable-ADAccount is for Active Directory accounts.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/5.1/Microsoft.PowerShell.LocalAccounts/Enable-LocalUser.md",
+      "alternatives": [
+        [
+          "Enable-LocalUser Admin02"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Disable-LocalUser -Name Admin02"
+          ],
+          "says": "enable-localuser needs the account name"
+        },
+        {
+          "run": [
+            "Enable-LocalUser"
+          ],
+          "says": "enable-localuser needs the account name"
+        },
+        {
+          "run": [
+            "Enable-ADAccount -Identity Admin02"
+          ],
+          "says": "enable-localuser needs the account name"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s12-x-l5at",
+      "lesson": "s12-l5",
+      "task": "Read the permissions (ACL) of `C:\\Windows`.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "cmd": "Get-Acl",
+          "params": {
+            "Path": "C:\\Windows"
+          },
+          "label": "You typed the right command",
+          "fail": "Get-Acl needs the path."
+        }
+      ],
+      "solution": [
+        "Get-Acl C:\\Windows"
+      ],
+      "explain": "Set-Acl writes permissions; Get-Acl only reads.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Security/Get-Acl.md",
+      "alternatives": [
+        [
+          "Get-Acl -Path C:\\Windows"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Set-Acl C:\\Windows"
+          ],
+          "says": "get-acl needs the path"
+        },
+        {
+          "run": [
+            "Get-Acl"
+          ],
+          "says": "get-acl needs the path"
+        },
+        {
+          "run": [
+            "Get-ChildItem C:\\Windows"
+          ],
+          "says": "get-acl needs the path"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s12-x-l5bt",
+      "lesson": "s12-l5",
+      "task": "Show your own account's group memberships and privileges with the `whoami` program.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "cmd": "whoami",
+          "tokens": [
+            "/all"
+          ],
+          "label": "You typed the right command",
+          "fail": "whoami needs the /all switch."
+        }
+      ],
+      "solution": [
+        "whoami /all"
+      ],
+      "explain": "/all prints the whole access token.",
+      "source": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/whoami",
+      "alternatives": [
+        [
+          "whoami /all"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "whoami"
+          ],
+          "says": "whoami needs the /all switch"
+        },
+        {
+          "run": [
+            "whoami /user"
+          ],
+          "says": "whoami needs the /all switch"
+        },
+        {
+          "run": [
+            "Get-Acl"
+          ],
+          "says": "whoami needs the /all switch"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s12-x-l6at",
+      "lesson": "s12-l6",
+      "task": "Disable the Active Directory account `PattiFul`.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "cmd": "Disable-ADAccount",
+          "params": {
+            "Identity": "PattiFul"
+          },
+          "label": "You typed the right command",
+          "fail": "Disable-ADAccount needs the -Identity of the account."
+        }
+      ],
+      "solution": [
+        "Disable-ADAccount -Identity PattiFul"
+      ],
+      "explain": "Disabling is reversible with Enable-ADAccount.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/disable-adaccount",
+      "alternatives": [
+        [
+          "Disable-ADAccount PattiFul"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Enable-ADAccount -Identity PattiFul"
+          ],
+          "says": "disable-adaccount needs the -identity of the account"
+        },
+        {
+          "run": [
+            "Disable-LocalUser -Name PattiFul"
+          ],
+          "says": "disable-adaccount needs the -identity of the account"
+        },
+        {
+          "run": [
+            "Disable-ADAccount"
+          ],
+          "says": "disable-adaccount needs the -identity of the account"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s12-x-l6bt",
+      "lesson": "s12-l6",
+      "task": "Reapply all Group Policy settings now, whether or not they changed.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "cmd": "gpupdate",
+          "tokens": [
+            "/force"
+          ],
+          "label": "You typed the right command",
+          "fail": "gpupdate needs the /force switch."
+        }
+      ],
+      "solution": [
+        "gpupdate /force"
+      ],
+      "explain": "gpupdate /force reapplies every setting; gpresult only reports.",
+      "source": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/gpupdate",
+      "alternatives": [
+        [
+          "gpupdate /force"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "gpupdate"
+          ],
+          "says": "gpupdate needs the /force switch"
+        },
+        {
+          "run": [
+            "gpresult /r"
+          ],
+          "says": "gpupdate needs the /force switch"
+        },
+        {
+          "run": [
+            "gpupdate /boot"
+          ],
+          "says": "gpupdate needs the /force switch"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
     }
   ],
   "exams": [

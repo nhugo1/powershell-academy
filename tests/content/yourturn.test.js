@@ -42,8 +42,7 @@ for (const sec of sections) {
         assert.ok(st.id && st.id.startsWith(sec.id + '-'), 'id must start with the section id');
         assert.ok(!seen.has(st.id), 'duplicate id ' + st.id);
         seen.add(st.id);
-        assert.ok(!sec.labOnly, 'no typing tasks in lab-only sections');
-        assert.ok(sec.live, 'the section must be live (the simulator runs it)');
+        assert.ok(sec.live || st.checks.every((c) => c.kind === 'typed'), 'a section that is not live may only have text-graded (typed) tasks');
         assert.ok(st.title && st.task && st.explain, 'title, task, explain');
         assert.ok(st.source || st.verify === true, 'source or verify');
         assert.ok(Array.isArray(st.checks) && st.checks.length >= 1, 'checks');
@@ -87,10 +86,10 @@ for (const sec of sections) {
   }
 }
 
-test('sections 9 to 12 have no typing tasks', () => {
+test('sections 9 to 12: typing tasks are graded on the text only', () => {
   for (const sec of sections) {
     if (sec.number >= 9 && sec.number <= 12) {
-      for (const l of sec.lessons) assert.ok(!l.steps.some((s) => s.type === 'yourturn'), `${sec.id} must not have yourturn steps`);
+      for (const l of sec.lessons) for (const st of l.steps) if (st.type === 'yourturn') assert.ok(st.checks.every((c) => c.kind === 'typed'), `${st.id} must be graded on text`);
     }
   }
 });

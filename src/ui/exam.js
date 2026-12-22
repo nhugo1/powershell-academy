@@ -43,6 +43,7 @@ export async function renderExam(view, ctx, [examId]) {
     const per = exam.perLesson || 2;
     const n = testedLessons(sec, exam).length * per;
     const choiceOnly = (sec.examBank || []).every((q) => q.options);
+    const textTyped = !sec.live && !choiceOnly;   // look-only section with type-the-command questions
     const resume = r.current && r.current.ids?.every(byId);
     mount(view, back,
       h('h1', {}, exam.title),
@@ -51,9 +52,9 @@ export async function renderExam(view, ctx, [examId]) {
           ? 'Pass this to unlock the second half of the lessons.'
           : 'Pass this to unlock the next section.'),
         h('ul', {},
-          h('li', {}, choiceOnly ? `About ${n} questions. You pick the answer: these lessons are look-only, so the exam tests that you can read and judge commands.` : `About ${n} questions. You type every answer in a terminal.`),
+          h('li', {}, textTyped ? `About ${n} questions. Some you pick, some you type. A typed answer is checked by the exact text of your command, because the practice terminal cannot run these commands.` : choiceOnly ? `About ${n} questions. You pick the answer: these lessons are look-only, so the exam tests that you can read and judge commands.` : `About ${n} questions. You type every answer in a terminal.`),
           h('li', {}, `Pass mark: ${PASS_PCT}%, with at least one right answer for every lesson.`),
-          h('li', {}, choiceOnly ? 'No hints.' : 'No hints and no Show me. Any correct way of writing it counts.'),
+          h('li', {}, choiceOnly || textTyped ? 'No hints.' : 'No hints and no Show me. Any correct way of writing it counts.'),
           h('li', {}, 'You see which answers were right at the end, with the fix and the lesson to revisit.'),
           h('li', {}, 'A retake draws different questions where it can.'))),
       examPassed(store.get(), exam.id) && h('p', { class: 'small ok-text' }, r.passedAt

@@ -160,6 +160,270 @@
           "source": "app"
         }
       ]
+    },
+    {
+      "id": "s10-l4",
+      "title": "Adapters, IP configuration and DNS cache",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Network facts from PowerShell",
+          "md": "**`Get-NetIPConfiguration`** is the PowerShell version of `ipconfig`: it gets the IP configuration of the connected, non-virtual interfaces (add `-All` to include virtual, loopback and disconnected ones, and `-Detailed` for more). **`Get-NetAdapter`** lists the network adapters: `Get-NetAdapter -Name *` shows all visible adapters, `-Physical` only real hardware, and a name such as `-Name \"Ethernet 2\"` picks one. **`Clear-DnsClientCache`** clears the DNS client cache; Microsoft's docs say it is equivalent to `ipconfig /flushdns`. All three belong to Windows network modules, so they exist on Windows only.\n*This cannot be practiced in the app. Practice only on a lab or test system, never on a client's.*",
+          "source": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-netipconfiguration"
+        },
+        {
+          "type": "idea",
+          "title": "Old and new tools",
+          "md": "`ipconfig` is the old brass key everybody has on their keyring: it prints **text** you can only read. `Get-NetIPConfiguration` is the new key card that returns **objects**, so you can filter, sort and export. They answer the same question. A help desk tech should know both, because tickets and forum posts use `ipconfig` while scripts use the cmdlets.\n\n**Memory trick:** *ipconfig prints text; Get-NetIPConfiguration gives objects.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Adapters, addresses, DNS cache",
+          "md": "Documented commands. (Windows, look only.)",
+          "code": "Get-NetIPConfiguration\nGet-NetAdapter -Name * -Physical\nClear-DnsClientCache",
+          "source": "https://learn.microsoft.com/en-us/powershell/module/netadapter/get-netadapter",
+          "tryIt": false,
+          "after": "The first two only read. `Clear-DnsClientCache` changes the cache, and does the same as `ipconfig /flushdns`."
+        },
+        {
+          "type": "yourturn",
+          "id": "s10-yt-l4a",
+          "title": "Type it: Show the IP configuration of **all** int",
+          "task": "Show the IP configuration of **all** interfaces, including virtual and disconnected ones.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "cmd": "Get-NetIPConfiguration",
+              "params": {
+                "All": true
+              },
+              "label": "You typed the right command",
+              "fail": "Get-NetIPConfiguration needs the -All switch."
+            }
+          ],
+          "hints": [
+            "It is the PowerShell counterpart of `ipconfig`, named `Get-NetIP...`.",
+            "Add the switch that means *all*."
+          ],
+          "solution": [
+            "Get-NetIPConfiguration -All"
+          ],
+          "explain": "Without -All only connected, non-virtual interfaces appear.",
+          "xp": 10,
+          "source": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-netipconfiguration",
+          "alternatives": [
+            [
+              "get-netipconfiguration -all"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-NetIPConfiguration"
+              ],
+              "says": "get-netipconfiguration needs the -all switch"
+            },
+            {
+              "run": [
+                "Get-NetAdapter -All"
+              ],
+              "says": "get-netipconfiguration needs the -all switch"
+            },
+            {
+              "run": [
+                "ipconfig /all"
+              ],
+              "says": "get-netipconfiguration needs the -all switch"
+            }
+          ],
+          "simNote": true,
+          "allowError": true
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `Get-NetIPConfiguration` ~ `ipconfig` (use `-All` / `-Detailed`)\n- `Get-NetAdapter -Physical` lists real adapters\n- `Clear-DnsClientCache` = `ipconfig /flushdns`\n- Cmdlets return objects; ipconfig prints text",
+          "source": "app"
+        }
+      ]
+    },
+    {
+      "id": "s10-l5",
+      "title": "TCP connections and ports",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Who is talking to this PC?",
+          "md": "**`Get-NetTCPConnection`** lists the TCP connections: local and remote address and port, state, and the **owning process ID**. `-State Established` shows only live connections, and `-LocalPort`, `-RemotePort` and `-OwningProcess` filter further. The old tool `netstat` does the same job in text form: `netstat -n -o` shows active connections as numbers with their process IDs. The **OwningProcess** number is the bridge to `Get-Process -Id <number>`, which answers *which program is making this connection?*\n*This cannot be practiced in the app. Practice only on a lab or test system, never on a client's.*",
+          "source": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection"
+        },
+        {
+          "type": "idea",
+          "title": "Phone calls and extensions",
+          "md": "A TCP connection is a **phone call**. The remote address is who you called, the port is the **extension** you asked for (443 is the web, 3389 is Remote Desktop), and the state says whether the call is *ringing*, *connected* (Established) or *hanging up*. The owning process ID is the **name on the handset** that placed it. To find out who is on the phone, you list the calls, then look up the handset.\n\n**Memory trick:** *connection, port, owner, then Get-Process.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Connections and their owners",
+          "md": "Documented command, then a lookup of the owner. (Windows, look only.)",
+          "code": "Get-NetTCPConnection -State Established\nnetstat -n -o",
+          "source": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection",
+          "tryIt": false,
+          "after": "Take a number from the **OwningProcess** column and run `Get-Process -Id <number>` to see the program."
+        },
+        {
+          "type": "yourturn",
+          "id": "s10-yt-l5a",
+          "title": "Type it: List only the TCP connections that are *",
+          "task": "List only the TCP connections that are **Established**.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "cmd": "Get-NetTCPConnection",
+              "params": {
+                "State": "Established"
+              },
+              "label": "You typed the right command",
+              "fail": "Get-NetTCPConnection needs -State Established."
+            }
+          ],
+          "hints": [
+            "The cmdlet name is `Get-NetTCP...`.",
+            "Filter with `-State`."
+          ],
+          "solution": [
+            "Get-NetTCPConnection -State Established"
+          ],
+          "explain": "-State filters by connection state.",
+          "xp": 10,
+          "source": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection",
+          "alternatives": [
+            [
+              "get-nettcpconnection -state established"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "Get-NetTCPConnection"
+              ],
+              "says": "get-nettcpconnection needs -state established"
+            },
+            {
+              "run": [
+                "Get-NetAdapter -State Established"
+              ],
+              "says": "get-nettcpconnection needs -state established"
+            },
+            {
+              "run": [
+                "netstat -n -o"
+              ],
+              "says": "get-nettcpconnection needs -state established"
+            }
+          ],
+          "simNote": true,
+          "allowError": true
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `Get-NetTCPConnection -State Established` lists live connections\n- Columns: local/remote address and port, State, OwningProcess\n- `netstat -n -o` is the old text equivalent\n- `Get-Process -Id <OwningProcess>` names the program",
+          "source": "app"
+        }
+      ]
+    },
+    {
+      "id": "s10-l6",
+      "title": "Mapped drives",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Network drives from a script",
+          "md": "A **mapped drive** gives a network share (`\\\\Server01\\Public`) a letter. In PowerShell: **`New-PSDrive -Name \"Public\" -PSProvider FileSystem -Root \"\\\\Server01\\Public\"`** (Microsoft's example). By default that drive exists **only in the current PowerShell session**. Add **`-Persist`** and, with a drive letter as the name, Windows creates a real mapped drive that stays after you close PowerShell; Microsoft's docs list `-Persist` for mapped network drives. The classic command-prompt tool does the same job: `net use Z: \\\\Server01\\Public`. Remove one with `Remove-PSDrive`.\n\nMapping with a different account asks for a **credential**, so use `Get-Credential` rather than typing a password into the script.\n*This cannot be practiced in the app. Practice only on a lab or test system, never on a client's.*",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/New-PSDrive.md"
+        },
+        {
+          "type": "idea",
+          "title": "A shortcut versus a sticker",
+          "md": "A **session-only** PSDrive is a *sticky note* on your monitor: handy today, gone tomorrow. `-Persist` is a **sticker on the door**: it stays. Techs map drives in a login script so the user's `P:` drive is always there.\n\n**Memory trick:** *no -Persist = this window only.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Map a share",
+          "md": "Documented example, plus the persistent form. (Windows, look only.)",
+          "code": "New-PSDrive -Name \"Public\" -PSProvider \"FileSystem\" -Root \"\\\\Server01\\Public\"\nNew-PSDrive -Name P -PSProvider FileSystem -Root \"\\\\Server01\\Public\" -Persist",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/New-PSDrive.md",
+          "tryIt": false,
+          "after": "The first drive disappears when the session ends; the second stays as the user's `P:` drive."
+        },
+        {
+          "type": "yourturn",
+          "id": "s10-yt-l6a",
+          "title": "Type it: Map `\\\\Server01\\Public` to a lasting dri",
+          "task": "Map `\\\\Server01\\Public` to a lasting drive named **P**.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+          "checks": [
+            {
+              "kind": "typed",
+              "cmd": "New-PSDrive",
+              "params": {
+                "Name": "P",
+                "PSProvider": "FileSystem",
+                "Root": "\\\\Server01\\Public",
+                "Persist": true
+              },
+              "label": "You typed the right command",
+              "fail": "New-PSDrive needs the name, provider, root and -Persist."
+            }
+          ],
+          "hints": [
+            "Use `New-PSDrive` with `-Name`, `-PSProvider`, `-Root`.",
+            "Add `-Persist` so it lasts."
+          ],
+          "solution": [
+            "New-PSDrive -Name P -PSProvider FileSystem -Root \\\\Server01\\Public -Persist"
+          ],
+          "explain": "Without -Persist the drive disappears with the session.",
+          "xp": 10,
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/New-PSDrive.md",
+          "alternatives": [
+            [
+              "New-PSDrive -Name P -PSProvider FileSystem -Root \"\\\\Server01\\Public\" -Persist"
+            ]
+          ],
+          "wrong": [
+            {
+              "run": [
+                "New-PSDrive -Name P -PSProvider FileSystem -Root \\\\Server01\\Public"
+              ],
+              "says": "new-psdrive needs the name, provider, root and -persist"
+            },
+            {
+              "run": [
+                "New-PSDrive -Name P -Root \\\\Server01\\Public -Persist"
+              ],
+              "says": "new-psdrive needs the name, provider, root and -persist"
+            },
+            {
+              "run": [
+                "net use P"
+              ],
+              "says": "new-psdrive needs the name, provider, root and -persist"
+            }
+          ],
+          "simNote": true,
+          "allowError": true
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `New-PSDrive -Name X -PSProvider FileSystem -Root \\\\Server\\Share` maps a share for this session\n- `-Persist` makes it a lasting mapped drive\n- `net use` is the classic equivalent\n- Use `Get-Credential`, never a typed password",
+          "source": "app"
+        }
+      ]
     }
   ],
   "quiz": [
@@ -596,6 +860,465 @@
       "answer": 0,
       "explain": "The returned object has StatusCode and Content.",
       "source": "brief"
+    },
+    {
+      "id": "s10-x-l4a",
+      "lesson": "s10-l4",
+      "q": "Which cmdlet is the PowerShell counterpart to `ipconfig`?",
+      "options": [
+        "`Get-NetIPConfiguration`",
+        "`Get-NetAdapter`",
+        "`Test-Connection`",
+        "`Get-DnsName`"
+      ],
+      "answer": 0,
+      "explain": "It returns the IP configuration as objects.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-netipconfiguration"
+    },
+    {
+      "id": "s10-x-l4b",
+      "lesson": "s10-l4",
+      "q": "Which command is equivalent to `ipconfig /flushdns`?",
+      "options": [
+        "`Clear-DnsClientCache`",
+        "`Get-NetIPConfiguration -Detailed`",
+        "`Restart-NetAdapter`",
+        "`Test-NetConnection`"
+      ],
+      "answer": 0,
+      "explain": "Microsoft's docs state the equivalence.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/dnsclient/clear-dnsclientcache"
+    },
+    {
+      "id": "s10-x-l4c",
+      "lesson": "s10-l4",
+      "q": "What does `-Physical` do on `Get-NetAdapter`?",
+      "options": [
+        "Shows only physical adapters",
+        "Shows only wireless adapters",
+        "Disables the adapter",
+        "Shows hidden adapters"
+      ],
+      "answer": 0,
+      "explain": "-IncludeHidden is the switch for hidden adapters.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/netadapter/get-netadapter"
+    },
+    {
+      "id": "s10-x-l4d",
+      "lesson": "s10-l4",
+      "q": "What is the advantage of `Get-NetAdapter` over `ipconfig`?",
+      "options": [
+        "It returns objects you can filter and export",
+        "It works on Linux",
+        "It changes settings",
+        "It is faster to type"
+      ],
+      "answer": 0,
+      "explain": "Objects flow down the pipeline; text does not.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/netadapter/get-netadapter"
+    },
+    {
+      "id": "s10-x-l5a",
+      "lesson": "s10-l5",
+      "q": "Which command lists only the established TCP connections?",
+      "options": [
+        "`Get-NetTCPConnection -State Established`",
+        "`Get-NetAdapter -State Established`",
+        "`Test-NetConnection -State Established`",
+        "`Get-Process -State Established`"
+      ],
+      "answer": 0,
+      "explain": "-State filters by connection state.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection"
+    },
+    {
+      "id": "s10-x-l5b",
+      "lesson": "s10-l5",
+      "q": "How do you find which program owns a connection?",
+      "options": [
+        "Take its OwningProcess and run `Get-Process -Id`",
+        "Run `ipconfig`",
+        "Read the remote address",
+        "Run `Get-NetAdapter`"
+      ],
+      "answer": 0,
+      "explain": "OwningProcess is a process ID.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection"
+    },
+    {
+      "id": "s10-x-l5c",
+      "lesson": "s10-l5",
+      "q": "What does `netstat -n -o` show?",
+      "options": [
+        "Active connections in numeric form with their process IDs",
+        "Only the routing table",
+        "Only listening ports without addresses",
+        "Windows updates"
+      ],
+      "answer": 0,
+      "explain": "-n numeric, -o owning process ID.",
+      "source": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netstat"
+    },
+    {
+      "id": "s10-x-l5d",
+      "lesson": "s10-l5",
+      "q": "Which part of a connection is like the phone extension?",
+      "options": [
+        "The port",
+        "The state",
+        "The process ID",
+        "The adapter name"
+      ],
+      "answer": 0,
+      "explain": "The port says which service you are talking to.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection"
+    },
+    {
+      "id": "s10-x-l6a",
+      "lesson": "s10-l6",
+      "q": "Which switch makes a `New-PSDrive` mapping last after PowerShell closes?",
+      "options": [
+        "`-Persist`",
+        "`-Force`",
+        "`-Keep`",
+        "`-Session`"
+      ],
+      "answer": 0,
+      "explain": "Without it the drive is only in the current session.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/New-PSDrive.md"
+    },
+    {
+      "id": "s10-x-l6b",
+      "lesson": "s10-l6",
+      "q": "What is `-Root` in `New-PSDrive`?",
+      "options": [
+        "The location the drive points to, such as a share path",
+        "The drive letter",
+        "The administrator account",
+        "The provider name"
+      ],
+      "answer": 0,
+      "explain": "-Name is the drive name; -Root is where it leads.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/New-PSDrive.md"
+    },
+    {
+      "id": "s10-x-l6c",
+      "lesson": "s10-l6",
+      "q": "How do you remove a PSDrive?",
+      "options": [
+        "`Remove-PSDrive`",
+        "`Delete-Drive`",
+        "`Clear-PSDrive`",
+        "`Stop-PSDrive`"
+      ],
+      "answer": 0,
+      "explain": "Remove-PSDrive is the matching cmdlet.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/New-PSDrive.md"
+    },
+    {
+      "id": "s10-x-l6d",
+      "lesson": "s10-l6",
+      "q": "Which is the best way to map a share with another account in a script?",
+      "options": [
+        "Ask for a credential with `Get-Credential`",
+        "Type the password into the script",
+        "Save the password in a comment",
+        "Use the password of the last user"
+      ],
+      "answer": 0,
+      "explain": "Never store passwords in scripts.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Security/Get-Credential.md"
+    },
+    {
+      "id": "s10-x-l4at",
+      "lesson": "s10-l4",
+      "task": "Show the IP configuration of **all** interfaces, including virtual and disconnected ones.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "cmd": "Get-NetIPConfiguration",
+          "params": {
+            "All": true
+          },
+          "label": "You typed the right command",
+          "fail": "Get-NetIPConfiguration needs the -All switch."
+        }
+      ],
+      "solution": [
+        "Get-NetIPConfiguration -All"
+      ],
+      "explain": "Without -All only connected, non-virtual interfaces appear.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-netipconfiguration",
+      "alternatives": [
+        [
+          "get-netipconfiguration -all"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-NetIPConfiguration"
+          ],
+          "says": "get-netipconfiguration needs the -all switch"
+        },
+        {
+          "run": [
+            "Get-NetAdapter -All"
+          ],
+          "says": "get-netipconfiguration needs the -all switch"
+        },
+        {
+          "run": [
+            "ipconfig /all"
+          ],
+          "says": "get-netipconfiguration needs the -all switch"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s10-x-l4bt",
+      "lesson": "s10-l4",
+      "task": "Clear the DNS client cache with a PowerShell cmdlet.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "cmd": "Clear-DnsClientCache",
+          "label": "You typed the right command",
+          "fail": "The cmdlet is Clear-DnsClientCache."
+        }
+      ],
+      "solution": [
+        "Clear-DnsClientCache"
+      ],
+      "explain": "It is equivalent to `ipconfig /flushdns`.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/dnsclient/clear-dnsclientcache",
+      "alternatives": [
+        [
+          "clear-dnsclientcache"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "ipconfig /flushdns"
+          ],
+          "says": "the cmdlet is clear-dnsclientcache"
+        },
+        {
+          "run": [
+            "Clear-DnsCache"
+          ],
+          "says": "the cmdlet is clear-dnsclientcache"
+        },
+        {
+          "run": [
+            "Get-DnsClientCache"
+          ],
+          "says": "the cmdlet is clear-dnsclientcache"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s10-x-l5at",
+      "lesson": "s10-l5",
+      "task": "List only the TCP connections that are **Established**.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "cmd": "Get-NetTCPConnection",
+          "params": {
+            "State": "Established"
+          },
+          "label": "You typed the right command",
+          "fail": "Get-NetTCPConnection needs -State Established."
+        }
+      ],
+      "solution": [
+        "Get-NetTCPConnection -State Established"
+      ],
+      "explain": "-State filters by connection state.",
+      "source": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection",
+      "alternatives": [
+        [
+          "get-nettcpconnection -state established"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-NetTCPConnection"
+          ],
+          "says": "get-nettcpconnection needs -state established"
+        },
+        {
+          "run": [
+            "Get-NetAdapter -State Established"
+          ],
+          "says": "get-nettcpconnection needs -state established"
+        },
+        {
+          "run": [
+            "netstat -n -o"
+          ],
+          "says": "get-nettcpconnection needs -state established"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s10-x-l5bt",
+      "lesson": "s10-l5",
+      "task": "A connection's owning process ID is 4321. Show the process with that ID.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "cmd": "Get-Process",
+          "params": {
+            "Id": "4321"
+          },
+          "named": [
+            "Id"
+          ],
+          "label": "You typed the right command",
+          "fail": "Get-Process -Id 4321 names the program."
+        }
+      ],
+      "solution": [
+        "Get-Process -Id 4321"
+      ],
+      "explain": "OwningProcess is a process ID, so -Id finds the program.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Process.md",
+      "alternatives": [
+        [
+          "get-process -id 4321"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Get-Process"
+          ],
+          "says": "get-process -id 4321 names the program"
+        },
+        {
+          "run": [
+            "Get-Process 4321"
+          ],
+          "says": "get-process -id 4321 names the program"
+        },
+        {
+          "run": [
+            "Get-Process -Name 4321"
+          ],
+          "says": "get-process -id 4321 names the program"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s10-x-l6at",
+      "lesson": "s10-l6",
+      "task": "Map `\\\\Server01\\Public` to a lasting drive named **P**.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "cmd": "New-PSDrive",
+          "params": {
+            "Name": "P",
+            "PSProvider": "FileSystem",
+            "Root": "\\\\Server01\\Public",
+            "Persist": true
+          },
+          "label": "You typed the right command",
+          "fail": "New-PSDrive needs the name, provider, root and -Persist."
+        }
+      ],
+      "solution": [
+        "New-PSDrive -Name P -PSProvider FileSystem -Root \\\\Server01\\Public -Persist"
+      ],
+      "explain": "Without -Persist the drive disappears with the session.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/New-PSDrive.md",
+      "alternatives": [
+        [
+          "New-PSDrive -Name P -PSProvider FileSystem -Root \"\\\\Server01\\Public\" -Persist"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "New-PSDrive -Name P -PSProvider FileSystem -Root \\\\Server01\\Public"
+          ],
+          "says": "new-psdrive needs the name, provider, root and -persist"
+        },
+        {
+          "run": [
+            "New-PSDrive -Name P -Root \\\\Server01\\Public -Persist"
+          ],
+          "says": "new-psdrive needs the name, provider, root and -persist"
+        },
+        {
+          "run": [
+            "net use P"
+          ],
+          "says": "new-psdrive needs the name, provider, root and -persist"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
+    },
+    {
+      "id": "s10-x-l6bt",
+      "lesson": "s10-l6",
+      "task": "Remove the drive named **P**.\n\n*Type the exact command. It is checked by its text, not run: the practice terminal cannot run this one.*",
+      "checks": [
+        {
+          "kind": "typed",
+          "cmd": "Remove-PSDrive",
+          "params": {
+            "Name": "P"
+          },
+          "label": "You typed the right command",
+          "fail": "Remove-PSDrive removes a drive by name."
+        }
+      ],
+      "solution": [
+        "Remove-PSDrive -Name P"
+      ],
+      "explain": "Remove-PSDrive undoes New-PSDrive.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/New-PSDrive.md",
+      "alternatives": [
+        [
+          "Remove-PSDrive P"
+        ]
+      ],
+      "wrong": [
+        {
+          "run": [
+            "Remove-PSDrive"
+          ],
+          "says": "remove-psdrive removes a drive by name"
+        },
+        {
+          "run": [
+            "Remove-Item P"
+          ],
+          "says": "remove-psdrive removes a drive by name"
+        },
+        {
+          "run": [
+            "Delete-Drive P"
+          ],
+          "says": "remove-psdrive removes a drive by name"
+        }
+      ],
+      "allowError": true,
+      "simNote": true
     }
   ],
   "exams": [

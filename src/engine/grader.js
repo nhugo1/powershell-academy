@@ -24,6 +24,10 @@
 //       (used by "Your turn" steps so a typed answer can't be the bare result, like  $false)
 //   { kind: "call", run: "Get-Greeting Sam", equals: "Hello, Sam" }
 //       -> run this AFTER your script, on your shell (your functions and variables), and compare the output
+//   { kind: "typed", cmd: "Set-Service", params: { Name: "BITS", StartupType: "Automatic" }, has: ["x"] }
+//        -> graded on the TEXT you typed, never run: for look-only commands the simulator cannot run.
+//           cmd is the first word (any case); each param is "-Name value" (or just the value in order);
+//           named: ["Id"] = this param may not be given by position; true means a switch; native programs use tokens: ["/force"]; has = substrings that must appear.
 //   { kind: "variant", cases: [{ set: "$freeGB = 40", equals: "Disk OK" }, ...] }
 //       -> set a variable, then run your last script again and compare. Checks that your
 //          script works for other values too, not just the example in the ticket.
@@ -126,6 +130,36 @@ function commandMatches(c, check) {
   return true;
 }
 
+
+/** Split a typed line into words, keeping quoted text together and dropping the quotes. */
+function words(line) {
+  const out = [];
+  const re = /"([^"]*)"|'([^']*)'|(\S+)/g;
+  let m;
+  while ((m = re.exec(line))) out.push(m[1] ?? m[2] ?? m[3]);
+  return out;
+}
+
+/** Does one typed line satisfy a "typed" check? Case never matters. */
+export function typedMatches(line, ch) {
+  line = line.replace(/^\s*\$\w+\s*=\s*/, '');   // `$job = Start-Job ...`
+  const w = words(line.trim());
+  if (!w.length || w[0].toLowerCase() !== ch.cmd.toLowerCase()) return false;
+  const rest = w.slice(1).map((x) => x.toLowerCase());
+  const text = line.replace(/["']/g, '').replace(/\s+/g, ' ').toLowerCase();
+  for (const [k, v] of Object.entries(ch.params || {})) {
+    const i = rest.indexOf('-' + k.toLowerCase());
+    if (v === true) { if (i < 0) return false; continue; }
+    const want = String(v).toLowerCase();
+    const named = i >= 0 && rest[i + 1] === want;
+    const positional = !(ch.named || []).includes(k) && rest.some((x) => !x.startsWith('-') && x === want);
+    if (!named && !positional) return false;
+  }
+  for (const t of ch.tokens || []) if (!rest.includes(t.toLowerCase())) return false;
+  for (const h of ch.has || []) if (!text.includes(h.replace(/["']/g, '').replace(/\s+/g, ' ').toLowerCase())) return false;
+  return true;
+}
+
 /**
  * Returns [{ label, ok, optional }] for every check.
  * reference(cmd) runs a command on a fresh copy of the starting machine and
@@ -152,6 +186,8 @@ export function grade(pbq, sh, log, reference) {
       const runs = wantsWhatIf ? log.commands : log.commands.filter((c) => !c.params.WhatIf);
       const used = runs.some((c) => commandMatches(c, ch));
       ok = ch.forbid ? !used : used;
+    } else if (ch.kind === 'typed') {
+      ok = log.scripts.some((x) => typedMatches(x.line, ch));
     } else if (ch.kind === 'syntax') {
       const seen = new Set(log.scripts.flatMap((x) => [...x.types]));
       ok = ch.has.every((t) => seen.has(t));
@@ -196,6 +232,7 @@ function describe(ch) {
     const p = Object.entries(ch.params || {}).map(([k, v]) => (v === true ? `-${k}` : `-${k} ${v}`)).join(' ');
     return ch.forbid ? `Did not run ${ch.cmdlet} ${p}`.trim() : `Used ${ch.cmdlet} ${p}`.trim();
   }
+  if (ch.kind === 'typed') return `You typed ${ch.cmd}`;
   if (ch.kind === 'syntax') return `Your script uses ${ch.has.join(' and ')}`;
   if (ch.kind === 'uses') return `You used ${[...(ch.operator || []), ...(ch.method || []).map((m) => '.' + m + '()'), ...(ch.cast || []).map((c) => '[' + c + ']')].join(' or ')}`;
   if (ch.kind === 'defined') return `You defined ${ch.function}`;
