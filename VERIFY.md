@@ -213,3 +213,8 @@ A new lesson step type where the learner types the command. Each task's expected
 ## v0.18.0 (section 14, the project)
 - The whole project script was run in real PowerShell 7.7.1 on Linux (path separators swapped, since Windows paths do not exist there) and its output compared with the simulator's (`tests/golden/project/`). Real Windows behaviour of file moves, locked files and `[Console]` key reading is **not** checked here: the key-reading loop is shown for reading only, as in section 6.
 - Individual code steps in section 14 use `source: "app"` rather than a golden case, because their `C:\` paths cannot run unchanged on Linux. The cross-check above is the evidence.
+
+## v0.20.0-v0.21.0 (skills-list lessons)
+- The VS Code breakpoint wording in s06-l11 ("click in the left margin, Run menu") was not checked against a docs page (the Learn page is script-rendered). It is flagged `verify: true`. The `Set-PSBreakpoint` command-line form is from the docs.
+- Lessons that show Windows-only commands (`Out-GridView`, `Split-Path` on `C:\` paths, `[System.IO.File]::Exists` on a Windows path, `ping`/`$LASTEXITCODE`) give the expected output from the docs, not from a Windows run.
+- Real PowerShell 7.7.1 output (Linux) is used where the command runs there (golden cases); error text for `[ValidateSet]` and `[ValidateRange]` is from that run and matches the 7.x wording only.

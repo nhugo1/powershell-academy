@@ -990,6 +990,223 @@
           "source": "app"
         }
       ]
+    },
+    {
+      "id": "s06-l9",
+      "title": "Declaring and validating parameters",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Let PowerShell check the inputs",
+          "md": "You know `param($x)`. You can add **attributes** in square brackets to say what a parameter must be, and PowerShell refuses bad values **before** your code runs, with a clear message. The main ones from Microsoft's docs: **`[Parameter(Mandatory)]`** (the caller must supply it; if they don't, PowerShell asks), **`[ValidateSet('a','b')]`** (only these values), **`[ValidateRange(1,5)]`** (a number between two limits), **`[ValidateNotNullOrEmpty()]`** (not blank), **`[ValidatePattern('regex')]`** (must match a pattern) and **`[ValidateLength(min,max)]`**. A type such as `[int]` in front of the name converts or rejects the value too.\n\nAdd **`[CmdletBinding()]`** above `param()` and your function behaves like a real cmdlet: it gains the common parameters such as `-Verbose`. A **`[switch]`** parameter is a flag with no value: present means `$true`.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions_Advanced_Parameters.md"
+        },
+        {
+          "type": "idea",
+          "title": "The bouncer at the door",
+          "md": "A **bouncer** checks IDs at the door so the people inside the party never have to. Validation attributes are a bouncer for your function: *only these names, only ages 18 to 65, no blank names*. The guest list is written **once**, at the door, instead of every room checking again.\n\nTwo benefits for scripts you hand to others: the error message names the parameter and the rule, and the help system can show the allowed values. It also means the body of the function can **trust** its inputs.\n\n**Memory trick:** *check at the door, not in every room.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "A function with a bouncer",
+          "md": "Allowed levels, a number from 1 to 5, and a default value. The second and third calls are rejected before the body runs (real PowerShell 7.7.1):",
+          "code": "function Set-Level {\n  [CmdletBinding()]\n  param(\n    [Parameter(Mandatory)][ValidateSet('Low','High')][string]$Level,\n    [ValidateRange(1,5)][int]$Count = 1\n  )\n  \"$Level x $Count\"\n}\nSet-Level -Level Low -Count 3\nSet-Level -Level Medium\nSet-Level -Level High -Count 9",
+          "source": "golden:g-validate",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\nLow x 3\nSet-Level: \nLine |\n  10 |  Set-Level -Level Medium\n     |                   ~~~~~~\n     | Cannot validate argument on parameter 'Level'. The argument \"Medium\" does not belong to the set \"Low,High\" specified by the ValidateSet attribute. Supply an argument that is in the set and then try the command again.\nSet-Level: \nLine |\n  11 |  Set-Level -Level High -Count 9\n     |                               ~\n     | Cannot validate argument on parameter 'Count'. The 9 argument is greater than the maximum allowed range of 5. Supply an argument that is less than or equal to 5 and then try the command again.\n```"
+        },
+        {
+          "type": "code",
+          "title": "A switch parameter",
+          "md": "A `[switch]` is a flag: leave it out for `$false`, add it for `$true`:",
+          "code": "function Show-Mode {\n  param([switch]$DryRun)\n  if ($DryRun) { 'rehearsal' } else { 'for real' }\n}\nShow-Mode\nShow-Mode -DryRun",
+          "source": "golden:g-switch",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\nfor real\nrehearsal\n```"
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `[CmdletBinding()]` makes a function behave like a cmdlet (adds `-Verbose` and more)\n- `[Parameter(Mandatory)]` the caller must supply it\n- `[ValidateSet(...)]`, `[ValidateRange(a,b)]`, `[ValidateNotNullOrEmpty()]`, `[ValidatePattern('...')]`, `[ValidateLength(a,b)]`\n- A `[switch]` parameter is a flag\n- Validation errors name the parameter and the rule",
+          "source": "app"
+        }
+      ]
+    },
+    {
+      "id": "s06-l10",
+      "title": "Talking to the user: output, host, warning, verbose",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Six ways to say something",
+          "md": "PowerShell has separate **streams**, and each `Write-` command uses one. **`Write-Output`** puts a value on the **success stream**: it is the function's *result*, it flows down the pipeline and can be saved in a variable. **`Write-Host`** prints to the screen (it uses the information stream) and is *not* part of the result. **`Write-Warning`** prints `WARNING: ...` for something the reader should notice but that is not fatal. **`Write-Verbose`** prints `VERBOSE: ...` **only when the caller asks** with `-Verbose` (your function needs `[CmdletBinding()]`). **`Write-Error`** reports a non-terminating error. **`Read-Host`** asks the person for typed input.\n\nRule of thumb: **results go out with `Write-Output` (or just by naming the value); messages for the person go through `Write-Host`, `Write-Warning` or `Write-Verbose`.** Mixing them up is why a function's result suddenly contains extra lines.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Redirection.md"
+        },
+        {
+          "type": "idea",
+          "title": "Result versus chatter",
+          "md": "A chef hands the waiter **the dish** (the result) and also **talks to colleagues in the kitchen** (messages). The customer must only receive the dish. `Write-Output` is the dish on the pass; `Write-Host`, `Write-Warning` and `Write-Verbose` are kitchen chatter that the customer never receives, even though everyone in the room hears it.\n\n`-Verbose` is the **kitchen speaker**: switched off normally, switched on when someone wants to know what the chef is doing.\n\n**Memory trick:** *Output is the result; Host, Warning and Verbose are messages.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "What gets captured?",
+          "md": "`$r` receives only what went down the success stream. The warning and the verbose line show on screen. (Real PowerShell 7.7.1.)",
+          "code": "function Show-Streams {\n  [CmdletBinding()]\n  param()\n  Write-Output 'to the pipeline'\n  Write-Host 'to the screen'\n  Write-Warning 'careful'\n  Write-Verbose 'detail'\n}\n$r = Show-Streams\n\"captured: $r\"\nShow-Streams -Verbose",
+          "source": "golden:g-streams",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\nto the screen\nWARNING: careful\ncaptured: to the pipeline\nto the pipeline\nto the screen\nWARNING: careful\nVERBOSE: detail\n```"
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `Write-Output` = the result (success stream)\n- `Write-Host` = a message on screen, not part of the result\n- `Write-Warning` prints WARNING:\n- `Write-Verbose` prints VERBOSE: only with `-Verbose` (needs `[CmdletBinding()]`)\n- `Write-Error` = a non-terminating error; `Read-Host` = ask for input",
+          "source": "app"
+        }
+      ]
+    },
+    {
+      "id": "s06-l11",
+      "title": "Script housekeeping: #Requires, transcripts, profiles, debugging",
+      "steps": [
+        {
+          "type": "text",
+          "title": "#Requires: check before you start",
+          "md": "A line at the top of a script such as **`#Requires -Version 7`** or **`#Requires -RunAsAdministrator`** or **`#Requires -Modules ActiveDirectory`** stops the script *before it runs* if the machine does not meet the need. Microsoft's docs say all `#Requires` lines apply globally and are checked first, wherever they sit in the file. It beats discovering halfway through that a command does not exist. It is also **documentation**: anyone opening the script sees what it needs.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Requires.md"
+        },
+        {
+          "type": "text",
+          "title": "Keep a record: Start-Transcript",
+          "md": "`Start-Transcript` records **everything typed and everything shown** in the session into a text file; `Stop-Transcript` ends it. By default the file is named `PowerShell_transcript.<computer>.<random>.<timestamp>.txt` and saved in the Documents folder on Windows, or use `-Path` to choose. Ideal when you are changing things on a PC and want proof of exactly what you did.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Host/Start-Transcript.md"
+        },
+        {
+          "type": "text",
+          "title": "Your startup file: the profile",
+          "md": "A **profile** is a script that runs **every time** a PowerShell window opens, for your aliases, functions and settings. `$PROFILE` holds its path. It does not exist until you create it, and Windows PowerShell 5.1 and PowerShell 7 use **different** profile files. Never put anything in it you would not want running at every start, and remember that **scheduled tasks and other people's PCs do not have your profile**, so a script that relies on it will break there.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Profiles.md"
+        },
+        {
+          "type": "text",
+          "title": "Finding bugs: breakpoints",
+          "md": "A **breakpoint** pauses a script at a line so you can look at the variables and step forward one line at a time. In the command line you set one with `Set-PSBreakpoint -Script .\\file.ps1 -Line 12`. In **Visual Studio Code** with the PowerShell extension you click in the left margin beside a line (a red dot appears) and start debugging with the Run menu. Stepping through a script is the quickest way to see *which line* is wrong, far better than guessing.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Set-PSBreakpoint.md",
+          "verify": true
+        },
+        {
+          "type": "code",
+          "title": "A script header",
+          "md": "The top of a well-behaved script. (Reading only: `#Requires` applies to script files.)",
+          "code": "#Requires -Version 5.1\n#Requires -RunAsAdministrator\n\nStart-Transcript -Path \"$PSScriptRoot\\run.log\"\n# ... the script's work ...\nStop-Transcript",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Requires.md",
+          "tryIt": false,
+          "after": "Windows PowerShell 5.1 and PowerShell 7 both accept `#Requires -Version 5.1`. `-RunAsAdministrator` is Windows only."
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `#Requires -Version`, `-Modules`, `-RunAsAdministrator` stop a script that cannot work, before it starts\n- `Start-Transcript -Path file` ... `Stop-Transcript` records a session\n- `$PROFILE` is your startup script; scheduled tasks do not load yours\n- `Set-PSBreakpoint` or a VS Code breakpoint pauses a script so you can step through it",
+          "source": "app"
+        }
+      ]
+    },
+    {
+      "id": "s06-l12",
+      "title": "Reliable scripts: logging, running twice, credentials",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Scripts that behave when nobody is watching",
+          "md": "A script you run once at your desk can be sloppy. A script that runs **overnight, on a schedule, or on someone else's PC** needs four habits. **Validate input first**: check the ticket number, the folder, the file type before touching anything. **Log what you do**, with the time, so you can answer *\"what happened at 2 a.m.?\"*. **Rehearse** with a dry-run switch. And make it **safe to run twice**: running it again must not break anything or duplicate work (this is called *idempotent*).\n\nSafe to run twice usually means *check before you create or change*: `if (-not (Test-Path $folder)) { New-Item ... }`, not just `New-Item`. Without the check, the second run errors or damages what the first run made.",
+          "source": "app"
+        },
+        {
+          "type": "idea",
+          "title": "The light switch versus the toggle",
+          "md": "A **toggle** flips the light each time you press it: press twice and you are back where you started, a disaster for a script that runs twice. A **proper switch** says *\"set the light to ON\"*: press it ten times and it is still just on. Write scripts like the proper switch: *make sure the folder exists*, not *create the folder*.\n\n**Memory trick:** *state the end result, not the action.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Safe to run twice",
+          "md": "Two runs of the same code. The folder is only created once:",
+          "code": "$p = 'C:\\ps-test\\reports'\nforeach ($i in 1..2) {\n  if (-not (Test-Path $p)) { New-Item $p -ItemType Directory | Out-Null; 'created' }\n  else { 'already there' }\n}",
+          "source": "golden:g-twice",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\ncreated\nalready there\n```"
+        },
+        {
+          "type": "text",
+          "title": "A log line with a timestamp",
+          "md": "A log is just a text file where each line starts with the time. Format the time with `-f`, and append with `Add-Content` (never `Set-Content`, which would replace the file each time). A small function keeps every log line the same shape: `Write-Log 'Moved 3 files'`. Put the time **first** so the file sorts by time.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Date.md"
+        },
+        {
+          "type": "code",
+          "title": "A tiny logger",
+          "md": "One line per event (a fixed date is used here so the output is predictable; a real logger uses `Get-Date`):",
+          "code": "function Write-Log($Message, $When = (Get-Date '2026-12-18 09:05:00')) {\n  '{0:yyyy-MM-dd HH:mm:ss}  {1}' -f $When, $Message\n}\nWrite-Log 'Started'\nWrite-Log 'Moved 3 files'",
+          "source": "golden:g-log",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\n2026-12-18 09:05:00  Started\n2026-12-18 09:05:00  Moved 3 files\n```"
+        },
+        {
+          "type": "text",
+          "title": "Never put a password in a script",
+          "md": "A script is a text file that gets copied, emailed and saved in backups. **A password typed into it is a password everyone who sees the file has.** Instead, ask for it when the script runs: **`Get-Credential`** prompts for a user name and password and gives back a **credential object** whose password is protected (a *SecureString*), which commands that take `-Credential` accept. In Windows PowerShell 5.1 it opens a dialog box; in PowerShell 7 it prompts in the console. `Read-Host -AsSecureString` asks for just a password without showing it.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Security/Get-Credential.md"
+        },
+        {
+          "type": "code",
+          "title": "Ask for credentials at run time",
+          "md": "The credential is used for one command and never written in the file. (Reading only: it needs a person to type.)",
+          "code": "$cred = Get-Credential -Message 'Account that can unlock users'\nInvoke-Command -ComputerName PC01 -Credential $cred -ScriptBlock { hostname }",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Security/Get-Credential.md",
+          "tryIt": false,
+          "after": "PowerShell asks for the user name and password, then runs the command on PC01 as that account."
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- Validate input first, log with timestamps, rehearse with a dry run, make it safe to run twice\n- Check before you create: `if (-not (Test-Path ...)) { ... }`\n- Append logs with `Add-Content`; start each line with the time\n- Never store a password in a script: `Get-Credential` or `Read-Host -AsSecureString`",
+          "source": "app"
+        }
+      ]
+    },
+    {
+      "id": "s06-l13",
+      "title": "Modules, dot-sourcing and scope",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Modules: toolboxes of commands",
+          "md": "A **module** is a package of commands. `Get-Module` lists the modules loaded in this session, and `Get-Module -ListAvailable` lists everything installed that *could* be loaded. `Import-Module Name` loads one. You often do not need to: **module autoloading** means that when you use a command from an installed module, PowerShell imports the module for you (Microsoft's docs describe this). `Install-Module Name` downloads a module from the **PowerShell Gallery**; it needs internet, may ask you to trust the repository, and installing for **all users** needs administrator rights (`-Scope CurrentUser` does not).\n\nOnly install modules you trust. A module is code that runs with your rights.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Modules.md"
+        },
+        {
+          "type": "text",
+          "title": "Dot-sourcing: borrow a script's functions",
+          "md": "When you **run** a script file, its variables and functions disappear when it ends. When you **dot-source** it, you type a **dot, a space, then the path**: `. .\\helpers.ps1`. The script runs *in your current scope*, so its functions and variables stay afterwards. That is how you keep a library of helper functions in one file and use them from other scripts.\n\nThis connects to **scope**: a function has its own scope, so a variable set inside it is not visible outside. The scopes are *local* (where you are), *script* (the file) and *global* (the whole session). Prefer **passing values in as parameters and returning results**, and avoid reaching for `$global:` variables.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scopes.md"
+        },
+        {
+          "type": "code",
+          "title": "Load helpers, then use them",
+          "md": "One file holds the functions; the main script borrows them. (Reading only: needs script files.)",
+          "code": "# helpers.ps1 contains: function Write-Log { ... }\n. \"$PSScriptRoot\\helpers.ps1\"\nWrite-Log 'Started'",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scopes.md",
+          "tryIt": false,
+          "after": "The leading `. ` (dot and space) is what makes the functions available afterwards."
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `Get-Module` (loaded), `Get-Module -ListAvailable` (installed), `Import-Module`, `Install-Module` (PowerShell Gallery)\n- Autoloading imports a module when you use its command\n- Dot-source with `. .\\file.ps1` (dot, space, path) to keep a script's functions\n- Pass values as parameters; avoid `$global:`",
+          "source": "app"
+        }
+      ]
     }
   ],
   "quiz": [
@@ -2697,6 +2914,342 @@
       "answer": 0,
       "explain": "Build it for the night shift: no questions, a log, and the right account.",
       "source": "docs:learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask | Register-ScheduledTask (Microsoft Learn)"
+    },
+    {
+      "id": "s06-x-l9a",
+      "lesson": "s06-l9",
+      "q": "Which attribute limits a parameter to the values `Low` and `High`?",
+      "options": [
+        "`[ValidateSet('Low','High')]`",
+        "`[ValidateRange('Low','High')]`",
+        "`[Parameter(Low,High)]`",
+        "`[Allowed('Low','High')]`"
+      ],
+      "answer": 0,
+      "explain": "ValidateSet lists the allowed values.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions_Advanced_Parameters.md"
+    },
+    {
+      "id": "s06-x-l9b",
+      "lesson": "s06-l9",
+      "q": "What does `[Parameter(Mandatory)]` do?",
+      "options": [
+        "The caller must supply a value for that parameter",
+        "It makes the parameter hidden",
+        "It sets the default value",
+        "It allows only numbers"
+      ],
+      "answer": 0,
+      "explain": "If the caller leaves it out, PowerShell asks for it.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions_Advanced_Parameters.md"
+    },
+    {
+      "id": "s06-x-l9c",
+      "lesson": "s06-l9",
+      "q": "A `[switch]` parameter `$DryRun` is used like this:",
+      "options": [
+        "`Show-Mode -DryRun`",
+        "`Show-Mode -DryRun 1`",
+        "`Show-Mode -DryRun = true`",
+        "`Show-Mode DryRun`"
+      ],
+      "answer": 0,
+      "explain": "A switch has no value. Present means `$true`, absent means `$false`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions_Advanced_Parameters.md"
+    },
+    {
+      "id": "s06-x-l9d",
+      "lesson": "s06-l9",
+      "q": "Which attribute makes sure a number parameter is between 1 and 5?",
+      "options": [
+        "`[ValidateRange(1,5)]`",
+        "`[ValidateSet(1,5)]`",
+        "`[ValidateLength(1,5)]`",
+        "`[ValidateCount(1,5)]`"
+      ],
+      "answer": 0,
+      "explain": "ValidateRange takes a minimum and a maximum.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions_Advanced_Parameters.md"
+    },
+    {
+      "id": "s06-x-l9e",
+      "lesson": "s06-l9",
+      "q": "What does adding `[CmdletBinding()]` above `param()` give a function?",
+      "options": [
+        "Cmdlet-style behavior such as the `-Verbose` common parameter",
+        "Administrator rights",
+        "Faster execution",
+        "A saved copy on disk"
+      ],
+      "answer": 0,
+      "explain": "[CmdletBinding()] turns on the advanced-function features.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Functions_CmdletBindingAttribute.md"
+    },
+    {
+      "id": "s06-x-l10a",
+      "lesson": "s06-l10",
+      "q": "Which command makes a value part of a function's **result**?",
+      "options": [
+        "`Write-Output`",
+        "`Write-Host`",
+        "`Write-Warning`",
+        "`Write-Verbose`"
+      ],
+      "answer": 0,
+      "explain": "Write-Output uses the success stream, which is the result. Write-Host only prints.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Redirection.md"
+    },
+    {
+      "id": "s06-x-l10b",
+      "lesson": "s06-l10",
+      "q": "`$r = Show-Streams` where the function uses `Write-Output 'a'` and `Write-Host 'b'`. What is in `$r`?",
+      "options": [
+        "Only `a`",
+        "`a` and `b`",
+        "Only `b`",
+        "Nothing"
+      ],
+      "answer": 0,
+      "explain": "Write-Host is a screen message, not part of the result.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Redirection.md"
+    },
+    {
+      "id": "s06-x-l10c",
+      "lesson": "s06-l10",
+      "q": "When does `Write-Verbose 'detail'` print?",
+      "options": [
+        "Only when the caller uses `-Verbose`",
+        "Always",
+        "Never",
+        "Only when there is an error"
+      ],
+      "answer": 0,
+      "explain": "It is a switchable commentary. The function needs `[CmdletBinding()]` to accept -Verbose.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Redirection.md"
+    },
+    {
+      "id": "s06-x-l10d",
+      "lesson": "s06-l10",
+      "q": "Which is the right command for something the reader should notice but that is not fatal?",
+      "options": [
+        "`Write-Warning`",
+        "`Write-Output`",
+        "`Read-Host`",
+        "`Write-Verbose`"
+      ],
+      "answer": 0,
+      "explain": "Write-Warning prints `WARNING:` plus your text.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Redirection.md"
+    },
+    {
+      "id": "s06-x-l10e",
+      "lesson": "s06-l10",
+      "q": "A function's output has unexpected extra lines in it. What is the likely cause?",
+      "options": [
+        "Something inside the function wrote to the success stream, for example a forgotten `Write-Output` or a command whose output was not hidden",
+        "Write-Host was used",
+        "The function has too many parameters",
+        "PowerShell adds blank lines"
+      ],
+      "answer": 0,
+      "explain": "Everything on the success stream is the result. Hide what you do not want with `$null =` or `Out-Null`.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Redirection.md"
+    },
+    {
+      "id": "s06-x-l11a",
+      "lesson": "s06-l11",
+      "q": "What does `#Requires -RunAsAdministrator` do?",
+      "options": [
+        "Stops the script before it runs if PowerShell is not elevated",
+        "Makes the script run as administrator automatically",
+        "Asks for a password",
+        "Hides the script from other users"
+      ],
+      "answer": 0,
+      "explain": "It cannot elevate for you; it refuses to run without elevation.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Requires.md"
+    },
+    {
+      "id": "s06-x-l11b",
+      "lesson": "s06-l11",
+      "q": "Where may a `#Requires` line appear, and when is it checked?",
+      "options": [
+        "Anywhere in the file, and it is checked before the script runs",
+        "Only on the first line, and checked as it is reached",
+        "Only inside functions",
+        "Only at the end of the file"
+      ],
+      "answer": 0,
+      "explain": "All `#Requires` statements are applied globally, before execution.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Requires.md"
+    },
+    {
+      "id": "s06-x-l11c",
+      "lesson": "s06-l11",
+      "q": "Which command records everything you type and see into a text file?",
+      "options": [
+        "`Start-Transcript`",
+        "`Get-History`",
+        "`Tee-Object`",
+        "`Out-File`"
+      ],
+      "answer": 0,
+      "explain": "Stop-Transcript ends the recording.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Host/Start-Transcript.md"
+    },
+    {
+      "id": "s06-x-l11d",
+      "lesson": "s06-l11",
+      "q": "Why might a script that works on your PC fail as a scheduled task?",
+      "options": [
+        "It relied on something in your profile, which the task does not load",
+        "Scheduled tasks cannot run scripts",
+        "Profiles only work on Linux",
+        "Scripts cannot use functions"
+      ],
+      "answer": 0,
+      "explain": "Do not depend on your profile inside scripts that others or other accounts will run.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Profiles.md"
+    },
+    {
+      "id": "s06-x-l11e",
+      "lesson": "s06-l11",
+      "q": "What is a breakpoint?",
+      "options": [
+        "A marker that pauses a script at a line so you can inspect it",
+        "A line that stops a script permanently",
+        "An error caught by try/catch",
+        "A place to save a transcript"
+      ],
+      "answer": 0,
+      "explain": "Breakpoints let you step through a script line by line.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Set-PSBreakpoint.md"
+    },
+    {
+      "id": "s06-x-l12a",
+      "lesson": "s06-l12",
+      "q": "What does it mean for a script to be safe to run twice?",
+      "options": [
+        "Running it again does not break anything or repeat work",
+        "It runs twice as fast",
+        "It asks for confirmation twice",
+        "It only works once"
+      ],
+      "answer": 0,
+      "explain": "The second run should leave things in the same end state.",
+      "source": "app"
+    },
+    {
+      "id": "s06-x-l12b",
+      "lesson": "s06-l12",
+      "q": "Which cmdlet adds a log line to the end of a file without erasing it?",
+      "options": [
+        "`Add-Content`",
+        "`Set-Content`",
+        "`New-Item`",
+        "`Out-Null`"
+      ],
+      "answer": 0,
+      "explain": "Set-Content replaces the file's contents each time.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Add-Content.md"
+    },
+    {
+      "id": "s06-x-l12c",
+      "lesson": "s06-l12",
+      "q": "Where should a password come from in a script?",
+      "options": [
+        "It should be asked for when the script runs, for example with `Get-Credential`",
+        "Typed into the script as plain text",
+        "Stored in a comment at the top",
+        "Hidden in a variable with a long name"
+      ],
+      "answer": 0,
+      "explain": "Anything written in a script is visible to everyone who gets the file.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Security/Get-Credential.md"
+    },
+    {
+      "id": "s06-x-l12d",
+      "lesson": "s06-l12",
+      "q": "Which line makes a folder creation safe to run twice?",
+      "options": [
+        "`if (-not (Test-Path $p)) { New-Item $p -ItemType Directory }`",
+        "`New-Item $p -ItemType Directory`",
+        "`Remove-Item $p; New-Item $p -ItemType Directory`",
+        "`Set-Content $p 'x'`"
+      ],
+      "answer": 0,
+      "explain": "Check whether it already exists before creating it.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/New-Item.md"
+    },
+    {
+      "id": "s06-x-l12e",
+      "lesson": "s06-l12",
+      "q": "Why put the time at the **start** of each log line?",
+      "options": [
+        "So the log is easy to read and sorts by time",
+        "Because PowerShell requires it",
+        "To hide the message",
+        "To make the file smaller"
+      ],
+      "answer": 0,
+      "explain": "A timestamp lets you answer what happened and when.",
+      "source": "app"
+    },
+    {
+      "id": "s06-x-l13a",
+      "lesson": "s06-l13",
+      "q": "Which command lists modules that are installed but not yet loaded?",
+      "options": [
+        "`Get-Module -ListAvailable`",
+        "`Get-Module`",
+        "`Import-Module`",
+        "`Find-Command`"
+      ],
+      "answer": 0,
+      "explain": "Plain `Get-Module` lists only the modules loaded in this session.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Modules.md"
+    },
+    {
+      "id": "s06-x-l13b",
+      "lesson": "s06-l13",
+      "q": "What does `. .\\helpers.ps1` (with the first dot) do?",
+      "options": [
+        "Runs the script in the current scope, so its functions stay available",
+        "Runs the script and discards its functions",
+        "Opens the script in an editor",
+        "Deletes the script"
+      ],
+      "answer": 0,
+      "explain": "Dot-sourcing keeps the script's functions and variables.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scopes.md"
+    },
+    {
+      "id": "s06-x-l13c",
+      "lesson": "s06-l13",
+      "q": "Where does `Install-Module` download modules from by default?",
+      "options": [
+        "The PowerShell Gallery",
+        "The Microsoft Store",
+        "Windows Update",
+        "The local C: drive"
+      ],
+      "answer": 0,
+      "explain": "It needs internet access and may ask you to trust the repository.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Modules.md"
+    },
+    {
+      "id": "s06-x-l13d",
+      "lesson": "s06-l13",
+      "q": "A variable set inside a function is not visible after it ends. Why?",
+      "options": [
+        "A function has its own scope",
+        "Variables expire after one second",
+        "PowerShell deletes variables on error",
+        "The variable was global"
+      ],
+      "answer": 0,
+      "explain": "Return values or pass parameters rather than relying on shared variables.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Scopes.md"
     }
   ],
   "exams": [

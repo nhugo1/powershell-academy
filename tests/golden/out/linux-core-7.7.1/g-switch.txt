@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-switch
+# cmd: function Show-Mode {\n  param([switch]$DryRun)\n  if ($DryRun) { 'rehearsal' } else { 'for real' }\n}\nShow-Mode\nShow-Mode -DryRun
+
+for real
+rehearsal

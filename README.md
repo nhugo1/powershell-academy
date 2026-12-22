@@ -118,3 +118,6 @@ Section 14 (listed after section 8, unlocked when section 8's exam is passed) bu
 
 ## Skills-list coverage, Part A (v0.20.0)
 Added from a "beginner to intermediate" skills list: s01-l8 aliases, approved verbs and history; s02-l9 redirection and `Split-Path`; s03-l7 `-First/-Last/-Skip/-Unique`, `Tee-Object`, `Out-GridView`; s04-l10 escapes, line breaks, here-strings; s04-l11 the `-f` operator and `-is`/`-as`; s04-l12 environment and automatic variables. Each has multiple-choice exam questions. Examples the practice terminal cannot run yet are shown for reading, with real PowerShell 7.7.1 output where it runs on Linux (golden cases `g-getalias` ... `g-autovars`).
+
+## Skills-list coverage, Part B (v0.21.0)
+s05-l6 do-while/do-until; s06-l9 parameter validation and switches; s06-l10 Write-Output/Host/Warning/Verbose; s06-l11 `#Requires`, transcripts, profiles, breakpoints; s06-l12 reliable scripts (logging, safe to run twice, credentials); s06-l13 modules, dot-sourcing and scope; s08-l6 .NET static calls; s08-l7 XML and `ConvertTo-Html`. All have exam questions; examples are shown for reading with real PowerShell 7.7.1 output (golden cases `g-do-loops` ... `g-html`).

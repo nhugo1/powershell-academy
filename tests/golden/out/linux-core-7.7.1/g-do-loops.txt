@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-do-loops
+# cmd: $i = 0\ndo { $i++ } while ($i -lt 3)\n$i\n$j = 0\ndo { $j++ } until ($j -ge 3)\n$j
+
+3
+3

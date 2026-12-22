@@ -1,0 +1,14 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-validate
+# cmd: function Set-Level {\n  [CmdletBinding()]\n  param(\n    [Parameter(Mandatory)][ValidateSet('Low','High')][string]$Level,\n    [ValidateRange(1,5)][int]$Count = 1\n  )\n  "$Level x $Count"\n}\nSet-Level -Level Low -Count 3\nSet-Level -Level Medium\nSet-Level -Level High -Count 9
+
+Low x 3
+Set-Level: 
+Line |
+  10 |  Set-Level -Level Medium
+     |                   ~~~~~~
+     | Cannot validate argument on parameter 'Level'. The argument "Medium" does not belong to the set "Low,High" specified by the ValidateSet attribute. Supply an argument that is in the set and then try the command again.
+Set-Level: 
+Line |
+  11 |  Set-Level -Level High -Count 9
+     |                               ~
+     | Cannot validate argument on parameter 'Count'. The 9 argument is greater than the maximum allowed range of 5. Supply an argument that is less than or equal to 5 and then try the command again.

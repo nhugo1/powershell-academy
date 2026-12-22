@@ -1283,6 +1283,48 @@
           "source": "app"
         }
       ]
+    },
+    {
+      "id": "s05-l6",
+      "title": "do-while and do-until",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Do it first, then ask",
+          "md": "`while` asks the question **before** each round, so it may never run. `do { } while (...)` and `do { } until (...)` run the body **at least once** and ask **afterwards**. The difference between the two keywords is the question: **`while`** repeats *as long as the condition is true*; **`until`** repeats *until the condition becomes true* (it keeps going while the condition is false). Microsoft's docs state both always run once, and that `break` and `continue` work inside them.\n\nUse a `do` loop when you must try something **first** before you can know the answer: ask the user for input, then check it; try a connection, then check it worked.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Do.md"
+        },
+        {
+          "type": "idea",
+          "title": "Knocking on a door",
+          "md": "You always **knock first**, then check whether someone answered. That is `do { knock } until (answered)`: you cannot know if anyone is home before you knock once. A plain `while` would be *checking the door is open before you have even tried it*.\n\n`do ... while` and `do ... until` are mirror images. *\"Keep knocking while nobody answers\"* and *\"keep knocking until somebody answers\"* mean the same thing; pick the wording that reads naturally. Always make sure something **inside** the loop can change the answer, or it never ends.\n\n**Memory trick:** *do runs first; while = keep going when true; until = stop when true.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Both forms count to three",
+          "md": "The same counter written both ways. The body runs once before the first check:",
+          "code": "$i = 0\ndo { $i++ } while ($i -lt 3)\n$i\n$j = 0\ndo { $j++ } until ($j -ge 3)\n$j",
+          "source": "golden:g-do-loops",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\n3\n3\n```"
+        },
+        {
+          "type": "code",
+          "title": "Runs once even when false",
+          "md": "The condition is false from the start, but a `do` loop still runs its body once. A `while` loop would run zero times:",
+          "code": "$n = 10\ndo { 'ran once' } while ($n -lt 3)\nwhile ($n -lt 3) { 'never' }",
+          "source": "golden:g-do-once",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\nran once\n```"
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `do { } while (cond)` repeats while the condition is true\n- `do { } until (cond)` repeats until the condition is true\n- A `do` loop always runs once; `while` may run zero times\n- `break` leaves the loop, `continue` skips to the next round\n- Make sure the loop body can change the condition",
+          "source": "app"
+        }
+      ]
     }
   ],
   "quiz": [
@@ -3094,6 +3136,62 @@
           "says": "That treats `0` as null."
         }
       ]
+    },
+    {
+      "id": "s05-x-l6a",
+      "lesson": "s05-l6",
+      "q": "What is the difference between `do { } while ($x)` and `while ($x) { }`?",
+      "options": [
+        "The `do` loop runs its body once before checking",
+        "The `do` loop never runs",
+        "The `while` loop runs once before checking",
+        "There is no difference"
+      ],
+      "answer": 0,
+      "explain": "`do` checks after the body, so it always runs at least once.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Do.md"
+    },
+    {
+      "id": "s05-x-l6b",
+      "lesson": "s05-l6",
+      "q": "`$i = 0; do { $i++ } until ($i -ge 3); $i` prints:",
+      "options": [
+        "`3`",
+        "`0`",
+        "`2`",
+        "`4`"
+      ],
+      "answer": 0,
+      "explain": "The loop repeats until the condition is true: it stops when `$i` reaches 3.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Do.md"
+    },
+    {
+      "id": "s05-x-l6c",
+      "lesson": "s05-l6",
+      "q": "Which loop repeats **while the condition is false**?",
+      "options": [
+        "`do { } until (...)`",
+        "`do { } while (...)`",
+        "`foreach`",
+        "`while (...) { }`"
+      ],
+      "answer": 0,
+      "explain": "`until` keeps going until the condition becomes true.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Do.md"
+    },
+    {
+      "id": "s05-x-l6d",
+      "lesson": "s05-l6",
+      "q": "`$n = 10; do { 'x' } while ($n -lt 3)` prints:",
+      "options": [
+        "`x` once",
+        "Nothing",
+        "`x` forever",
+        "`x` three times"
+      ],
+      "answer": 0,
+      "explain": "The condition is false, but a `do` loop runs the body first.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Do.md"
     }
   ],
   "exams": [

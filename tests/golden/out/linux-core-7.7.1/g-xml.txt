@@ -1,0 +1,8 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-xml
+# cmd: $xml = [xml]'<tickets><ticket id="1"><who>Sam</who></ticket><ticket id="2"><who>Ana</who></ticket></tickets>'\n$xml.tickets.ticket.Count\n$xml.tickets.ticket[1].who\n$xml.tickets.ticket | ForEach-Object { $_.id }\n(Select-Xml -Xml $xml -XPath '//ticket[@id="2"]/who').Node.InnerText
+
+2
+Ana
+1
+2
+Ana

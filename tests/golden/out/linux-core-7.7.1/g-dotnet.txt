@@ -1,0 +1,9 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-dotnet
+# cmd: [Math]::Round(2.567, 1)\n[Math]::Round(2.5)\n[Math]::Max(3, 9)\n[string]::IsNullOrEmpty('')\n[int]::Parse('42') + 1\n[System.IO.Path]::GetExtension('report.pdf')
+
+2.6
+2
+9
+True
+43
+.pdf

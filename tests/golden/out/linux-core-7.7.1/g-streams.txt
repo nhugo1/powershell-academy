@@ -1,0 +1,10 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-streams
+# cmd: function Show-Streams {\n  [CmdletBinding()]\n  param()\n  Write-Output 'to the pipeline'\n  Write-Host 'to the screen'\n  Write-Warning 'careful'\n  Write-Verbose 'detail'\n}\n$r = Show-Streams\n"captured: $r"\nShow-Streams -Verbose
+
+to the screen
+WARNING: careful
+captured: to the pipeline
+to the pipeline
+to the screen
+WARNING: careful
+VERBOSE: detail

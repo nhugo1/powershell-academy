@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-twice
+# cmd: $p = 'C:\ps-test\reports'\nforeach ($i in 1..2) {\n  if (-not (Test-Path $p)) { New-Item $p -ItemType Directory | Out-Null; 'created' }\n  else { 'already there' }\n}
+
+created
+already there

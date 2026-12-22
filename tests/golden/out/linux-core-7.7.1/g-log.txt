@@ -1,0 +1,5 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-log
+# cmd: function Write-Log($Message, $When = (Get-Date '2026-12-18 09:05:00')) {\n  '{0:yyyy-MM-dd HH:mm:ss}  {1}' -f $When, $Message\n}\nWrite-Log 'Started'\nWrite-Log 'Moved 3 files'
+
+2026-12-18 09:05:00  Started
+2026-12-18 09:05:00  Moved 3 files

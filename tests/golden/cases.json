@@ -1421,5 +1421,52 @@
   "id": "g-autovars",
   "cmd": "$env:USERNAME\n$env:COMPUTERNAME\nGet-Date | Out-Null\n$?\n1,2,3 | ForEach-Object { $PSItem * 2 }",
   "sim": false
+ },
+ {
+  "id": "g-do-loops",
+  "cmd": "$i = 0\ndo { $i++ } while ($i -lt 3)\n$i\n$j = 0\ndo { $j++ } until ($j -ge 3)\n$j"
+ },
+ {
+  "id": "g-do-once",
+  "cmd": "$n = 10\ndo { 'ran once' } while ($n -lt 3)\nwhile ($n -lt 3) { 'never' }"
+ },
+ {
+  "id": "g-validate",
+  "cmd": "function Set-Level {\n  [CmdletBinding()]\n  param(\n    [Parameter(Mandatory)][ValidateSet('Low','High')][string]$Level,\n    [ValidateRange(1,5)][int]$Count = 1\n  )\n  \"$Level x $Count\"\n}\nSet-Level -Level Low -Count 3\nSet-Level -Level Medium\nSet-Level -Level High -Count 9",
+  "sim": false
+ },
+ {
+  "id": "g-switch",
+  "cmd": "function Show-Mode {\n  param([switch]$DryRun)\n  if ($DryRun) { 'rehearsal' } else { 'for real' }\n}\nShow-Mode\nShow-Mode -DryRun"
+ },
+ {
+  "id": "g-streams",
+  "cmd": "function Show-Streams {\n  [CmdletBinding()]\n  param()\n  Write-Output 'to the pipeline'\n  Write-Host 'to the screen'\n  Write-Warning 'careful'\n  Write-Verbose 'detail'\n}\n$r = Show-Streams\n\"captured: $r\"\nShow-Streams -Verbose",
+  "sim": false
+ },
+ {
+  "id": "g-twice",
+  "cmd": "$p = 'C:\\ps-test\\reports'\nforeach ($i in 1..2) {\n  if (-not (Test-Path $p)) { New-Item $p -ItemType Directory | Out-Null; 'created' }\n  else { 'already there' }\n}",
+  "real": true
+ },
+ {
+  "id": "g-log",
+  "cmd": "function Write-Log($Message, $When = (Get-Date '2026-12-18 09:05:00')) {\n  '{0:yyyy-MM-dd HH:mm:ss}  {1}' -f $When, $Message\n}\nWrite-Log 'Started'\nWrite-Log 'Moved 3 files'",
+  "sim": false
+ },
+ {
+  "id": "g-dotnet",
+  "cmd": "[Math]::Round(2.567, 1)\n[Math]::Round(2.5)\n[Math]::Max(3, 9)\n[string]::IsNullOrEmpty('')\n[int]::Parse('42') + 1\n[System.IO.Path]::GetExtension('report.pdf')",
+  "sim": false
+ },
+ {
+  "id": "g-xml",
+  "cmd": "$xml = [xml]'<tickets><ticket id=\"1\"><who>Sam</who></ticket><ticket id=\"2\"><who>Ana</who></ticket></tickets>'\n$xml.tickets.ticket.Count\n$xml.tickets.ticket[1].who\n$xml.tickets.ticket | ForEach-Object { $_.id }\n(Select-Xml -Xml $xml -XPath '//ticket[@id=\"2\"]/who').Node.InnerText",
+  "sim": false
+ },
+ {
+  "id": "g-html",
+  "cmd": "[pscustomobject]@{ Name = 'Sam'; Open = 2 } | ConvertTo-Html -Fragment",
+  "sim": false
  }
 ]

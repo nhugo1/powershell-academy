@@ -1,0 +1,8 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=g-html
+# cmd: [pscustomobject]@{ Name = 'Sam'; Open = 2 } | ConvertTo-Html -Fragment
+
+<table>
+<colgroup><col/><col/></colgroup>
+<tr><th>Name</th><th>Open</th></tr>
+<tr><td>Sam</td><td>2</td></tr>
+</table>

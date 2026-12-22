@@ -1314,6 +1314,90 @@
           "source": "app"
         }
       ]
+    },
+    {
+      "id": "s08-l6",
+      "title": "Borrowing tools from .NET",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Borrowing tools from .NET",
+          "md": "PowerShell is built on **.NET**, a huge library of ready-made tools, and you can use them directly. A **type** in square brackets followed by **`::`** and a member calls a tool that belongs to the type itself, not to one value: `[Math]::Round(2.567, 1)`, `[System.IO.File]::Exists($path)`, `[System.IO.Path]::GetExtension($name)`, `[datetime]::Today`, `[Environment]::MachineName`. These are **static members**. You have already used the other kind, a **method on a value** with a single dot, such as `'abc'.ToUpper()`.\n\nWhen should you reach for .NET instead of a cmdlet? When a cmdlet does not exist or would be heavy: rounding numbers, testing a file with one fast call, or taking a path apart in a way that works on both PowerShell 5.1 and 7. `Get-Member -Static` lists what a type offers.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Operators.md"
+        },
+        {
+          "type": "idea",
+          "title": "A tool shop next door",
+          "md": "Your kitchen has PowerShell's own tools. Next door is a **giant tool shop** (.NET) with every gadget imaginable, and the door is `[TypeName]::`. You walk in, name the tool, and use it. The double colon says *\"from the shop itself\"*; the single dot says *\"from this item in my hand\"*.\n\nOne warning: .NET methods are picky. They want **exact types** and are **case-insensitive but strict about arguments**, and they print nothing helpful if you guess. Read the docs for any you have not used.\n\n**Memory trick:** *`::` is the shop, `.` is the item.*",
+          "source": "app"
+        },
+        {
+          "type": "code",
+          "title": "Numbers and text tools",
+          "md": "Rounding (note that .NET rounds .5 to the nearest *even* number), the larger of two numbers, an empty-text check and a number read from text:",
+          "code": "[Math]::Round(2.567, 1)\n[Math]::Round(2.5)\n[Math]::Max(3, 9)\n[string]::IsNullOrEmpty('')\n[int]::Parse('42') + 1\n[System.IO.Path]::GetExtension('report.pdf')",
+          "source": "golden:g-dotnet",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\n2.6\n2\n9\nTrue\n43\n.pdf\n```"
+        },
+        {
+          "type": "code",
+          "title": "Files and paths (Windows)",
+          "md": "`File.Exists` answers *is there a file at this path?* with `True` or `False`, never an error, and `Path.Combine` joins pieces with the right separator. (Reading only: these examples use Windows paths.)",
+          "code": "[System.IO.File]::Exists('C:\\ps-test\\notes.txt')\n[System.IO.Path]::Combine('C:\\ps-test', 'archive')\n[System.IO.Path]::GetFileNameWithoutExtension('C:\\Logs\\app.log')",
+          "source": "docs:dotnet/dotnet-api-docs/xml/System.IO/File.xml | System.IO.File (.NET API reference)",
+          "tryIt": false,
+          "after": "On the practice machine these give **True**, **C:\\ps-test\\archive** and **app**. `Test-Path` and `Join-Path` do the same jobs with cmdlets."
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `[Type]::Member` calls a static .NET tool: `[Math]::Round(x, 1)`, `[System.IO.File]::Exists(path)`, `[datetime]::Today`\n- `value.Method()` (a dot) works on one value; `::` works on the type\n- `[Math]::Round(2.5)` is 2 (rounds to even)\n- `Get-Member -Static` lists a type's static members\n- Prefer a cmdlet when one exists; use .NET when it is simpler or must work on 5.1 and 7",
+          "source": "app"
+        }
+      ]
+    },
+    {
+      "id": "s08-l7",
+      "title": "Reading XML and building HTML",
+      "steps": [
+        {
+          "type": "text",
+          "title": "Reading XML like an object",
+          "md": "**XML** is text with nested tags: `<tickets><ticket id=\"1\"><who>Sam</who></ticket></tickets>`. Put **`[xml]`** in front of the text and PowerShell turns it into an object you walk with **dots**: `$xml.tickets.ticket.who`. Attributes (`id=\"1\"`) read like properties. When there are several `ticket` elements you get a list you can index (`[1]`) or loop over. For searching, **`Select-Xml -XPath`** takes an XPath query such as `//ticket[@id=\"2\"]/who` and returns the matching nodes.\n\nYou will meet XML in old config files, exports and some vendor tools. If you can navigate it with dots, you can read it.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Select-Xml.md"
+        },
+        {
+          "type": "code",
+          "title": "Walk an XML document",
+          "md": "Count, index and loop over elements, then search with XPath (real PowerShell 7.7.1):",
+          "code": "$xml = [xml]'<tickets><ticket id=\"1\"><who>Sam</who></ticket><ticket id=\"2\"><who>Ana</who></ticket></tickets>'\n$xml.tickets.ticket.Count\n$xml.tickets.ticket[1].who\n$xml.tickets.ticket | ForEach-Object { $_.id }\n(Select-Xml -Xml $xml -XPath '//ticket[@id=\"2\"]/who').Node.InnerText",
+          "source": "golden:g-xml",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\n2\nAna\n1\n2\nAna\n```"
+        },
+        {
+          "type": "text",
+          "title": "Turning objects into a web page",
+          "md": "`ConvertTo-Html` turns objects into the **HTML table** text of a web page. By default you get a whole page; `-Fragment` gives only the `<table>`, which you can drop into an email or a bigger page, and `-Property` chooses the columns. Pipe the result to `Out-File report.html` and open it in a browser. It is a quick way to hand a manager a readable report from a script. The exact markup can differ between PowerShell versions, so do not write code that depends on it character by character.",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/ConvertTo-Html.md"
+        },
+        {
+          "type": "code",
+          "title": "An HTML table",
+          "md": "One object becomes one table row (real PowerShell 7.7.1; the markup may differ slightly in Windows PowerShell 5.1):",
+          "code": "[pscustomobject]@{ Name = 'Sam'; Open = 2 } | ConvertTo-Html -Fragment",
+          "source": "golden:g-html",
+          "tryIt": false,
+          "after": "Real PowerShell 7.7.1 printed:\n\n```\n<table>\n<colgroup><col/><col/></colgroup>\n<tr><th>Name</th><th>Open</th></tr>\n<tr><td>Sam</td><td>2</td></tr>\n</table>\n```"
+        },
+        {
+          "type": "text",
+          "title": "Recap",
+          "md": "- `[xml]'<a>...</a>'` makes XML navigable with dots: `$xml.tickets.ticket[1].who`\n- `Select-Xml -XPath` searches XML\n- `ConvertTo-Html` makes an HTML table; `-Fragment` gives just the table\n- `ConvertTo-Html | Out-File report.html` makes a shareable report",
+          "source": "app"
+        }
+      ]
     }
   ],
   "quiz": [
@@ -2658,6 +2742,132 @@
           "says": "That function does not build `name_number`."
         }
       ]
+    },
+    {
+      "id": "s08-x-l6a",
+      "lesson": "s08-l6",
+      "q": "What does `[Math]::Round(2.567, 1)` give?",
+      "options": [
+        "`2.6`",
+        "`3`",
+        "`2.5`",
+        "`2.57`"
+      ],
+      "answer": 0,
+      "explain": "The second argument is the number of decimal places.",
+      "source": "docs:dotnet/dotnet-api-docs/xml/System/Math.xml | System.Math (.NET API reference)"
+    },
+    {
+      "id": "s08-x-l6b",
+      "lesson": "s08-l6",
+      "q": "What does the double colon in `[datetime]::Today` mean?",
+      "options": [
+        "Use a static member that belongs to the type itself",
+        "Compare two types",
+        "Convert the value to a date",
+        "Call a method on a variable"
+      ],
+      "answer": 0,
+      "explain": "`::` is for static members; a single dot is for a value's own members.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Operators.md"
+    },
+    {
+      "id": "s08-x-l6c",
+      "lesson": "s08-l6",
+      "q": "`[System.IO.File]::Exists('C:\\nope.txt')` for a file that is missing gives:",
+      "options": [
+        "`False`",
+        "An error",
+        "`$null`",
+        "`0`"
+      ],
+      "answer": 0,
+      "explain": "It answers True or False and does not raise an error for a missing file.",
+      "source": "docs:dotnet/dotnet-api-docs/xml/System.IO/File.xml | System.IO.File (.NET API reference)"
+    },
+    {
+      "id": "s08-x-l6d",
+      "lesson": "s08-l6",
+      "q": "Which command lists the static members of `[Math]`?",
+      "options": [
+        "`[Math] | Get-Member -Static`",
+        "`Get-Command [Math]`",
+        "`Get-Help [Math]`",
+        "`[Math]::List()`"
+      ],
+      "answer": 0,
+      "explain": "Get-Member -Static shows what a type offers.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Get-Member.md"
+    },
+    {
+      "id": "s08-x-l6e",
+      "lesson": "s08-l6",
+      "q": "`[Math]::Round(2.5)` gives:",
+      "options": [
+        "`2`",
+        "`3`",
+        "`2.5`",
+        "`2.0`"
+      ],
+      "answer": 0,
+      "explain": "The .NET default rounds halves to the nearest even number.",
+      "source": "docs:dotnet/dotnet-api-docs/xml/System/Math.xml | System.Math (.NET API reference)"
+    },
+    {
+      "id": "s08-x-l7a",
+      "lesson": "s08-l7",
+      "q": "How do you turn XML text into an object you can walk with dots?",
+      "options": [
+        "Put `[xml]` in front of the text",
+        "Pipe it to `ConvertFrom-Xml`",
+        "Use `Import-Csv`",
+        "Wrap it in `@{}`"
+      ],
+      "answer": 0,
+      "explain": "The [xml] cast parses the text into XML objects.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Type_Accelerators.md"
+    },
+    {
+      "id": "s08-x-l7b",
+      "lesson": "s08-l7",
+      "q": "`$xml.tickets.ticket[1].who` reads:",
+      "options": [
+        "The `who` of the second ticket",
+        "The `who` of the first ticket",
+        "All the `who` elements",
+        "An error: XML cannot be indexed"
+      ],
+      "answer": 0,
+      "explain": "Indexing starts at 0, so [1] is the second element.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/About/about_Type_Accelerators.md"
+    },
+    {
+      "id": "s08-x-l7c",
+      "lesson": "s08-l7",
+      "q": "What does `ConvertTo-Html -Fragment` produce?",
+      "options": [
+        "Only the HTML table, not a whole page",
+        "A finished web page file",
+        "A CSV file",
+        "A list of errors"
+      ],
+      "answer": 0,
+      "explain": "Fragments are meant to be placed inside a bigger page or an email.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/ConvertTo-Html.md"
+    },
+    {
+      "id": "s08-x-l7d",
+      "lesson": "s08-l7",
+      "q": "Which cmdlet searches XML with an XPath query?",
+      "options": [
+        "`Select-Xml`",
+        "`Where-Xml`",
+        "`Find-Xml`",
+        "`Get-XPath`"
+      ],
+      "answer": 0,
+      "explain": "Select-Xml -XPath returns the matching nodes.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Utility/Select-Xml.md"
     }
   ],
   "exams": [
