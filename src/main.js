@@ -1,4 +1,5 @@
 // App entry: storage, router, tab bar, service worker.
+import { installFullscreenButton } from './ui/fullscreen.js';
 import { createStore, memoryStorage, probeLocalStorage } from './state/store.js';
 import { isStandalone, requestPersist, getPersisted } from './state/persist.js';
 import { h, mount } from './ui/dom.js';
@@ -154,6 +155,8 @@ if (ls) {
 }
 
 // ---- service worker ----
+installFullscreenButton();
+
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').then((reg) => {
     const offer = (worker) => toast('A new version is ready.', {

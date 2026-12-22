@@ -363,3 +363,12 @@ table.diff th, table.diff td { padding: 6px 4px; border-bottom: 1px solid var(--
 /* Exams and locked rows */
 .row.locked { opacity: .55; }
 .row.locked .node-icon { border-color: var(--line); }
+
+/* Full screen toggle: small, top-right, above the content but out of the way. */
+.fs-btn {
+  position: fixed; top: calc(6px + env(safe-area-inset-top)); right: 8px; z-index: 30;
+  width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border, #30363d);
+  background: rgba(13, 17, 23, 0.85); color: var(--text, #e6edf3); font-size: 18px; line-height: 1;
+  cursor: pointer; opacity: 0.7;
+}
+.fs-btn:hover, .fs-btn:focus-visible { opacity: 1; }
