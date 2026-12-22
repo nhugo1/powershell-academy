@@ -1,6 +1,6 @@
 // App entry: storage, router, tab bar, service worker.
 import { createStore, memoryStorage, probeLocalStorage } from './state/store.js';
-import { isStandalone, requestPersist } from './state/persist.js';
+import { isStandalone, requestPersist, getPersisted } from './state/persist.js';
 import { h, mount } from './ui/dom.js';
 import { toast } from './ui/toast.js';
 import { renderLearn } from './ui/learn.js';
@@ -141,9 +141,15 @@ if (!isStandalone() && !store.get().flags.firstRunDismissed) {
   start();
 }
 
-// ---- persistent storage: ask once, best effort ----
-if (!store.get().flags.persistAsked && ls) {
-  requestPersist().finally(() => store.update((s) => { s.flags.persistAsked = true; }));
+// ---- persistent storage: ask on every launch until the browser grants it ----
+// Browsers often refuse the first time (a new site has little "engagement") and
+// accept later, so one early "no" must not be final. Best effort: the answer is
+// shown on the Profile screen, and backups stay the real safety net.
+if (ls) {
+  getPersisted().then((already) => {
+    if (already) return;
+    return requestPersist().finally(() => store.update((s) => { s.flags.persistAsked = true; }));
+  });
 }
 
 // ---- service worker ----
