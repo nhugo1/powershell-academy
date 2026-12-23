@@ -1,7 +1,8 @@
 // Midterm and section exams: typed questions, graded on the result, no hints.
 //
 // Flow: intro -> one question at a time (a fresh terminal each) -> results.
-// Correctness is not shown until the end. The in-progress draw is saved, so
+// After each answer you see at once whether it was right, one good command and
+// why, then tap Next. The score and pass rule come at the end. The in-progress draw is saved, so
 // leaving the app does not re-roll the questions. Pass: 85% and at least one
 // right answer for every lesson covered (engine/exams.js).
 // Route: #/exam/<examId>, e.g. #/exam/s01-mid.
@@ -54,7 +55,7 @@ export async function renderExam(view, ctx, [examId]) {
           h('li', {}, textTyped ? `About ${n} questions. Some you pick, some you type. A typed answer is checked by the exact text of your command, because the practice terminal cannot run these commands.` : choiceOnly ? `About ${n} questions. You pick the answer: these lessons are look-only, so the exam tests that you can read and judge commands.` : `About ${n} questions. You type every answer in a terminal.`),
           h('li', {}, `Pass mark: ${PASS_PCT}%, and no lesson with two or more questions missed completely.`),
           h('li', {}, choiceOnly || textTyped ? 'No hints.' : 'No hints and no Show me. Any correct way of writing it counts.'),
-          h('li', {}, 'You see which answers were right at the end, with the fix and the lesson to revisit.'),
+          h('li', {}, 'After each answer you see at once if it was right, with a good command and why. At the end you see the score and the lessons to revisit.'),
           h('li', {}, 'A retake draws different questions where it can.'))),
       examPassed(store.get(), exam.id) && h('p', { class: 'small ok-text' }, r.passedAt
         ? `✓ Passed (best ${r.best}%). You can take it again for practice.`
@@ -88,10 +89,9 @@ export async function renderExam(view, ctx, [examId]) {
     const order = shuffledOrder(q.options.length);
     const buttons = order.map((j) => h('button', { type: 'button', class: 'option', onclick: () => {
       results[q.id] = j === q.answer;
-      msgs[q.id] = [];
-      i++;
+      msgs[q.id] = j === q.answer ? [] : ['You picked: ' + q.options[j]];
       persist();
-      question();
+      showFeedback(q);
     } }, mdBlock(q.options[j], 'md inline')));
     mount(view, back,
       h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': questions.length, 'aria-valuenow': i + 1 },
@@ -102,12 +102,41 @@ export async function renderExam(view, ctx, [examId]) {
         mdBlock(q.q),
         q.code && h('div', { class: 'code-block' }, h('pre', { class: 'mono' }, q.code)),
         h('div', { class: 'options' }, buttons),
-        h('p', { class: 'small muted' }, 'Tap an answer to continue. You see which were right at the end.')));
+        h('p', { class: 'small muted' }, 'Tap an answer. You see at once whether it was right.')));
+  }
+
+  /** The right answer, why, and the source for one question (used right after answering and in the results). */
+  const answerBlock = (q) => [
+    q.options ? h('p', {}, h('strong', {}, 'Right answer: '), mdBlock(q.options[q.answer], 'md inline'))
+      : [h('p', { class: 'small muted' }, 'One good answer:'), h('div', { class: 'sim-out' }, q.solution.join('\n'))],
+    q.explain && mdBlock(q.explain),
+    sourceLine(q),
+  ];
+
+  /** Shown right after an answer: right or wrong, the good answer, then Next. */
+  function showFeedback(q) {
+    const ok = !!results[q.id];
+    const last = i + 1 >= questions.length;
+    mount(view, back,
+      h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': questions.length, 'aria-valuenow': i + 1 },
+        h('div', { class: 'progress-fill', style: `width:${((i + 1) / questions.length) * 100}%` })),
+      h('p', { class: 'muted small' }, `${exam.title} · question ${i + 1} of ${questions.length}`),
+      h('div', { class: `feedback ${ok ? 'ok' : 'bad'}`, 'aria-live': 'polite' },
+        h('strong', {}, ok ? '✓ Right' : '✗ Not quite')),
+      h('div', { class: 'card' },
+        mdBlock(q.task || q.q),
+        q.code && h('div', { class: 'code-block' }, h('pre', { class: 'mono' }, q.code)),
+        !ok && (msgs[q.id] || []).length > 0 && h('ul', {}, msgs[q.id].map((m) => h('li', {}, mdBlock(m, 'md inline')))),
+        ...answerBlock(q)),
+      h('div', { class: 'btn-row' },
+        h('button', { class: 'btn primary', type: 'button', onclick: () => { i++; persist(); question(); } },
+          last ? 'See my score' : 'Next question')));
   }
 
   async function question() {
     if (i >= questions.length) { finish(); return; }
     const q = questions[i];
+    if (results[q.id] !== undefined) { showFeedback(q); return; }   // resumed on the feedback screen: no second try
     if (q.options) { choiceQuestion(); return; }
     const setup = q.setup || sec.lessons.find((l) => l.id === q.lesson)?.setup;
     let sh; let log; let runs = 0;
@@ -131,9 +160,8 @@ export async function renderExam(view, ctx, [examId]) {
       const res = grade({ checks: q.checks }, sh, log, (cmd) => ref.run(cmd).text);
       results[q.id] = passed(res);
       msgs[q.id] = res.filter((r) => !r.ok && !r.optional).map((r) => r.fail || r.label);
-      i++;
       persist();
-      question();
+      showFeedback(q);
     }
 
     await fresh();
@@ -183,10 +211,7 @@ export async function renderExam(view, ctx, [examId]) {
         mdBlock(q.task || q.q),
         q.code && h('div', { class: 'code-block' }, h('pre', { class: 'mono' }, q.code)),
         (msgs[q.id] || []).length > 0 && h('ul', {}, msgs[q.id].map((m) => h('li', {}, mdBlock(m, 'md inline')))),
-        q.options ? h('p', {}, h('strong', {}, 'Right answer: '), mdBlock(q.options[q.answer], 'md inline'))
-          : [h('p', { class: 'small muted' }, 'One good answer:'), h('div', { class: 'sim-out' }, q.solution.join('\n'))],
-        q.explain && mdBlock(q.explain),
-        sourceLine(q))),
+        ...answerBlock(q))),
       h('div', { class: 'btn-row' },
         score.passed
           ? h('a', { class: 'btn primary', href: nextHref }, exam.kind === 'final' ? 'Back to Learn' : 'Back to the section')
