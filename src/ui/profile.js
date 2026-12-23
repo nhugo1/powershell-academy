@@ -7,6 +7,7 @@ import {
 } from '../state/backup.js';
 import { getPersisted, isStandalone } from '../state/persist.js';
 import { APP_VERSION } from '../version.js';
+import { toast } from './toast.js';
 import { rankFor, currentStreak, streakAtRisk, BADGES, RANKS } from '../engine/gamify.js';
 
 export async function renderProfile(view, ctx, [sub]) {
@@ -120,7 +121,8 @@ export async function renderProfile(view, ctx, [sub]) {
       h('h1', {}, 'Profile'),
       progressCards(s),
       exportCard, importCard, storageCard, resetCard,
-      h('p', { class: 'muted small center' }, `PowerShell Academy ${APP_VERSION}`));
+      h('p', { class: 'muted small center' }, `PowerShell Academy ${APP_VERSION}`),
+      h('div', { class: 'btn-row' }, h('button', { class: 'btn ghost', type: 'button', onclick: checkForUpdate }, 'Check for updates')));
 
     if (sub === 'backup') document.getElementById('backup')?.scrollIntoView();
   };
@@ -162,4 +164,15 @@ function progressCards(s) {
             h('span', { class: 'small muted' }, got ? `${b.desc} Earned ${new Date(got).toLocaleDateString()}.` : b.desc)));
       }))),
   ];
+}
+
+/** Ask the browser to look for a newer version. If one is found the "A new version is ready" message appears; progress is never touched. */
+async function checkForUpdate() {
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    if (!reg) { toast(`Running ${APP_VERSION}. Updates need the installed or hosted app.`); return; }
+    await reg.update();
+    if (!reg.waiting && !reg.installing) toast(`You have the newest version (${APP_VERSION}).`);
+    else toast('Found a newer version. Tap Update when it appears.');
+  } catch { toast('Could not check. Are you online?'); }
 }
