@@ -15,12 +15,26 @@ test('rank thresholds and progress', () => {
   assert.equal(rankFor(RANKS[1].xp - 1).index, 0);
   assert.equal(rankFor(RANKS[1].xp).name, 'Tier 1.5 Tech');
   assert.equal(rankFor(RANKS[2].xp).name, 'Tier 2 Tech');
-  assert.equal(rankFor(99999).name, 'Sysadmin');
-  assert.equal(rankFor(99999).next, null);
+  assert.equal(rankFor(99999).name, 'Junior Sysadmin');   // no drill XP: stuck below the last rank
+  assert.equal(rankFor(99999, RANKS[4].grind).name, 'Sysadmin');
+  assert.equal(rankFor(99999, RANKS[4].grind).next, null);
   const r = rankFor(150);
   assert.equal(r.toNext, RANKS[1].xp - 150);
   assert.ok(r.progress > 0 && r.progress < 1);
-  assert.deepEqual(RANKS.map((x) => x.name), ['Tier 1 Tech', 'Tier 1.5 Tech', 'Tier 2 Tech', 'Sysadmin Apprentice', 'Sysadmin']);
+  assert.deepEqual(RANKS.map((x) => x.name), ['Tier 1 Tech', 'Tier 1.5 Tech', 'Tier 2 Tech', 'Junior Sysadmin', 'Sysadmin']);
+});
+
+test('the last rank needs drill and review XP, not just course XP', () => {
+  const last = RANKS[RANKS.length - 1];
+  assert.ok(last.grind >= 400 && last.grind <= 600);
+  const r = rankFor(last.xp + 500, 0);
+  assert.equal(r.name, 'Junior Sysadmin');
+  assert.equal(r.grindLeft, last.grind);
+  assert.ok(r.level < MAX_LEVEL && r.levelHeld);
+  assert.equal(rankFor(last.xp + 500, last.grind - 1).name, 'Junior Sysadmin');
+  assert.equal(rankFor(last.xp, last.grind).level, MAX_LEVEL);
+  // drills (6 right answers = 18 XP) and reviews both count
+  assert.ok(Math.ceil(last.grind / 18) >= 20 && Math.ceil(last.grind / 18) <= 30, 'about 20-30 full drills');
 });
 
 test('streak: consecutive days, same day, one missed day tolerated, two reset', () => {
@@ -113,12 +127,14 @@ test('the top rank can be reached: it is below what the course pays', () => {
     total += d.lessons.length * 5 + (d.quiz?.length || 0) * 5;
     for (const p of [...(d.pbqs || []), ...(d.exercises || [])]) total += p.xp || 0;
     total += d.boss?.xp || 0;
+    for (const x of d.danger || []) total += x.xp || 0;
     for (const l of d.lessons) for (const st of l.steps) if (st.type === 'yourturn') total += st.xp || 10;
     for (const e of d.exams || []) total += e.xp;
   }
   const top = RANKS[RANKS.length - 1].xp;
   assert.ok(top < total, `top rank ${top} must be below the course total ${total}`);
-  assert.ok(top > total * 0.6, 'and not too easy');
+  assert.ok(top > total * 0.85, 'and not too easy');
+  assert.ok(RANKS[3].xp <= total * 0.85, 'the second highest rank is reached by finishing the course normally');
 });
 
 test('badges: ids are unique, perfect quiz needs a first attempt, mastery stars', () => {

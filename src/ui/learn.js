@@ -51,7 +51,7 @@ function statusRow(state) {
   const now = Date.now();
   const due = dueReviews(state, now).length;
   return h('div', { class: 'status-row' },
-    h('a', { class: 'pill', href: '#/profile' }, `🎖️ ${rankFor(state.xp).name} · ${state.xp} XP`),
+    h('a', { class: 'pill', href: '#/profile' }, `🎖️ ${rankFor(state.xp, state.stats?.grindXp || 0).name} · ${state.xp} XP`),
     h('a', { class: 'pill', href: '#/profile' }, `🔥 ${currentStreak(state, now)} day${currentStreak(state, now) === 1 ? '' : 's'}`),
     due > 0 && h('a', { class: 'pill accent', href: '#/review' }, `🔁 ${due} to review`),
     h('a', { class: 'pill', href: '#/drill' }, '🏋 Daily drill'));

@@ -112,10 +112,13 @@ Midterms and section exams now show right or wrong after every answer, with one 
 ## v0.28.0: no typo-fixing questions
 Questions no longer ask you to fix a misspelled command, parameter or path. They now ask for real commands: naming `-Name`, listing a folder to check real file names, and using `Get-Command` to see what exists. Error demos use a command or parameter that does not exist (`Get-Weather`, `-Color`) instead of a misspelling.
 
+## v0.29.0: harder ranks, a drill grind for the last tier
+Ranks now sit at 0 / 1,400 / 3,600 / 7,000 / 8,000 XP (the whole course pays about 8,700). Finishing the course lands you at Junior Sysadmin (the second highest rank). Sysadmin also needs 480 XP from Daily drills (3 XP per right answer, 6 questions = 18) and Reviews (2 XP): about 27 full drills, and a perfect course cannot skip it. The Profile tab shows the drill XP so far. "Sysadmin Apprentice" is now "Junior Sysadmin". Drill XP was not tracked before this version, so it starts counting from 0.
+
 ## XP, levels and badges (v0.15.0)
 
 - Skills pay more than reading: a lesson 5 XP, a Your turn step 10 XP first try with no hints (a hint costs 10, never below 5; Show me pays 1), tickets and bosses as before, midterm 50 and section exam 100 XP scaled by the score (best only). Quizzes are an optional warm-up (5 per right answer).
-- Ranks (`src/engine/gamify.js`): 0 / 600 / 1,800 / 3,400 / 5,200 XP, plus numbered levels 1-20 between them. A test checks that the top rank is below what the course pays and that it is not too easy.
+- Ranks (`src/engine/gamify.js`): Tier 1 Tech 0, Tier 1.5 1,400, Tier 2 3,600, Junior Sysadmin 7,000, Sysadmin 8,000 XP **plus 480 XP earned from Daily drills and Reviews**, with numbered levels 1-20 between them (level 20 only at Sysadmin). A test checks that the top rank is reachable and not too easy.
 - Mastery stars per section (on the section screen): 1 = exam passed, 2 = best 90%+, 3 = 90%+ on the first attempt and no Show me used in that section's Your turn steps.
 - Badges: one "Section N complete" per section (needs the section exam), "Typed it yourself", "Midterm passed", "Sharp", "Clean sheet", "Comeback", "Part A mastered", "It stuck" (25 graduated from Review), 14-day streak; "Perfect quiz" now counts a first attempt only.
 - Review takes missed exam questions and Your turn steps where Show me was used, as typed questions with a terminal.

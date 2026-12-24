@@ -132,20 +132,24 @@ export async function renderProfile(view, ctx, [sub]) {
 /** Rank, streak and badge cards. */
 function progressCards(s) {
   const now = Date.now();
-  const rank = rankFor(s.xp);
+  const rank = rankFor(s.xp, s.stats?.grindXp || 0);
   const streak = currentStreak(s, now);
   const earned = BADGES.filter((b) => s.badges[b.id]);
   return [
     h('section', { class: 'card rank-card' },
       h('div', { class: 'rank-head' },
-        h('div', {}, h('div', { class: 'muted small' }, 'Rank'), h('div', { class: 'rank-name' }, rank.name), h('div', { class: 'small muted' }, `Level ${rank.level}${rank.levelNext ? ` · next level at ${rank.levelNext} XP` : ' (top)'}`)),
+        h('div', {}, h('div', { class: 'muted small' }, 'Rank'), h('div', { class: 'rank-name' }, rank.name), h('div', { class: 'small muted' }, `Level ${rank.level}${rank.levelNext ? ` · next level at ${rank.levelNext} XP` : rank.levelHeld ? ' · level 20 comes with Sysadmin' : ' (top)'}`)),
         h('div', { class: 'rank-xp' }, h('span', { class: 'stat-num' }, String(s.xp)), h('span', { class: 'stat-label' }, ' XP'))),
       h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(rank.progress * 100) },
         h('div', { class: 'progress-fill', style: `width:${rank.progress * 100}%` })),
-      h('p', { class: 'small muted' }, rank.next ? `${rank.toNext} XP to ${rank.next.name}` : 'Top rank reached.'),
+      h('p', { class: 'small muted' }, !rank.next ? 'Top rank reached.'
+        : rank.toNext > 0 ? `${rank.toNext} XP to ${rank.next.name}` : `Enough XP for ${rank.next.name}.`),
+      rank.grindNeed > 0 && h('p', { class: 'small muted' },
+        `${rank.next.name} also needs ${rank.grindNeed} XP from Daily drills and Reviews: ${rank.grindHave} so far` +
+        (rank.grindLeft ? ` (${rank.grindLeft} to go; about ${Math.ceil(rank.grindLeft / 18)} full drills).` : '. Done.')),
       h('details', {}, h('summary', { class: 'small' }, 'All ranks'),
         h('ol', { class: 'rank-list small' }, RANKS.map((r, i) =>
-          h('li', { class: i <= rank.index ? 'reached' : '' }, `${r.name} · ${r.xp} XP`))))),
+          h('li', { class: i <= rank.index ? 'reached' : '' }, `${r.name} · ${r.xp} XP${r.grind ? ` + ${r.grind} XP from drills and reviews` : ''}`))))),
     h('section', { class: 'card stats' },
       h('div', { class: 'stat' }, h('span', { class: 'stat-num' }, String(streak)), h('span', { class: 'stat-label' }, 'Day streak')),
       h('div', { class: 'stat' }, h('span', { class: 'stat-num' }, String(s.streak.best)), h('span', { class: 'stat-label' }, 'Best streak')),

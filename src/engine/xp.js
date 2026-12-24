@@ -138,7 +138,7 @@ export function awardDrill(store, id, right) {
     markActive(s, Date.now());
     s.drill = s.drill || {};
     s.drill[id] = Date.now();
-    if (right) { got = XP.drill; s.xp += got; s.stats.drilled = (s.stats.drilled || 0) + 1; }
+    if (right) { got = XP.drill; s.xp += got; s.stats.drilled = (s.stats.drilled || 0) + 1; s.stats.grindXp = (s.stats.grindXp || 0) + got; }
     else scheduleMiss(s, id, Date.now());
   });
   return { got };
@@ -150,7 +150,7 @@ export function awardReview(store, id, right) {
   store.update((s) => {
     markActive(s, Date.now());
     outcome = reviewAnswer(s, id, right, Date.now());
-    if (right && outcome) { got = XP.review; s.xp += got; }
+    if (right && outcome) { got = XP.review; s.xp += got; s.stats.grindXp = (s.stats.grindXp || 0) + got; }
   });
   return { got, outcome };
 }

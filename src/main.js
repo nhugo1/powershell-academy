@@ -44,7 +44,7 @@ function checkRewards() {
     try {
       const s = store.get();
       const ids = newBadges(s, sections);
-      const rank = rankFor(s.xp);
+      const rank = rankFor(s.xp, s.stats?.grindXp || 0);
       const rankUp = rank.index > s.rankSeen;
       if (ids.length || rankUp) {
         store.update((st) => {

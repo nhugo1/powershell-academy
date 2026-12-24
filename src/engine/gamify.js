@@ -4,16 +4,19 @@
 const DAY = 24 * 60 * 60 * 1000;
 
 // ---------------------------------------------------------------- ranks
-// XP needed for each rank. The course pays about 6,900 XP in total (lessons 5,
-// Your turn 10, tickets, bosses, exams 50/100); the top rank sits at 5,200 so
-// it can be reached without a perfect score everywhere (a test checks this).
+// XP needed for each rank. The whole course pays about 8,700 XP if everything is
+// done perfectly (lessons 5, Your turn 10, tickets, bosses, exams 50/100), and a normal
+// run ends near 7,500-8,300. So: Junior Sysadmin (the second highest rank) is reached
+// by finishing the course. Sysadmin, the last rank, also needs `grind` XP earned from
+// Daily drills (3 XP per right answer) and Reviews (2 XP): about 25-30 sessions. That
+// part cannot be skipped by a perfect course, so the last tier is a grind on purpose.
 // Numbered levels (1-20) sit between the ranks and show steady progress.
 export const RANKS = [
   { name: 'Tier 1 Tech', xp: 0 },
-  { name: 'Tier 1.5 Tech', xp: 600 },
-  { name: 'Tier 2 Tech', xp: 1800 },
-  { name: 'Sysadmin Apprentice', xp: 3400 },
-  { name: 'Sysadmin', xp: 5200 },
+  { name: 'Tier 1.5 Tech', xp: 1400 },
+  { name: 'Tier 2 Tech', xp: 3600 },
+  { name: 'Junior Sysadmin', xp: 7000 },
+  { name: 'Sysadmin', xp: 8000, grind: 480 },
 ];
 export const MAX_LEVEL = 20;
 
@@ -26,19 +29,32 @@ export function levelFor(xp) {
   return { level, levelAt: at(level), levelNext: level < MAX_LEVEL ? at(level + 1) : null };
 }
 
-/** { index, name, next (rank or null), toNext (XP), progress (0..1) } */
-export function rankFor(xp) {
+/**
+ * { index, name, next (rank or null), toNext (XP), progress (0..1), grindNeed, grindHave, level... }
+ * `grind` is the XP the learner earned from drills and reviews. A rank with a grind
+ * requirement needs both the XP and the grind XP.
+ */
+export function rankFor(xp, grind = 0) {
   let index = 0;
-  RANKS.forEach((r, i) => { if (xp >= r.xp) index = i; });
+  RANKS.forEach((r, i) => { if (xp >= r.xp && grind >= (r.grind || 0)) index = i; });
   const cur = RANKS[index];
   const next = RANKS[index + 1] || null;
+  const grindNeed = next?.grind || 0;
+  const xpPart = next ? Math.min(1, (xp - cur.xp) / (next.xp - cur.xp)) : 1;
+  const grindPart = grindNeed ? Math.min(1, grind / grindNeed) : 1;
+  const lv = levelFor(xp);
+  // Level 20 belongs to the last rank: hold at 19 until the grind is done.
+  if (next && lv.level >= MAX_LEVEL) { lv.level = MAX_LEVEL - 1; lv.levelNext = null; lv.levelHeld = true; }
   return {
     index,
     name: cur.name,
     next,
-    toNext: next ? next.xp - xp : 0,
-    progress: next ? (xp - cur.xp) / (next.xp - cur.xp) : 1,
-    ...levelFor(xp),
+    toNext: next ? Math.max(0, next.xp - xp) : 0,
+    grindNeed,
+    grindHave: Math.min(grind, grindNeed),
+    grindLeft: grindNeed ? Math.max(0, grindNeed - grind) : 0,
+    progress: next ? Math.min(xpPart, grindPart) : 1,
+    ...lv,
   };
 }
 
