@@ -374,11 +374,11 @@
         },
         {
           "type": "code",
-          "title": "Misspelled parameters",
-          "md": "A misspelled parameter gives a clear error. Read the quoted name to spot the typo:",
-          "code": "Get-Date -Nmae x",
-          "source": "golden:err-param",
-          "after": "The fix is `-Name`... but `Get-Date` has no `-Name` at all. Use `Get-Help Get-Date` to see which parameters a cmdlet has."
+          "title": "A parameter that does not exist",
+          "md": "If a cmdlet has no such parameter you get a clear error. Read the quoted name:",
+          "code": "Get-Service -Color Red",
+          "source": "golden:err-param2",
+          "after": "`Get-Service` has no `-Color` parameter. Use `Get-Help Get-Service` or Tab completion to see which parameters a cmdlet really has."
         },
         {
           "type": "yourturn",
@@ -839,16 +839,16 @@
         {
           "type": "predict",
           "title": "Predict the output",
-          "md": "A typo in the cmdlet name:",
-          "code": "Get-Servce",
+          "md": "A command that does not exist:",
+          "code": "Get-Weather",
           "options": [
-            "Get-Servce: The term 'Get-Servce' is not recognized as a name of a cmdlet, function, script file, or executable program.\nCheck the spelling of the name, or if a path was included, verify that the path is correct and try again.",
+            "Get-Weather: The term 'Get-Weather' is not recognized as a name of a cmdlet, function, script file, or executable program.\nCheck the spelling of the name, or if a path was included, verify that the path is correct and try again.",
             "Status   Name               DisplayName\n------   ----               -----------\nRunning  Spooler            Print Spooler",
-            "Get-Servce: A parameter cannot be found that matches parameter name 'Servce'."
+            "Get-Weather: A parameter cannot be found that matches parameter name 'Weather'."
           ],
           "answer": 0,
-          "explain": "\"Not recognized\" means PowerShell found no command with that name. Check the spelling first.",
-          "source": "golden:err-notfound",
+          "explain": "\"Not recognized\" means PowerShell found no command with that name. Check the name with Get-Command.",
+          "source": "golden:err-notfound2",
           "simulated": true,
           "optionsAreOutput": true
         },
@@ -875,52 +875,52 @@
         {
           "type": "yourturn",
           "id": "s01-y7",
-          "title": "Your turn: fix the typo",
-          "task": "This command fails: `Get-Servce -Name Spooler`. Type the **corrected** command and run it.",
+          "title": "Your turn: check that a command exists",
+          "task": "PowerShell keeps saying a command is not recognized. Check whether a command named `Get-Process` exists.",
           "checks": [
             {
               "kind": "command",
-              "cmdlet": "Get-Service",
-              "label": "You used Get-Service",
-              "fail": "The error said the term was not recognized: look at the spelling of `Get-Servce`."
+              "cmdlet": "Get-Command",
+              "label": "You used Get-Command",
+              "fail": "Use `Get-Command` to look a command up."
             },
             {
               "kind": "output",
-              "sameAs": "Get-Service -Name Spooler",
+              "sameAs": "Get-Command Get-Process",
               "label": "The result is the one asked for",
-              "fail": "It ran, but not for the Spooler service. Keep `-Name Spooler`."
+              "fail": "It does not show `Get-Process`. Give the name after `Get-Command`."
             }
           ],
           "hints": [
-            "The error says the name is not recognized. Compare it letter by letter with `Get-Service`.",
-            "`Get-Service -Name Spooler`"
+            "There is a cmdlet that finds other commands.",
+            "`Get-Command Get-Process`"
           ],
           "solution": [
-            "Get-Service -Name Spooler"
+            "Get-Command Get-Process"
           ],
-          "explain": "The missing `i` made a name that does not exist. Reading the first words of the error ('not recognized') points you straight at the spelling.",
+          "explain": "`Get-Command <name>` shows the command if it exists, and an error if it does not. Use it before blaming anything else.",
           "xp": 10,
-          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Service.md",
+          "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Command.md",
           "alternatives": [
             [
-              "Get-Service Spooler"
+              "Get-Command -Name Get-Process"
             ],
             [
-              "get-service -name spooler"
+              "gcm Get-Process"
             ]
           ],
           "wrong": [
             {
               "run": [
-                "Get-Servce -Name Spooler"
+                "Get-Process"
               ],
-              "says": "spelling"
+              "says": "get-command"
             },
             {
               "run": [
-                "Get-Service"
+                "Get-Command Get-Processes"
               ],
-              "says": "Spooler"
+              "says": "does not show"
             }
           ]
         }
@@ -1699,30 +1699,30 @@
     {
       "id": "s01-x-l3c",
       "lesson": "s01-l3",
-      "task": "This command fails because a parameter is misspelled: `Get-Service -Nmae Spooler`. Type the **corrected** command.",
+      "task": "Show the Spooler service, naming the parameter in full: use `-Name`.",
       "checks": [
         {
           "kind": "command",
           "cmdlet": "Get-Service",
-          "label": "You used Get-Service",
-          "fail": "Use `Get-Service`."
+          "params": {
+            "Name": "Spooler"
+          },
+          "label": "You used Get-Service -Name Spooler",
+          "fail": "Use `Get-Service` with the parameter `-Name` and the value `Spooler`."
         },
         {
           "kind": "output",
           "sameAs": "Get-Service -Name Spooler",
           "label": "The result is the one asked for",
-          "fail": "It still does not show the Spooler service. The error quoted the wrong word: `-Nmae`. The parameter is `-Name`."
+          "fail": "It does not show just the Spooler service. Keep `-Name Spooler`."
         }
       ],
       "solution": [
         "Get-Service -Name Spooler"
       ],
-      "explain": "The error names the parameter it could not find. Compare it letter by letter with the real one.",
+      "explain": "`-Name` picks services by name. Many cmdlets have a `-Name` parameter.",
       "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Service.md",
       "alternatives": [
-        [
-          "Get-Service Spooler"
-        ],
         [
           "get-service -name spooler"
         ]
@@ -1730,21 +1730,15 @@
       "wrong": [
         {
           "run": [
-            "Get-Service -Nmae Spooler"
-          ],
-          "says": "still does not show"
-        },
-        {
-          "run": [
-            "Get-Service -Name Spoler"
-          ],
-          "says": "still does not show"
-        },
-        {
-          "run": [
             "Get-Service"
           ],
-          "says": "still does not show"
+          "says": "does not show just"
+        },
+        {
+          "run": [
+            "Get-Service -Name Spooler | Out-Null"
+          ],
+          "says": "does not show just"
         }
       ]
     },
@@ -2241,7 +2235,7 @@
     {
       "id": "s01-x-l6a",
       "lesson": "s01-l6",
-      "task": "This fails: `Get-ChildItem C:\\Lgs`. Read the error, then type the command that **lists `C:\\Logs`**.",
+      "task": "Show what is in the folder `C:\\Logs`, so you can check the real file names before you use one in a command.",
       "checks": [
         {
           "kind": "command",
@@ -2253,13 +2247,13 @@
           "kind": "output",
           "sameAs": "Get-ChildItem C:\\Logs",
           "label": "The result is the one asked for",
-          "fail": "It does not list `C:\\Logs`. The error says the path does not exist: check the spelling of the folder."
+          "fail": "It does not list `C:\\Logs`. Give the folder path."
         }
       ],
       "solution": [
         "Get-ChildItem C:\\Logs"
       ],
-      "explain": "The error quoted the path it could not find. Comparing it with the real folder name shows the typo.",
+      "explain": "When a path error says the file is not there, list the folder to see what is.",
       "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-ChildItem.md",
       "alternatives": [
         [
@@ -2272,67 +2266,61 @@
       "wrong": [
         {
           "run": [
-            "Get-ChildItem C:\\Lgs"
-          ],
-          "says": "It does not list"
-        },
-        {
-          "run": [
             "Get-ChildItem C:\\Temp"
           ],
-          "says": "It does not list"
+          "says": "does not list"
         },
         {
           "run": [
-            "Get-ChildItem C:\\Log"
+            "Get-ChildItem"
           ],
-          "says": "It does not list"
+          "says": "does not list"
         }
       ]
     },
     {
       "id": "s01-x-l6b",
       "lesson": "s01-l6",
-      "task": "This fails: `Get-Servic`. The error says the term is **not recognized**. Type the corrected command, which shows all services.",
+      "task": "PowerShell says a command is **not recognized**. Show the commands that have `Service` in their name, so you can see which ones really exist.",
       "checks": [
         {
+          "kind": "command",
+          "cmdlet": "Get-Command",
+          "label": "You used Get-Command",
+          "fail": "Use `Get-Command` to look commands up."
+        },
+        {
           "kind": "output",
-          "sameAs": "Get-Service",
+          "sameAs": "Get-Command *Service*",
           "label": "The result is the one asked for",
-          "fail": "It does not show the services. \"Not recognized\" means the command name is misspelled: compare it with `Get-Service`."
+          "fail": "It does not list the commands with `Service` in the name. Put wildcards around the word: `*Service*`."
         }
       ],
       "solution": [
-        "Get-Service"
+        "Get-Command *Service*"
       ],
-      "explain": "\"Not recognized\" almost always means a typo in the command name.",
-      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Management/Get-Service.md",
+      "explain": "`Get-Command` with wildcards finds what exists, so you stop guessing names.",
+      "source": "docs:MicrosoftDocs/PowerShell-Docs/reference/7.5/Microsoft.PowerShell.Core/Get-Command.md",
       "alternatives": [
         [
-          "get-service"
+          "Get-Command -Name *Service*"
         ],
         [
-          "gsv"
+          "gcm *Service*"
         ]
       ],
       "wrong": [
         {
           "run": [
-            "Get-Servic"
+            "Get-Command Service"
           ],
-          "says": "It does not show the services"
+          "says": "does not list"
         },
         {
           "run": [
-            "Get-Servce"
+            "Get-Service"
           ],
-          "says": "It does not show the services"
-        },
-        {
-          "run": [
-            "Get-Process"
-          ],
-          "says": "It does not show the services"
+          "says": "use `get-command`"
         }
       ]
     },

@@ -1,0 +1,4 @@
+# psacademy-golden v1 | linux-core-7.7.1 | id=err-param2
+# cmd: Get-Service -Color Red
+
+Get-Service: A parameter cannot be found that matches parameter name 'Color'.

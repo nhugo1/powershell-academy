@@ -1,1463 +1,1471 @@
 [
- {
-  "id": "gsv-all",
-  "cmd": "Get-Service"
- },
- {
-  "id": "gsv-name",
-  "cmd": "Get-Service -Name Spooler"
- },
- {
-  "id": "gsv-pos",
-  "cmd": "Get-Service Spooler"
- },
- {
-  "id": "gsv-wild",
-  "cmd": "Get-Service -Name win*"
- },
- {
-  "id": "gsv-display",
-  "cmd": "Get-Service -DisplayName *Windows*"
- },
- {
-  "id": "gsv-fl",
-  "cmd": "Get-Service Spooler | Format-List"
- },
- {
-  "id": "gsv-where-simple",
-  "cmd": "Get-Service | Where-Object Status -eq Running"
- },
- {
-  "id": "gsv-where-sb",
-  "cmd": "Get-Service | Where-Object { $_.Status -eq 'Stopped' }"
- },
- {
-  "id": "gsv-where-and",
-  "cmd": "Get-Service | Where-Object { $_.Status -eq 'Running' -and $_.StartType -eq 'Manual' }"
- },
- {
-  "id": "gsv-sort-status",
-  "cmd": "Get-Service | Sort-Object Status"
- },
- {
-  "id": "gsv-sort-desc",
-  "cmd": "Get-Service | Sort-Object Name -Descending | Select-Object -First 5"
- },
- {
-  "id": "gsv-select-2",
-  "cmd": "Get-Service | Select-Object -Property Name, Status -First 3"
- },
- {
-  "id": "gsv-select-4",
-  "cmd": "Get-Service | Select-Object Name, DisplayName, Status, StartType -First 2"
- },
- {
-  "id": "gsv-select-5",
-  "cmd": "Get-Service | Select-Object Name, DisplayName, Status, StartType, CanStop -First 2"
- },
- {
-  "id": "gsv-select-last",
-  "cmd": "Get-Service | Select-Object -Last 2"
- },
- {
-  "id": "gsv-expand",
-  "cmd": "Get-Service -Name s* | Select-Object -ExpandProperty Name"
- },
- {
-  "id": "gsv-measure",
-  "cmd": "Get-Service | Measure-Object"
- },
- {
-  "id": "gsv-group",
-  "cmd": "Get-Service | Group-Object Status"
- },
- {
-  "id": "gsv-group-start",
-  "cmd": "Get-Service | Group-Object StartType"
- },
- {
-  "id": "gsv-ft",
-  "cmd": "Get-Service -Name w* | Format-Table Name, Status"
- },
- {
-  "id": "gsv-ft-auto",
-  "cmd": "Get-Service -Name w* | Format-Table -AutoSize"
- },
- {
-  "id": "gsv-fl-props",
-  "cmd": "Get-Service -Name w* | Format-List Name, Status"
- },
- {
-  "id": "gsv-ft-sort",
-  "cmd": "Get-Service -Name w* | Format-Table | Sort-Object Name"
- },
- {
-  "id": "gsv-ft-select",
-  "cmd": "Get-Service -Name w* | Format-Table | Select-Object Name"
- },
- {
-  "id": "gsv-count",
-  "cmd": "(Get-Service).Count"
- },
- {
-  "id": "gsv-var",
-  "cmd": "$svc = Get-Service -Name Spooler; $svc.Status"
- },
- {
-  "id": "gsv-foreach",
-  "cmd": "Get-Service -Name s* | ForEach-Object { $_.Name.ToUpper() }"
- },
- {
-  "id": "gsv-foreach-member",
-  "cmd": "Get-Service -Name s* | ForEach-Object Name"
- },
- {
-  "id": "gsv-sort-multi",
-  "cmd": "Get-Service | Sort-Object Status, Name | Select-Object -First 4"
- },
- {
-  "id": "gps-all",
-  "cmd": "Get-Process"
- },
- {
-  "id": "gps-name",
-  "cmd": "Get-Process -Name chrome"
- },
- {
-  "id": "gps-sort-ws",
-  "cmd": "Get-Process | Sort-Object WS -Descending | Select-Object -First 5"
- },
- {
-  "id": "gps-measure-ws",
-  "cmd": "Get-Process chrome | Measure-Object WS -Sum"
- },
- {
-  "id": "gps-measure-all",
-  "cmd": "Get-Process | Measure-Object CPU -Sum -Average -Maximum -Minimum"
- },
- {
-  "id": "gps-where-gt",
-  "cmd": "Get-Process | Where-Object WS -gt 200MB"
- },
- {
-  "id": "gps-select",
-  "cmd": "Get-Process | Sort-Object CPU -Descending | Select-Object -First 3 Name, Id, CPU"
- },
- {
-  "id": "gps-group",
-  "cmd": "Get-Process | Group-Object Name | Sort-Object Count -Descending | Select-Object -First 3"
- },
- {
-  "id": "gps-id",
-  "cmd": "Get-Process -Id 4120"
- },
- {
-  "id": "gci-home",
-  "cmd": "Get-ChildItem"
- },
- {
-  "id": "gci-force",
-  "cmd": "Get-ChildItem -Force"
- },
- {
-  "id": "gci-path",
-  "cmd": "Get-ChildItem C:\\Logs"
- },
- {
-  "id": "gci-filter",
-  "cmd": "Get-ChildItem C:\\Logs -Filter *.log"
- },
- {
-  "id": "gci-wild",
-  "cmd": "Get-ChildItem C:\\Logs\\app*"
- },
- {
-  "id": "gci-recurse",
-  "cmd": "Get-ChildItem C:\\Temp -Recurse"
- },
- {
-  "id": "gci-root",
-  "cmd": "Get-ChildItem C:\\"
- },
- {
-  "id": "gci-sort-len",
-  "cmd": "Get-ChildItem C:\\Users\\tech\\Downloads | Sort-Object Length -Descending"
- },
- {
-  "id": "gci-select-name",
-  "cmd": "Get-ChildItem C:\\Logs | Select-Object Name, Length"
- },
- {
-  "id": "gci-fl",
-  "cmd": "Get-ChildItem C:\\ps-test\\notes.txt | Format-List"
- },
- {
-  "id": "gci-measure",
-  "cmd": "Get-ChildItem C:\\Logs | Measure-Object Length -Sum"
- },
- {
-  "id": "gci-file",
-  "cmd": "Get-ChildItem C:\\ps-test -File"
- },
- {
-  "id": "gci-ps-test",
-  "cmd": "Get-ChildItem C:\\ps-test"
- },
- {
-  "id": "gc",
-  "cmd": "Get-Content C:\\Logs\\app.log"
- },
- {
-  "id": "gc-total",
-  "cmd": "Get-Content C:\\Logs\\app.log -TotalCount 2"
- },
- {
-  "id": "gc-tail",
-  "cmd": "Get-Content C:\\Logs\\app.log -Tail 2"
- },
- {
-  "id": "gc-where",
-  "cmd": "Get-Content C:\\Logs\\app.log | Where-Object { $_ -like '*ERROR*' }"
- },
- {
-  "id": "gc-match",
-  "cmd": "Get-Content C:\\Logs\\app.log | Where-Object { $_ -match 'PRN-\\d+' }"
- },
- {
-  "id": "gc-measure-line",
-  "cmd": "Get-Content C:\\Logs\\app.log | Measure-Object -Line"
- },
- {
-  "id": "gc-count",
-  "cmd": "(Get-Content C:\\Logs\\app.log).Count"
- },
- {
-  "id": "gl",
-  "cmd": "Get-Location"
- },
- {
-  "id": "expr-arith",
-  "cmd": "2 + 3 * 4"
- },
- {
-  "id": "expr-paren",
-  "cmd": "(2 + 3) * 4"
- },
- {
-  "id": "expr-concat",
-  "cmd": "'Hello ' + 'World'"
- },
- {
-  "id": "expr-expand",
-  "cmd": "$name = 'Spooler'; \"Service: $name\""
- },
- {
-  "id": "expr-single",
-  "cmd": "$name = 'Spooler'; 'Service: $name'"
- },
- {
-  "id": "expr-subexpr",
-  "cmd": "\"Count: $((1,2,3).Count)\""
- },
- {
-  "id": "expr-member-in-string",
-  "cmd": "$s = Get-Service Spooler; \"Status: $s.Status\""
- },
- {
-  "id": "expr-member-subexpr",
-  "cmd": "$s = Get-Service Spooler; \"Status: $($s.Status)\""
- },
- {
-  "id": "expr-eq-case",
-  "cmd": "'abc' -eq 'ABC'"
- },
- {
-  "id": "expr-like",
-  "cmd": "'Spooler' -like 'spo*'"
- },
- {
-  "id": "expr-notlike",
-  "cmd": "'Spooler' -notlike '*ool*'"
- },
- {
-  "id": "expr-match",
-  "cmd": "'PRN-01' -match '\\d+'"
- },
- {
-  "id": "expr-contains",
-  "cmd": "1,2,3 -contains 2"
- },
- {
-  "id": "expr-array-eq",
-  "cmd": "1,2,3,2 -eq 2"
- },
- {
-  "id": "expr-not-prec",
-  "cmd": "-not 1 -eq 2"
- },
- {
-  "id": "expr-and-or",
-  "cmd": "$true -or $false -and $false"
- },
- {
-  "id": "expr-mb",
-  "cmd": "1MB"
- },
- {
-  "id": "expr-gt-str",
-  "cmd": "'10' -gt '9'"
- },
- {
-  "id": "expr-gt-num",
-  "cmd": "10 -gt '9'"
- },
- {
-  "id": "expr-null-eq",
-  "cmd": "$null -eq $undefinedVariable"
- },
- {
-  "id": "expr-comma-plus",
-  "cmd": "1,2 + 3"
- },
- {
-  "id": "expr-range",
-  "cmd": "1..5"
- },
- {
-  "id": "expr-len",
-  "cmd": "'Spooler'.Length"
- },
- {
-  "id": "expr-upper",
-  "cmd": "'spooler'.ToUpper()"
- },
- {
-  "id": "expr-bool",
-  "cmd": "$true"
- },
- {
-  "id": "expr-div",
-  "cmd": "7 / 2"
- },
- {
-  "id": "expr-array-index",
-  "cmd": "$a = 'x','y','z'; $a[1]"
- },
- {
-  "id": "rule-4props",
-  "cmd": "[pscustomobject]@{A=1;B=2;C=3;D=4}",
-  "sim": false
- },
- {
-  "id": "rule-5props",
-  "cmd": "[pscustomobject]@{A=1;B=2;C=3;D=4;E=5}",
-  "sim": false
- },
- {
-  "id": "write-output",
-  "cmd": "Write-Output 'one','two'"
- },
- {
-  "id": "write-host",
-  "cmd": "Write-Host 'Done' 6>&1"
- },
- {
-  "id": "date-fixed",
-  "cmd": "Get-Date -Date '2026-12-19 06:31'"
- },
- {
-  "id": "date-prop",
-  "cmd": "(Get-Date -Date '2026-12-19 06:31').DayOfWeek"
- },
- {
-  "id": "err-notfound",
-  "cmd": "Get-Servce"
- },
- {
-  "id": "err-param",
-  "cmd": "Get-Date -Nmae x"
- },
- {
-  "id": "err-ambig-rm",
-  "cmd": "Remove-Item -f x",
-  "real": true
- },
- {
-  "id": "err-ambig-gci",
-  "cmd": "Get-ChildItem -f x",
-  "real": true
- },
- {
-  "id": "err-positional",
-  "cmd": "Get-Date a b c"
- },
- {
-  "id": "err-positional-gl",
-  "cmd": "Get-Location extra",
-  "real": true
- },
- {
-  "id": "err-path",
-  "cmd": "Get-Content C:\\ps-test\\nope.txt",
-  "real": true
- },
- {
-  "id": "err-gci-path",
-  "cmd": "Get-ChildItem C:\\ps-test\\nope",
-  "real": true
- },
- {
-  "id": "whatif-rm-file",
-  "cmd": "Remove-Item C:\\ps-test\\date.csv -WhatIf",
-  "real": true
- },
- {
-  "id": "whatif-rm-dir",
-  "cmd": "Remove-Item C:\\ps-test\\archive -Recurse -WhatIf",
-  "real": true
- },
- {
-  "id": "whatif-rm-wild",
-  "cmd": "Remove-Item C:\\ps-test\\*.csv -WhatIf",
-  "real": true
- },
- {
-  "id": "whatif-ni",
-  "cmd": "New-Item C:\\ps-test\\new.txt -ItemType File -WhatIf",
-  "real": true
- },
- {
-  "id": "whatif-ni-dir",
-  "cmd": "New-Item C:\\ps-test\\newdir -ItemType Directory -WhatIf",
-  "real": true
- },
- {
-  "id": "whatif-sc",
-  "cmd": "Set-Content C:\\ps-test\\notes.txt -Value 'x' -WhatIf",
-  "real": true
- },
- {
-  "id": "rm-children-prompt",
-  "cmd": "Remove-Item C:\\ps-test\\archive",
-  "real": true,
-  "stdin": "N"
- },
- {
-  "id": "rm-children-confirm-false",
-  "cmd": "Remove-Item C:\\ps-test\\archive -Confirm:$false",
-  "real": true,
-  "stdin": "N"
- },
- {
-  "id": "gcm-one",
-  "cmd": "Get-Command Get-Content",
-  "real": true
- },
- {
-  "id": "gcm-alias",
-  "cmd": "Get-Command dir",
-  "real": true
- },
- {
-  "id": "gcm-two",
-  "cmd": "Get-Command Get-Content, Remove-Item",
-  "real": true
- },
- {
-  "id": "err-missing-arg",
-  "cmd": "Get-Process | Select-Object -First"
- },
- {
-  "id": "err-bind-int",
-  "cmd": "Get-Process | Select-Object -First abc"
- },
- {
-  "id": "err-gc-dir",
-  "cmd": "Get-Content C:\\ps-test\\archive",
-  "real": true
- },
- {
-  "id": "err-ni-exists",
-  "cmd": "New-Item C:\\ps-test\\notes.txt -ItemType File",
-  "real": true
- },
- {
-  "id": "err-expr-pipe",
-  "cmd": "Get-Process | 5",
-  "compare": "lastLine"
- },
- {
-  "id": "err-rm-nope",
-  "cmd": "Remove-Item C:\\ps-test\\nope.txt",
-  "real": true
- },
- {
-  "id": "err-sl-nope",
-  "cmd": "Set-Location C:\\ps-test\\nope",
-  "real": true
- },
- {
-  "id": "err-dup-param",
-  "cmd": "Get-Date -Date 2026-01-01 -Date 2026-01-02"
- },
- {
-  "id": "err-unexpected-token",
-  "cmd": "1 -foo 2",
-  "compare": "lastLine"
- },
- {
-  "id": "whatif-rm-dir-norecurse",
-  "cmd": "Remove-Item C:\\ps-test\\archive -WhatIf",
-  "real": true,
-  "stdin": "N"
- },
- {
-  "id": "confirm-rm-file",
-  "cmd": "Remove-Item C:\\ps-test\\date.csv -Confirm",
-  "real": true,
-  "stdin": "N"
- },
- {
-  "id": "gm-string",
-  "cmd": "'abc' | Get-Member"
- },
- {
-  "id": "gm-int",
-  "cmd": "5 | Get-Member"
- },
- {
-  "id": "gm-selected",
-  "cmd": "Get-Service | Select-Object Name, Status -First 1 | Get-Member",
-  "sim": false,
-  "note": "fixture objects are PSCustomObjects, so the TypeName differs from real services; used only to confirm the NoteProperty format"
- },
- {
-  "id": "tbl-double-big",
-  "cmd": "[pscustomobject]@{a=1234567.5;b='x'}",
-  "sim": false
- },
- {
-  "id": "tbl-double-int",
-  "cmd": "Get-Process Idle, System | Select-Object Name, CPU"
- },
- {
-  "id": "gsv-gt-stopped",
-  "cmd": "Get-Service | Where-Object Status -gt Stopped | Measure-Object"
- },
- {
-  "id": "gsv-dollar-q",
-  "cmd": "Get-Service | ? Status -eq Stopped | % Name"
- },
- {
-  "id": "sort-strings",
-  "cmd": "'banana','Apple','cherry','apple' | Sort-Object"
- },
- {
-  "id": "sort-unique",
-  "cmd": "'b','a','B','c' | Sort-Object -Unique"
- },
- {
-  "id": "group-names",
-  "cmd": "'b','a','B','c','a' | Group-Object"
- },
- {
-  "id": "measure-nums",
-  "cmd": "1,2,3,4 | Measure-Object -Sum -Average"
- },
- {
-  "id": "foreach-math",
-  "cmd": "1..3 | ForEach-Object { $_ * 10 }"
- },
- {
-  "id": "select-calc",
-  "cmd": "Get-Process chrome | Select-Object Name, @{Name='WS(MB)'; Expression={ $_.WS / 1MB }}"
- },
- {
-  "id": "gci-name",
-  "cmd": "Get-ChildItem C:\\Logs | Select-Object -ExpandProperty Name"
- },
- {
-  "id": "gci-hidden-count",
-  "cmd": "(Get-ChildItem -Force).Count"
- },
- {
-  "id": "date-format",
-  "cmd": "Get-Date -Date '2026-12-19 06:31' -Format 'yyyy-MM-dd HH:mm'"
- },
- {
-  "id": "write-output-num",
-  "cmd": "Write-Output 42"
- },
- {
-  "id": "var-array-count",
-  "cmd": "$names = 'a','b','c'; $names.Count"
- },
- {
-  "id": "member-enum",
-  "cmd": "(Get-Service -Name w*).Name"
- },
- {
-  "id": "string-methods",
-  "cmd": "'  Print Spooler  '.Trim().Replace('Print ', '')"
- },
- {
-  "id": "like-array",
-  "cmd": "'app.log','error.log','notes.txt' -like '*.log'"
- },
- {
-  "id": "whatif-rm-dir-norecurse-y",
-  "cmd": "Remove-Item C:\\ps-test\\archive -WhatIf",
-  "real": true,
-  "stdin": "Y"
- },
- {
-  "id": "case-insens",
-  "cmd": "get-date -DATE '2026-12-19 06:31'"
- },
- {
-  "id": "prefix-dat",
-  "cmd": "Get-Date -Dat '2026-12-19 06:31'"
- },
- {
-  "id": "err-ambig-da",
-  "cmd": "Get-Date -Da '2026-12-19 06:31'"
- },
- {
-  "id": "b05-if",
-  "cmd": "$freeGB = 12\nif ($freeGB -lt 15) {\n  'Low disk space'\n} else {\n  'Disk OK'\n}"
- },
- {
-  "id": "b05-elseif",
-  "cmd": "$cpu = 75\nif ($cpu -gt 90) {\n  'Critical'\n} elseif ($cpu -gt 70) {\n  'Warning'\n} else {\n  'OK'\n}"
- },
- {
-  "id": "b05-foreach",
-  "cmd": "$servers = 'FS-01', 'PRN-01', 'DC-01'\nforeach ($s in $servers) {\n  \"Checking $s\"\n}"
- },
- {
-  "id": "b05-for",
-  "cmd": "for ($i = 1; $i -le 3; $i++) {\n  \"Attempt $i\"\n}"
- },
- {
-  "id": "b05-while",
-  "cmd": "$tries = 0\nwhile ($tries -lt 3) {\n  $tries++\n}\n\"Tried $tries times\""
- },
- {
-  "id": "b05-switch",
-  "cmd": "$code = 5\nswitch ($code) {\n  0 { 'Success' }\n  5 { 'Access denied' }\n  default { 'Other error' }\n}"
- },
- {
-  "id": "b05-switch-wild",
-  "cmd": "$name = 'PRN-01'\nswitch -Wildcard ($name) {\n  'PRN-*' { 'Printer' }\n  'DC-*' { 'Domain controller' }\n  default { 'Unknown' }\n}"
- },
- {
-  "id": "b05-break",
-  "cmd": "foreach ($n in 1..10) {\n  if ($n -eq 4) { break }\n  $n\n}"
- },
- {
-  "id": "b05-continue",
-  "cmd": "foreach ($n in 1..5) {\n  if ($n -eq 3) { continue }\n  $n\n}"
- },
- {
-  "id": "b05-null-left",
-  "cmd": "$list = 'a', 'b'\n$list -eq $null\n'---'\n$null -eq $list"
- },
- {
-  "id": "b05-empty-if",
-  "cmd": "$found = Get-Process -Name nosuchprocess -ErrorAction SilentlyContinue\nif ($found) { 'Running' } else { 'Not running' }"
- },
- {
-  "id": "b05-zero-false",
-  "cmd": "if (0) { 'true' } else { 'false' }\nif ('0') { 'true' } else { 'false' }"
- },
- {
-  "id": "b05-assign-bug",
-  "cmd": "$status = 'Stopped'\nif ($status = 'Running') { \"Status is $status\" }"
- },
- {
-  "id": "b06-func",
-  "cmd": "function Get-Greeting {\n  param($Name)\n  \"Hello, $Name\"\n}\nGet-Greeting -Name 'Sam'"
- },
- {
-  "id": "b06-default",
-  "cmd": "function Test-LowDisk {\n  param([int]$FreeGB = 20)\n  $FreeGB -lt 15\n}\nTest-LowDisk\nTest-LowDisk -FreeGB 10"
- },
- {
-  "id": "b06-typed-err",
-  "cmd": "function Test-LowDisk {\n  param([int]$FreeGB)\n  $FreeGB -lt 15\n}\nTest-LowDisk -FreeGB 'lots'"
- },
- {
-  "id": "b06-output",
-  "cmd": "function Get-Two {\n  'one'\n  'two'\n}\n(Get-Two).Count"
- },
- {
-  "id": "b06-return",
-  "cmd": "function Get-Status {\n  'checking...'\n  return 'OK'\n}\n$r = Get-Status\n$r"
- },
- {
-  "id": "b06-scope",
-  "cmd": "function Set-Count {\n  $count = 5\n}\nSet-Count\n\"count is [$count]\""
- },
- {
-  "id": "b06-positional",
-  "cmd": "function Get-Greeting {\n  param($Name)\n  \"Hello, $Name\"\n}\nGet-Greeting Sam"
- },
- {
-  "id": "b06-whatif",
-  "cmd": "function Remove-OldLog {\n  [CmdletBinding(SupportsShouldProcess)]\n  param($Path)\n  if ($PSCmdlet.ShouldProcess($Path, 'Delete log')) {\n    \"Deleting $Path\"\n  }\n}\nRemove-OldLog -Path 'C:\\Logs\\old.log' -WhatIf"
- },
- {
-  "id": "b06-whatif-run",
-  "cmd": "function Remove-OldLog {\n  [CmdletBinding(SupportsShouldProcess)]\n  param($Path)\n  if ($PSCmdlet.ShouldProcess($Path, 'Delete log')) {\n    \"Deleting $Path\"\n  }\n}\nRemove-OldLog -Path 'C:\\Logs\\old.log'"
- },
- {
-  "id": "b06-mandatory-type",
-  "cmd": "function Get-Thing {\n  param([Parameter(Mandatory)][string]$Name)\n  $Name\n}\n(Get-Command Get-Thing).Parameters['Name'].Attributes.Mandatory",
-  "sim": false
- },
- {
-  "id": "b07-nonterm",
-  "cmd": "Get-Item C:\\ps-test\\nope.txt\n'Still running'",
-  "real": true
- },
- {
-  "id": "b07-stop",
-  "cmd": "Get-Item C:\\ps-test\\nope.txt -ErrorAction Stop\n'Still running'",
-  "real": true
- },
- {
-  "id": "b07-try",
-  "cmd": "try {\n  Get-Item C:\\ps-test\\nope.txt -ErrorAction Stop\n  'Found it'\n} catch {\n  \"Failed: $($_.Exception.Message)\"\n}",
-  "real": true
- },
- {
-  "id": "b07-try-nonterm",
-  "cmd": "try {\n  Get-Item C:\\ps-test\\nope.txt\n} catch {\n  'Caught it'\n}\n'After try'",
-  "real": true,
-  "compare": "message"
- },
- {
-  "id": "b07-finally",
-  "cmd": "try {\n  throw 'Disk full'\n} catch {\n  \"Error: $_\"\n} finally {\n  'Cleanup runs'\n}"
- },
- {
-  "id": "b07-silent",
-  "cmd": "Get-Item C:\\ps-test\\nope.txt -ErrorAction SilentlyContinue\n'No error shown'\n$Error.Count -gt 0",
-  "real": true
- },
- {
-  "id": "b07-errvar",
-  "cmd": "Get-Item C:\\ps-test\\nope.txt -ErrorAction SilentlyContinue -ErrorVariable problems\n$problems.Count",
-  "real": true
- },
- {
-  "id": "b07-throw",
-  "cmd": "throw 'Printer PRN-01 is offline'"
- },
- {
-  "id": "b07-pref",
-  "cmd": "$ErrorActionPreference"
- },
- {
-  "id": "b07-catch-type",
-  "cmd": "try {\n  Get-Item C:\\ps-test\\nope.txt -ErrorAction Stop\n} catch [System.Management.Automation.ItemNotFoundException] {\n  'Not found'\n} catch {\n  'Some other error'\n}",
-  "real": true
- },
- {
-  "id": "b08-import",
-  "cmd": "Import-Csv C:\\ps-test\\users.csv",
-  "real": true,
-  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'"
- },
- {
-  "id": "b08-import-where",
-  "cmd": "Import-Csv C:\\ps-test\\users.csv | Where-Object Locked -eq 'True'",
-  "real": true,
-  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'"
- },
- {
-  "id": "b08-csv-string",
-  "cmd": "$u = Import-Csv C:\\ps-test\\users.csv\n$u[0].Locked.GetType().Name",
-  "real": true,
-  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'"
- },
- {
-  "id": "b08-export",
-  "cmd": "[pscustomobject]@{ Name = 'PRN-01'; Status = 'Offline' } | Export-Csv C:\\ps-test\\printers.csv\nGet-Content C:\\ps-test\\printers.csv",
-  "real": true
- },
- {
-  "id": "b08-hash",
-  "cmd": "$printer = @{ Name = 'PRN-01'; Status = 'Offline' }\n$printer.Status"
- },
- {
-  "id": "b08-pscustom",
-  "cmd": "[pscustomobject]@{ Name = 'PRN-01'; Status = 'Offline'; Floor = 2 }"
- },
- {
-  "id": "b08-json",
-  "cmd": "[pscustomobject]@{ Name = 'PRN-01'; Status = 'Offline' } | ConvertTo-Json"
- },
- {
-  "id": "b08-fromjson",
-  "cmd": "$j = '{\"Name\":\"PRN-01\",\"Floor\":2}' | ConvertFrom-Json\n$j.Floor + 1"
- },
- {
-  "id": "b08-testpath",
-  "cmd": "Test-Path C:\\ps-test\\notes.txt\nTest-Path C:\\ps-test\\nope.txt",
-  "real": true
- },
- {
-  "id": "b08-join",
-  "cmd": "Join-Path -Path C:\\ps-test -ChildPath report.txt",
-  "real": true
- },
- {
-  "id": "b08-add",
-  "cmd": "Add-Content C:\\ps-test\\notes.txt -Value 'Second line'\nGet-Content C:\\ps-test\\notes.txt",
-  "real": true,
-  "pre": "Set-Content C:\\ps-test\\notes.txt -Value 'Practice'"
- },
- {
-  "id": "b08-calc",
-  "cmd": "[pscustomobject]@{ Name = 'setup.exe'; Length = 73400320 } | Select-Object Name, @{ Name = 'SizeMB'; Expression = { $_.Length / 1MB } }"
- },
- {
-  "id": "b08-splat",
-  "cmd": "$params = @{ Name = 'PRN-01'; Status = 'Offline' }\nfunction Show-Printer { param($Name, $Status) \"$Name is $Status\" }\nShow-Printer @params"
- },
- {
-  "id": "b08-outfile",
-  "cmd": "'line one' | Out-File C:\\ps-test\\report.txt\nGet-Content C:\\ps-test\\report.txt",
-  "real": true
- },
- {
-  "id": "b08-json-depth",
-  "cmd": "@{ a = @{ b = @{ c = @{ d = 1 } } } } | ConvertTo-Json -Compress"
- },
- {
-  "id": "b05-lt",
-  "cmd": "if (40 < 15) { 'low' }",
-  "compare": "message"
- },
- {
-  "id": "b05-eqeq",
-  "cmd": "if (40 == 15) { 'low' }",
-  "compare": "message"
- },
- {
-  "id": "b06-before",
-  "cmd": "Get-Greeting\nfunction Get-Greeting { 'Hello' }"
- },
- {
-  "id": "b06-mandatory-prompt",
-  "cmd": "function Get-Thing {\n  param([Parameter(Mandatory)][string]$Name)\n  \"Got $Name\"\n}\nGet-Thing",
-  "stdin": "PRN-01",
-  "sim": false
- },
- {
-  "id": "b08-false-string",
-  "cmd": "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Locked } | Select-Object -ExpandProperty Name",
-  "real": true,
-  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'"
- },
- {
-  "id": "b08-true-compare",
-  "cmd": "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Locked -eq 'True' } | Select-Object -ExpandProperty Name",
-  "real": true,
-  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'"
- },
- {
-  "id": "b10-native",
-  "cmd": "$out = hostname\n$out.GetType().Name",
-  "sim": false
- },
- {
-  "id": "vf-gcm-missing",
-  "cmd": "Get-Command Get-Nothing"
- },
- {
-  "id": "vf-help-missing",
-  "cmd": "Get-Help Get-Nothing",
-  "sim": false
- },
- {
-  "id": "vf-where-string",
-  "cmd": "1 | Where-Object -FilterScript 'abc'"
- },
- {
-  "id": "vf-expand-two",
-  "cmd": "Get-Service | Select-Object -ExpandProperty Name, Status"
- },
- {
-  "id": "vf-enum-bad",
-  "cmd": "Get-Service | Where-Object Status -eq 'Bogus'",
-  "sim": false
- },
- {
-  "id": "vf-compare-int",
-  "cmd": "5 -gt 'abc'"
- },
- {
-  "id": "vf-regex",
-  "cmd": "'a' -match '['"
- },
- {
-  "id": "vf-arith",
-  "cmd": "5 - 'abc'"
- },
- {
-  "id": "vf-range-char",
-  "cmd": "'a'..'c'"
- },
- {
-  "id": "vf-range-bad",
-  "cmd": "1..'x'"
- },
- {
-  "id": "vf-proc-id",
-  "cmd": "Get-Process -Id 99999",
-  "pre": "Remove-Item Function:Get-Process",
-  "sim": false
- },
- {
-  "id": "vf-proc-name",
-  "cmd": "Get-Process -Name nothinghere",
-  "pre": "Remove-Item Function:Get-Process",
-  "sim": false
- },
- {
-  "id": "vf-measure",
-  "cmd": "'a','b' | Measure-Object -Sum"
- },
- {
-  "id": "vf-cd-file",
-  "cmd": "Set-Location C:\\ps-test\\notes.txt",
-  "real": true
- },
- {
-  "id": "vf-newitem-missing",
-  "cmd": "New-Item -Path C:\\ps-test\\nope\\x.txt -ItemType File",
-  "real": true
- },
- {
-  "id": "vf-setcontent-missing",
-  "cmd": "Set-Content -Path C:\\ps-test\\nope\\x.txt -Value hi",
-  "real": true
- },
- {
-  "id": "vf-setcontent-dir",
-  "cmd": "Set-Content -Path C:\\ps-test\\archive -Value hi",
-  "real": true
- },
- {
-  "id": "vf-readhost-nonint",
-  "cmd": "pwsh -NoProfile -NonInteractive -Command \"Read-Host 'Name'\"",
-  "sim": false
- },
- {
-  "id": "vf-tnc-linux",
-  "cmd": "Get-Command Test-NetConnection",
-  "sim": false
- },
- {
-  "id": "vf-resolve-linux",
-  "cmd": "Get-Command Resolve-DnsName",
-  "sim": false
- },
- {
-  "id": "vf-execpol-linux",
-  "cmd": "Get-ExecutionPolicy",
-  "sim": false
- },
- {
-  "id": "vf-measure-mixed",
-  "cmd": "1,'a',2 | Measure-Object -Sum"
- },
- {
-  "id": "vf-measure-max-str",
-  "cmd": "'b','a' | Measure-Object -Maximum -Minimum"
- },
- {
-  "id": "vf-enum-eq",
-  "cmd": "Get-Service | Where-Object Status -eq 'Bogus' | Measure-Object"
- },
- {
-  "id": "vf-enum-gt",
-  "cmd": "(Get-Service -Name Spooler).Status -gt 'Bogus'",
-  "sim": false
- },
- {
-  "id": "vf-regex-paren",
-  "cmd": "'a' -match '('"
- },
- {
-  "id": "vf-regex-star",
-  "cmd": "'a' -match '*a'"
- },
- {
-  "id": "fo-copy",
-  "cmd": "Copy-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\\nGet-ChildItem C:\\ps-test\\archive -Name",
-  "real": true
- },
- {
-  "id": "fo-move-rename",
-  "cmd": "Move-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\notes-1.txt\nGet-ChildItem C:\\ps-test\\archive -Name",
-  "real": true
- },
- {
-  "id": "fo-move-exists",
-  "cmd": "Move-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\old-report.csv",
-  "pre": "Set-Content C:\\ps-test\\archive\\old-report.csv -Value 'x'",
-  "real": true
- },
- {
-  "id": "fo-move-whatif",
-  "cmd": "Move-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\ -WhatIf",
-  "real": true
- },
- {
-  "id": "fo-rename-whatif",
-  "cmd": "Rename-Item C:\\ps-test\\notes.txt -NewName notes-old.txt -WhatIf",
-  "real": true
- },
- {
-  "id": "fo-move-missing",
-  "cmd": "Move-Item C:\\ps-test\\nope.txt C:\\ps-test\\archive\\",
-  "real": true
- },
- {
-  "id": "fo-copy-whatif",
-  "cmd": "Copy-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\ -WhatIf",
-  "real": true
- },
- {
-  "id": "m-lower",
-  "cmd": "'PRN-01'.ToLower()"
- },
- {
-  "id": "m-trim",
-  "cmd": "'  12345 '.Trim()"
- },
- {
-  "id": "m-replace-method",
-  "cmd": "'old-report.csv'.Replace('old','new')"
- },
- {
-  "id": "m-replace-case",
-  "cmd": "'Old-report.csv'.Replace('old','new')"
- },
- {
-  "id": "m-replace-op",
-  "cmd": "'old-report.csv' -replace 'old','new'"
- },
- {
-  "id": "m-substring",
-  "cmd": "'12-18-26_4'.Substring(0,8)"
- },
- {
-  "id": "m-startswith",
-  "cmd": "'12-18-26_4'.StartsWith('12-18')"
- },
- {
-  "id": "m-split-op",
-  "cmd": "'12-18-26_4' -split '_'"
- },
- {
-  "id": "m-split-last",
-  "cmd": "('12-18-26_4' -split '_')[-1]"
- },
- {
-  "id": "m-join",
-  "cmd": "'a','b','c' -join ';'"
- },
- {
-  "id": "m-contains",
-  "cmd": "'png','jpg' -contains 'png'"
- },
- {
-  "id": "m-contains-sub",
-  "cmd": "'png','jpg' -contains 'pn'"
- },
- {
-  "id": "m-in",
-  "cmd": "'png' -in 'png','jpg'"
- },
- {
-  "id": "m-contains-text",
-  "cmd": "'screenshot.png'.Contains('shot')"
- },
- {
-  "id": "m-null-method",
-  "cmd": "$x = $null\n$x.ToLower()",
-  "compare": "message"
- },
- {
-  "id": "m-ext-lower",
-  "cmd": "$ext = '.PNG'\n@('.png','.jpg') -contains $ext.ToLower()"
- },
- {
-  "id": "d-fmt",
-  "cmd": "$d = [datetime]'2026-12-18 10:03:07'\n$d.ToString('MM-dd-yy')"
- },
- {
-  "id": "d-fmt-minutes",
-  "cmd": "$d = [datetime]'2026-12-18 10:03:07'\n$d.ToString('mm-dd-yy')"
- },
- {
-  "id": "d-fmt-time",
-  "cmd": "$d = [datetime]'2026-12-18 14:03:07'\n$d.ToString('HH:mm:ss')"
- },
- {
-  "id": "d-addsec",
-  "cmd": "$d = [datetime]'2026-12-18 10:03:07'\n$d.AddSeconds(-10).ToString('HH:mm:ss')"
- },
- {
-  "id": "d-compare",
-  "cmd": "$a = [datetime]'2026-12-18 10:00:00'\n$b = [datetime]'2026-12-18 10:00:05'\n$a -lt $b"
- },
- {
-  "id": "d-prop",
-  "cmd": "$d = [datetime]'2026-12-18 10:03:07'\n$d.Year\n$d.Month\n$d.DayOfWeek"
- },
- {
-  "id": "r-digits-no",
-  "cmd": "'12-18-26_notes' -match '^\\d+$'"
- },
- {
-  "id": "r-digits-yes",
-  "cmd": "'4' -match '^\\d+$'"
- },
- {
-  "id": "r-capture",
-  "cmd": "'12-18-26_4' -match '_(\\d+)$'\n$Matches[1]"
- },
- {
-  "id": "c-sort-text",
-  "cmd": "'10','9','2' | Sort-Object"
- },
- {
-  "id": "c-sort-int",
-  "cmd": "'10','9','2' | Sort-Object { [int]$_ }"
- },
- {
-  "id": "c-max-text",
-  "cmd": "$hi = 0\nforeach ($n in '10','9','2') { if ([int]$n -gt $hi) { $hi = [int]$n } }\n$hi"
- },
- {
-  "id": "s-sleep",
-  "cmd": "Start-Sleep -Milliseconds 200\n'done'"
- },
- {
-  "id": "s-poll",
-  "cmd": "$n = 0\nwhile ($n -lt 3) {\n  $n++\n  Start-Sleep -Milliseconds 100\n}\n\"checked $n times\""
- },
- {
-  "id": "s-sleep-bad",
-  "cmd": "Start-Sleep -Seconds 'soon'"
- },
- {
-  "id": "o-pollute",
-  "cmd": "function Add-Folder {\n  New-Item C:\\ps-test\\made -ItemType Directory\n  'ok'\n}\n(Add-Folder).Count",
-  "real": true
- },
- {
-  "id": "o-null",
-  "cmd": "function Add-Folder {\n  New-Item C:\\ps-test\\made -ItemType Directory | Out-Null\n  'ok'\n}\n(Add-Folder).Count",
-  "real": true
- },
- {
-  "id": "o-assign-null",
-  "cmd": "function Add-Folder {\n  $null = New-Item C:\\ps-test\\made -ItemType Directory\n  'ok'\n}\n(Add-Folder).Count",
-  "real": true
- },
- {
-  "id": "o-host",
-  "cmd": "function Show-Two {\n  Write-Host 'hello'\n  5\n}\n$r = Show-Two\n$r"
- },
- {
-  "id": "o-return-list",
-  "cmd": "function Get-Three {\n  1\n  2\n  3\n}\n$r = Get-Three\n$r.GetType().Name"
- },
- {
-  "id": "fo-move-dir",
-  "cmd": "Move-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\\n(Get-ChildItem C:\\ps-test\\archive -Name) -join ', '\nTest-Path C:\\ps-test\\notes.txt",
-  "real": true
- },
- {
-  "id": "fo-rename",
-  "cmd": "Rename-Item C:\\ps-test\\notes.txt -NewName notes-old.txt\nTest-Path C:\\ps-test\\notes.txt\nTest-Path C:\\ps-test\\notes-old.txt",
-  "real": true
- },
- {
-  "id": "fo-rename-exists",
-  "cmd": "Rename-Item C:\\ps-test\\notes.txt -NewName date.csv",
-  "real": true
- },
- {
-  "id": "fo-move-nodest",
-  "cmd": "Move-Item C:\\ps-test\\notes.txt C:\\ps-test\\nodir\\notes.txt",
-  "real": true
- },
- {
-  "id": "fo-move-wild",
-  "cmd": "Move-Item C:\\ps-test\\*.csv C:\\ps-test\\archive\\ -Force\n(Get-ChildItem C:\\ps-test\\archive -Name) -join ', '",
-  "real": true
- },
- {
-  "id": "fo-move-pipe",
-  "cmd": "Get-ChildItem C:\\ps-test\\*.csv | Move-Item -Destination C:\\ps-test\\archive\\\n(Get-ChildItem C:\\ps-test\\archive -Name) -join ', '",
-  "real": true
- },
- {
-  "id": "fo-copy-over",
-  "cmd": "Copy-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\old-report.csv\nGet-Content C:\\ps-test\\archive\\old-report.csv",
-  "pre": "Set-Content C:\\ps-test\\notes.txt -Value 'new text'; Set-Content C:\\ps-test\\archive\\old-report.csv -Value 'old text'",
-  "real": true
- },
- {
-  "id": "fo-move-force",
-  "cmd": "Move-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\old-report.csv -Force\nGet-Content C:\\ps-test\\archive\\old-report.csv",
-  "pre": "Set-Content C:\\ps-test\\notes.txt -Value 'new text'; Set-Content C:\\ps-test\\archive\\old-report.csv -Value 'old text'",
-  "real": true
- },
- {
-  "id": "m-string-count",
-  "cmd": "'ok'.Count"
- },
- {
-  "id": "m-endswith",
-  "cmd": "'screenshot.png'.EndsWith('.png')"
- },
- {
-  "id": "m-immutable",
-  "cmd": "$name = 'PRN-01'\n$name.ToLower()\n$name"
- },
- {
-  "id": "m-replace-op-case",
-  "cmd": "'Old-report.csv' -replace 'old','new'"
- },
- {
-  "id": "d-adddays",
-  "cmd": "$d = [datetime]'2026-12-18 10:03:07'\n$d.AddDays(-30).ToString('MM-dd-yy')"
- },
- {
-  "id": "r-whole-no",
-  "cmd": "'12-18-26_4' -match '^\\d+$'"
- },
- {
-  "id": "o-null-error",
-  "cmd": "Get-Item C:\\ps-test\\nope.txt | Out-Null\n'next line runs'",
-  "real": true
- },
- {
-  "id": "key-loop",
-  "cmd": "Write-Host 'Press q to quit.'\nwhile ($true) {\n  if ([Console]::KeyAvailable) {\n    $key = [Console]::ReadKey($true)\n    if ($key.KeyChar -eq 'q') { break }\n    Write-Host \"You pressed: $($key.KeyChar)\"\n  }\n  Start-Sleep -Milliseconds 200\n}\n'stopped'",
-  "stdin": "abq",
-  "sim": false
- },
- {
-  "id": "yt-csv-it",
-  "cmd": "Import-Csv C:\\ps-test\\users.csv | Where-Object Dept -eq IT | Select-Object -ExpandProperty Name",
-  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'",
-  "real": true
- },
- {
-  "id": "yt-csv-locked",
-  "cmd": "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Locked -eq 'True' } | Select-Object Name, Dept",
-  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'",
-  "real": true
- },
- {
-  "id": "yt-csv-truthy",
-  "cmd": "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Locked } | Select-Object Name",
-  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'",
-  "real": true
- },
- {
-  "id": "yt-csv-export",
-  "cmd": "Import-Csv C:\\ps-test\\users.csv | Where-Object Dept -eq IT | Export-Csv C:\\ps-test\\it.csv\n(Import-Csv C:\\ps-test\\it.csv).Count",
-  "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'",
-  "real": true
- },
- {
-  "id": "yt-trycatch",
-  "cmd": "try { Get-Content C:\\ps-test\\nope.txt -ErrorAction Stop } catch { 'Missing file' }",
-  "real": true
- },
- {
-  "id": "yt-errvar",
-  "cmd": "Get-Item C:\\ps-test\\nope.txt -ErrorAction SilentlyContinue -ErrorVariable myErr\n$myErr.Count",
-  "real": true
- },
- {
-  "id": "yt-outfile",
-  "cmd": "'start' | Out-File C:\\ps-test\\log.txt\n'done' | Out-File C:\\ps-test\\log.txt -Append\nGet-Content C:\\ps-test\\log.txt",
-  "real": true
- },
- {
-  "id": "yt-testpath",
-  "cmd": "$path = 'C:\\ps-test\\nope.txt'\nif (Test-Path $path) { 'Found' } else { 'Missing' }",
-  "real": true
- },
- {
-  "id": "yt-addcontent",
-  "cmd": "Add-Content C:\\ps-test\\notes.txt -Value Closed\nGet-Content C:\\ps-test\\notes.txt",
-  "real": true,
-  "pre": "Set-Content C:\\ps-test\\notes.txt -Value 'Practice folder for PowerShell Academy.','Safe to delete things here.'"
- },
- {
-  "id": "d-ampm",
-  "cmd": "(Get-Date -Date '2027-07-04 9:15 AM').ToString('HH:mm')\n(Get-Date -Date '2026-12-31 11:30 PM').Hour"
- },
- {
-  "id": "scope-global",
-  "cmd": "function f { $script:z = 1; $global:z + 1 }\nf\n$z\n$global:q = 5\nfunction g { $global:q = $global:q + 1 }\ng\n$q"
- },
- {
-  "id": "ts-set",
-  "real": true,
-  "cmd": "'a' | Set-Content C:\\ps-test\\q.png\n$f = Get-Item C:\\ps-test\\q.png\n$f.LastWriteTime = [datetime]'2026-12-01 10:00'\n(Get-Item C:\\ps-test\\q.png).LastWriteTime.ToString('MM-dd-yy HH:mm')\n(Get-ChildItem C:\\ps-test -File | Where-Object { $_.LastWriteTime -lt [datetime]'2026-12-02' }).Name"
- },
- {
-  "id": "g-shortfn",
-  "cmd": "function Test-Ticket($text) {\n  if ($text -match '^[A-Za-z0-9-]+$') { return $true }\n  return $false\n}\nTest-Ticket 'INC-1042'\nTest-Ticket 'bad name'"
- },
- {
-  "id": "g-parencall",
-  "cmd": "function Get-Double($n) { $n * 2 }\n$total = 5\n$total = $total + (Get-Double 4)\n$total"
- },
- {
-  "id": "arr-keep",
-  "cmd": "$p = 'plain' -split '_'\n$p.Count\n$p[-1]\n('plain' -split '_')[-1]\n$e = @()\n$e.Count\n$e += 5\n$e.GetType().Name"
- },
- {
-  "id": "g-fileprops",
-  "cmd": "Get-ChildItem C:\\ps-test\\inbox -File | Select-Object Name, BaseName, Extension",
-  "real": true,
-  "pre": "New-Item C:\\ps-test\\inbox -ItemType Directory -Force | Out-Null\nSet-Content C:\\ps-test\\inbox\\shot-a.png -Value 'a'\nSet-Content C:\\ps-test\\inbox\\shot-b.PNG -Value 'b'\nSet-Content C:\\ps-test\\inbox\\notes.txt -Value 'c'\nSet-Content C:\\ps-test\\inbox\\shot-c.png -Value 'd'\n(Get-Item C:\\ps-test\\inbox\\shot-a.png).LastWriteTime = [datetime]'2026-12-18 09:00'\n(Get-Item C:\\ps-test\\inbox\\shot-b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'\n(Get-Item C:\\ps-test\\inbox\\notes.txt).LastWriteTime = [datetime]'2026-12-18 09:10'"
- },
- {
-  "id": "g-imagetypes",
-  "cmd": "$types = @('.png', '.jpg')\nGet-ChildItem C:\\ps-test\\inbox -File | Where-Object { $types -contains $_.Extension } | Select-Object -ExpandProperty Name",
-  "real": true,
-  "pre": "New-Item C:\\ps-test\\inbox -ItemType Directory -Force | Out-Null\nSet-Content C:\\ps-test\\inbox\\shot-a.png -Value 'a'\nSet-Content C:\\ps-test\\inbox\\shot-b.PNG -Value 'b'\nSet-Content C:\\ps-test\\inbox\\notes.txt -Value 'c'\nSet-Content C:\\ps-test\\inbox\\shot-c.png -Value 'd'\n(Get-Item C:\\ps-test\\inbox\\shot-a.png).LastWriteTime = [datetime]'2026-12-18 09:00'\n(Get-Item C:\\ps-test\\inbox\\shot-b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'\n(Get-Item C:\\ps-test\\inbox\\notes.txt).LastWriteTime = [datetime]'2026-12-18 09:10'"
- },
- {
-  "id": "g-fileage",
-  "cmd": "$cutoff = (Get-Date).AddMinutes(-10)\nGet-ChildItem C:\\ps-test\\inbox -File | Where-Object { $_.LastWriteTime -lt $cutoff } | Sort-Object LastWriteTime | Select-Object -ExpandProperty Name",
-  "real": true,
-  "pre": "New-Item C:\\ps-test\\inbox -ItemType Directory -Force | Out-Null\nSet-Content C:\\ps-test\\inbox\\shot-a.png -Value 'a'\nSet-Content C:\\ps-test\\inbox\\shot-b.PNG -Value 'b'\nSet-Content C:\\ps-test\\inbox\\notes.txt -Value 'c'\nSet-Content C:\\ps-test\\inbox\\shot-c.png -Value 'd'\n(Get-Item C:\\ps-test\\inbox\\shot-a.png).LastWriteTime = [datetime]'2026-12-18 09:00'\n(Get-Item C:\\ps-test\\inbox\\shot-b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'\n(Get-Item C:\\ps-test\\inbox\\notes.txt).LastWriteTime = [datetime]'2026-12-18 09:10'"
- },
- {
-  "id": "g-newname",
-  "cmd": "$date = '12-18-26'\n$n = 3\n$ext = '.png'\n\"${date}_${n}$ext\""
- },
- {
-  "id": "g-nonewline",
-  "cmd": "Write-Host -NoNewline 'Ticket: '\nWrite-Host 'INC-1042'"
- },
- {
-  "id": "g-underscore",
-  "cmd": "$date = '12-18-26'\n$n = 3\n\"$date_$n\""
- },
- {
-  "id": "g-getalias",
-  "cmd": "Get-Alias gci"
- },
- {
-  "id": "g-getverb",
-  "cmd": "Get-Verb Get, Set, Test"
- },
- {
-  "id": "g-redir-append",
-  "cmd": "'first' > C:\\ps-test\\log.txt\n'second' >> C:\\ps-test\\log.txt\nGet-Content C:\\ps-test\\log.txt",
-  "real": true
- },
- {
-  "id": "g-redir-err",
-  "cmd": "Get-Item C:\\ps-test\\missing.txt 2> C:\\ps-test\\err.txt\nGet-Content C:\\ps-test\\err.txt",
-  "real": true
- },
- {
-  "id": "g-trim-list",
-  "cmd": "1..10 | Select-Object -First 3\n1..10 | Select-Object -Last 2\n1..10 | Select-Object -Skip 8\n'b','a','b','c','a' | Select-Object -Unique"
- },
- {
-  "id": "g-tee-var",
-  "cmd": "1,2,3,4 | Tee-Object -Variable all | Measure-Object -Sum\n$all.Count"
- },
- {
-  "id": "g-escapes",
-  "cmd": "$site = 'HQ'\n\"Site:`t$site`nCost: `$5\"\n'Site:`t$site'"
- },
- {
-  "id": "g-break-pipe",
-  "cmd": "Get-ChildItem C:\\ps-test |\n  Where-Object { $_.Length -gt 0 } |\n  Sort-Object Length -Descending |\n  Select-Object -First 1 -ExpandProperty Name",
-  "real": true,
- "sim": false
- },
- {
-  "id": "g-herestring",
-  "cmd": "$name = 'Sam'\n$msg = @\"\nHi $name,\nyour ticket is 'resolved'.\n\"@\n$msg"
- },
- {
-  "id": "g-format",
-  "cmd": "'{0} has {1} files' -f 'Logs', 4\n'{0:N2}' -f 3.14159\n'{0:P0}' -f 0.256\n'{0:N1} GB' -f (5368709120 / 1GB)\n'{0,-8}|{1,6}' -f 'Name', 'Size'"
- },
- {
-  "id": "g-isas",
-  "cmd": "5 -is [int]\n'5' -is [int]\n'5' -as [int]\n'abc' -as [int]\n($null -eq ('abc' -as [int]))"
- },
- {
-  "id": "g-autovars",
-  "cmd": "$env:USERNAME\n$env:COMPUTERNAME\nGet-Date | Out-Null\n$?\n1,2,3 | ForEach-Object { $PSItem * 2 }",
-  "sim": false
- },
- {
-  "id": "g-do-loops",
-  "cmd": "$i = 0\ndo { $i++ } while ($i -lt 3)\n$i\n$j = 0\ndo { $j++ } until ($j -ge 3)\n$j"
- },
- {
-  "id": "g-do-once",
-  "cmd": "$n = 10\ndo { 'ran once' } while ($n -lt 3)\nwhile ($n -lt 3) { 'never' }"
- },
- {
-  "id": "g-validate",
-  "cmd": "function Set-Level {\n  [CmdletBinding()]\n  param(\n    [Parameter(Mandatory)][ValidateSet('Low','High')][string]$Level,\n    [ValidateRange(1,5)][int]$Count = 1\n  )\n  \"$Level x $Count\"\n}\nSet-Level -Level Low -Count 3\nSet-Level -Level Medium\nSet-Level -Level High -Count 9",
-  "sim": false
- },
- {
-  "id": "g-switch",
-  "cmd": "function Show-Mode {\n  param([switch]$DryRun)\n  if ($DryRun) { 'rehearsal' } else { 'for real' }\n}\nShow-Mode\nShow-Mode -DryRun"
- },
- {
-  "id": "g-streams",
-  "cmd": "function Show-Streams {\n  [CmdletBinding()]\n  param()\n  Write-Output 'to the pipeline'\n  Write-Host 'to the screen'\n  Write-Warning 'careful'\n  Write-Verbose 'detail'\n}\n$r = Show-Streams\n\"captured: $r\"\nShow-Streams -Verbose",
-  "sim": false
- },
- {
-  "id": "g-twice",
-  "cmd": "$p = 'C:\\ps-test\\reports'\nforeach ($i in 1..2) {\n  if (-not (Test-Path $p)) { New-Item $p -ItemType Directory | Out-Null; 'created' }\n  else { 'already there' }\n}",
-  "real": true
- },
- {
-  "id": "g-log",
-  "cmd": "function Write-Log($Message, $When = (Get-Date '2026-12-18 09:05:00')) {\n  '{0:yyyy-MM-dd HH:mm:ss}  {1}' -f $When, $Message\n}\nWrite-Log 'Started'\nWrite-Log 'Moved 3 files'",
-  "sim": false
- },
- {
-  "id": "g-dotnet",
-  "cmd": "[Math]::Round(2.567, 1)\n[Math]::Round(2.5)\n[Math]::Max(3, 9)\n[string]::IsNullOrEmpty('')\n[int]::Parse('42') + 1\n[System.IO.Path]::GetExtension('report.pdf')"
- },
- {
-  "id": "g-xml",
-  "cmd": "$xml = [xml]'<tickets><ticket id=\"1\"><who>Sam</who></ticket><ticket id=\"2\"><who>Ana</who></ticket></tickets>'\n$xml.tickets.ticket.Count\n$xml.tickets.ticket[1].who\n$xml.tickets.ticket | ForEach-Object { $_.id }\n(Select-Xml -Xml $xml -XPath '//ticket[@id=\"2\"]/who').Node.InnerText",
-  "sim": false
- },
- {
-  "id": "g-html",
-  "cmd": "[pscustomobject]@{ Name = 'Sam'; Open = 2 } | ConvertTo-Html -Fragment",
-  "sim": false
- }
+  {
+    "id": "gsv-all",
+    "cmd": "Get-Service"
+  },
+  {
+    "id": "gsv-name",
+    "cmd": "Get-Service -Name Spooler"
+  },
+  {
+    "id": "gsv-pos",
+    "cmd": "Get-Service Spooler"
+  },
+  {
+    "id": "gsv-wild",
+    "cmd": "Get-Service -Name win*"
+  },
+  {
+    "id": "gsv-display",
+    "cmd": "Get-Service -DisplayName *Windows*"
+  },
+  {
+    "id": "gsv-fl",
+    "cmd": "Get-Service Spooler | Format-List"
+  },
+  {
+    "id": "gsv-where-simple",
+    "cmd": "Get-Service | Where-Object Status -eq Running"
+  },
+  {
+    "id": "gsv-where-sb",
+    "cmd": "Get-Service | Where-Object { $_.Status -eq 'Stopped' }"
+  },
+  {
+    "id": "gsv-where-and",
+    "cmd": "Get-Service | Where-Object { $_.Status -eq 'Running' -and $_.StartType -eq 'Manual' }"
+  },
+  {
+    "id": "gsv-sort-status",
+    "cmd": "Get-Service | Sort-Object Status"
+  },
+  {
+    "id": "gsv-sort-desc",
+    "cmd": "Get-Service | Sort-Object Name -Descending | Select-Object -First 5"
+  },
+  {
+    "id": "gsv-select-2",
+    "cmd": "Get-Service | Select-Object -Property Name, Status -First 3"
+  },
+  {
+    "id": "gsv-select-4",
+    "cmd": "Get-Service | Select-Object Name, DisplayName, Status, StartType -First 2"
+  },
+  {
+    "id": "gsv-select-5",
+    "cmd": "Get-Service | Select-Object Name, DisplayName, Status, StartType, CanStop -First 2"
+  },
+  {
+    "id": "gsv-select-last",
+    "cmd": "Get-Service | Select-Object -Last 2"
+  },
+  {
+    "id": "gsv-expand",
+    "cmd": "Get-Service -Name s* | Select-Object -ExpandProperty Name"
+  },
+  {
+    "id": "gsv-measure",
+    "cmd": "Get-Service | Measure-Object"
+  },
+  {
+    "id": "gsv-group",
+    "cmd": "Get-Service | Group-Object Status"
+  },
+  {
+    "id": "gsv-group-start",
+    "cmd": "Get-Service | Group-Object StartType"
+  },
+  {
+    "id": "gsv-ft",
+    "cmd": "Get-Service -Name w* | Format-Table Name, Status"
+  },
+  {
+    "id": "gsv-ft-auto",
+    "cmd": "Get-Service -Name w* | Format-Table -AutoSize"
+  },
+  {
+    "id": "gsv-fl-props",
+    "cmd": "Get-Service -Name w* | Format-List Name, Status"
+  },
+  {
+    "id": "gsv-ft-sort",
+    "cmd": "Get-Service -Name w* | Format-Table | Sort-Object Name"
+  },
+  {
+    "id": "gsv-ft-select",
+    "cmd": "Get-Service -Name w* | Format-Table | Select-Object Name"
+  },
+  {
+    "id": "gsv-count",
+    "cmd": "(Get-Service).Count"
+  },
+  {
+    "id": "gsv-var",
+    "cmd": "$svc = Get-Service -Name Spooler; $svc.Status"
+  },
+  {
+    "id": "gsv-foreach",
+    "cmd": "Get-Service -Name s* | ForEach-Object { $_.Name.ToUpper() }"
+  },
+  {
+    "id": "gsv-foreach-member",
+    "cmd": "Get-Service -Name s* | ForEach-Object Name"
+  },
+  {
+    "id": "gsv-sort-multi",
+    "cmd": "Get-Service | Sort-Object Status, Name | Select-Object -First 4"
+  },
+  {
+    "id": "gps-all",
+    "cmd": "Get-Process"
+  },
+  {
+    "id": "gps-name",
+    "cmd": "Get-Process -Name chrome"
+  },
+  {
+    "id": "gps-sort-ws",
+    "cmd": "Get-Process | Sort-Object WS -Descending | Select-Object -First 5"
+  },
+  {
+    "id": "gps-measure-ws",
+    "cmd": "Get-Process chrome | Measure-Object WS -Sum"
+  },
+  {
+    "id": "gps-measure-all",
+    "cmd": "Get-Process | Measure-Object CPU -Sum -Average -Maximum -Minimum"
+  },
+  {
+    "id": "gps-where-gt",
+    "cmd": "Get-Process | Where-Object WS -gt 200MB"
+  },
+  {
+    "id": "gps-select",
+    "cmd": "Get-Process | Sort-Object CPU -Descending | Select-Object -First 3 Name, Id, CPU"
+  },
+  {
+    "id": "gps-group",
+    "cmd": "Get-Process | Group-Object Name | Sort-Object Count -Descending | Select-Object -First 3"
+  },
+  {
+    "id": "gps-id",
+    "cmd": "Get-Process -Id 4120"
+  },
+  {
+    "id": "gci-home",
+    "cmd": "Get-ChildItem"
+  },
+  {
+    "id": "gci-force",
+    "cmd": "Get-ChildItem -Force"
+  },
+  {
+    "id": "gci-path",
+    "cmd": "Get-ChildItem C:\\Logs"
+  },
+  {
+    "id": "gci-filter",
+    "cmd": "Get-ChildItem C:\\Logs -Filter *.log"
+  },
+  {
+    "id": "gci-wild",
+    "cmd": "Get-ChildItem C:\\Logs\\app*"
+  },
+  {
+    "id": "gci-recurse",
+    "cmd": "Get-ChildItem C:\\Temp -Recurse"
+  },
+  {
+    "id": "gci-root",
+    "cmd": "Get-ChildItem C:\\"
+  },
+  {
+    "id": "gci-sort-len",
+    "cmd": "Get-ChildItem C:\\Users\\tech\\Downloads | Sort-Object Length -Descending"
+  },
+  {
+    "id": "gci-select-name",
+    "cmd": "Get-ChildItem C:\\Logs | Select-Object Name, Length"
+  },
+  {
+    "id": "gci-fl",
+    "cmd": "Get-ChildItem C:\\ps-test\\notes.txt | Format-List"
+  },
+  {
+    "id": "gci-measure",
+    "cmd": "Get-ChildItem C:\\Logs | Measure-Object Length -Sum"
+  },
+  {
+    "id": "gci-file",
+    "cmd": "Get-ChildItem C:\\ps-test -File"
+  },
+  {
+    "id": "gci-ps-test",
+    "cmd": "Get-ChildItem C:\\ps-test"
+  },
+  {
+    "id": "gc",
+    "cmd": "Get-Content C:\\Logs\\app.log"
+  },
+  {
+    "id": "gc-total",
+    "cmd": "Get-Content C:\\Logs\\app.log -TotalCount 2"
+  },
+  {
+    "id": "gc-tail",
+    "cmd": "Get-Content C:\\Logs\\app.log -Tail 2"
+  },
+  {
+    "id": "gc-where",
+    "cmd": "Get-Content C:\\Logs\\app.log | Where-Object { $_ -like '*ERROR*' }"
+  },
+  {
+    "id": "gc-match",
+    "cmd": "Get-Content C:\\Logs\\app.log | Where-Object { $_ -match 'PRN-\\d+' }"
+  },
+  {
+    "id": "gc-measure-line",
+    "cmd": "Get-Content C:\\Logs\\app.log | Measure-Object -Line"
+  },
+  {
+    "id": "gc-count",
+    "cmd": "(Get-Content C:\\Logs\\app.log).Count"
+  },
+  {
+    "id": "gl",
+    "cmd": "Get-Location"
+  },
+  {
+    "id": "expr-arith",
+    "cmd": "2 + 3 * 4"
+  },
+  {
+    "id": "expr-paren",
+    "cmd": "(2 + 3) * 4"
+  },
+  {
+    "id": "expr-concat",
+    "cmd": "'Hello ' + 'World'"
+  },
+  {
+    "id": "expr-expand",
+    "cmd": "$name = 'Spooler'; \"Service: $name\""
+  },
+  {
+    "id": "expr-single",
+    "cmd": "$name = 'Spooler'; 'Service: $name'"
+  },
+  {
+    "id": "expr-subexpr",
+    "cmd": "\"Count: $((1,2,3).Count)\""
+  },
+  {
+    "id": "expr-member-in-string",
+    "cmd": "$s = Get-Service Spooler; \"Status: $s.Status\""
+  },
+  {
+    "id": "expr-member-subexpr",
+    "cmd": "$s = Get-Service Spooler; \"Status: $($s.Status)\""
+  },
+  {
+    "id": "expr-eq-case",
+    "cmd": "'abc' -eq 'ABC'"
+  },
+  {
+    "id": "expr-like",
+    "cmd": "'Spooler' -like 'spo*'"
+  },
+  {
+    "id": "expr-notlike",
+    "cmd": "'Spooler' -notlike '*ool*'"
+  },
+  {
+    "id": "expr-match",
+    "cmd": "'PRN-01' -match '\\d+'"
+  },
+  {
+    "id": "expr-contains",
+    "cmd": "1,2,3 -contains 2"
+  },
+  {
+    "id": "expr-array-eq",
+    "cmd": "1,2,3,2 -eq 2"
+  },
+  {
+    "id": "expr-not-prec",
+    "cmd": "-not 1 -eq 2"
+  },
+  {
+    "id": "expr-and-or",
+    "cmd": "$true -or $false -and $false"
+  },
+  {
+    "id": "expr-mb",
+    "cmd": "1MB"
+  },
+  {
+    "id": "expr-gt-str",
+    "cmd": "'10' -gt '9'"
+  },
+  {
+    "id": "expr-gt-num",
+    "cmd": "10 -gt '9'"
+  },
+  {
+    "id": "expr-null-eq",
+    "cmd": "$null -eq $undefinedVariable"
+  },
+  {
+    "id": "expr-comma-plus",
+    "cmd": "1,2 + 3"
+  },
+  {
+    "id": "expr-range",
+    "cmd": "1..5"
+  },
+  {
+    "id": "expr-len",
+    "cmd": "'Spooler'.Length"
+  },
+  {
+    "id": "expr-upper",
+    "cmd": "'spooler'.ToUpper()"
+  },
+  {
+    "id": "expr-bool",
+    "cmd": "$true"
+  },
+  {
+    "id": "expr-div",
+    "cmd": "7 / 2"
+  },
+  {
+    "id": "expr-array-index",
+    "cmd": "$a = 'x','y','z'; $a[1]"
+  },
+  {
+    "id": "rule-4props",
+    "cmd": "[pscustomobject]@{A=1;B=2;C=3;D=4}",
+    "sim": false
+  },
+  {
+    "id": "rule-5props",
+    "cmd": "[pscustomobject]@{A=1;B=2;C=3;D=4;E=5}",
+    "sim": false
+  },
+  {
+    "id": "write-output",
+    "cmd": "Write-Output 'one','two'"
+  },
+  {
+    "id": "write-host",
+    "cmd": "Write-Host 'Done' 6>&1"
+  },
+  {
+    "id": "date-fixed",
+    "cmd": "Get-Date -Date '2026-12-19 06:31'"
+  },
+  {
+    "id": "date-prop",
+    "cmd": "(Get-Date -Date '2026-12-19 06:31').DayOfWeek"
+  },
+  {
+    "id": "err-notfound",
+    "cmd": "Get-Servce"
+  },
+  {
+    "id": "err-param",
+    "cmd": "Get-Date -Nmae x"
+  },
+  {
+    "id": "err-ambig-rm",
+    "cmd": "Remove-Item -f x",
+    "real": true
+  },
+  {
+    "id": "err-ambig-gci",
+    "cmd": "Get-ChildItem -f x",
+    "real": true
+  },
+  {
+    "id": "err-positional",
+    "cmd": "Get-Date a b c"
+  },
+  {
+    "id": "err-positional-gl",
+    "cmd": "Get-Location extra",
+    "real": true
+  },
+  {
+    "id": "err-path",
+    "cmd": "Get-Content C:\\ps-test\\nope.txt",
+    "real": true
+  },
+  {
+    "id": "err-gci-path",
+    "cmd": "Get-ChildItem C:\\ps-test\\nope",
+    "real": true
+  },
+  {
+    "id": "whatif-rm-file",
+    "cmd": "Remove-Item C:\\ps-test\\date.csv -WhatIf",
+    "real": true
+  },
+  {
+    "id": "whatif-rm-dir",
+    "cmd": "Remove-Item C:\\ps-test\\archive -Recurse -WhatIf",
+    "real": true
+  },
+  {
+    "id": "whatif-rm-wild",
+    "cmd": "Remove-Item C:\\ps-test\\*.csv -WhatIf",
+    "real": true
+  },
+  {
+    "id": "whatif-ni",
+    "cmd": "New-Item C:\\ps-test\\new.txt -ItemType File -WhatIf",
+    "real": true
+  },
+  {
+    "id": "whatif-ni-dir",
+    "cmd": "New-Item C:\\ps-test\\newdir -ItemType Directory -WhatIf",
+    "real": true
+  },
+  {
+    "id": "whatif-sc",
+    "cmd": "Set-Content C:\\ps-test\\notes.txt -Value 'x' -WhatIf",
+    "real": true
+  },
+  {
+    "id": "rm-children-prompt",
+    "cmd": "Remove-Item C:\\ps-test\\archive",
+    "real": true,
+    "stdin": "N"
+  },
+  {
+    "id": "rm-children-confirm-false",
+    "cmd": "Remove-Item C:\\ps-test\\archive -Confirm:$false",
+    "real": true,
+    "stdin": "N"
+  },
+  {
+    "id": "gcm-one",
+    "cmd": "Get-Command Get-Content",
+    "real": true
+  },
+  {
+    "id": "gcm-alias",
+    "cmd": "Get-Command dir",
+    "real": true
+  },
+  {
+    "id": "gcm-two",
+    "cmd": "Get-Command Get-Content, Remove-Item",
+    "real": true
+  },
+  {
+    "id": "err-missing-arg",
+    "cmd": "Get-Process | Select-Object -First"
+  },
+  {
+    "id": "err-bind-int",
+    "cmd": "Get-Process | Select-Object -First abc"
+  },
+  {
+    "id": "err-gc-dir",
+    "cmd": "Get-Content C:\\ps-test\\archive",
+    "real": true
+  },
+  {
+    "id": "err-ni-exists",
+    "cmd": "New-Item C:\\ps-test\\notes.txt -ItemType File",
+    "real": true
+  },
+  {
+    "id": "err-expr-pipe",
+    "cmd": "Get-Process | 5",
+    "compare": "lastLine"
+  },
+  {
+    "id": "err-rm-nope",
+    "cmd": "Remove-Item C:\\ps-test\\nope.txt",
+    "real": true
+  },
+  {
+    "id": "err-sl-nope",
+    "cmd": "Set-Location C:\\ps-test\\nope",
+    "real": true
+  },
+  {
+    "id": "err-dup-param",
+    "cmd": "Get-Date -Date 2026-01-01 -Date 2026-01-02"
+  },
+  {
+    "id": "err-unexpected-token",
+    "cmd": "1 -foo 2",
+    "compare": "lastLine"
+  },
+  {
+    "id": "whatif-rm-dir-norecurse",
+    "cmd": "Remove-Item C:\\ps-test\\archive -WhatIf",
+    "real": true,
+    "stdin": "N"
+  },
+  {
+    "id": "confirm-rm-file",
+    "cmd": "Remove-Item C:\\ps-test\\date.csv -Confirm",
+    "real": true,
+    "stdin": "N"
+  },
+  {
+    "id": "gm-string",
+    "cmd": "'abc' | Get-Member"
+  },
+  {
+    "id": "gm-int",
+    "cmd": "5 | Get-Member"
+  },
+  {
+    "id": "gm-selected",
+    "cmd": "Get-Service | Select-Object Name, Status -First 1 | Get-Member",
+    "sim": false,
+    "note": "fixture objects are PSCustomObjects, so the TypeName differs from real services; used only to confirm the NoteProperty format"
+  },
+  {
+    "id": "tbl-double-big",
+    "cmd": "[pscustomobject]@{a=1234567.5;b='x'}",
+    "sim": false
+  },
+  {
+    "id": "tbl-double-int",
+    "cmd": "Get-Process Idle, System | Select-Object Name, CPU"
+  },
+  {
+    "id": "gsv-gt-stopped",
+    "cmd": "Get-Service | Where-Object Status -gt Stopped | Measure-Object"
+  },
+  {
+    "id": "gsv-dollar-q",
+    "cmd": "Get-Service | ? Status -eq Stopped | % Name"
+  },
+  {
+    "id": "sort-strings",
+    "cmd": "'banana','Apple','cherry','apple' | Sort-Object"
+  },
+  {
+    "id": "sort-unique",
+    "cmd": "'b','a','B','c' | Sort-Object -Unique"
+  },
+  {
+    "id": "group-names",
+    "cmd": "'b','a','B','c','a' | Group-Object"
+  },
+  {
+    "id": "measure-nums",
+    "cmd": "1,2,3,4 | Measure-Object -Sum -Average"
+  },
+  {
+    "id": "foreach-math",
+    "cmd": "1..3 | ForEach-Object { $_ * 10 }"
+  },
+  {
+    "id": "select-calc",
+    "cmd": "Get-Process chrome | Select-Object Name, @{Name='WS(MB)'; Expression={ $_.WS / 1MB }}"
+  },
+  {
+    "id": "gci-name",
+    "cmd": "Get-ChildItem C:\\Logs | Select-Object -ExpandProperty Name"
+  },
+  {
+    "id": "gci-hidden-count",
+    "cmd": "(Get-ChildItem -Force).Count"
+  },
+  {
+    "id": "date-format",
+    "cmd": "Get-Date -Date '2026-12-19 06:31' -Format 'yyyy-MM-dd HH:mm'"
+  },
+  {
+    "id": "write-output-num",
+    "cmd": "Write-Output 42"
+  },
+  {
+    "id": "var-array-count",
+    "cmd": "$names = 'a','b','c'; $names.Count"
+  },
+  {
+    "id": "member-enum",
+    "cmd": "(Get-Service -Name w*).Name"
+  },
+  {
+    "id": "string-methods",
+    "cmd": "'  Print Spooler  '.Trim().Replace('Print ', '')"
+  },
+  {
+    "id": "like-array",
+    "cmd": "'app.log','error.log','notes.txt' -like '*.log'"
+  },
+  {
+    "id": "whatif-rm-dir-norecurse-y",
+    "cmd": "Remove-Item C:\\ps-test\\archive -WhatIf",
+    "real": true,
+    "stdin": "Y"
+  },
+  {
+    "id": "case-insens",
+    "cmd": "get-date -DATE '2026-12-19 06:31'"
+  },
+  {
+    "id": "prefix-dat",
+    "cmd": "Get-Date -Dat '2026-12-19 06:31'"
+  },
+  {
+    "id": "err-ambig-da",
+    "cmd": "Get-Date -Da '2026-12-19 06:31'"
+  },
+  {
+    "id": "b05-if",
+    "cmd": "$freeGB = 12\nif ($freeGB -lt 15) {\n  'Low disk space'\n} else {\n  'Disk OK'\n}"
+  },
+  {
+    "id": "b05-elseif",
+    "cmd": "$cpu = 75\nif ($cpu -gt 90) {\n  'Critical'\n} elseif ($cpu -gt 70) {\n  'Warning'\n} else {\n  'OK'\n}"
+  },
+  {
+    "id": "b05-foreach",
+    "cmd": "$servers = 'FS-01', 'PRN-01', 'DC-01'\nforeach ($s in $servers) {\n  \"Checking $s\"\n}"
+  },
+  {
+    "id": "b05-for",
+    "cmd": "for ($i = 1; $i -le 3; $i++) {\n  \"Attempt $i\"\n}"
+  },
+  {
+    "id": "b05-while",
+    "cmd": "$tries = 0\nwhile ($tries -lt 3) {\n  $tries++\n}\n\"Tried $tries times\""
+  },
+  {
+    "id": "b05-switch",
+    "cmd": "$code = 5\nswitch ($code) {\n  0 { 'Success' }\n  5 { 'Access denied' }\n  default { 'Other error' }\n}"
+  },
+  {
+    "id": "b05-switch-wild",
+    "cmd": "$name = 'PRN-01'\nswitch -Wildcard ($name) {\n  'PRN-*' { 'Printer' }\n  'DC-*' { 'Domain controller' }\n  default { 'Unknown' }\n}"
+  },
+  {
+    "id": "b05-break",
+    "cmd": "foreach ($n in 1..10) {\n  if ($n -eq 4) { break }\n  $n\n}"
+  },
+  {
+    "id": "b05-continue",
+    "cmd": "foreach ($n in 1..5) {\n  if ($n -eq 3) { continue }\n  $n\n}"
+  },
+  {
+    "id": "b05-null-left",
+    "cmd": "$list = 'a', 'b'\n$list -eq $null\n'---'\n$null -eq $list"
+  },
+  {
+    "id": "b05-empty-if",
+    "cmd": "$found = Get-Process -Name nosuchprocess -ErrorAction SilentlyContinue\nif ($found) { 'Running' } else { 'Not running' }"
+  },
+  {
+    "id": "b05-zero-false",
+    "cmd": "if (0) { 'true' } else { 'false' }\nif ('0') { 'true' } else { 'false' }"
+  },
+  {
+    "id": "b05-assign-bug",
+    "cmd": "$status = 'Stopped'\nif ($status = 'Running') { \"Status is $status\" }"
+  },
+  {
+    "id": "b06-func",
+    "cmd": "function Get-Greeting {\n  param($Name)\n  \"Hello, $Name\"\n}\nGet-Greeting -Name 'Sam'"
+  },
+  {
+    "id": "b06-default",
+    "cmd": "function Test-LowDisk {\n  param([int]$FreeGB = 20)\n  $FreeGB -lt 15\n}\nTest-LowDisk\nTest-LowDisk -FreeGB 10"
+  },
+  {
+    "id": "b06-typed-err",
+    "cmd": "function Test-LowDisk {\n  param([int]$FreeGB)\n  $FreeGB -lt 15\n}\nTest-LowDisk -FreeGB 'lots'"
+  },
+  {
+    "id": "b06-output",
+    "cmd": "function Get-Two {\n  'one'\n  'two'\n}\n(Get-Two).Count"
+  },
+  {
+    "id": "b06-return",
+    "cmd": "function Get-Status {\n  'checking...'\n  return 'OK'\n}\n$r = Get-Status\n$r"
+  },
+  {
+    "id": "b06-scope",
+    "cmd": "function Set-Count {\n  $count = 5\n}\nSet-Count\n\"count is [$count]\""
+  },
+  {
+    "id": "b06-positional",
+    "cmd": "function Get-Greeting {\n  param($Name)\n  \"Hello, $Name\"\n}\nGet-Greeting Sam"
+  },
+  {
+    "id": "b06-whatif",
+    "cmd": "function Remove-OldLog {\n  [CmdletBinding(SupportsShouldProcess)]\n  param($Path)\n  if ($PSCmdlet.ShouldProcess($Path, 'Delete log')) {\n    \"Deleting $Path\"\n  }\n}\nRemove-OldLog -Path 'C:\\Logs\\old.log' -WhatIf"
+  },
+  {
+    "id": "b06-whatif-run",
+    "cmd": "function Remove-OldLog {\n  [CmdletBinding(SupportsShouldProcess)]\n  param($Path)\n  if ($PSCmdlet.ShouldProcess($Path, 'Delete log')) {\n    \"Deleting $Path\"\n  }\n}\nRemove-OldLog -Path 'C:\\Logs\\old.log'"
+  },
+  {
+    "id": "b06-mandatory-type",
+    "cmd": "function Get-Thing {\n  param([Parameter(Mandatory)][string]$Name)\n  $Name\n}\n(Get-Command Get-Thing).Parameters['Name'].Attributes.Mandatory",
+    "sim": false
+  },
+  {
+    "id": "b07-nonterm",
+    "cmd": "Get-Item C:\\ps-test\\nope.txt\n'Still running'",
+    "real": true
+  },
+  {
+    "id": "b07-stop",
+    "cmd": "Get-Item C:\\ps-test\\nope.txt -ErrorAction Stop\n'Still running'",
+    "real": true
+  },
+  {
+    "id": "b07-try",
+    "cmd": "try {\n  Get-Item C:\\ps-test\\nope.txt -ErrorAction Stop\n  'Found it'\n} catch {\n  \"Failed: $($_.Exception.Message)\"\n}",
+    "real": true
+  },
+  {
+    "id": "b07-try-nonterm",
+    "cmd": "try {\n  Get-Item C:\\ps-test\\nope.txt\n} catch {\n  'Caught it'\n}\n'After try'",
+    "real": true,
+    "compare": "message"
+  },
+  {
+    "id": "b07-finally",
+    "cmd": "try {\n  throw 'Disk full'\n} catch {\n  \"Error: $_\"\n} finally {\n  'Cleanup runs'\n}"
+  },
+  {
+    "id": "b07-silent",
+    "cmd": "Get-Item C:\\ps-test\\nope.txt -ErrorAction SilentlyContinue\n'No error shown'\n$Error.Count -gt 0",
+    "real": true
+  },
+  {
+    "id": "b07-errvar",
+    "cmd": "Get-Item C:\\ps-test\\nope.txt -ErrorAction SilentlyContinue -ErrorVariable problems\n$problems.Count",
+    "real": true
+  },
+  {
+    "id": "b07-throw",
+    "cmd": "throw 'Printer PRN-01 is offline'"
+  },
+  {
+    "id": "b07-pref",
+    "cmd": "$ErrorActionPreference"
+  },
+  {
+    "id": "b07-catch-type",
+    "cmd": "try {\n  Get-Item C:\\ps-test\\nope.txt -ErrorAction Stop\n} catch [System.Management.Automation.ItemNotFoundException] {\n  'Not found'\n} catch {\n  'Some other error'\n}",
+    "real": true
+  },
+  {
+    "id": "b08-import",
+    "cmd": "Import-Csv C:\\ps-test\\users.csv",
+    "real": true,
+    "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'"
+  },
+  {
+    "id": "b08-import-where",
+    "cmd": "Import-Csv C:\\ps-test\\users.csv | Where-Object Locked -eq 'True'",
+    "real": true,
+    "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'"
+  },
+  {
+    "id": "b08-csv-string",
+    "cmd": "$u = Import-Csv C:\\ps-test\\users.csv\n$u[0].Locked.GetType().Name",
+    "real": true,
+    "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'"
+  },
+  {
+    "id": "b08-export",
+    "cmd": "[pscustomobject]@{ Name = 'PRN-01'; Status = 'Offline' } | Export-Csv C:\\ps-test\\printers.csv\nGet-Content C:\\ps-test\\printers.csv",
+    "real": true
+  },
+  {
+    "id": "b08-hash",
+    "cmd": "$printer = @{ Name = 'PRN-01'; Status = 'Offline' }\n$printer.Status"
+  },
+  {
+    "id": "b08-pscustom",
+    "cmd": "[pscustomobject]@{ Name = 'PRN-01'; Status = 'Offline'; Floor = 2 }"
+  },
+  {
+    "id": "b08-json",
+    "cmd": "[pscustomobject]@{ Name = 'PRN-01'; Status = 'Offline' } | ConvertTo-Json"
+  },
+  {
+    "id": "b08-fromjson",
+    "cmd": "$j = '{\"Name\":\"PRN-01\",\"Floor\":2}' | ConvertFrom-Json\n$j.Floor + 1"
+  },
+  {
+    "id": "b08-testpath",
+    "cmd": "Test-Path C:\\ps-test\\notes.txt\nTest-Path C:\\ps-test\\nope.txt",
+    "real": true
+  },
+  {
+    "id": "b08-join",
+    "cmd": "Join-Path -Path C:\\ps-test -ChildPath report.txt",
+    "real": true
+  },
+  {
+    "id": "b08-add",
+    "cmd": "Add-Content C:\\ps-test\\notes.txt -Value 'Second line'\nGet-Content C:\\ps-test\\notes.txt",
+    "real": true,
+    "pre": "Set-Content C:\\ps-test\\notes.txt -Value 'Practice'"
+  },
+  {
+    "id": "b08-calc",
+    "cmd": "[pscustomobject]@{ Name = 'setup.exe'; Length = 73400320 } | Select-Object Name, @{ Name = 'SizeMB'; Expression = { $_.Length / 1MB } }"
+  },
+  {
+    "id": "b08-splat",
+    "cmd": "$params = @{ Name = 'PRN-01'; Status = 'Offline' }\nfunction Show-Printer { param($Name, $Status) \"$Name is $Status\" }\nShow-Printer @params"
+  },
+  {
+    "id": "b08-outfile",
+    "cmd": "'line one' | Out-File C:\\ps-test\\report.txt\nGet-Content C:\\ps-test\\report.txt",
+    "real": true
+  },
+  {
+    "id": "b08-json-depth",
+    "cmd": "@{ a = @{ b = @{ c = @{ d = 1 } } } } | ConvertTo-Json -Compress"
+  },
+  {
+    "id": "b05-lt",
+    "cmd": "if (40 < 15) { 'low' }",
+    "compare": "message"
+  },
+  {
+    "id": "b05-eqeq",
+    "cmd": "if (40 == 15) { 'low' }",
+    "compare": "message"
+  },
+  {
+    "id": "b06-before",
+    "cmd": "Get-Greeting\nfunction Get-Greeting { 'Hello' }"
+  },
+  {
+    "id": "b06-mandatory-prompt",
+    "cmd": "function Get-Thing {\n  param([Parameter(Mandatory)][string]$Name)\n  \"Got $Name\"\n}\nGet-Thing",
+    "stdin": "PRN-01",
+    "sim": false
+  },
+  {
+    "id": "b08-false-string",
+    "cmd": "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Locked } | Select-Object -ExpandProperty Name",
+    "real": true,
+    "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'"
+  },
+  {
+    "id": "b08-true-compare",
+    "cmd": "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Locked -eq 'True' } | Select-Object -ExpandProperty Name",
+    "real": true,
+    "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'"
+  },
+  {
+    "id": "b10-native",
+    "cmd": "$out = hostname\n$out.GetType().Name",
+    "sim": false
+  },
+  {
+    "id": "vf-gcm-missing",
+    "cmd": "Get-Command Get-Nothing"
+  },
+  {
+    "id": "vf-help-missing",
+    "cmd": "Get-Help Get-Nothing",
+    "sim": false
+  },
+  {
+    "id": "vf-where-string",
+    "cmd": "1 | Where-Object -FilterScript 'abc'"
+  },
+  {
+    "id": "vf-expand-two",
+    "cmd": "Get-Service | Select-Object -ExpandProperty Name, Status"
+  },
+  {
+    "id": "vf-enum-bad",
+    "cmd": "Get-Service | Where-Object Status -eq 'Bogus'",
+    "sim": false
+  },
+  {
+    "id": "vf-compare-int",
+    "cmd": "5 -gt 'abc'"
+  },
+  {
+    "id": "vf-regex",
+    "cmd": "'a' -match '['"
+  },
+  {
+    "id": "vf-arith",
+    "cmd": "5 - 'abc'"
+  },
+  {
+    "id": "vf-range-char",
+    "cmd": "'a'..'c'"
+  },
+  {
+    "id": "vf-range-bad",
+    "cmd": "1..'x'"
+  },
+  {
+    "id": "vf-proc-id",
+    "cmd": "Get-Process -Id 99999",
+    "pre": "Remove-Item Function:Get-Process",
+    "sim": false
+  },
+  {
+    "id": "vf-proc-name",
+    "cmd": "Get-Process -Name nothinghere",
+    "pre": "Remove-Item Function:Get-Process",
+    "sim": false
+  },
+  {
+    "id": "vf-measure",
+    "cmd": "'a','b' | Measure-Object -Sum"
+  },
+  {
+    "id": "vf-cd-file",
+    "cmd": "Set-Location C:\\ps-test\\notes.txt",
+    "real": true
+  },
+  {
+    "id": "vf-newitem-missing",
+    "cmd": "New-Item -Path C:\\ps-test\\nope\\x.txt -ItemType File",
+    "real": true
+  },
+  {
+    "id": "vf-setcontent-missing",
+    "cmd": "Set-Content -Path C:\\ps-test\\nope\\x.txt -Value hi",
+    "real": true
+  },
+  {
+    "id": "vf-setcontent-dir",
+    "cmd": "Set-Content -Path C:\\ps-test\\archive -Value hi",
+    "real": true
+  },
+  {
+    "id": "vf-readhost-nonint",
+    "cmd": "pwsh -NoProfile -NonInteractive -Command \"Read-Host 'Name'\"",
+    "sim": false
+  },
+  {
+    "id": "vf-tnc-linux",
+    "cmd": "Get-Command Test-NetConnection",
+    "sim": false
+  },
+  {
+    "id": "vf-resolve-linux",
+    "cmd": "Get-Command Resolve-DnsName",
+    "sim": false
+  },
+  {
+    "id": "vf-execpol-linux",
+    "cmd": "Get-ExecutionPolicy",
+    "sim": false
+  },
+  {
+    "id": "vf-measure-mixed",
+    "cmd": "1,'a',2 | Measure-Object -Sum"
+  },
+  {
+    "id": "vf-measure-max-str",
+    "cmd": "'b','a' | Measure-Object -Maximum -Minimum"
+  },
+  {
+    "id": "vf-enum-eq",
+    "cmd": "Get-Service | Where-Object Status -eq 'Bogus' | Measure-Object"
+  },
+  {
+    "id": "vf-enum-gt",
+    "cmd": "(Get-Service -Name Spooler).Status -gt 'Bogus'",
+    "sim": false
+  },
+  {
+    "id": "vf-regex-paren",
+    "cmd": "'a' -match '('"
+  },
+  {
+    "id": "vf-regex-star",
+    "cmd": "'a' -match '*a'"
+  },
+  {
+    "id": "fo-copy",
+    "cmd": "Copy-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\\nGet-ChildItem C:\\ps-test\\archive -Name",
+    "real": true
+  },
+  {
+    "id": "fo-move-rename",
+    "cmd": "Move-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\notes-1.txt\nGet-ChildItem C:\\ps-test\\archive -Name",
+    "real": true
+  },
+  {
+    "id": "fo-move-exists",
+    "cmd": "Move-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\old-report.csv",
+    "pre": "Set-Content C:\\ps-test\\archive\\old-report.csv -Value 'x'",
+    "real": true
+  },
+  {
+    "id": "fo-move-whatif",
+    "cmd": "Move-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\ -WhatIf",
+    "real": true
+  },
+  {
+    "id": "fo-rename-whatif",
+    "cmd": "Rename-Item C:\\ps-test\\notes.txt -NewName notes-old.txt -WhatIf",
+    "real": true
+  },
+  {
+    "id": "fo-move-missing",
+    "cmd": "Move-Item C:\\ps-test\\nope.txt C:\\ps-test\\archive\\",
+    "real": true
+  },
+  {
+    "id": "fo-copy-whatif",
+    "cmd": "Copy-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\ -WhatIf",
+    "real": true
+  },
+  {
+    "id": "m-lower",
+    "cmd": "'PRN-01'.ToLower()"
+  },
+  {
+    "id": "m-trim",
+    "cmd": "'  12345 '.Trim()"
+  },
+  {
+    "id": "m-replace-method",
+    "cmd": "'old-report.csv'.Replace('old','new')"
+  },
+  {
+    "id": "m-replace-case",
+    "cmd": "'Old-report.csv'.Replace('old','new')"
+  },
+  {
+    "id": "m-replace-op",
+    "cmd": "'old-report.csv' -replace 'old','new'"
+  },
+  {
+    "id": "m-substring",
+    "cmd": "'12-18-26_4'.Substring(0,8)"
+  },
+  {
+    "id": "m-startswith",
+    "cmd": "'12-18-26_4'.StartsWith('12-18')"
+  },
+  {
+    "id": "m-split-op",
+    "cmd": "'12-18-26_4' -split '_'"
+  },
+  {
+    "id": "m-split-last",
+    "cmd": "('12-18-26_4' -split '_')[-1]"
+  },
+  {
+    "id": "m-join",
+    "cmd": "'a','b','c' -join ';'"
+  },
+  {
+    "id": "m-contains",
+    "cmd": "'png','jpg' -contains 'png'"
+  },
+  {
+    "id": "m-contains-sub",
+    "cmd": "'png','jpg' -contains 'pn'"
+  },
+  {
+    "id": "m-in",
+    "cmd": "'png' -in 'png','jpg'"
+  },
+  {
+    "id": "m-contains-text",
+    "cmd": "'screenshot.png'.Contains('shot')"
+  },
+  {
+    "id": "m-null-method",
+    "cmd": "$x = $null\n$x.ToLower()",
+    "compare": "message"
+  },
+  {
+    "id": "m-ext-lower",
+    "cmd": "$ext = '.PNG'\n@('.png','.jpg') -contains $ext.ToLower()"
+  },
+  {
+    "id": "d-fmt",
+    "cmd": "$d = [datetime]'2026-12-18 10:03:07'\n$d.ToString('MM-dd-yy')"
+  },
+  {
+    "id": "d-fmt-minutes",
+    "cmd": "$d = [datetime]'2026-12-18 10:03:07'\n$d.ToString('mm-dd-yy')"
+  },
+  {
+    "id": "d-fmt-time",
+    "cmd": "$d = [datetime]'2026-12-18 14:03:07'\n$d.ToString('HH:mm:ss')"
+  },
+  {
+    "id": "d-addsec",
+    "cmd": "$d = [datetime]'2026-12-18 10:03:07'\n$d.AddSeconds(-10).ToString('HH:mm:ss')"
+  },
+  {
+    "id": "d-compare",
+    "cmd": "$a = [datetime]'2026-12-18 10:00:00'\n$b = [datetime]'2026-12-18 10:00:05'\n$a -lt $b"
+  },
+  {
+    "id": "d-prop",
+    "cmd": "$d = [datetime]'2026-12-18 10:03:07'\n$d.Year\n$d.Month\n$d.DayOfWeek"
+  },
+  {
+    "id": "r-digits-no",
+    "cmd": "'12-18-26_notes' -match '^\\d+$'"
+  },
+  {
+    "id": "r-digits-yes",
+    "cmd": "'4' -match '^\\d+$'"
+  },
+  {
+    "id": "r-capture",
+    "cmd": "'12-18-26_4' -match '_(\\d+)$'\n$Matches[1]"
+  },
+  {
+    "id": "c-sort-text",
+    "cmd": "'10','9','2' | Sort-Object"
+  },
+  {
+    "id": "c-sort-int",
+    "cmd": "'10','9','2' | Sort-Object { [int]$_ }"
+  },
+  {
+    "id": "c-max-text",
+    "cmd": "$hi = 0\nforeach ($n in '10','9','2') { if ([int]$n -gt $hi) { $hi = [int]$n } }\n$hi"
+  },
+  {
+    "id": "s-sleep",
+    "cmd": "Start-Sleep -Milliseconds 200\n'done'"
+  },
+  {
+    "id": "s-poll",
+    "cmd": "$n = 0\nwhile ($n -lt 3) {\n  $n++\n  Start-Sleep -Milliseconds 100\n}\n\"checked $n times\""
+  },
+  {
+    "id": "s-sleep-bad",
+    "cmd": "Start-Sleep -Seconds 'soon'"
+  },
+  {
+    "id": "o-pollute",
+    "cmd": "function Add-Folder {\n  New-Item C:\\ps-test\\made -ItemType Directory\n  'ok'\n}\n(Add-Folder).Count",
+    "real": true
+  },
+  {
+    "id": "o-null",
+    "cmd": "function Add-Folder {\n  New-Item C:\\ps-test\\made -ItemType Directory | Out-Null\n  'ok'\n}\n(Add-Folder).Count",
+    "real": true
+  },
+  {
+    "id": "o-assign-null",
+    "cmd": "function Add-Folder {\n  $null = New-Item C:\\ps-test\\made -ItemType Directory\n  'ok'\n}\n(Add-Folder).Count",
+    "real": true
+  },
+  {
+    "id": "o-host",
+    "cmd": "function Show-Two {\n  Write-Host 'hello'\n  5\n}\n$r = Show-Two\n$r"
+  },
+  {
+    "id": "o-return-list",
+    "cmd": "function Get-Three {\n  1\n  2\n  3\n}\n$r = Get-Three\n$r.GetType().Name"
+  },
+  {
+    "id": "fo-move-dir",
+    "cmd": "Move-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\\n(Get-ChildItem C:\\ps-test\\archive -Name) -join ', '\nTest-Path C:\\ps-test\\notes.txt",
+    "real": true
+  },
+  {
+    "id": "fo-rename",
+    "cmd": "Rename-Item C:\\ps-test\\notes.txt -NewName notes-old.txt\nTest-Path C:\\ps-test\\notes.txt\nTest-Path C:\\ps-test\\notes-old.txt",
+    "real": true
+  },
+  {
+    "id": "fo-rename-exists",
+    "cmd": "Rename-Item C:\\ps-test\\notes.txt -NewName date.csv",
+    "real": true
+  },
+  {
+    "id": "fo-move-nodest",
+    "cmd": "Move-Item C:\\ps-test\\notes.txt C:\\ps-test\\nodir\\notes.txt",
+    "real": true
+  },
+  {
+    "id": "fo-move-wild",
+    "cmd": "Move-Item C:\\ps-test\\*.csv C:\\ps-test\\archive\\ -Force\n(Get-ChildItem C:\\ps-test\\archive -Name) -join ', '",
+    "real": true
+  },
+  {
+    "id": "fo-move-pipe",
+    "cmd": "Get-ChildItem C:\\ps-test\\*.csv | Move-Item -Destination C:\\ps-test\\archive\\\n(Get-ChildItem C:\\ps-test\\archive -Name) -join ', '",
+    "real": true
+  },
+  {
+    "id": "fo-copy-over",
+    "cmd": "Copy-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\old-report.csv\nGet-Content C:\\ps-test\\archive\\old-report.csv",
+    "pre": "Set-Content C:\\ps-test\\notes.txt -Value 'new text'; Set-Content C:\\ps-test\\archive\\old-report.csv -Value 'old text'",
+    "real": true
+  },
+  {
+    "id": "fo-move-force",
+    "cmd": "Move-Item C:\\ps-test\\notes.txt C:\\ps-test\\archive\\old-report.csv -Force\nGet-Content C:\\ps-test\\archive\\old-report.csv",
+    "pre": "Set-Content C:\\ps-test\\notes.txt -Value 'new text'; Set-Content C:\\ps-test\\archive\\old-report.csv -Value 'old text'",
+    "real": true
+  },
+  {
+    "id": "m-string-count",
+    "cmd": "'ok'.Count"
+  },
+  {
+    "id": "m-endswith",
+    "cmd": "'screenshot.png'.EndsWith('.png')"
+  },
+  {
+    "id": "m-immutable",
+    "cmd": "$name = 'PRN-01'\n$name.ToLower()\n$name"
+  },
+  {
+    "id": "m-replace-op-case",
+    "cmd": "'Old-report.csv' -replace 'old','new'"
+  },
+  {
+    "id": "d-adddays",
+    "cmd": "$d = [datetime]'2026-12-18 10:03:07'\n$d.AddDays(-30).ToString('MM-dd-yy')"
+  },
+  {
+    "id": "r-whole-no",
+    "cmd": "'12-18-26_4' -match '^\\d+$'"
+  },
+  {
+    "id": "o-null-error",
+    "cmd": "Get-Item C:\\ps-test\\nope.txt | Out-Null\n'next line runs'",
+    "real": true
+  },
+  {
+    "id": "key-loop",
+    "cmd": "Write-Host 'Press q to quit.'\nwhile ($true) {\n  if ([Console]::KeyAvailable) {\n    $key = [Console]::ReadKey($true)\n    if ($key.KeyChar -eq 'q') { break }\n    Write-Host \"You pressed: $($key.KeyChar)\"\n  }\n  Start-Sleep -Milliseconds 200\n}\n'stopped'",
+    "stdin": "abq",
+    "sim": false
+  },
+  {
+    "id": "yt-csv-it",
+    "cmd": "Import-Csv C:\\ps-test\\users.csv | Where-Object Dept -eq IT | Select-Object -ExpandProperty Name",
+    "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'",
+    "real": true
+  },
+  {
+    "id": "yt-csv-locked",
+    "cmd": "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Locked -eq 'True' } | Select-Object Name, Dept",
+    "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'",
+    "real": true
+  },
+  {
+    "id": "yt-csv-truthy",
+    "cmd": "Import-Csv C:\\ps-test\\users.csv | Where-Object { $_.Locked } | Select-Object Name",
+    "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'",
+    "real": true
+  },
+  {
+    "id": "yt-csv-export",
+    "cmd": "Import-Csv C:\\ps-test\\users.csv | Where-Object Dept -eq IT | Export-Csv C:\\ps-test\\it.csv\n(Import-Csv C:\\ps-test\\it.csv).Count",
+    "pre": "Set-Content C:\\ps-test\\users.csv -Value 'Name,Dept,Locked','Sam,IT,False','Ana,HR,True','Lee,IT,True'",
+    "real": true
+  },
+  {
+    "id": "yt-trycatch",
+    "cmd": "try { Get-Content C:\\ps-test\\nope.txt -ErrorAction Stop } catch { 'Missing file' }",
+    "real": true
+  },
+  {
+    "id": "yt-errvar",
+    "cmd": "Get-Item C:\\ps-test\\nope.txt -ErrorAction SilentlyContinue -ErrorVariable myErr\n$myErr.Count",
+    "real": true
+  },
+  {
+    "id": "yt-outfile",
+    "cmd": "'start' | Out-File C:\\ps-test\\log.txt\n'done' | Out-File C:\\ps-test\\log.txt -Append\nGet-Content C:\\ps-test\\log.txt",
+    "real": true
+  },
+  {
+    "id": "yt-testpath",
+    "cmd": "$path = 'C:\\ps-test\\nope.txt'\nif (Test-Path $path) { 'Found' } else { 'Missing' }",
+    "real": true
+  },
+  {
+    "id": "yt-addcontent",
+    "cmd": "Add-Content C:\\ps-test\\notes.txt -Value Closed\nGet-Content C:\\ps-test\\notes.txt",
+    "real": true,
+    "pre": "Set-Content C:\\ps-test\\notes.txt -Value 'Practice folder for PowerShell Academy.','Safe to delete things here.'"
+  },
+  {
+    "id": "d-ampm",
+    "cmd": "(Get-Date -Date '2027-07-04 9:15 AM').ToString('HH:mm')\n(Get-Date -Date '2026-12-31 11:30 PM').Hour"
+  },
+  {
+    "id": "scope-global",
+    "cmd": "function f { $script:z = 1; $global:z + 1 }\nf\n$z\n$global:q = 5\nfunction g { $global:q = $global:q + 1 }\ng\n$q"
+  },
+  {
+    "id": "ts-set",
+    "real": true,
+    "cmd": "'a' | Set-Content C:\\ps-test\\q.png\n$f = Get-Item C:\\ps-test\\q.png\n$f.LastWriteTime = [datetime]'2026-12-01 10:00'\n(Get-Item C:\\ps-test\\q.png).LastWriteTime.ToString('MM-dd-yy HH:mm')\n(Get-ChildItem C:\\ps-test -File | Where-Object { $_.LastWriteTime -lt [datetime]'2026-12-02' }).Name"
+  },
+  {
+    "id": "g-shortfn",
+    "cmd": "function Test-Ticket($text) {\n  if ($text -match '^[A-Za-z0-9-]+$') { return $true }\n  return $false\n}\nTest-Ticket 'INC-1042'\nTest-Ticket 'bad name'"
+  },
+  {
+    "id": "g-parencall",
+    "cmd": "function Get-Double($n) { $n * 2 }\n$total = 5\n$total = $total + (Get-Double 4)\n$total"
+  },
+  {
+    "id": "arr-keep",
+    "cmd": "$p = 'plain' -split '_'\n$p.Count\n$p[-1]\n('plain' -split '_')[-1]\n$e = @()\n$e.Count\n$e += 5\n$e.GetType().Name"
+  },
+  {
+    "id": "g-fileprops",
+    "cmd": "Get-ChildItem C:\\ps-test\\inbox -File | Select-Object Name, BaseName, Extension",
+    "real": true,
+    "pre": "New-Item C:\\ps-test\\inbox -ItemType Directory -Force | Out-Null\nSet-Content C:\\ps-test\\inbox\\shot-a.png -Value 'a'\nSet-Content C:\\ps-test\\inbox\\shot-b.PNG -Value 'b'\nSet-Content C:\\ps-test\\inbox\\notes.txt -Value 'c'\nSet-Content C:\\ps-test\\inbox\\shot-c.png -Value 'd'\n(Get-Item C:\\ps-test\\inbox\\shot-a.png).LastWriteTime = [datetime]'2026-12-18 09:00'\n(Get-Item C:\\ps-test\\inbox\\shot-b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'\n(Get-Item C:\\ps-test\\inbox\\notes.txt).LastWriteTime = [datetime]'2026-12-18 09:10'"
+  },
+  {
+    "id": "g-imagetypes",
+    "cmd": "$types = @('.png', '.jpg')\nGet-ChildItem C:\\ps-test\\inbox -File | Where-Object { $types -contains $_.Extension } | Select-Object -ExpandProperty Name",
+    "real": true,
+    "pre": "New-Item C:\\ps-test\\inbox -ItemType Directory -Force | Out-Null\nSet-Content C:\\ps-test\\inbox\\shot-a.png -Value 'a'\nSet-Content C:\\ps-test\\inbox\\shot-b.PNG -Value 'b'\nSet-Content C:\\ps-test\\inbox\\notes.txt -Value 'c'\nSet-Content C:\\ps-test\\inbox\\shot-c.png -Value 'd'\n(Get-Item C:\\ps-test\\inbox\\shot-a.png).LastWriteTime = [datetime]'2026-12-18 09:00'\n(Get-Item C:\\ps-test\\inbox\\shot-b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'\n(Get-Item C:\\ps-test\\inbox\\notes.txt).LastWriteTime = [datetime]'2026-12-18 09:10'"
+  },
+  {
+    "id": "g-fileage",
+    "cmd": "$cutoff = (Get-Date).AddMinutes(-10)\nGet-ChildItem C:\\ps-test\\inbox -File | Where-Object { $_.LastWriteTime -lt $cutoff } | Sort-Object LastWriteTime | Select-Object -ExpandProperty Name",
+    "real": true,
+    "pre": "New-Item C:\\ps-test\\inbox -ItemType Directory -Force | Out-Null\nSet-Content C:\\ps-test\\inbox\\shot-a.png -Value 'a'\nSet-Content C:\\ps-test\\inbox\\shot-b.PNG -Value 'b'\nSet-Content C:\\ps-test\\inbox\\notes.txt -Value 'c'\nSet-Content C:\\ps-test\\inbox\\shot-c.png -Value 'd'\n(Get-Item C:\\ps-test\\inbox\\shot-a.png).LastWriteTime = [datetime]'2026-12-18 09:00'\n(Get-Item C:\\ps-test\\inbox\\shot-b.PNG).LastWriteTime = [datetime]'2026-12-18 09:05'\n(Get-Item C:\\ps-test\\inbox\\notes.txt).LastWriteTime = [datetime]'2026-12-18 09:10'"
+  },
+  {
+    "id": "g-newname",
+    "cmd": "$date = '12-18-26'\n$n = 3\n$ext = '.png'\n\"${date}_${n}$ext\""
+  },
+  {
+    "id": "g-nonewline",
+    "cmd": "Write-Host -NoNewline 'Ticket: '\nWrite-Host 'INC-1042'"
+  },
+  {
+    "id": "g-underscore",
+    "cmd": "$date = '12-18-26'\n$n = 3\n\"$date_$n\""
+  },
+  {
+    "id": "g-getalias",
+    "cmd": "Get-Alias gci"
+  },
+  {
+    "id": "g-getverb",
+    "cmd": "Get-Verb Get, Set, Test"
+  },
+  {
+    "id": "g-redir-append",
+    "cmd": "'first' > C:\\ps-test\\log.txt\n'second' >> C:\\ps-test\\log.txt\nGet-Content C:\\ps-test\\log.txt",
+    "real": true
+  },
+  {
+    "id": "g-redir-err",
+    "cmd": "Get-Item C:\\ps-test\\missing.txt 2> C:\\ps-test\\err.txt\nGet-Content C:\\ps-test\\err.txt",
+    "real": true
+  },
+  {
+    "id": "g-trim-list",
+    "cmd": "1..10 | Select-Object -First 3\n1..10 | Select-Object -Last 2\n1..10 | Select-Object -Skip 8\n'b','a','b','c','a' | Select-Object -Unique"
+  },
+  {
+    "id": "g-tee-var",
+    "cmd": "1,2,3,4 | Tee-Object -Variable all | Measure-Object -Sum\n$all.Count"
+  },
+  {
+    "id": "g-escapes",
+    "cmd": "$site = 'HQ'\n\"Site:`t$site`nCost: `$5\"\n'Site:`t$site'"
+  },
+  {
+    "id": "g-break-pipe",
+    "cmd": "Get-ChildItem C:\\ps-test |\n  Where-Object { $_.Length -gt 0 } |\n  Sort-Object Length -Descending |\n  Select-Object -First 1 -ExpandProperty Name",
+    "real": true,
+    "sim": false
+  },
+  {
+    "id": "g-herestring",
+    "cmd": "$name = 'Sam'\n$msg = @\"\nHi $name,\nyour ticket is 'resolved'.\n\"@\n$msg"
+  },
+  {
+    "id": "g-format",
+    "cmd": "'{0} has {1} files' -f 'Logs', 4\n'{0:N2}' -f 3.14159\n'{0:P0}' -f 0.256\n'{0:N1} GB' -f (5368709120 / 1GB)\n'{0,-8}|{1,6}' -f 'Name', 'Size'"
+  },
+  {
+    "id": "g-isas",
+    "cmd": "5 -is [int]\n'5' -is [int]\n'5' -as [int]\n'abc' -as [int]\n($null -eq ('abc' -as [int]))"
+  },
+  {
+    "id": "g-autovars",
+    "cmd": "$env:USERNAME\n$env:COMPUTERNAME\nGet-Date | Out-Null\n$?\n1,2,3 | ForEach-Object { $PSItem * 2 }",
+    "sim": false
+  },
+  {
+    "id": "g-do-loops",
+    "cmd": "$i = 0\ndo { $i++ } while ($i -lt 3)\n$i\n$j = 0\ndo { $j++ } until ($j -ge 3)\n$j"
+  },
+  {
+    "id": "g-do-once",
+    "cmd": "$n = 10\ndo { 'ran once' } while ($n -lt 3)\nwhile ($n -lt 3) { 'never' }"
+  },
+  {
+    "id": "g-validate",
+    "cmd": "function Set-Level {\n  [CmdletBinding()]\n  param(\n    [Parameter(Mandatory)][ValidateSet('Low','High')][string]$Level,\n    [ValidateRange(1,5)][int]$Count = 1\n  )\n  \"$Level x $Count\"\n}\nSet-Level -Level Low -Count 3\nSet-Level -Level Medium\nSet-Level -Level High -Count 9",
+    "sim": false
+  },
+  {
+    "id": "g-switch",
+    "cmd": "function Show-Mode {\n  param([switch]$DryRun)\n  if ($DryRun) { 'rehearsal' } else { 'for real' }\n}\nShow-Mode\nShow-Mode -DryRun"
+  },
+  {
+    "id": "g-streams",
+    "cmd": "function Show-Streams {\n  [CmdletBinding()]\n  param()\n  Write-Output 'to the pipeline'\n  Write-Host 'to the screen'\n  Write-Warning 'careful'\n  Write-Verbose 'detail'\n}\n$r = Show-Streams\n\"captured: $r\"\nShow-Streams -Verbose",
+    "sim": false
+  },
+  {
+    "id": "g-twice",
+    "cmd": "$p = 'C:\\ps-test\\reports'\nforeach ($i in 1..2) {\n  if (-not (Test-Path $p)) { New-Item $p -ItemType Directory | Out-Null; 'created' }\n  else { 'already there' }\n}",
+    "real": true
+  },
+  {
+    "id": "g-log",
+    "cmd": "function Write-Log($Message, $When = (Get-Date '2026-12-18 09:05:00')) {\n  '{0:yyyy-MM-dd HH:mm:ss}  {1}' -f $When, $Message\n}\nWrite-Log 'Started'\nWrite-Log 'Moved 3 files'",
+    "sim": false
+  },
+  {
+    "id": "g-dotnet",
+    "cmd": "[Math]::Round(2.567, 1)\n[Math]::Round(2.5)\n[Math]::Max(3, 9)\n[string]::IsNullOrEmpty('')\n[int]::Parse('42') + 1\n[System.IO.Path]::GetExtension('report.pdf')"
+  },
+  {
+    "id": "g-xml",
+    "cmd": "$xml = [xml]'<tickets><ticket id=\"1\"><who>Sam</who></ticket><ticket id=\"2\"><who>Ana</who></ticket></tickets>'\n$xml.tickets.ticket.Count\n$xml.tickets.ticket[1].who\n$xml.tickets.ticket | ForEach-Object { $_.id }\n(Select-Xml -Xml $xml -XPath '//ticket[@id=\"2\"]/who').Node.InnerText",
+    "sim": false
+  },
+  {
+    "id": "g-html",
+    "cmd": "[pscustomobject]@{ Name = 'Sam'; Open = 2 } | ConvertTo-Html -Fragment",
+    "sim": false
+  },
+  {
+    "id": "err-notfound2",
+    "cmd": "Get-Weather"
+  },
+  {
+    "id": "err-param2",
+    "cmd": "Get-Service -Color Red"
+  }
 ]

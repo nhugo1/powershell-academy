@@ -109,6 +109,9 @@ A ⛶ button (top right) switches the Fullscreen API on and off; it is hidden wh
 ## v0.27.0: instant exam feedback
 Midterms and section exams now show right or wrong after every answer, with one good command (or the right option), why, and the source, then a Next button. The score, pass rule and revisit list still come at the end. A saved attempt that is resumed on a feedback screen shows it again instead of allowing a second try.
 
+## v0.28.0: no typo-fixing questions
+Questions no longer ask you to fix a misspelled command, parameter or path. They now ask for real commands: naming `-Name`, listing a folder to check real file names, and using `Get-Command` to see what exists. Error demos use a command or parameter that does not exist (`Get-Weather`, `-Color`) instead of a misspelling.
+
 ## XP, levels and badges (v0.15.0)
 
 - Skills pay more than reading: a lesson 5 XP, a Your turn step 10 XP first try with no hints (a hint costs 10, never below 5; Show me pays 1), tickets and bosses as before, midterm 50 and section exam 100 XP scaled by the score (best only). Quizzes are an optional warm-up (5 per right answer).
